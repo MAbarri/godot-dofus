@@ -170,7 +170,7 @@ func _handle_idle(delta: float) -> void:
 	var hovered: TacticsTile = _pick_tile_under_mouse()
 	arena.mark_hover_tile(hovered) # Visual feedback for the tile about to be clicked
 	
-	if hovered and Input.is_action_just_pressed("ui_accept"):
+	if hovered and TacticsCameraResource.accept_pressed():
 		_try_move_to(hovered)
 
 
@@ -200,7 +200,11 @@ func _try_move_to(tile: TacticsTile) -> void:
 	if not tile.pf_root:
 		return # Unreachable -- not connected to the leader's tile
 	
-	leader.res.can_move = true
+	# Exploration is free-roam (not turn-based): set mp_current to a large value so
+	# the per-tile MP decrement in movement.gd never stops the leader mid-path.
+	# The actual reachable range is still controlled by process_surrounding_tiles above
+	# (using stats.movement), so the leader can only click tiles within movement range anyway.
+	leader.res.mp_current = 9999
 	leader.res.pathfinding_tilestack = arena.get_pathfinding_tilestack(tile)
 	camera.target = leader
 	stage = STAGE_MOVING

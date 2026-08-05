@@ -100,19 +100,14 @@ func select_pawn_to_attack() -> void:
 	serv.select_pawn_to_attack(self)
 
 
-## Handles the player's intention to move
-func _player_wants_to_move() -> void:
-	serv.player_wants_to_move()
-
-
 ## Handles the player's intention to cancel an action
 func _player_wants_to_cancel() -> void:
 	serv.player_wants_to_cancel()
 
 
 ## Handles the player's intention to wait
-func _player_wants_to_wait() -> void:
-	serv.player_wants_to_wait()
+func _player_wants_to_end_turn() -> void:
+	serv.player_wants_to_end_turn()
 
 
 ## Handles the player's intention to skip their turn

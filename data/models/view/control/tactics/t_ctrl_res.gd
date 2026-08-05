@@ -24,8 +24,7 @@ signal called_set_cursor_shape_to_arrow
 
 ## Dictionary of available actions and their corresponding methods.
 var actions: Dictionary = {
-	"Move": "_player_wants_to_move",
-	"Wait": "_player_wants_to_wait",
+	"EndTurn": "_player_wants_to_end_turn",
 	"Cancel": "_player_wants_to_cancel",
 	"Attack": "_player_wants_to_attack",
 	"Debug_next_turn": "_player_wants_to_skip_turn"

@@ -21,14 +21,14 @@ func update_controller_hints(ctrl: TacticsControls) -> void:
 
 ## Sets the visibility of the actions menu and updates action button states.
 func set_actions_menu_visibility(v: bool, p: TacticsPawn, ctrl: TacticsControls) -> void:
-	if not ctrl.get_node("HBox/Actions").visible:
-		ctrl.get_node("HBox/Actions/Move").grab_focus() # Focus on Move action if menu wasn't visible
+	if not ctrl.get_node("Actions").visible:
+		ctrl.get_node("Actions/Attack").grab_focus() # Focus on Attack when menu first opens
 	
-	ctrl.get_node("HBox/Actions").visible = v and p.can_act() # Show menu if pawn can act
+	# Show menu only when the pawn can still act (turn not yet manually ended, alive)
+	ctrl.get_node("Actions").visible = v and p.can_act()
 	
 	if not p:
-		return # Exit if no pawn is provided
+		return
 	
-	# Update action button states based on pawn's capabilities
-	ctrl.get_node("HBox/Actions/Move").disabled = not p.res.can_move
-	ctrl.get_node("HBox/Actions/Attack").disabled = not p.res.can_attack
+	# Attack is disabled when the pawn doesn't have enough AP for another attack
+	ctrl.get_node("Actions/Attack").disabled = not p.can_pawn_attack()

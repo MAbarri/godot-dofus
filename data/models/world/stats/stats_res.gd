@@ -18,12 +18,16 @@ extends Resource
 
 #region Base Stats
 @export_category("Base")
-## Movement. Average: 3-5 (base). Endgame: 9 max.
+## Movement range (tiles). Used for jump-height calculation and legacy exploration range.
 @export var movement: int = 3
 ## Jump height, calculated as half of movement
 @export var jump: float = movement / 2.0
 ## Maximum health of the actor
 @export var max_health: int = 5
+## Maximum Movement Points per turn. Cost: 1 MP per tile stepped.
+@export var mp_max: int = 6
+## Maximum Action Points per turn. Cost: ATTACK_AP_COST AP per attack (see TacticsPawnResource).
+@export var ap_max: int = 15
 #endregion
 
 #region Offensive Stats
@@ -36,7 +40,7 @@ extends Resource
 
 
 #region Methods
-## Calculates and sets the jump height based on mp
+## Calculates and sets the jump height based on movement
 func set_jump() -> void:
 	jump = floor(movement / 2.0)
 #endregion

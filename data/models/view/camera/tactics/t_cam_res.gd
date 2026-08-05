@@ -57,16 +57,36 @@ var target_fov: float = 50.0
 @export var boundary_radius: float = 10.0
 ## Center point of the boundary
 var boundary_center: Vector3 = Vector3.ZERO
-## Threshold for edge panning in pixels
-@export_range(1, 50) var border_pan_px_threshold: float = 1.0
-## Speed of mouse-controlled panning
-@export_range(0.01, 1.0) var mouse_pan_speed: float = 0.5
+## Speed of mouse-controlled drag panning.[br]
+## Scales [code]event.relative[/code] pixel deltas into camera-space movement.
+## Tune this in the Inspector; 0.015 is a good starting point.
+@export_range(0.001, 0.1) var drag_pan_speed: float = 0.015
 ## Speed of joystick-controlled panning
 @export_range(0.01, 1.0) var joy_pan_speed: float = 0.5
 ## Delay before panning starts
 const PANNING_DELAY: float = 0.05
 ## Timer to track panning delay
 var panning_timer: float = 0.0
+## True while the user is holding LMB and has moved past the drag threshold.
+## Suppresses [method focus_on_target] and bypasses the [member target] guard in
+## [method move_camera] so the manual drag pan can proceed.
+static var is_dragging: bool = false
+## True from the moment LMB is pressed until it is released, even before the
+## drag threshold is reached.  Used to detect a completed drag and suppress the
+## resulting [code]ui_accept[/code] event.
+static var lmb_held: bool = false
+## Accumulated mouse-motion delta while [member is_dragging] is true.
+## Reset to zero each frame after being consumed by the panning service.
+static var drag_delta: Vector2 = Vector2.ZERO
+## Pixel distance the mouse must travel while LMB is held before drag-pan
+## activates (prevents micro-movements during a normal click from panning).
+const DRAG_THRESHOLD: float = 6.0
+## Total pixel distance traveled since LMB was pressed; used to detect drags.
+static var drag_travel: float = 0.0
+## Set to true on the frame LMB is released after a real drag occurred.
+## Consumed (cleared to false) by [ExplorationLevel] / [SelectionService] to
+## suppress the [code]ui_accept[/code] gameplay action that would otherwise fire.
+static var drag_just_ended: bool = false
 #endregion
 
 #region Rotation
@@ -129,4 +149,16 @@ func rotate_camera(delta: float, twist: float = 0.0) -> void:
 ## Emits signal for free look mode
 func free_look(delta: float) -> void:
 	called_free_look.emit(delta)
+
+
+## Returns true if [code]ui_accept[/code] was just pressed AND no click-drag
+## just ended on this frame.[br]
+## Use this everywhere gameplay code would otherwise call
+## [code]Input.is_action_just_pressed("ui_accept")[/code] so that releasing LMB
+## after a camera drag does not accidentally trigger tile selection or pawn moves.
+static func accept_pressed() -> bool:
+	if drag_just_ended:
+		drag_just_ended = false  # consume the flag -- only suppresses one frame
+		return false
+	return Input.is_action_just_pressed("ui_accept")
 #endregion

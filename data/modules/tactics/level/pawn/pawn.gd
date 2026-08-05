@@ -25,6 +25,9 @@ func _ready() -> void:
 	serv.setup(self)
 	controls.set_actions_menu_visibility(false, self)
 	show_pawn_stats(false)
+	# Pools are initialised to 0 at construction; reset_turn() fills them once
+	# the pawn is added to an arena and stats have been imported.
+	res.reset_turn(stats)
 
 
 ## Processes pawn logic every physics frame
@@ -62,30 +65,30 @@ func is_alive() -> bool:
 	return stats.curr_health > 0
 
 
-## Checks if the pawn can move
-##
-## @return: Whether the pawn can move and is alive
+## Checks if the pawn can move this turn.[br]
+## True when MP > 0, turn not yet ended, and pawn is alive.
 func can_pawn_move() -> bool:
-	return res.can_move and is_alive()
+	return res.mp_current > 0 and not res.turn_ended and is_alive()
 
 
-## Checks if the pawn can attack
-##
-## @return: Whether the pawn can attack and is alive
+## Checks if the pawn can attack this turn.[br]
+## True when AP >= ATTACK_AP_COST, turn not yet ended, and pawn is alive.
 func can_pawn_attack() -> bool:
-	return res.can_attack and is_alive()
+	return res.ap_current >= TacticsPawnResource.ATTACK_AP_COST and not res.turn_ended and is_alive()
 
 
-## Checks if the pawn can perform any action
-##
-## @return: Whether the pawn can move or attack, and is alive
+## Checks if the pawn can perform any action this turn.[br]
+## True as long as the turn has not been explicitly ended and the pawn is alive.
+## A pawn with 0 MP and insufficient AP still returns true here until the player
+## clicks "End Turn" -- this keeps the action menu visible and prevents the
+## turn-exhaustion auto-switch from firing prematurely.
 func can_act() -> bool:
-	return (res.can_move or res.can_attack) and is_alive()
+	return not res.turn_ended and is_alive()
 
 
-## Resets the pawn's turn state
+## Resets the pawn's turn, restoring full MP and AP pools.
 func reset_turn() -> void:
-	res.reset_turn()
+	res.reset_turn(stats)
 
 
 ## Ends the pawn's turn

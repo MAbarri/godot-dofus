@@ -11,6 +11,17 @@ func update_character_health(pawn: TacticsPawn) -> void:
 	_health_label.text = str(pawn.stats.curr_health) + "/" + str(pawn.stats.max_health)
 
 
+## Updates the AP / MP resource display of the pawn's character UI
+##
+## @param pawn: The TacticsPawn whose resource display needs to be updated
+func update_character_resources(pawn: TacticsPawn) -> void:
+	var _res_label: Label3D = pawn.get_node("Character/CharacterUI/ResourceLabel")
+	_res_label.text = "AP %d/%d  MP %d/%d" % [
+		pawn.res.ap_current, pawn.stats.ap_max,
+		pawn.res.mp_current, pawn.stats.mp_max,
+	]
+
+
 ## Applies a tint to the pawn's sprite when it's unable to act
 ##
 ## @param pawn: The TacticsPawn to apply the tint to

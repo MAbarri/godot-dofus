@@ -53,10 +53,10 @@ func choose_pawn(opponent: TacticsOpponent) -> void:
 ## @param opponent: The TacticsOpponent node
 ## @param player_node: The player's node
 func chase_nearest_enemy(opponent: TacticsOpponent, player_node: Node) -> void:
-	if res.curr_pawn.res.can_move:
+	if res.curr_pawn.can_pawn_move():
 		arena.reset_all_tile_markers()
-		arena.process_surrounding_tiles(res.curr_pawn.get_tile(), res.curr_pawn.stats.movement, opponent.get_children())
-		arena.mark_reachable_tiles(res.curr_pawn.get_tile(), res.curr_pawn.stats.movement)
+		arena.process_surrounding_tiles(res.curr_pawn.get_tile(), res.curr_pawn.res.mp_current, opponent.get_children())
+		arena.mark_reachable_tiles(res.curr_pawn.get_tile(), res.curr_pawn.res.mp_current)
 		
 		var to: TacticsTile = arena.get_nearest_target_adjacent_tile(res.curr_pawn, player_node.get_children())
 		res.curr_pawn.res.pathfinding_tilestack = arena.get_pathfinding_tilestack(to)
@@ -67,8 +67,8 @@ func chase_nearest_enemy(opponent: TacticsOpponent, player_node: Node) -> void:
 			print_rich("[color=cyan]Camera target updated to destination tile.[/color]")
 		res.stage = res.STAGE_SHOW_MOVEMENTS
 	else:
-		res.stage = res.STAGE_SELECT_PAWN
-		push_error("Tried to make a pawn that cannot move chase nearest enemy: ", res.curr_pawn)
+		# No MP left -- skip straight to attacking rather than looping forever
+		res.stage = res.STAGE_SELECT_LOCATION
 
 
 ## Checks if the opponent's pawn has finished moving

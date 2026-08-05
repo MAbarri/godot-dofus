@@ -20,14 +20,18 @@ func _init(_res: TacticsCameraResource, _controls: TacticsControlsResource) -> v
 
 ## Moves the camera based on input and applies boundary constraints
 func move_camera(h: float, v: float, joystick: bool, delta: float, camera: TacticsCamera) -> void:
-	if res.target or (h == 0 and v == 0):
+	# While the user is drag-panning, bypass the target guard so the manual pan
+	# can proceed even when a follow-target is set.  In all other cases, a live
+	# target means focus_on_target() is driving movement instead.
+	if (res.target and not TacticsCameraResource.is_dragging) or (h == 0 and v == 0):
 		return
 	
 	var angle: float = (atan2(-h, v)) + camera.t_pivot.get_rotation().y
 	var dir: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, angle)
 	
-	# Apply edge_pan_speed if not using joystick
-	var speed_multiplier: float = res.joy_pan_speed if joystick else res.mouse_pan_speed
+	# For drag panning the h/v values are already pre-scaled by drag_pan_speed,
+	# so use a neutral multiplier of 1.0.  Joystick still uses joy_pan_speed.
+	var speed_multiplier: float = res.joy_pan_speed if joystick else 1.0
 	res.target_velocity = dir * res.move_speed * speed_multiplier
 	
 	if joystick:
@@ -50,6 +54,9 @@ func move_camera(h: float, v: float, joystick: bool, delta: float, camera: Tacti
 
 ## Moves the camera to focus on a target, respecting boundary constraints
 func focus_on_target(camera: TacticsCamera) -> void:
+	# Don't fight the user's drag -- resume once they release
+	if TacticsCameraResource.is_dragging:
+		return
 	if not res.target or res.target == null:
 		return
 	

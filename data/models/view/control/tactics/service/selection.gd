@@ -36,7 +36,7 @@ func select_pawn(player: TacticsPlayer, ctrl: TacticsControls) -> void:
 	else:
 		ctrl.curr_pawn.show_pawn_stats(true)
 	
-	if Input.is_action_just_pressed("ui_accept") and ctrl.curr_pawn.can_act():
+	if TacticsCameraResource.accept_pressed() and ctrl.curr_pawn.can_act():
 		if ctrl.curr_pawn in player.get_children():
 			t_cam.target = ctrl.curr_pawn
 			participant.curr_pawn = ctrl.curr_pawn
@@ -64,7 +64,7 @@ func _select_hovered_tile(ctrl: TacticsControls) -> TacticsTile:
 func select_new_location(ctrl: TacticsControls) -> void:
 	var tile: TacticsTile = input_service.get_3d_canvas_mouse_position(1, ctrl)
 	arena.mark_hover_tile(tile)
-	if Input.is_action_just_pressed("ui_accept") and tile and tile.reachable:
+	if TacticsCameraResource.accept_pressed() and tile and tile.reachable:
 		ctrl.curr_pawn.res.pathfinding_tilestack = arena.get_pathfinding_tilestack(tile)
 		t_cam.target = tile
 		participant.stage = 4
@@ -81,27 +81,25 @@ func select_pawn_to_attack(ctrl: TacticsControls) -> void:
 	if participant.attackable_pawn:
 		controls.set_actions_menu_visibility(true, participant.attackable_pawn)
 		participant.attackable_pawn.show_pawn_stats(true)
-	if Input.is_action_just_pressed("ui_accept") and tile and tile.attackable:
+	if TacticsCameraResource.accept_pressed() and tile and tile.attackable:
 		t_cam.target = participant.attackable_pawn
 		participant.stage = 7
 
 
-## Handles the player's intention to move.
-func player_wants_to_move() -> void:
-	if participant.display_opponent_stats:
-		participant.display_opponent_stats = false
-	participant.stage = 2
-
-
-## Handles the player's intention to cancel.
+## Handles the player's intention to cancel.[br]
+## Backs out one level:[br]
+## - From attack-related stages (5+) → returns to stage 1 (SHOW_ACTIONS),
+##   which immediately re-highlights movement tiles if the pawn can still move.[br]
+## - From move-related stages (1–4) → fully deselects (stage 0), since there is
+##   no longer a separate "action menu without tiles" intermediate state.
 func player_wants_to_cancel() -> void:
 	if participant.display_opponent_stats:
 		participant.display_opponent_stats = false
-	participant.stage = 1 if participant.stage > 1 else 0
+	participant.stage = 1 if participant.stage > 4 else 0
 
 
 ## Handles the player's intention to wait.
-func player_wants_to_wait() -> void:
+func player_wants_to_end_turn() -> void:
 	if participant.display_opponent_stats:
 		participant.display_opponent_stats = false
 	participant.curr_pawn.end_pawn_turn()

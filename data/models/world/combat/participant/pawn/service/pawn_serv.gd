@@ -41,6 +41,7 @@ func process(pawn: TacticsPawn, delta: float) -> void:
 	animation.start_animator(pawn)
 	ui.tint_when_unable_to_act(pawn)
 	ui.update_character_health(pawn)
+	ui.update_character_resources(pawn)
 
 
 ## Hides a pawn and disables its collision once its health reaches 0, so it disappears

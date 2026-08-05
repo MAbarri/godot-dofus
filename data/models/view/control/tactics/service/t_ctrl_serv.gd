@@ -83,19 +83,14 @@ func select_pawn_to_attack(ctrl: TacticsControls) -> void:
 	pawn_selection_service.select_pawn_to_attack(ctrl)
 
 
-## Handles player's move action.
-func player_wants_to_move() -> void:
-	pawn_selection_service.player_wants_to_move()
-
-
 ## Handles player's cancel action.
 func player_wants_to_cancel() -> void:
 	pawn_selection_service.player_wants_to_cancel()
 
 
 ## Handles player's wait action.
-func player_wants_to_wait() -> void:
-	pawn_selection_service.player_wants_to_wait()
+func player_wants_to_end_turn() -> void:
+	pawn_selection_service.player_wants_to_end_turn()
 
 
 ## Handles player's skip turn action.

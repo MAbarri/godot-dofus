@@ -70,7 +70,11 @@ func process_surrounding_tiles(root_tile: TacticsTile, height: float, allies_on_
 func get_pathfinding_tilestack(to: TacticsTile) -> Array:
 	var _path_tiles_stack: Array = []
 	
-	while to:
+	# Walk backward from destination to origin via pf_root links.
+	# Stop BEFORE the origin tile (pf_root == null) so the pawn's own
+	# starting position is never pushed onto the stack -- that would silently
+	# burn 1 MP for a zero-length "step" and leave the pawn one tile short.
+	while to and to.pf_root:
 		to.hover = true
 		_path_tiles_stack.push_front(to.global_position)
 		to = to.pf_root
@@ -130,6 +134,11 @@ func mark_hover_tile(arena: TacticsArena, tile: TacticsTile) -> void:
 
 ## Mark reachable tiles within a certain distance from a root tile
 ## [param arena] The TacticsArena containing the tiles
+## Mark reachable tiles within a certain distance from a root tile.
+## The root tile itself is intentionally excluded: its pf_distance is 0, so
+## _has_dist is false, and the character is already standing on it.
+## Clicking it would waste 1 MP for a zero-length move.
+## [param arena] The TacticsArena containing the tiles
 ## [param root] The starting tile
 ## [param distance] The maximum distance to consider
 func mark_reachable_tiles(arena: TacticsArena, root: TacticsTile, distance: float) -> void:
@@ -137,9 +146,8 @@ func mark_reachable_tiles(arena: TacticsArena, root: TacticsTile, distance: floa
 		var _has_dist: bool = _t.pf_distance > 0
 		var _reachable: bool = _t.pf_distance <= distance
 		var _not_taken: bool = not _t.is_taken()
-		var _is_root: bool = _t == root
 		
-		_t.reachable = (_has_dist and _reachable and _not_taken) or _is_root
+		_t.reachable = _has_dist and _reachable and _not_taken
 
 
 ## Mark attackable tiles within a certain distance from a root tile

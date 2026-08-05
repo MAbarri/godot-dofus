@@ -14,3 +14,5 @@ jump = 2.0
 max_health = 30
 attack_range = 3
 attack_power = 12
+mp_max = 5
+ap_max = 12

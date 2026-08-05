@@ -41,6 +41,9 @@ func handle_player_turn(delta: float, player: TacticsPlayer, participant: Tactic
 		return
 	
 	controls.move_camera(delta)
+	# Show the action menu whenever we're in a stage where the player needs to make a choice.
+	# STAGE_SHOW_MOVEMENTS (2) is now unreachable (merged into STAGE_SHOW_ACTIONS) but kept
+	# harmlessly in the list for safety.
 	controls.set_actions_menu_visibility(res.stage in [res.STAGE_SHOW_ACTIONS, res.STAGE_SHOW_MOVEMENTS, res.STAGE_SELECT_LOCATION, res.STAGE_DISPLAY_TARGETS, res.STAGE_SELECT_ATTACK_TARGET], res.curr_pawn)
 	
 	match res.stage:

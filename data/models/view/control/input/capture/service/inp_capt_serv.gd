@@ -24,15 +24,36 @@ func process_input(event: InputEvent) -> void:
 				TacticsCamera.serv.zoom.zoom_camera(-TacticsCameraResource.zoom_speed)
 			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				TacticsCamera.serv.zoom.zoom_camera(TacticsCameraResource.zoom_speed)
+			# drag-pan: start tracking LMB press
+			elif event.button_index == MOUSE_BUTTON_LEFT:
+				TacticsCameraResource.lmb_held = true
+				TacticsCameraResource.drag_travel = 0.0
+				TacticsCameraResource.is_dragging = false
+				TacticsCameraResource.drag_just_ended = false
 		else:
 			# free look toggle
 			if event.is_action_released("camera_free_look"):
 				res.free_look_pressed = false
+			# drag-pan: LMB released -- if a drag occurred, flag it so gameplay
+			# can suppress the ui_accept action that fires on the same event
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				if TacticsCameraResource.is_dragging:
+					TacticsCameraResource.drag_just_ended = true
+				TacticsCameraResource.lmb_held = false
+				TacticsCameraResource.is_dragging = false
+				TacticsCameraResource.drag_delta = Vector2.ZERO
 	if event is InputEventMouseMotion:
 		# free_look motion capture
 		if TacticsCameraResource.in_free_look:
 			TacticsCameraResource.twist_input = -event.relative.x * (FL_ROT_SPEED_DIVIDER * TacticsCameraResource.rot_speed)
 			TacticsCameraResource.pitch_input = -event.relative.y * (FL_ROT_SPEED_DIVIDER * TacticsCameraResource.rot_speed)
+		# drag-pan motion capture: accumulate delta once threshold is crossed
+		if TacticsCameraResource.lmb_held and not TacticsCameraResource.in_free_look:
+			TacticsCameraResource.drag_travel += event.relative.length()
+			if TacticsCameraResource.drag_travel >= TacticsCameraResource.DRAG_THRESHOLD:
+				TacticsCameraResource.is_dragging = true
+			if TacticsCameraResource.is_dragging:
+				TacticsCameraResource.drag_delta += event.relative
 	elif event is InputEventKey:
 		# ----- KEYS -----
 		if event.pressed:

@@ -16,6 +16,8 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 @onready var demo_map: Button = $UI/MapSelector/Buttons/LoadMap0
 ## Reference to the exploration demo map button
 @onready var demo_exploration_map: Button = $UI/MapSelector/Buttons/LoadExploration0
+## Reference to the orientation-toggle debug button
+@onready var toggle_orientation_btn: Button = $UI/MapSelector/Buttons/ToggleOrientation
 ## Reference to the top-left map-coordinate label (exploration mode only)
 @onready var map_coords_label: Label = $UI/MapCoordsLabel
 ## Reference to the center-screen victory/defeat feedback label
@@ -31,6 +33,11 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 func _ready() -> void:
 	demo_map.grab_focus() # Set focus on the demo map button
 	compass.t_pivot = tactics_camera.t_pivot # Wire compass to camera pivot
+
+## Handles global debug shortcuts (F9 = toggle orientation)
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_toggle_orientation"):
+		_toggle_orientation()
 #endregion
 
 #region: --- Signals ---
@@ -191,6 +198,23 @@ func _default_test_player_roster() -> Array[StatsResource]:
 		load("res://data/models/world/stats/hero/chemist.tres"),
 		load("res://data/models/world/stats/hero/cleric.tres"),
 	]
+
+
+## Called when the "Toggle Orientation" debug button is pressed
+func _on_toggle_orientation_pressed() -> void:
+	_toggle_orientation()
+
+
+## Swaps the window width and height, simulating a device rotation.[br]
+## Works at any time -- during menus, exploration, or combat -- and causes all
+## anchored UI to reflow immediately via the canvas_items stretch mode.[br]
+## Bound to Ctrl+O (see [code]debug_toggle_orientation[/code] input action) and also
+## exposed as a persistent "⟳ Orientation" button pinned to the bottom-left corner of
+## the screen at all times (menu, exploration, and combat).
+func _toggle_orientation() -> void:
+	var win: Window = get_window()
+	var sz: Vector2i = win.size
+	win.size = Vector2i(sz.y, sz.x)
 
 
 ## Briefly shows a centered message (e.g. "Victory!"/"Defeat...") over the game, then

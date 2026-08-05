@@ -9,30 +9,27 @@ func _init(_res: TacticsCameraResource) -> void:
 	res = _res
 
 
-## Checks if the cursor is near the screen edge for edge panning
-func is_cursor_near_edge(camera: TacticsCamera) -> bool:
-	refresh_cam_viewport_size(camera)
-	res.mouse_pos = camera.get_viewport().get_mouse_position()
-	var panning: Dictionary = get_mouse_panning_values()
-	
-	return panning.h != 0 or panning.v != 0
-
-
 ## Handles panning with WASD keys
 func wasd_pan(delta: float, camera: TacticsCamera, input_dir: Vector2) -> void:
 	var h_val: float = float(input_dir.x)
 	var v_val: float = float(-input_dir.y)
-	
 	do_pan(h_val, v_val, delta, camera)
 
 
-## Handles panning when the cursor is near the screen edge
-func edge_pan(delta: float, camera: TacticsCamera) -> void:
-	refresh_cam_viewport_size(camera)
-	var panning: Dictionary = get_mouse_panning_values()
-	var h_val: float = panning.h
-	var v_val: float = panning.v
-	
+## Handles click-and-drag panning.[br]
+## Converts the accumulated [member TacticsCameraResource.drag_delta] (raw screen-space
+## pixel delta from [InputEventMouseMotion]) into a camera-space pan direction, then
+## resets [member TacticsCameraResource.drag_delta] to zero so each frame only consumes
+## the delta that arrived during that frame.
+func drag_pan(delta: float, camera: TacticsCamera) -> void:
+	var raw: Vector2 = TacticsCameraResource.drag_delta
+	TacticsCameraResource.drag_delta = Vector2.ZERO  # consume -- next frame starts fresh
+	if raw == Vector2.ZERO:
+		return
+	# Invert both axes so dragging feels like scrolling/panning a map:
+	# drag left → camera moves right, drag up → camera moves down
+	var h_val: float = -raw.x * res.drag_pan_speed
+	var v_val: float = raw.y * res.drag_pan_speed
 	do_pan(h_val, v_val, delta, camera)
 
 
@@ -45,7 +42,6 @@ func do_pan(h: float, v: float, delta: float, camera: TacticsCamera) -> bool:
 			return true
 	else:
 		res.panning_timer = 0.0  # Reset the timer when not panning
-	
 	return false
 
 
@@ -57,20 +53,3 @@ func refresh_cam_viewport_size(camera: TacticsCamera) -> bool:
 		return true
 	else:
 		return false
-
-
-## Calculates panning values based on mouse position
-func get_mouse_panning_values() -> Dictionary:
-	var h: float = 0.0
-	var v: float = 0.0
-	
-	if res.mouse_pos.x <= res.border_pan_px_threshold:
-		h = -1.0
-	elif res.mouse_pos.x >= res.viewport_size.x - res.border_pan_px_threshold:
-		h = 1.0
-	if res.mouse_pos.y <= res.border_pan_px_threshold:
-		v = 1.0
-	elif res.mouse_pos.y >= res.viewport_size.y - res.border_pan_px_threshold:
-		v = -1.0
-	
-	return {"h": h, "v": v}

@@ -54,25 +54,27 @@ func is_pawn_configured(player: TacticsPlayer) -> bool:
 	return true
 
 
-## Displays available actions for the current pawn
+## Displays available actions for the current pawn and immediately highlights
+## reachable movement tiles if the pawn can still move.[br]
+## Uses the pawn's remaining [member TacticsPawnResource.mp_current] as the
+## movement range so tiles already stepped this turn are no longer reachable.
 func show_available_pawn_actions() -> void:
 	controls.set_actions_menu_visibility(true, res.curr_pawn)
-	arena.reset_all_tile_markers()
-	arena.mark_hover_tile(res.curr_pawn.get_tile())
-
-
-## Displays available movement options for the current pawn
-func show_available_movements() -> void:
 	arena.reset_all_tile_markers()
 	
 	var p: TacticsPawn = res.curr_pawn
 	if not p:
 		return
 	
-	camera.target = p
-	arena.process_surrounding_tiles(p.get_tile(), int(p.stats.movement), p.get_parent().get_children())
-	arena.mark_reachable_tiles(p.get_tile(), p.stats.movement)
-	res.stage = res.STAGE_SELECT_LOCATION
+	if p.can_pawn_move():
+		# Highlight reachable tiles based on remaining MP (not full stats.movement)
+		camera.target = p
+		arena.process_surrounding_tiles(p.get_tile(), p.res.mp_current, p.get_parent().get_children())
+		arena.mark_reachable_tiles(p.get_tile(), p.res.mp_current)
+		res.stage = res.STAGE_SELECT_LOCATION
+	else:
+		# No MP left (or turn ended) -- just highlight pawn's tile as a hint
+		arena.mark_hover_tile(p.get_tile())
 
 
 ## Displays attackable targets for the current pawn
@@ -95,4 +97,5 @@ func move_pawn() -> void:
 	var p: TacticsPawn = res.curr_pawn
 	controls.set_actions_menu_visibility(false, p)
 	if p.res.pathfinding_tilestack.is_empty():
-		res.stage = res.STAGE_SELECT_PAWN if not p.can_act() else res.STAGE_SHOW_ACTIONS
+		# Always return to action menu for the player -- turn never ends automatically
+		res.stage = res.STAGE_SHOW_ACTIONS

@@ -19,7 +19,7 @@ func look_at_direction(pawn: TacticsPawn, dir: Vector3) -> void:
 ## @param pawn: The TacticsPawn to move
 ## @param delta: Time elapsed since the last frame
 func move_along_path(pawn: TacticsPawn, delta: float) -> void:
-	if pawn.res.pathfinding_tilestack.is_empty() or not pawn.res.can_move:
+	if pawn.res.pathfinding_tilestack.is_empty() or not pawn.can_pawn_move():
 		return
 	
 	start_movement(pawn)
@@ -31,7 +31,9 @@ func move_along_path(pawn: TacticsPawn, delta: float) -> void:
 		if pawn.global_position.distance_to(_first_tile_in_stack) >= 0.15:
 			return
 	
+	# Arrived at the next tile: pop it, spend 1 MP, then evaluate completion
 	pawn.res.pathfinding_tilestack.pop_front()
+	pawn.res.mp_current = max(0, pawn.res.mp_current - 1)
 	reset_movement_state(pawn)
 	check_movement_completion(pawn)
 
@@ -92,20 +94,22 @@ func calculate_speed(pawn: TacticsPawn) -> float:
 	return _curr_speed
 
 
-## Resets the movement state of the pawn
+## Resets the movement state of the pawn after each tile step.
+## The pawn can keep moving as long as mp_current > 0 and the stack is non-empty.
 ##
 ## @param pawn: The TacticsPawn to reset
 func reset_movement_state(pawn: TacticsPawn) -> void:
 	pawn.res.move_direction = Vector3.ZERO
 	pawn.res.is_jumping = false
 	pawn.res.gravity = Vector3.ZERO
-	pawn.res.can_move = pawn.res.pathfinding_tilestack.size() > 0
 
 
 ## Checks if the pawn has completed its movement and adjusts accordingly
 ##
 ## @param pawn: The TacticsPawn to check
 func check_movement_completion(pawn: TacticsPawn) -> void:
-	if not pawn.res.can_move:
+	# Stop if no more tiles queued OR the pawn has run out of MP
+	if pawn.res.pathfinding_tilestack.is_empty() or pawn.res.mp_current <= 0:
+		pawn.res.pathfinding_tilestack.clear()  # discard any remaining planned tiles
 		pawn.res.set_moving(false)
 		pawn.character.adjust_to_center(pawn)

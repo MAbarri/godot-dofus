@@ -46,8 +46,8 @@ func process(delta: float, camera: TacticsCamera) -> void:
 	var input_dir: Vector2 = InputCaptureResource.cam_direction
 	if input_dir != Vector2.ZERO:
 		pan.wasd_pan(delta, camera, input_dir)
-	elif pan.is_cursor_near_edge(camera) and not controls.is_joystick:
-		pan.edge_pan(delta, camera)
+	elif TacticsCameraResource.is_dragging:
+		pan.drag_pan(delta, camera)
 	else:
 		res.panning_timer = 0.0
 		move.stabilize_camera(delta, camera)

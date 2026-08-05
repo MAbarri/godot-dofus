@@ -28,9 +28,9 @@ func _init(_res: TacticsParticipantResource, _camera: TacticsCameraResource, _co
 ## @param delta: Time elapsed since the last frame
 ## @param is_player: Whether the attacking pawn belongs to the player
 func attack_pawn(delta: float, is_player: bool) -> void:
-	# Handle case when no attackable pawn is available
+	# No target was chosen: spend AP as a forfeit so the player can't loop Attack endlessly
 	if not res.attackable_pawn:
-		res.curr_pawn.res.can_attack = false
+		res.curr_pawn.res.spend_attack_ap()
 	else:
 		# Attempt to attack the target pawn
 		if not res.curr_pawn.attack_target_pawn(res.attackable_pawn, delta):
@@ -45,8 +45,14 @@ func attack_pawn(delta: float, is_player: bool) -> void:
 	if res.display_opponent_stats:
 		res.display_opponent_stats = false
 	
-	# Determine next stage based on current pawn's ability to act and whether it's a player pawn
-	if not res.curr_pawn.can_act() or not is_player:
+	if not is_player:
+		# Opponent: end this pawn's turn once an attack resolves (or was forfeited),
+		# then move on to the next pawn.  The AP/MP system means "can still act" is no
+		# longer a reliable loop-exit condition for the AI -- the pawn must be explicitly
+		# ended, otherwise the opponent's turn never passes back to the player.
+		res.curr_pawn.end_pawn_turn()
 		res.stage = res.STAGE_SELECT_PAWN
-	elif res.curr_pawn.can_act() and is_player:
+	else:
+		# Player: always return to the action menu -- the pawn's turn never ends
+		# automatically, only when the player explicitly clicks "End Turn".
 		res.stage = res.STAGE_SHOW_ACTIONS

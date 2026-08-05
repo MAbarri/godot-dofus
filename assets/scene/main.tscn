@@ -59,6 +59,11 @@ layout_mode = 2
 text = "Combat Test (0,0)"
 icon = SubResource("ImageTexture_sa2p4")
 
+[node name="ToggleOrientation" type="Button" parent="UI/MapSelector/Buttons" unique_id=1734829203]
+layout_mode = 2
+text = "Toggle Orientation [Ctrl+O]"
+icon = SubResource("ImageTexture_sa2p4")
+
 [node name="MapCoordsLabel" type="Label" parent="UI" unique_id=1889213649]
 visible = false
 layout_mode = 1
@@ -73,15 +78,11 @@ text = "(0, 0)"
 [node name="OutcomeLabel" type="Label" parent="UI" unique_id=1734829202]
 visible = false
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
+anchors_preset = -1
+anchor_left = 0.1
 anchor_top = 0.3
-anchor_right = 0.5
-anchor_bottom = 0.3
-offset_left = -200.0
-offset_top = -30.0
-offset_right = 200.0
-offset_bottom = 30.0
+anchor_right = 0.9
+anchor_bottom = 0.4
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 56
@@ -183,6 +184,24 @@ text = "▲"
 
 [node name="World" type="Node3D" parent="." unique_id=1682936994]
 
+[node name="DebugOrientationBtn" type="Button" parent="UI" unique_id=1889213700]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -40.0
+offset_right = 190.0
+offset_bottom = -8.0
+grow_horizontal = 1
+grow_vertical = 0
+mouse_filter = 0
+text = "⟳ Orientation [Ctrl+O]"
+
 [connection signal="pressed" from="UI/MapSelector/Buttons/LoadMap0" to="." method="_on_load_map_0_pressed"]
 [connection signal="pressed" from="UI/MapSelector/Buttons/LoadExploration0" to="." method="_on_load_exploration_0_pressed"]
 [connection signal="pressed" from="UI/MapSelector/Buttons/LoadCombatTest0" to="." method="_on_load_combat_test_0_pressed"]
+[connection signal="pressed" from="UI/MapSelector/Buttons/ToggleOrientation" to="." method="_on_toggle_orientation_pressed"]
+[connection signal="pressed" from="UI/DebugOrientationBtn" to="." method="_on_toggle_orientation_pressed"]

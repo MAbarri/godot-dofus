@@ -24,6 +24,10 @@ var max_health: int
 var curr_health: int
 ## Sprite path
 var sprite: String
+## Maximum Movement Points per turn
+var mp_max: int
+## Maximum Action Points per turn
+var ap_max: int
 #endregion
 
 #region Offensive Stats
@@ -45,6 +49,8 @@ func import_stats(stats: StatsResource) -> void:
 	sprite = stats.sprite
 	attack_power = stats.attack_power
 	attack_range = stats.attack_range
+	mp_max = stats.mp_max
+	ap_max = stats.ap_max
 
 ## Provided a health operation as a parameter (e.g. "-2", "1"), adds the value to current health. As a consequence, this function serves for both damage and healing.
 func apply_to_curr_health(new: int) -> void:
