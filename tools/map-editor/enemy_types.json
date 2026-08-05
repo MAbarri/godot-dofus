@@ -1,0 +1,23 @@
+[
+  {
+    "id": "skeleton",
+    "label": "Skeleton",
+    "resource_path": "res://data/models/world/stats/mob/skeleton.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_skeleton.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_skeleton.png"
+  },
+  {
+    "id": "skeleton_cpn",
+    "label": "Skeleton Captain",
+    "resource_path": "res://data/models/world/stats/mob/skeleton_cpn.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_skeleton_cpt.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_skeleton_cpt.png"
+  },
+  {
+    "id": "skeleton_mage",
+    "label": "Skeleton Mage",
+    "resource_path": "res://data/models/world/stats/mob/skeleton_mage.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_skeleton_mage.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_skeleton_mage.png"
+  }
+]

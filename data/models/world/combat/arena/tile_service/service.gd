@@ -23,6 +23,18 @@ static func tiles_into_staticbodies(tiles_obj: Node3D) -> void:
 		var _static_body: StaticBody3D = _t.get_child(0) # Get the created StaticBody3D
 		_static_body.set_position(_t.get_position()) # Set StaticBody3D position
 		
+		# Transfer any editor-assigned groups (e.g. "spawn_default", "transition_east")
+		# from the original mesh onto the resulting StaticBody3D, so exploration maps
+		# can mark spawn points & map-transition tiles without extra scripting.
+		for _group: StringName in _t.get_groups():
+			_static_body.add_to_group(_group)
+		
+		# Transfer any metadata too (e.g. a mob tile's roster data, set via set_meta on
+		# the source mesh by ProceduralTacticsArena) -- groups can only carry plain
+		# strings, metadata is how structured per-tile data survives this conversion.
+		for _meta_key: StringName in _t.get_meta_list():
+			_static_body.set_meta(_meta_key, _t.get_meta(_meta_key))
+		
 		_t.set_position(Vector3.ZERO) # Reset MeshInstance3D position
 		_t.set_name("Tile") # Rename MeshInstance3D to "Tile"
 		_t.remove_child(_static_body) # Remove StaticBody3D from MeshInstance3D

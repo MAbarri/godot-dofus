@@ -34,11 +34,32 @@ func setup(pawn: TacticsPawn) -> void:
 ## @param pawn: The TacticsPawn to process
 ## @param delta: Time elapsed since the last frame
 func process(pawn: TacticsPawn, delta: float) -> void:
+	if _handle_death(pawn):
+		return
 	pawn.get_node("Character").rotate_sprite(pawn.global_basis)
 	movement.move_along_path(pawn, delta)
 	animation.start_animator(pawn)
 	ui.tint_when_unable_to_act(pawn)
 	ui.update_character_health(pawn)
+
+
+## Hides a pawn and disables its collision once its health reaches 0, so it disappears
+## from the map (rather than staying visible, permanently tinted grey from
+## [method TacticsPawnHudService.tint_when_unable_to_act]) and stops blocking other
+## pawns' pathfinding/tile-occupancy checks -- [TacticsTile] has no health awareness, so
+## a dead pawn's intact collision would otherwise still register as "occupying" its tile
+## forever. There is no death/removal animation (none exists in [code]pawn.tscn[/code]
+## yet) -- this hides it immediately.
+## [param pawn] The TacticsPawn to check
+## [returns] Whether the pawn is dead (in which case the rest of [method process] this frame is skipped)
+func _handle_death(pawn: TacticsPawn) -> bool:
+	if pawn.is_alive():
+		return false
+	if pawn.visible:
+		pawn.visible = false
+		pawn.get_node("CollisionShape3D").disabled = true
+		pawn.set_physics_process(false) # Nothing left to do -- stop calling process() on it entirely
+	return true
 
 
 ## Initiates an attack on a target pawn

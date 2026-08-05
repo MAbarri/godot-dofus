@@ -1,0 +1,293 @@
+class_name ExplorationLevel
+extends Node3D
+## Free-roam, tile-based exploration mode.
+##
+## Unlike [TacticsLevel], there is no turn system -- the player clicks a tile
+## and the leader pawn walks there. Movement, pathfinding and the camera all
+## reuse the same building blocks as combat ([TacticsArena], [TacticsPawn],
+## [TacticsCamera]); this level simply drives them with a much simpler
+## click-to-move state machine instead of the turn-stage system.
+##
+## Maps are addressed by (x, y) coordinates (see data/main.gd). ANY tile that
+## sits on the edge of the map (i.e. has no neighbor tile in a given compass
+## direction -- detected automatically via [TacticsTileRaycast]) acts as a
+## transition tile: arriving there emits [signal transition_requested] so the
+## level loader can swap in the neighboring map. The new map picks the
+## closest-matching tile along the shared edge, so crossings feel seamless
+## even if the two maps aren't perfectly symmetric.
+##
+## Dependencies: [TacticsArena], [TacticsExplorer], [TacticsPawn], [TacticsTile]
+
+## Emitted when the leader pawn steps onto a border tile with a neighboring map available.
+## [param map_delta] The (x, y) offset of the neighboring map to load
+## [param entry_direction] The compass direction the leader is entering the new map from
+## (i.e. the edge of the new map it should appear on)
+## [param reference_position] The leader's position when it left the old map, used to find
+## the best-matching tile along that edge so the crossing feels seamless
+signal transition_requested(map_delta: Vector2i, entry_direction: String, reference_position: Vector3)
+
+## Emitted when the leader pawn steps onto a mob's tile (see [ProceduralTacticsArena]'s
+## "mob_tile" group/metadata). Combat happens on this SAME map/coordinates -- unlike
+## [signal transition_requested], there is no map change involved here.
+## [param roster] The mob's enemy-type ids (e.g. ["skeleton", "skeleton_mage"]), ≤ 8 entries
+signal mob_encountered(roster: Array)
+
+## Maps a compass direction to its map coordinate delta.[br]
+## East/West move along the map's X axis, North/South move along the map's Y axis.
+const DIRECTION_DELTAS: Dictionary = {
+	"east": Vector2i(1, 0),
+	"west": Vector2i(-1, 0),
+	"north": Vector2i(0, -1),
+	"south": Vector2i(0, 1),
+}
+
+## The edge of the new map a leader should appear on, given the direction it left the old map from.[br]
+## e.g. leaving through the East edge means entering the neighboring map from its West edge.
+const OPPOSITE_DIRECTION: Dictionary = {
+	"east": "west",
+	"west": "east",
+	"north": "south",
+	"south": "north",
+}
+
+#region: --- Stages ---
+## Waiting for the leader pawn to settle onto its tile
+const STAGE_INIT: int = 0
+## Idle, listening for tile clicks
+const STAGE_IDLE: int = 1
+## Leader pawn is walking to its destination
+const STAGE_MOVING: int = 2
+#endregion
+
+#region: --- Props ---
+## Camera resource for the exploration system
+@export var camera: TacticsCameraResource = load("res://data/models/view/camera/tactics/camera.tres")
+## Radius of the camera boundary
+@export var camera_boundary_radius: float = 10.0
+## UI control resource for the exploration system -- used to keep camera panning active
+@export var ui_control: TacticsControlsResource = load("res://data/models/view/control/tactics/control.tres")
+## Which spawn group the leader should appear on when this map is loaded directly (e.g. from a menu).[br]
+## Ignored if [member initial_entry_direction] is set. Set externally (by data/main.gd) before this node enters the tree.
+@export var initial_spawn_group: String = "spawn_default"
+## Which edge of this map the leader is entering from, when loaded through a border transition.[br]
+## Empty string means "not set -- fall back to [member initial_spawn_group] instead".
+@export var initial_entry_direction: String = ""
+## The leader's position in the map it just left, used to find the best-matching tile along
+## [member initial_entry_direction]'s edge so the crossing feels seamless.
+@export var initial_reference_position: Vector3 = Vector3.ZERO
+
+## Reference to the TacticsArena node
+var arena: TacticsArena
+## Reference to the TacticsExplorer node
+var explorer: TacticsExplorer
+## Cached reference to the leader pawn
+var leader: TacticsPawn
+## Current stage of the exploration state machine
+var stage: int = STAGE_INIT
+## True once the leader has been placed at the entry tile
+var _entry_placed: bool = false
+## Counts how many times _init_explorer has been called since _ready.[br]
+## When a level is loaded mid-physics-frame (via load_exploration_map called from
+## _physics_process), the very first _physics_process call fires in the SAME frame as
+## _ready -- BEFORE the physics engine runs the freshly-added tile raycasts. Raycasts
+## return null at that point, making every tile look like a border tile. We skip the
+## first call and do placement on the second, when raycasts are guaranteed valid.
+var _init_calls: int = 0
+#endregion
+
+#region: --- Processing ---
+func _ready() -> void:
+	if not ui_control:
+		push_error("ExplorationLevel needs a ControlResource from /data/models/view/control/tactics/")
+	if not camera:
+		push_error("ExplorationLevel needs a CameraResource from /data/models/view/camera/tactics/")
+	
+	# Initialize node references
+	arena = $TacticsArena
+	explorer = $TacticsExplorer
+	leader = explorer.get_leader()
+	
+	arena.configure_tiles() # Configure arena tiles
+	
+	# Update camera boundary radius if necessary
+	if camera.boundary_radius != camera_boundary_radius:
+		camera.boundary_radius = camera_boundary_radius
+	
+	# NOTE: leader placement is NOT done here -- see _init_explorer().
+	# Tile-neighbor RayCast3D nodes are freshly added to the scene tree during configure_tiles()
+	# and won't cast until the first physics frame; calling _find_closest_border_tile() now
+	# would see every tile as a border tile (all raycasts return null) and snap the leader
+	# to the wrong position.
+
+
+func _physics_process(delta: float) -> void:
+	match stage:
+		STAGE_INIT: _init_explorer() # Wait for the leader to be ready
+		STAGE_IDLE: _handle_idle(delta) # Listen for clicks, pan the camera
+		STAGE_MOVING: _handle_moving(delta) # Follow the leader while it walks
+#endregion
+
+#region: --- Methods ---
+## Places the leader either at the best-matching tile on the entry edge (border transition)
+## or at the group-marked spawn tile (direct/initial map load)
+func _place_leader_on_entry() -> void:
+	if not initial_entry_direction.is_empty():
+		var entry_tile: TacticsTile = _find_closest_border_tile(initial_entry_direction, initial_reference_position)
+		if entry_tile:
+			explorer.place_leader_at(entry_tile.global_position)
+			return
+		push_error("ExplorationLevel found no border tile for entry direction '%s'" % initial_entry_direction)
+	
+	var spawn_tile: TacticsTile = _find_tile_in_group(initial_spawn_group)
+	if spawn_tile:
+		explorer.place_leader_at(spawn_tile.global_position)
+	else:
+		push_error("ExplorationLevel found no tile in group '%s'" % initial_spawn_group)
+
+
+## Waits for the leader pawn to settle onto its tile before accepting input.
+## Also handles the deferred leader placement. We skip the very first call (which may
+## fire before tile raycasts have had their first physics step) and do placement on the
+## second call, when raycasts are guaranteed to have valid neighbor data.
+func _init_explorer() -> void:
+	_init_calls += 1
+	if _init_calls < 2:
+		return # First call may be in the same physics frame as _ready; raycasts not yet valid
+	if not _entry_placed:
+		_place_leader_on_entry() # Raycasts are now valid
+		_entry_placed = true
+		return # Give the pawn one physics frame to settle before checking is_configured
+	if explorer.is_configured():
+		camera.target = leader
+		stage = STAGE_IDLE
+
+
+## Handles camera panning and tile-click movement while idle
+## [param delta: Time elapsed since the last frame
+func _handle_idle(delta: float) -> void:
+	ui_control.move_camera(delta) # Camera panning is always active
+	
+	var hovered: TacticsTile = _pick_tile_under_mouse()
+	arena.mark_hover_tile(hovered) # Visual feedback for the tile about to be clicked
+	
+	if hovered and Input.is_action_just_pressed("ui_accept"):
+		_try_move_to(hovered)
+
+
+## Handles camera panning and follow while the leader is walking
+## [param delta: Time elapsed since the last frame
+func _handle_moving(delta: float) -> void:
+	ui_control.move_camera(delta)
+	camera.target = leader # Keep re-targeting so the camera tracks the whole walk, not just the first step
+	
+	if leader.res.pathfinding_tilestack.is_empty():
+		arena.reset_all_tile_markers() # Clear the path preview
+		stage = STAGE_IDLE
+		if not _check_for_mob_encounter(): # Mob encounters take priority over border transitions
+			_check_for_transition()
+
+
+## Attempts to move the leader to the given tile, if it is reachable
+## [param tile] The destination tile
+func _try_move_to(tile: TacticsTile) -> void:
+	var origin: TacticsTile = leader.get_tile()
+	if tile == origin:
+		return # Already there
+	
+	arena.reset_all_tile_markers()
+	arena.process_surrounding_tiles(origin, leader.stats.movement)
+	
+	if not tile.pf_root:
+		return # Unreachable -- not connected to the leader's tile
+	
+	leader.res.can_move = true
+	leader.res.pathfinding_tilestack = arena.get_pathfinding_tilestack(tile)
+	camera.target = leader
+	stage = STAGE_MOVING
+
+
+## Checks if the leader is standing on a map-edge tile (no neighbor in some direction),
+## and requests a map change if so. The leader's position is handed off as a reference so
+## the new map can pick the best-matching tile along the entry edge.
+func _check_for_transition() -> void:
+	var current_tile: TacticsTile = leader.get_tile()
+	if not current_tile:
+		return
+	
+	var raycast: TacticsTileRaycast = current_tile.get_node("RayCasting")
+	for direction: String in DIRECTION_DELTAS.keys():
+		if not raycast.has_neighbor_in_direction(direction):
+			transition_requested.emit(DIRECTION_DELTAS[direction], OPPOSITE_DIRECTION[direction], leader.global_position)
+			return
+
+
+## Checks if the leader is standing on a mob's tile (tagged "mob_tile" by
+## [ProceduralTacticsArena], see [method ProceduralTacticsArena._generate_tiles]), and
+## requests combat if so.
+## [returns] Whether a mob encounter was triggered (so the caller can skip the
+## border-transition check this frame -- a tile is expected to be either a map edge or
+## a mob tile, not both, but the mob check takes priority if it ever were)
+func _check_for_mob_encounter() -> bool:
+	var current_tile: TacticsTile = leader.get_tile()
+	if not current_tile or not current_tile.is_in_group("mob_tile"):
+		return false
+	
+	var roster: Array = current_tile.get_meta("mob_roster", [])
+	mob_encountered.emit(roster)
+	return true
+
+
+## Finds the tile belonging to the given group
+## [param group] The group name to search for
+## [returns] The first matching tile, or null if none found
+func _find_tile_in_group(group: String) -> TacticsTile:
+	for tile: TacticsTile in arena.get_node("Tiles").get_children():
+		if tile.is_in_group(group):
+			return tile
+	return null
+
+
+## Finds the border tile (no neighbor in the given direction) whose position is closest to
+## the reference position. Used so a leader crossing from one map into another appears at
+## the corresponding spot along the shared edge, instead of snapping back to a fixed corner.[br]
+## Deliberately ignores the Y axis when measuring distance: height differences between maps
+## must not pull the match off-center laterally.
+## [param direction] The compass direction the returned tile must have no neighbor in
+## [param reference_position] The position to match against (typically the leader's last position)
+## [returns] The closest matching border tile, or null if this map has no edge in that direction
+func _find_closest_border_tile(direction: String, reference_position: Vector3) -> TacticsTile:
+	var best_tile: TacticsTile = null
+	var best_dist: float = INF
+	
+	for tile: TacticsTile in arena.get_node("Tiles").get_children():
+		var raycast: TacticsTileRaycast = tile.get_node("RayCasting")
+		if not raycast.has_neighbor_in_direction(direction):
+			# XZ-only distance: ignore height so tall/sunken edges still match laterally
+			var dist: float = Vector2(
+				tile.global_position.x - reference_position.x,
+				tile.global_position.z - reference_position.z
+			).length()
+			if dist < best_dist:
+				best_dist = dist
+				best_tile = tile
+	
+	return best_tile
+
+
+## Raycasts from the mouse position to find a tile (collision mask 1 = tiles)
+## [returns] The tile under the mouse cursor, or null
+func _pick_tile_under_mouse() -> TacticsTile:
+	var viewport: Viewport = get_viewport()
+	var cam: Camera3D = viewport.get_camera_3d()
+	if not cam:
+		return null
+	
+	var mouse_pos: Vector2 = viewport.get_mouse_position()
+	var from: Vector3 = cam.project_ray_origin(mouse_pos)
+	var to: Vector3 = from + cam.project_ray_normal(mouse_pos) * 10_000.0
+	
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, 1, [])
+	var result: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	
+	return result.get("collider") as TacticsTile
+#endregion

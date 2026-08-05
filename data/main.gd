@@ -5,22 +5,96 @@ extends Node
 ## The current instance of the TacticsLevel
 var level_instance: TacticsLevel
 
+## The current instance of the ExplorationLevel
+var exploration_instance: ExplorationLevel
+## The (x, y) coordinates of the currently loaded exploration map
+var exploration_coords: Vector2i = Vector2i.ZERO
+
 ## Reference to the World node
 @onready var world: Node3D = $World
 ## Reference to the demo map button
-@onready var demo_map: Button = $UI/MapSelector/LoadMap0
+@onready var demo_map: Button = $UI/MapSelector/Buttons/LoadMap0
+## Reference to the exploration demo map button
+@onready var demo_exploration_map: Button = $UI/MapSelector/Buttons/LoadExploration0
+## Reference to the top-left map-coordinate label (exploration mode only)
+@onready var map_coords_label: Label = $UI/MapCoordsLabel
+## Reference to the center-screen victory/defeat feedback label
+@onready var outcome_label: Label = $UI/OutcomeLabel
+## Reference to the top-right compass widget (exploration mode only)
+@onready var compass: Control = $UI/Compass
+## Reference to the TacticsCamera node, used to wire the compass pivot
+@onready var tactics_camera: TacticsCamera = $Camera/TacticsCamera
 #endregion
 
 #region: --- Processing ---
 ## Called when the node enters the scene tree for the first time
 func _ready() -> void:
 	demo_map.grab_focus() # Set focus on the demo map button
+	compass.t_pivot = tactics_camera.t_pivot # Wire compass to camera pivot
 #endregion
 
 #region: --- Signals ---
 ## Called when the Load Map 0 button is pressed
 func _on_load_map_0_pressed() -> void:
 	load_level("test") # Load the test level
+
+## Called when the Explore Map 0 button is pressed
+func _on_load_exploration_0_pressed() -> void:
+	load_exploration_map(Vector2i.ZERO) # Load exploration map (0, 0), leader appears on its "spawn_default" tile
+
+## Called when the "Combat Test (0,0)" button is pressed.[br]
+## TEMPORARY debug entry point for Phase 2 manual verification (see
+## docs/features/phase-2-combat-unification.md) -- there is no party/save system yet, so
+## this uses the same hardcoded placeholder player roster real mob encounters also use
+## (see [method _default_test_player_roster]), plus a fixed test enemy roster.
+func _on_load_combat_test_0_pressed() -> void:
+	var placeholder_enemy_roster: Array[StatsResource] = [
+		load("res://data/models/world/stats/mob/skeleton.tres"),
+		load("res://data/models/world/stats/mob/skeleton_cpn.tres"),
+	]
+	load_combat_map(Vector2i.ZERO, _default_test_player_roster(), placeholder_enemy_roster)
+
+## Called when the current exploration map's leader walks onto a mob's tile.[br]
+## There is no party/save system yet, so this uses a fixed placeholder player roster (see
+## [method _default_test_player_roster]) -- the same one the "Combat Test" debug button
+## uses. The enemy roster comes from the mob itself.
+##
+## @param roster: The mob's enemy-type ids (e.g. ["skeleton", "skeleton_mage"])
+func _on_exploration_mob_encountered(roster: Array) -> void:
+	var enemy_roster: Array[StatsResource] = []
+	for enemy_id: String in roster:
+		var path: String = "res://data/models/world/stats/mob/%s.tres" % enemy_id
+		if ResourceLoader.exists(path):
+			enemy_roster.append(load(path))
+		else:
+			push_error("main: unknown enemy type id '%s' in mob roster" % enemy_id)
+	
+	load_combat_map(exploration_coords, _default_test_player_roster(), enemy_roster)
+
+## Called when the current exploration map requests a transition to a neighboring map
+##
+## @param map_delta: The (x, y) offset of the neighboring map to load
+## @param entry_direction: The edge of the new map the leader should appear on
+## @param reference_position: The leader's last position, used to match it to the closest tile on that edge
+func _on_exploration_transition_requested(map_delta: Vector2i, entry_direction: String, reference_position: Vector3) -> void:
+	load_exploration_map(exploration_coords + map_delta, entry_direction, reference_position)
+
+## Called once a [CombatLevel] detects one side has no living pawns left.[br]
+## Win -> shows a brief "Victory!" message, then returns to the same exploration map the
+## player left (generic "spawn_default" placement, not the exact spot they left from --
+## see docs/features/phase-3-mobs-and-encounters.md).[br]
+## Lose -> shows a brief "Defeat..." message, then reloads the exploration map at (0, 0).[br]
+## The mob that triggered this fight is NOT removed/marked-defeated either way -- walking
+## into it again will start another fight. This is a deliberate, temporary simplification.
+##
+## @param player_won: Whether the player's team was the one left standing
+func _on_combat_ended(player_won: bool) -> void:
+	if player_won:
+		await _show_outcome_message("Victory!")
+		load_exploration_map(exploration_coords)
+	else:
+		await _show_outcome_message("Defeat...")
+		load_exploration_map(Vector2i.ZERO)
 #endregion
 
 #region: --- Methods ---
@@ -34,9 +108,97 @@ func unload_level() -> void:
 ##
 ## @param level_name: The name of the level to load
 func load_level(level_name: String) -> void:
+	unload_exploration() # Levels & exploration maps are mutually exclusive
 	unload_level() # Unload the current level
 	var level_path: String = "res://assets/maps/level/%s_level.tscn" % level_name # Construct the level path
 	level_instance = load(level_path).instantiate() # Load and instantiate the new level
 	world.add_child(level_instance) # Add the new level to the World node
 	$UI/MapSelector.visible = false # Hide the map selector UI
+
+## Loads a procedurally-generated combat map at the given coordinates, using the same
+## terrain JSON as exploration (see [ExplorationMapLayouts]) and the map's
+## [code]combat_spawns[/code] tile assignments (see [CombatSpawnService]).[br]
+## Does nothing (and logs a debug message) if no map file exists at those coordinates.
+##
+## @param coords: The (x, y) coordinates of the map to fight on
+## @param player_roster: The player team's units for this fight
+## @param enemy_roster: The enemy team's units for this fight
+func load_combat_map(coords: Vector2i, player_roster: Array[StatsResource], enemy_roster: Array[StatsResource]) -> void:
+	var map_path: String = "%s%d_%d.json" % [ExplorationMapLayouts.MAPS_DIR, coords.x, coords.y]
+	if not FileAccess.file_exists(map_path):
+		DebugLog.debug_nospam("combat_missing_map", map_path) # No map at these coordinates -- ignore
+		return
+	
+	unload_exploration() # Levels & exploration maps are mutually exclusive
+	unload_level() # Unload the current level
+	var template_path: String = "res://assets/maps/level/combat_level_template.tscn"
+	var instance: CombatLevel = load(template_path).instantiate() # Load and instantiate the combat template
+	instance.get_node("TacticsArena").map_coords = coords # Which map's terrain/spawns to use (set before entering the tree)
+	instance.player_roster = player_roster
+	instance.enemy_roster = enemy_roster
+	instance.combat_ended.connect(_on_combat_ended) # Listen for the fight's outcome
+	level_instance = instance
+	world.add_child(level_instance) # Add the new level to the World node
+	$UI/MapSelector.visible = false # Hide the map selector UI
+
+## Unloads the current exploration map instance
+func unload_exploration() -> void:
+	if is_instance_valid(exploration_instance): # Check if the exploration instance is valid
+		exploration_instance.queue_free() # Free the current exploration instance
+	exploration_instance = null # Reset the exploration instance variable
+	map_coords_label.visible = false # Hide coordinate display when not in exploration
+	compass.visible = false # Hide compass when not in exploration
+
+## Loads the exploration map at the given coordinates -- clears existing level/exploration map in the process.[br]
+## Does nothing (and logs a debug message) if no map file exists at those coordinates.[br][br]
+## Called two ways:[br]
+## - Directly (e.g. from a menu button), with no [param entry_direction] -- the leader appears on
+##   the map's "spawn_default" tile.[br]
+## - From a border transition, with an [param entry_direction] and [param reference_position] -- the
+##   leader appears on the closest-matching tile along that edge instead.
+##
+## @param coords: The (x, y) coordinates of the map to load
+## @param entry_direction: Which edge of the new map the leader is entering from (empty = use spawn_default)
+## @param reference_position: The leader's last position, used to find the closest tile on that edge
+func load_exploration_map(coords: Vector2i, entry_direction: String = "", reference_position: Vector3 = Vector3.ZERO) -> void:
+	var map_path: String = "res://assets/maps/exploration/%d_%d.tscn" % [coords.x, coords.y] # Construct the map path
+	if not ResourceLoader.exists(map_path):
+		DebugLog.debug_nospam("exploration_missing_map", map_path) # No map at these coordinates -- ignore the transition
+		return
+	
+	unload_level() # Levels & exploration maps are mutually exclusive
+	unload_exploration() # Unload the current exploration map
+	exploration_coords = coords
+	exploration_instance = load(map_path).instantiate() # Load and instantiate the new map
+	exploration_instance.initial_entry_direction = entry_direction # Tell it which edge to enter from (if any)
+	exploration_instance.initial_reference_position = reference_position
+	exploration_instance.transition_requested.connect(_on_exploration_transition_requested) # Listen for further transitions
+	exploration_instance.mob_encountered.connect(_on_exploration_mob_encountered) # Listen for mob encounters
+	world.add_child(exploration_instance) # Add the new map to the World node
+	$UI/MapSelector.visible = false # Hide the map selector UI
+	map_coords_label.text = "Map  (%d, %d)" % [coords.x, coords.y] # Update coordinate display
+	map_coords_label.visible = true
+	compass.visible = true # Show compass in exploration mode
+
+
+## Returns the fixed placeholder player team used everywhere combat can currently be
+## triggered from (the "Combat Test" debug button, and real mob encounters).[br]
+## There is no party/save system yet -- when one exists, this is what it should replace.
+## [returns] A small test roster of 3 heroes
+func _default_test_player_roster() -> Array[StatsResource]:
+	return [
+		load("res://data/models/world/stats/hero/archer.tres"),
+		load("res://data/models/world/stats/hero/chemist.tres"),
+		load("res://data/models/world/stats/hero/cleric.tres"),
+	]
+
+
+## Briefly shows a centered message (e.g. "Victory!"/"Defeat...") over the game, then
+## hides it again. Awaited by callers that want to show it before transitioning maps.
+## [param text: The message to display
+func _show_outcome_message(text: String) -> void:
+	outcome_label.text = text
+	outcome_label.visible = true
+	await get_tree().create_timer(1.5).timeout
+	outcome_label.visible = false
 #endregion

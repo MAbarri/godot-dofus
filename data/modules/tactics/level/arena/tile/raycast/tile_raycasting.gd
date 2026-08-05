@@ -5,6 +5,16 @@ extends Node3D
 ## This class is responsible for detecting neighboring tiles and objects above the tile.
 ## It is typically instantiated as a child of TacticsTile.
 
+## Maps a compass direction to its RayCast3D node name under $Neighbors.[br]
+## East = +X, West = -X, South = +Z, North = -Z.[br]
+## Used by [ExplorationLevel] to auto-detect map-edge tiles (no neighbor in a direction = map border).
+const DIRECTION_RAYS: Dictionary = {
+	"east": "s",
+	"west": "W",
+	"south": "S",
+	"north": "N",
+}
+
 
 #region: --- Methods ---
 ## Returns all the neighbouring tiles within a given height range.
@@ -22,6 +32,19 @@ func get_all_neighbors(height: float) -> Array[Node3D]:
 			neighbors.append(obj) # Add the object to neighbors list
 			
 	return neighbors
+
+
+## Returns whether there is a neighboring tile in the given compass direction, regardless of height.[br]
+## Used to detect map-edge tiles (no neighbor at all in that direction) for exploration mode.
+## [param direction] One of "east", "west", "north", "south"
+## [returns] Whether a neighbor tile exists in that direction
+func has_neighbor_in_direction(direction: String) -> bool:
+	var ray_name: String = DIRECTION_RAYS.get(direction, "")
+	if ray_name.is_empty():
+		return true # Unknown direction -- assume there's a neighbor to be safe
+	
+	var ray: RayCast3D = $Neighbors.get_node(ray_name)
+	return ray.get_collider() != null
 
 
 ## Returns the object directly above the tile.

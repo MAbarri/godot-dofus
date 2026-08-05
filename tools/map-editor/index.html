@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tactical RPG — Map Editor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="app-header">
+  <h1>Map Editor <span class="phase-badge">Decorations</span></h1>
+
+  <div class="header-group mode-toggle">
+    <button id="mode-exploration-btn" class="mode-btn active">Exploration Mode</button>
+    <button id="mode-combat-btn" class="mode-btn">Combat Mode</button>
+  </div>
+
+  <div class="header-group">
+    <label>X <input type="number" id="coord-x" value="0" step="1"></label>
+    <label>Y <input type="number" id="coord-y" value="0" step="1"></label>
+  </div>
+
+  <div class="header-group">
+    <label>Rows <input type="number" id="rows-input" value="10" min="1" max="64"></label>
+    <label>Cols <input type="number" id="cols-input" value="10" min="1" max="64"></label>
+    <button id="resize-btn" title="Apply new rows/cols (existing terrain is preserved/cropped/padded)">Resize</button>
+  </div>
+
+  <div class="header-group">
+    <button id="new-btn" title="Clear everything and start a blank map">New</button>
+    <button id="import-btn">Import JSON</button>
+    <input type="file" id="import-file" accept="application/json" hidden>
+    <button id="export-btn" class="primary">Export JSON</button>
+  </div>
+</header>
+
+<main id="app-main">
+  <aside id="toolbar">
+    <div id="exploration-tools">
+      <h2>Terrain Brush</h2>
+      <div id="height-swatches"></div>
+
+      <div class="brush-custom">
+        <label>Custom level
+          <input type="number" id="custom-level-input" min="0" max="99" value="0">
+        </label>
+        <button id="custom-level-btn">Use</button>
+      </div>
+
+      <button id="gap-tool-btn" class="tool-btn gap-swatch" data-tool="gap">
+        <span class="swatch gap-pattern"></span> Gap / No tile
+      </button>
+
+      <hr>
+
+      <h2>Mobs</h2>
+      <button id="mob-tool-btn" class="tool-btn mob-tool-btn" data-tool="mob">
+        <span class="swatch mob-swatch"></span> Place / Edit Mob
+      </button>
+      <p class="hint">
+        Select this tool, then click a tile to place a mob there (or edit one already
+        there). Stepping on a mob's tile during exploration starts combat against its
+        roster automatically.
+      </p>
+
+      <div id="mob-panel" hidden>
+        <p class="mob-panel-title">Mob at (<span id="mob-panel-coords"></span>)</p>
+
+        <div class="mob-roster-add">
+          <select id="mob-enemy-type-select"></select>
+          <button id="mob-add-enemy-btn">Add</button>
+        </div>
+
+        <ul id="mob-roster-list"></ul>
+        <p class="hint">Roster size: <span id="mob-roster-count">0</span>/8</p>
+
+        <button id="mob-remove-btn" class="danger">Remove This Mob</button>
+        <button id="mob-done-btn">Done</button>
+      </div>
+
+      <hr>
+
+      <h2>Decorations</h2>
+      <p class="hint">
+        Click a decoration below, then paint tiles just like the terrain brush
+        (click-and-drag). Floors replace each other (one per tile); Props stack (any
+        number per tile). Right-click, or the Eraser tool, removes all decorations on a
+        tile. Rotation applies to whatever you paint next.
+      </p>
+
+      <div class="header-group mode-toggle decoration-pack-toggle">
+        <button id="pack-mini-arena-btn" class="mode-btn active" data-pack="mini_arena">Mini Arena</button>
+        <button id="pack-nature-kit-btn" class="mode-btn" data-pack="nature_kit">Nature Kit</button>
+      </div>
+
+      <div class="decoration-category-label">Floors</div>
+      <div id="floor-swatches" class="decoration-swatch-grid"></div>
+
+      <div class="decoration-category-label">Props</div>
+      <div id="prop-swatches" class="decoration-swatch-grid"></div>
+
+      <button id="decoration-eraser-btn" class="tool-btn" data-tool="decoration-erase">
+        <span class="swatch gap-pattern"></span> Eraser (remove decorations)
+      </button>
+
+      <div class="rotation-buttons" id="decoration-rotation-buttons">
+        <button data-rotation="0" class="active">0°</button>
+        <button data-rotation="90">90°</button>
+        <button data-rotation="180">180°</button>
+        <button data-rotation="270">270°</button>
+      </div>
+
+      <p class="hint">
+        Tip: to make a decoration an obstacle that blocks movement, also paint that tile
+        as a Gap with the terrain Gap tool above. Blocking always comes from the tile
+        being a gap, never from the decoration itself.
+      </p>
+
+      <hr>
+
+      <h2>Legend</h2>
+      <ul id="legend-list"></ul>
+
+      <hr>
+
+      <p class="hint">
+        Click a cell to paint it. Click-and-drag to paint multiple cells.
+        Selected tool: <strong id="current-tool-label">level 0</strong>
+      </p>
+    </div>
+
+    <div id="combat-tools" hidden>
+      <h2>Spawn Tiles</h2>
+      <p class="hint">
+        This 8-a-side spawn layout is bound to the map and reused for every fight on it.
+        Click a tile to assign the next numbered slot; click an assigned tile again to remove it.
+      </p>
+
+      <button id="player-spawn-tool-btn" class="tool-btn spawn-tool-btn" data-tool="player-spawn">
+        <span class="swatch player-spawn-swatch"></span> Player Spawn (<span id="player-spawn-count">0</span>/8)
+      </button>
+      <button id="enemy-spawn-tool-btn" class="tool-btn spawn-tool-btn" data-tool="enemy-spawn">
+        <span class="swatch enemy-spawn-swatch"></span> Enemy Spawn (<span id="enemy-spawn-count">0</span>/8)
+      </button>
+
+      <hr>
+
+      <p class="hint">
+        Terrain is shown dimmed here for reference only -- it's not editable in Combat
+        mode. Switch to Exploration Mode to paint terrain.
+      </p>
+    </div>
+  </aside>
+
+  <section id="grid-wrapper">
+    <div id="grid"></div>
+  </section>
+</main>
+
+<footer id="app-footer">
+  <span id="status-text">Ready.</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

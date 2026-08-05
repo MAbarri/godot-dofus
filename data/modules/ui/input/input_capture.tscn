@@ -1,8 +1,7 @@
 [gd_scene load_steps=2 format=3 uid="uid://bnbmlef2v2yjw"]
 
 [sub_resource type="GDScript" id="GDScript_yv7xp"]
-script/source = "class_name MouseClickCapture
-extends Node3D
+script/source = "extends Node3D
 ## 
 
 #region: --- Methods ---

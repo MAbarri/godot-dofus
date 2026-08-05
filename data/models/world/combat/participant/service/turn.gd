@@ -32,6 +32,13 @@ func handle_player_turn(delta: float, player: TacticsPlayer, participant: Tactic
 	if res.turn_just_started:
 		camera.target = player.get_children().front()
 		res.turn_just_started = false
+		# Deliberately stop here for this one frame -- don't process pawn-selection input
+		# yet. This guarantees at least one full frame gap between "the player's turn just
+		# started" and "start reading clicks", so a stray click made near the end of the
+		# opponent's turn (its single-frame "just pressed" state) can never land on this
+		# exact transition frame and get silently interpreted as selecting a pawn the
+		# player never actually clicked on this turn.
+		return
 	
 	controls.move_camera(delta)
 	controls.set_actions_menu_visibility(res.stage in [res.STAGE_SHOW_ACTIONS, res.STAGE_SHOW_MOVEMENTS, res.STAGE_SELECT_LOCATION, res.STAGE_DISPLAY_TARGETS, res.STAGE_SELECT_ATTACK_TARGET], res.curr_pawn)
@@ -82,6 +89,14 @@ func can_act(parent: Node3D) -> bool:
 ## @param parent: The parent node of the participant
 func reset_turn(parent: Node3D) -> void:
 	res.turn_just_started = true
+	# Defensive cleanup -- res.stage/curr_pawn are normally already left at
+	# STAGE_SELECT_PAWN/null by combat.gd's attack_pawn() once the last pawn to act
+	# finishes, but nothing enforced that here, so a leftover reference could in theory
+	# persist across the turn boundary. Not the primary fix for the "stray extra turn"
+	# bug (see handle_player_turn's early-return above), but cheap insurance against any
+	# other stale-state path.
+	res.stage = res.STAGE_SELECT_PAWN
+	res.curr_pawn = null
 	for p: TacticsPawn in parent.get_children():
 		p.reset_turn()
 

@@ -1,0 +1,24 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://data/modules/tactics/level/exploration_level.gd" id="1_expl0"]
+[ext_resource type="Resource" uid="uid://c2mvnq00bfcw5" path="res://data/models/view/camera/tactics/camera.tres" id="2_camr0"]
+[ext_resource type="PackedScene" path="res://assets/maps/exploration/arena/procedural_arena.tscn" id="3_aren0"]
+[ext_resource type="Script" path="res://data/modules/tactics/level/participants/explorer/tactics_explorer.gd" id="4_expr0"]
+[ext_resource type="PackedScene" uid="uid://6eofg7n4asn5" path="res://data/modules/tactics/level/pawn/pawn.tscn" id="5_pawn0"]
+[ext_resource type="PackedScene" uid="uid://8x2rssxosm7i" path="res://data/modules/stats/expertise/expertise.tscn" id="6_expt0"]
+
+[node name="ExplorationLevel" type="Node3D"]
+script = ExtResource("1_expl0")
+camera = ExtResource("2_camr0")
+camera_boundary_radius = 13.0
+
+[node name="TacticsArena" parent="." instance=ExtResource("3_aren0")]
+map_coords = Vector2i(0, 1)
+
+[node name="TacticsExplorer" type="Node3D" parent="."]
+script = ExtResource("4_expr0")
+
+[node name="Pawn" parent="TacticsExplorer" instance=ExtResource("5_pawn0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+
+[node name="Expertise" parent="TacticsExplorer/Pawn" instance=ExtResource("6_expt0")]

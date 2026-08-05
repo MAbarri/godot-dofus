@@ -1,0 +1,153 @@
+{
+  "coords": {
+    "x": 0,
+    "y": 1
+  },
+  "rows": 10,
+  "cols": 10,
+  "terrain": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, -1, -1, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "mobs": [],
+  "combat_spawns": {
+    "player": [],
+    "enemy": []
+  },
+  "decorations": [
+    {
+      "row": 2,
+      "col": 2,
+      "model": "wall",
+      "rotation": 0
+    },
+    {
+      "row": 2,
+      "col": 3,
+      "model": "wall",
+      "rotation": 0
+    },
+    {
+      "row": 3,
+      "col": 4,
+      "model": "floor-detail",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 3,
+      "col": 5,
+      "model": "floor-detail",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 4,
+      "col": 3,
+      "model": "floor-detail",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 4,
+      "col": 6,
+      "model": "floor-detail",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 5,
+      "col": 3,
+      "model": "floor-detail",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 5,
+      "col": 6,
+      "model": "floor-detail",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 6,
+      "col": 4,
+      "model": "floor-detail",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 6,
+      "col": 5,
+      "model": "floor-detail",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 8,
+      "col": 1,
+      "model": "bricks",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 8,
+      "col": 2,
+      "model": "bricks",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 8,
+      "col": 3,
+      "model": "bricks",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 8,
+      "col": 4,
+      "model": "bricks",
+      "rotation": 0,
+      "layer": "floor"
+    },
+    {
+      "row": 1,
+      "col": 7,
+      "model": "banner",
+      "rotation": 90
+    },
+    {
+      "row": 7,
+      "col": 7,
+      "model": "statue",
+      "rotation": 0
+    },
+    {
+      "row": 5,
+      "col": 7,
+      "model": "trophy",
+      "rotation": 180
+    },
+    {
+      "row": 3,
+      "col": 7,
+      "model": "column",
+      "rotation": 0
+    },
+    {
+      "row": 8,
+      "col": 7,
+      "model": "tree",
+      "rotation": 0
+    }
+  ]
+}

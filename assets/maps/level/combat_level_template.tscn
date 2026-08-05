@@ -1,0 +1,29 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://data/modules/tactics/level/combat_level.gd" id="1_cmbtl"]
+[ext_resource type="Resource" uid="uid://c2mvnq00bfcw5" path="res://data/models/view/camera/tactics/camera.tres" id="2_camr0"]
+[ext_resource type="PackedScene" path="res://assets/maps/exploration/arena/procedural_arena.tscn" id="3_arena"]
+[ext_resource type="Script" path="res://data/modules/tactics/level/participants/tactics_participant.gd" id="4_ptcpt"]
+[ext_resource type="Script" path="res://data/modules/tactics/level/participants/player/tactics_player.gd" id="5_plyr0"]
+[ext_resource type="Script" path="res://data/modules/tactics/level/participants/opponent/tactics_opponent.gd" id="6_oppn0"]
+
+[node name="CombatLevel" type="Node3D"]
+script = ExtResource("1_cmbtl")
+camera = ExtResource("2_camr0")
+camera_boundary_radius = 13.0
+
+[node name="TacticsArena" parent="." instance=ExtResource("3_arena")]
+unique_name_in_owner = true
+map_coords = Vector2i(0, 0)
+show_mob_markers = false
+
+[node name="TacticsParticipant" type="Node3D" parent="."]
+script = ExtResource("4_ptcpt")
+
+[node name="TacticsPlayer" type="Node3D" parent="TacticsParticipant"]
+unique_name_in_owner = true
+script = ExtResource("5_plyr0")
+
+[node name="TacticsOpponent" type="Node3D" parent="TacticsParticipant"]
+unique_name_in_owner = true
+script = ExtResource("6_oppn0")

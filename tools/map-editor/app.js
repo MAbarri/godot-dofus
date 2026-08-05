@@ -1,0 +1,896 @@
+"use strict";
+
+/**
+ * Tactical RPG — Map Editor (Phase 1: terrain, Phase 2: combat spawn tiles,
+ * Phase 3: mobs, Decorations: grid-snapped props/floor variety)
+ *
+ * Produces JSON matching the schema documented in
+ * docs/features/context.md:
+ *
+ * {
+ *   "coords": { "x": 0, "y": 0 },
+ *   "rows": 10, "cols": 10,
+ *   "terrain": [[0, 0, 1, ...], ...],
+ *   "mobs": [ { "row":6, "col":6, "id":"mob_0", "roster": ["skeleton", ...] } ],
+ *   "combat_spawns": {
+ *     "player": [{"row":1,"col":1}, ...up to 8],
+ *     "enemy":  [{"row":8,"col":8}, ...up to 8]
+ *   },
+ *   "decorations": [
+ *     { "row":3, "col":4, "model":"floor-detail", "rotation":0, "layer":"floor", "pack":"mini_arena" },
+ *     { "row":6, "col":6, "model":"statue", "rotation":90, "pack":"mini_arena" }
+ *   ]
+ * }
+ *
+ * Two modes, same underlying map:
+ * - Exploration mode: paint terrain (height brush / gap tool), place mobs
+ *   (each with a roster of ≤ 8 enemy types, picked from enemy_types.json --
+ *   the same enemy types that exist in the game, see
+ *   data/models/world/stats/mob/*.tres -- kept in sync by hand for now), and
+ *   place decorations (grid-snapped models from decoration_models.json --
+ *   two Kenney packs: "mini_arena" (natively sized to this project's 1-meter
+ *   tile grid) and "nature_kit" (organic props, not grid-uniform, but still
+ *   just centered on the tile -- a normal look, not an error). A toggle above
+ *   the swatch grids switches which pack's models are shown. A decoration's
+ *   "layer" is either "floor" (replaces the tile's default ground look) or
+ *   "prop" (default -- an additive object, any number per cell). Whether a
+ *   decoration blocks movement is entirely a consequence of the underlying
+ *   terrain: place it on a Gap cell and it's an obstacle (no walkable tile
+ *   exists there anyway); place it on a normal tile and it's pure decoration.
+ * - Combat mode: terrain shown dimmed as reference; click to assign up to 8
+ *   numbered player-spawn tiles and 8 numbered enemy-spawn tiles. This layout
+ *   is bound to the map and reused for every fight that happens on it.
+ */
+
+// ---------------------------------------------------------------------------
+// Constants — mirrors ProceduralTacticsArena.FLOOR_COLORS (procedural_arena.gd)
+// ---------------------------------------------------------------------------
+
+const GAP_VALUE = -1;
+const MAX_SPAWNS_PER_SIDE = 8;
+const MAX_MOB_ROSTER = 8;
+
+// Same base palette as Godot's FLOOR_COLORS (0..1 floats converted to 0..255).
+const BASE_HEIGHT_COLORS = [
+  [77, 133, 117],   // level 0 -- Color(0.30, 0.52, 0.46)
+  [107, 166, 150],  // level 1 -- Color(0.42, 0.65, 0.59)
+  [138, 186, 173],  // level 2 -- Color(0.54, 0.73, 0.68)
+  [166, 204, 191],  // level 3 -- Color(0.65, 0.80, 0.75)
+];
+
+// Godot's ProceduralTacticsArena clamps any level beyond the last defined
+// color to that last color. The editor instead keeps lightening further so
+// very tall terrain stays visually distinguishable while painting -- this is
+// purely a authoring-time convenience, it does not change exported data.
+function heightColor(level) {
+  if (level < BASE_HEIGHT_COLORS.length) {
+    return BASE_HEIGHT_COLORS[level];
+  }
+  const base = BASE_HEIGHT_COLORS[BASE_HEIGHT_COLORS.length - 1];
+  const extra = level - (BASE_HEIGHT_COLORS.length - 1);
+  const t = Math.min(0.08 * extra, 0.6); // lighten towards white, capped
+  return base.map((c) => Math.round(c + (255 - c) * t));
+}
+
+function rgbString([r, g, b]) {
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+
+const state = {
+  coords: { x: 0, y: 0 },
+  rows: 10,
+  cols: 10,
+  terrain: [],
+  mobs: [],
+  combat_spawns: { player: [], enemy: [] },
+  decorations: [],
+};
+
+let mode = "exploration"; // or "combat"
+let currentTool = { type: "height", level: 0 }; // exploration: {type:"height",level}|{type:"gap"}|{type:"mob"}|{type:"decoration",model,category}|{type:"decoration-erase"}; combat: {type:"player-spawn"}|{type:"enemy-spawn"}
+let isPainting = false;
+let paintButtonHeld = -1; // which mouse button started the current paint stroke
+let enemyTypes = []; // loaded from enemy_types.json: [{id, label, ...}]
+let activeMobCell = null; // {row, col} currently open in the mob panel, or null
+let decorationModels = []; // loaded from decoration_models.json: [{id, label, category, pack, icon}]
+let decorationToolRotation = 0; // rotation (degrees) applied to whatever decoration is painted next
+let currentDecorationPack = "mini_arena"; // which pack's swatches are currently shown in the sidebar
+let paintedDecorationCellsThisStroke = new Set(); // "row,col" keys already painted this drag stroke (avoids stacking duplicate props)
+
+function makeBlankTerrain(rows, cols, fill = 0) {
+  return Array.from({ length: rows }, () => Array.from({ length: cols }, () => fill));
+}
+
+state.terrain = makeBlankTerrain(state.rows, state.cols);
+
+// ---------------------------------------------------------------------------
+// DOM refs
+// ---------------------------------------------------------------------------
+
+const el = {
+  coordX: document.getElementById("coord-x"),
+  coordY: document.getElementById("coord-y"),
+  rowsInput: document.getElementById("rows-input"),
+  colsInput: document.getElementById("cols-input"),
+  resizeBtn: document.getElementById("resize-btn"),
+  newBtn: document.getElementById("new-btn"),
+  importBtn: document.getElementById("import-btn"),
+  importFile: document.getElementById("import-file"),
+  exportBtn: document.getElementById("export-btn"),
+  heightSwatches: document.getElementById("height-swatches"),
+  customLevelInput: document.getElementById("custom-level-input"),
+  customLevelBtn: document.getElementById("custom-level-btn"),
+  gapToolBtn: document.getElementById("gap-tool-btn"),
+  legendList: document.getElementById("legend-list"),
+  currentToolLabel: document.getElementById("current-tool-label"),
+  grid: document.getElementById("grid"),
+  statusText: document.getElementById("status-text"),
+  modeExplorationBtn: document.getElementById("mode-exploration-btn"),
+  modeCombatBtn: document.getElementById("mode-combat-btn"),
+  explorationTools: document.getElementById("exploration-tools"),
+  combatTools: document.getElementById("combat-tools"),
+  playerSpawnToolBtn: document.getElementById("player-spawn-tool-btn"),
+  enemySpawnToolBtn: document.getElementById("enemy-spawn-tool-btn"),
+  playerSpawnCount: document.getElementById("player-spawn-count"),
+  enemySpawnCount: document.getElementById("enemy-spawn-count"),
+  mobToolBtn: document.getElementById("mob-tool-btn"),
+  mobPanel: document.getElementById("mob-panel"),
+  mobPanelCoords: document.getElementById("mob-panel-coords"),
+  mobEnemyTypeSelect: document.getElementById("mob-enemy-type-select"),
+  mobAddEnemyBtn: document.getElementById("mob-add-enemy-btn"),
+  mobRosterList: document.getElementById("mob-roster-list"),
+  mobRosterCount: document.getElementById("mob-roster-count"),
+  mobRemoveBtn: document.getElementById("mob-remove-btn"),
+  mobDoneBtn: document.getElementById("mob-done-btn"),
+  floorSwatches: document.getElementById("floor-swatches"),
+  propSwatches: document.getElementById("prop-swatches"),
+  decorationEraserBtn: document.getElementById("decoration-eraser-btn"),
+  decorationRotationButtons: document.getElementById("decoration-rotation-buttons"),
+  packMiniArenaBtn: document.getElementById("pack-mini-arena-btn"),
+  packNatureKitBtn: document.getElementById("pack-nature-kit-btn"),
+};
+
+// ---------------------------------------------------------------------------
+// Mode toggle
+// ---------------------------------------------------------------------------
+
+function setMode(newMode) {
+  mode = newMode;
+  el.modeExplorationBtn.classList.toggle("active", mode === "exploration");
+  el.modeCombatBtn.classList.toggle("active", mode === "combat");
+  el.explorationTools.hidden = mode !== "exploration";
+  el.combatTools.hidden = mode !== "combat";
+
+  if (mode === "exploration") {
+    setTool({ type: "height", level: 0 });
+  } else {
+    setTool({ type: "player-spawn" });
+  }
+
+  renderGrid();
+}
+
+el.modeExplorationBtn.addEventListener("click", () => setMode("exploration"));
+el.modeCombatBtn.addEventListener("click", () => setMode("combat"));
+
+// ---------------------------------------------------------------------------
+// Toolbar: height swatches + gap tool (exploration mode)
+// ---------------------------------------------------------------------------
+
+const QUICK_LEVELS = [0, 1, 2, 3, 4];
+
+function buildToolbar() {
+  el.heightSwatches.innerHTML = "";
+  QUICK_LEVELS.forEach((level) => {
+    const btn = document.createElement("button");
+    btn.className = "tool-btn";
+    btn.dataset.tool = "height";
+    btn.dataset.level = String(level);
+    btn.innerHTML = `<span class="swatch" style="background:${rgbString(heightColor(level))}"></span> Level ${level}`;
+    btn.addEventListener("click", () => setTool({ type: "height", level }));
+    el.heightSwatches.appendChild(btn);
+  });
+
+  el.gapToolBtn.addEventListener("click", () => setTool({ type: "gap" }));
+
+  el.customLevelBtn.addEventListener("click", () => {
+    const level = Math.max(0, parseInt(el.customLevelInput.value, 10) || 0);
+    setTool({ type: "height", level });
+  });
+
+  el.playerSpawnToolBtn.addEventListener("click", () => setTool({ type: "player-spawn" }));
+  el.enemySpawnToolBtn.addEventListener("click", () => setTool({ type: "enemy-spawn" }));
+  el.mobToolBtn.addEventListener("click", () => setTool({ type: "mob" }));
+
+  el.mobAddEnemyBtn.addEventListener("click", addEnemyToActiveMobRoster);
+  el.mobRemoveBtn.addEventListener("click", removeActiveMob);
+  el.mobDoneBtn.addEventListener("click", closeMobPanel);
+
+  el.decorationEraserBtn.addEventListener("click", () => setTool({ type: "decoration-erase" }));
+  setupRotationButtons(el.decorationRotationButtons, (deg) => { decorationToolRotation = deg; });
+
+  el.packMiniArenaBtn.addEventListener("click", () => setDecorationPack("mini_arena"));
+  el.packNatureKitBtn.addEventListener("click", () => setDecorationPack("nature_kit"));
+
+  buildLegend();
+  refreshToolButtons();
+}
+
+// ---------------------------------------------------------------------------
+// Rotation button group (shared by every decoration painted)
+// ---------------------------------------------------------------------------
+
+function setupRotationButtons(container, onChange) {
+  const buttons = [...container.querySelectorAll("button")];
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      buttons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      onChange(parseInt(btn.dataset.rotation, 10));
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Enemy type manifest (mirrors data/models/world/stats/mob/*.tres -- see
+// enemy_types.json, kept in sync by hand)
+// ---------------------------------------------------------------------------
+
+async function loadEnemyTypes() {
+  try {
+    const res = await fetch("enemy_types.json");
+    enemyTypes = await res.json();
+  } catch (err) {
+    console.error("Failed to load enemy_types.json", err);
+    enemyTypes = [];
+  }
+
+  el.mobEnemyTypeSelect.innerHTML = "";
+  enemyTypes.forEach((type) => {
+    const opt = document.createElement("option");
+    opt.value = type.id;
+    opt.textContent = type.label;
+    el.mobEnemyTypeSelect.appendChild(opt);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Decoration model manifest (mirrors the Kenney "Mini Arena" kit imported into
+// res://assets/models/kenney_mini_arena/ -- see decoration_models.json)
+// ---------------------------------------------------------------------------
+
+async function loadDecorationModels() {
+  try {
+    const res = await fetch("decoration_models.json");
+    decorationModels = await res.json();
+  } catch (err) {
+    console.error("Failed to load decoration_models.json", err);
+    decorationModels = [];
+  }
+
+  refreshDecorationSwatches();
+}
+
+// Rebuilds the Floor/Prop swatch grids from whichever pack is currently selected
+// (see the "Mini Arena" / "Nature Kit" toggle above them).
+function refreshDecorationSwatches() {
+  const inCurrentPack = decorationModels.filter((m) => m.pack === currentDecorationPack);
+  buildDecorationSwatches(el.floorSwatches, inCurrentPack.filter((m) => m.category === "floor"));
+  buildDecorationSwatches(el.propSwatches, inCurrentPack.filter((m) => m.category === "prop"));
+}
+
+function setDecorationPack(pack) {
+  currentDecorationPack = pack;
+  el.packMiniArenaBtn.classList.toggle("active", pack === "mini_arena");
+  el.packNatureKitBtn.classList.toggle("active", pack === "nature_kit");
+  refreshDecorationSwatches();
+}
+
+// Builds one icon-button "swatch" per decoration model, exactly like the terrain height
+// swatches -- clicking one selects it as the current paint brush.
+function buildDecorationSwatches(container, models) {
+  container.innerHTML = "";
+  models.forEach((model) => {
+    const btn = document.createElement("button");
+    btn.className = "decoration-swatch-btn";
+    btn.dataset.tool = "decoration";
+    btn.dataset.model = model.id;
+    btn.dataset.pack = model.pack;
+    btn.title = model.label;
+    btn.innerHTML = `<img src="${model.icon}" alt="${model.label}">`;
+    btn.addEventListener("click", () => setTool({ type: "decoration", model: model.id, category: model.category, pack: model.pack }));
+    container.appendChild(btn);
+  });
+}
+
+function buildLegend() {
+  el.legendList.innerHTML = "";
+  QUICK_LEVELS.forEach((level) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="swatch" style="background:${rgbString(heightColor(level))}"></span> Level ${level} (y = ${(level * 0.5).toFixed(1)}m)`;
+    el.legendList.appendChild(li);
+  });
+  const gapLi = document.createElement("li");
+  gapLi.innerHTML = `<span class="swatch gap-pattern"></span> Gap (no tile)`;
+  el.legendList.appendChild(gapLi);
+}
+
+function setTool(tool) {
+  currentTool = tool;
+  refreshToolButtons();
+  if (tool.type === "gap") {
+    el.currentToolLabel.textContent = "gap / no tile";
+  } else if (tool.type === "height") {
+    el.currentToolLabel.textContent = `level ${tool.level}`;
+  } else if (tool.type === "player-spawn") {
+    el.currentToolLabel.textContent = "player spawn";
+  } else if (tool.type === "enemy-spawn") {
+    el.currentToolLabel.textContent = "enemy spawn";
+  } else if (tool.type === "mob") {
+    el.currentToolLabel.textContent = "place / edit mob";
+  } else if (tool.type === "decoration") {
+    const model = findDecorationModel(tool.model, tool.pack);
+    el.currentToolLabel.textContent = `decoration: ${model ? model.label : tool.model}`;
+  } else if (tool.type === "decoration-erase") {
+    el.currentToolLabel.textContent = "decoration eraser";
+  }
+  if (tool.type !== "mob") closeMobPanel();
+}
+
+function refreshToolButtons() {
+  const explorationBtns = [
+    ...el.heightSwatches.querySelectorAll(".tool-btn"),
+    el.gapToolBtn,
+    el.mobToolBtn,
+    ...el.floorSwatches.querySelectorAll(".decoration-swatch-btn"),
+    ...el.propSwatches.querySelectorAll(".decoration-swatch-btn"),
+    el.decorationEraserBtn,
+  ];
+  const combatBtns = [el.playerSpawnToolBtn, el.enemySpawnToolBtn];
+  [...explorationBtns, ...combatBtns].forEach((btn) => btn.classList.remove("active"));
+
+  if (currentTool.type === "gap") {
+    el.gapToolBtn.classList.add("active");
+  } else if (currentTool.type === "height") {
+    const match = [...el.heightSwatches.querySelectorAll(".tool-btn")].find(
+      (btn) => parseInt(btn.dataset.level, 10) === currentTool.level
+    );
+    if (match) match.classList.add("active");
+  } else if (currentTool.type === "player-spawn") {
+    el.playerSpawnToolBtn.classList.add("active");
+  } else if (currentTool.type === "enemy-spawn") {
+    el.enemySpawnToolBtn.classList.add("active");
+  } else if (currentTool.type === "mob") {
+    el.mobToolBtn.classList.add("active");
+  } else if (currentTool.type === "decoration") {
+    const match = [...el.floorSwatches.querySelectorAll(".decoration-swatch-btn"), ...el.propSwatches.querySelectorAll(".decoration-swatch-btn")].find(
+      (btn) => btn.dataset.model === currentTool.model
+    );
+    if (match) match.classList.add("active");
+  } else if (currentTool.type === "decoration-erase") {
+    el.decorationEraserBtn.classList.add("active");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Combat spawn tiles
+// ---------------------------------------------------------------------------
+
+function findSpawnSlot(side, row, col) {
+  return state.combat_spawns[side].findIndex((s) => s.row === row && s.col === col);
+}
+
+function findSpawnSide(row, col) {
+  if (findSpawnSlot("player", row, col) !== -1) return "player";
+  if (findSpawnSlot("enemy", row, col) !== -1) return "enemy";
+  return null;
+}
+
+function toggleSpawn(side, row, col) {
+  const existingSide = findSpawnSide(row, col);
+
+  if (existingSide === side) {
+    // Clicking an already-assigned tile of the SAME side removes it, and
+    // renumbers the remaining slots to stay contiguous (0..n-1) -- this
+    // matters because CombatSpawnService looks up "spawn_{side}_N" groups
+    // by contiguous index, not by whatever number was originally assigned.
+    const idx = findSpawnSlot(side, row, col);
+    state.combat_spawns[side].splice(idx, 1);
+    updateSpawnCountLabels();
+    renderGrid();
+    setStatus(`Removed ${side} spawn slot at (${row}, ${col}).`);
+    return;
+  }
+
+  if (existingSide) {
+    setStatus(`Tile (${row}, ${col}) is already a ${existingSide} spawn -- remove it first.`);
+    return;
+  }
+
+  if (state.combat_spawns[side].length >= MAX_SPAWNS_PER_SIDE) {
+    setStatus(`${side === "player" ? "Player" : "Enemy"} spawns are full (${MAX_SPAWNS_PER_SIDE}/${MAX_SPAWNS_PER_SIDE}).`);
+    return;
+  }
+
+  state.combat_spawns[side].push({ row, col });
+  updateSpawnCountLabels();
+  renderGrid();
+  setStatus(`Assigned ${side} spawn slot ${state.combat_spawns[side].length} at (${row}, ${col}).`);
+}
+
+function updateSpawnCountLabels() {
+  el.playerSpawnCount.textContent = String(state.combat_spawns.player.length);
+  el.enemySpawnCount.textContent = String(state.combat_spawns.enemy.length);
+}
+
+// ---------------------------------------------------------------------------
+// Mobs
+// ---------------------------------------------------------------------------
+
+function findMob(row, col) {
+  return state.mobs.find((m) => m.row === row && m.col === col) || null;
+}
+
+function findMobIndex(row, col) {
+  return state.mobs.findIndex((m) => m.row === row && m.col === col);
+}
+
+// Click a tile with the mob tool selected: opens the panel for editing (creating
+// the mob entry immediately, even with an empty roster, so the panel has
+// something to point at -- an empty-roster mob is dropped again on "Done" if
+// nothing was ever added, see closeMobPanel).
+function openMobPanel(row, col) {
+  let mob = findMob(row, col);
+  if (!mob) {
+    mob = { row, col, id: `mob_${row}_${col}`, roster: [] };
+    state.mobs.push(mob);
+  }
+  activeMobCell = { row, col };
+  el.mobPanel.hidden = false;
+  el.mobPanelCoords.textContent = `${row}, ${col}`;
+  renderMobRosterList();
+  renderGrid();
+}
+
+function closeMobPanel() {
+  if (activeMobCell) {
+    // Drop the mob entry if its roster is still empty -- avoids leaving
+    // "ghost" mobs with nothing in them from an accidental click.
+    const mob = findMob(activeMobCell.row, activeMobCell.col);
+    if (mob && mob.roster.length === 0) {
+      const idx = findMobIndex(activeMobCell.row, activeMobCell.col);
+      state.mobs.splice(idx, 1);
+    }
+  }
+  activeMobCell = null;
+  el.mobPanel.hidden = true;
+  renderGrid();
+}
+
+function addEnemyToActiveMobRoster() {
+  if (!activeMobCell) return;
+  const mob = findMob(activeMobCell.row, activeMobCell.col);
+  if (!mob) return;
+
+  if (mob.roster.length >= MAX_MOB_ROSTER) {
+    setStatus(`This mob's roster is full (${MAX_MOB_ROSTER}/${MAX_MOB_ROSTER}).`);
+    return;
+  }
+
+  const enemyId = el.mobEnemyTypeSelect.value;
+  if (!enemyId) return;
+  mob.roster.push(enemyId);
+  renderMobRosterList();
+  renderGrid();
+  setStatus(`Added ${enemyId} to mob at (${mob.row}, ${mob.col}).`);
+}
+
+function removeEnemyFromActiveMobRoster(index) {
+  if (!activeMobCell) return;
+  const mob = findMob(activeMobCell.row, activeMobCell.col);
+  if (!mob) return;
+  mob.roster.splice(index, 1);
+  renderMobRosterList();
+  renderGrid();
+}
+
+function removeActiveMob() {
+  if (!activeMobCell) return;
+  const idx = findMobIndex(activeMobCell.row, activeMobCell.col);
+  if (idx !== -1) state.mobs.splice(idx, 1);
+  setStatus(`Removed mob at (${activeMobCell.row}, ${activeMobCell.col}).`);
+  activeMobCell = null;
+  el.mobPanel.hidden = true;
+  renderGrid();
+}
+
+function renderMobRosterList() {
+  if (!activeMobCell) return;
+  const mob = findMob(activeMobCell.row, activeMobCell.col);
+  if (!mob) return;
+
+  el.mobRosterList.innerHTML = "";
+  mob.roster.forEach((enemyId, index) => {
+    const type = enemyTypes.find((t) => t.id === enemyId);
+    const li = document.createElement("li");
+
+    const label = document.createElement("span");
+    label.textContent = type ? type.label : enemyId;
+    li.appendChild(label);
+
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "x";
+    removeBtn.addEventListener("click", () => removeEnemyFromActiveMobRoster(index));
+    li.appendChild(removeBtn);
+
+    el.mobRosterList.appendChild(li);
+  });
+
+  el.mobRosterCount.textContent = String(mob.roster.length);
+}
+
+// ---------------------------------------------------------------------------
+// Decorations
+// ---------------------------------------------------------------------------
+
+// Looks up a decoration's manifest entry by (id, pack). Entries with no "pack" field
+// (e.g. loaded from a map authored before a second pack existed) default to "mini_arena",
+// matching ProceduralTacticsArena's own DEFAULT_DECORATION_PACK fallback in Godot.
+function findDecorationModel(id, pack) {
+  const effectivePack = pack || "mini_arena";
+  return decorationModels.find((m) => m.id === id && m.pack === effectivePack) || null;
+}
+
+function findFloorDecoration(row, col) {
+  return state.decorations.find((d) => d.row === row && d.col === col && d.layer === "floor") || null;
+}
+
+function findPropDecorations(row, col) {
+  return state.decorations.filter((d) => d.row === row && d.col === col && d.layer !== "floor");
+}
+
+// Paints the currently-selected decoration brush onto a cell, exactly like the terrain
+// brush: click/drag to paint, right-click (or the Eraser tool) to remove. Floors replace
+// any existing floor on that cell (one per cell); Props stack (any number per cell) --
+// but a single drag stroke won't add duplicates of the same prop on a cell it's already
+// painted this stroke (tracked in paintedDecorationCellsThisStroke), since mouseenter can
+// fire many times while dragging slowly over one cell.
+function paintDecoration(row, col, button) {
+  if (button === 2 || currentTool.type === "decoration-erase") {
+    const before = state.decorations.length;
+    state.decorations = state.decorations.filter((d) => !(d.row === row && d.col === col));
+    if (state.decorations.length !== before) updateCellVisual(row, col);
+    return;
+  }
+
+  if (currentTool.type !== "decoration") return;
+
+  const key = `${row},${col}`;
+  if (currentTool.category === "floor") {
+    // Only one floor decoration per cell -- replace any existing one. Repainting the
+    // same cell with the same brush during one stroke is harmless (idempotent replace).
+    const existingIdx = state.decorations.findIndex((d) => d.row === row && d.col === col && d.layer === "floor");
+    const entry = { row, col, model: currentTool.model, rotation: decorationToolRotation, layer: "floor", pack: currentTool.pack };
+    if (existingIdx !== -1) {
+      state.decorations[existingIdx] = entry;
+    } else {
+      state.decorations.push(entry);
+    }
+  } else {
+    // Props stack, so guard against adding a duplicate every time mouseenter fires
+    // while dragging across the same cell within a single stroke.
+    if (paintedDecorationCellsThisStroke.has(key)) return;
+    paintedDecorationCellsThisStroke.add(key);
+    state.decorations.push({ row, col, model: currentTool.model, rotation: decorationToolRotation, layer: "prop", pack: currentTool.pack });
+  }
+
+  updateCellVisual(row, col);
+}
+
+// ---------------------------------------------------------------------------
+// Grid rendering + painting
+// ---------------------------------------------------------------------------
+
+function cellStyleFor(value) {
+  if (value === GAP_VALUE) return { className: "cell gap", background: "" };
+  return { className: "cell", background: rgbString(heightColor(value)) };
+}
+
+function renderGrid() {
+  el.grid.innerHTML = "";
+  el.grid.style.gridTemplateColumns = `repeat(${state.cols}, 32px)`;
+  el.grid.style.gridTemplateRows = `repeat(${state.rows}, 32px)`;
+
+  for (let row = 0; row < state.rows; row++) {
+    for (let col = 0; col < state.cols; col++) {
+      const cellDiv = document.createElement("div");
+      cellDiv.dataset.row = String(row);
+      cellDiv.dataset.col = String(col);
+      applyCellVisual(cellDiv, row, col);
+
+      cellDiv.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        if (mode === "combat") {
+          // Single click only -- no drag-painting for spawn tiles, to avoid
+          // accidentally assigning many slots at once while dragging.
+          if (e.button !== 2) {
+            const side = currentTool.type === "enemy-spawn" ? "enemy" : "player";
+            toggleSpawn(side, row, col);
+          }
+          return;
+        }
+        if (currentTool.type === "mob") {
+          if (e.button !== 2) {
+            if (activeMobCell && activeMobCell.row === row && activeMobCell.col === col) {
+              closeMobPanel(); // clicking the already-open mob's tile again closes it
+            } else {
+              closeMobPanel(); // commit/discard whatever was previously being edited
+              openMobPanel(row, col);
+            }
+          }
+          return;
+        }
+        isPainting = true;
+        paintButtonHeld = e.button;
+        paintedDecorationCellsThisStroke.clear();
+        paintAtCell(row, col, e.button);
+      });
+      cellDiv.addEventListener("mouseenter", () => {
+        if (mode === "exploration" && isPainting) paintAtCell(row, col, paintButtonHeld);
+      });
+      cellDiv.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      el.grid.appendChild(cellDiv);
+    }
+  }
+}
+
+// Dispatches a paint action at (row, col) to the right handler for the currently
+// selected tool -- terrain (height/gap) or decorations (prop/floor/eraser).
+function paintAtCell(row, col, button) {
+  if (currentTool.type === "decoration" || currentTool.type === "decoration-erase") {
+    paintDecoration(row, col, button);
+  } else {
+    paintCell(row, col, button);
+  }
+}
+
+function paintCell(row, col, button) {
+  // Left click (0) = paint current tool. Right click (2) = quick-erase to gap.
+  const value = button === 2 ? GAP_VALUE : currentTool.type === "gap" ? GAP_VALUE : currentTool.level;
+  state.terrain[row][col] = value;
+  updateCellVisual(row, col);
+}
+
+function applyCellVisual(cellDiv, row, col) {
+  const value = state.terrain[row][col];
+  const style = cellStyleFor(value);
+  cellDiv.className = style.className;
+  cellDiv.style.background = style.background || "";
+  cellDiv.innerHTML = "";
+  cellDiv.title = `(${row}, ${col}) = ${value}`;
+
+  if (mode === "combat") {
+    cellDiv.classList.add("dimmed");
+    const side = findSpawnSide(row, col);
+    if (side) {
+      const idx = findSpawnSlot(side, row, col);
+      const badge = document.createElement("span");
+      badge.className = `spawn-badge ${side}`;
+      badge.textContent = String(idx + 1);
+      cellDiv.appendChild(badge);
+      cellDiv.title = `(${row}, ${col}) -- ${side} spawn slot ${idx + 1}`;
+    }
+  } else {
+    const mob = findMob(row, col);
+    if (mob) {
+      const marker = document.createElement("span");
+      marker.className = "mob-marker";
+      marker.textContent = String(mob.roster.length);
+      cellDiv.appendChild(marker);
+      cellDiv.title = `(${row}, ${col}) -- mob with ${mob.roster.length} enem${mob.roster.length === 1 ? "y" : "ies"}`;
+    }
+
+    const floor = findFloorDecoration(row, col);
+    if (floor) {
+      const model = findDecorationModel(floor.model, floor.pack);
+      if (model) {
+        const overlay = document.createElement("div");
+        overlay.className = "cell-floor-overlay";
+        overlay.style.backgroundImage = `url("${model.icon}")`;
+        overlay.style.transform = `rotate(${floor.rotation}deg)`;
+        cellDiv.appendChild(overlay);
+      }
+    }
+
+    const props = findPropDecorations(row, col);
+    if (props.length > 0) {
+      const badgeContainer = document.createElement("div");
+      badgeContainer.className = "cell-prop-badges";
+      props.forEach((entry) => {
+        const model = findDecorationModel(entry.model, entry.pack);
+        const icon = document.createElement("img");
+        icon.className = "prop-badge-icon";
+        icon.src = model ? model.icon : "";
+        icon.alt = "";
+        icon.style.transform = `rotate(${entry.rotation}deg)`;
+        badgeContainer.appendChild(icon);
+      });
+      cellDiv.appendChild(badgeContainer);
+      cellDiv.title = `(${row}, ${col}) -- ${props.length} prop${props.length === 1 ? "" : "s"}`;
+    }
+  }
+}
+
+function updateCellVisual(row, col) {
+  const cellDiv = el.grid.children[row * state.cols + col];
+  if (!cellDiv) return;
+  applyCellVisual(cellDiv, row, col);
+}
+
+window.addEventListener("mouseup", () => {
+  isPainting = false;
+  paintButtonHeld = -1;
+  paintedDecorationCellsThisStroke.clear();
+});
+
+// ---------------------------------------------------------------------------
+// Resize / New
+// ---------------------------------------------------------------------------
+
+function resizeTerrain(newRows, newCols) {
+  const resized = makeBlankTerrain(newRows, newCols, 0);
+  for (let row = 0; row < Math.min(newRows, state.rows); row++) {
+    for (let col = 0; col < Math.min(newCols, state.cols); col++) {
+      resized[row][col] = state.terrain[row][col];
+    }
+  }
+  state.terrain = resized;
+  state.rows = newRows;
+  state.cols = newCols;
+}
+
+el.resizeBtn.addEventListener("click", () => {
+  const newRows = Math.max(1, parseInt(el.rowsInput.value, 10) || state.rows);
+  const newCols = Math.max(1, parseInt(el.colsInput.value, 10) || state.cols);
+  resizeTerrain(newRows, newCols);
+  // Resizing can leave previously-assigned spawn tiles/mobs/decorations out of bounds --
+  // drop any that no longer fit, and renumber spawn slots to stay contiguous.
+  for (const side of ["player", "enemy"]) {
+    state.combat_spawns[side] = state.combat_spawns[side].filter((s) => s.row < newRows && s.col < newCols);
+  }
+  state.mobs = state.mobs.filter((m) => m.row < newRows && m.col < newCols);
+  state.decorations = state.decorations.filter((d) => d.row < newRows && d.col < newCols);
+  closeMobPanel();
+  updateSpawnCountLabels();
+  renderGrid();
+  setStatus(`Resized to ${newRows}x${newCols} (existing terrain preserved where possible).`);
+});
+
+el.newBtn.addEventListener("click", () => {
+  if (!confirm("Clear the current map and start a new blank one?")) return;
+  closeMobPanel();
+  state.coords = { x: 0, y: 0 };
+  state.rows = 10;
+  state.cols = 10;
+  state.terrain = makeBlankTerrain(10, 10, 0);
+  state.mobs = [];
+  state.combat_spawns = { player: [], enemy: [] };
+  state.decorations = [];
+  el.coordX.value = "0";
+  el.coordY.value = "0";
+  el.rowsInput.value = "10";
+  el.colsInput.value = "10";
+  updateSpawnCountLabels();
+  setMode("exploration");
+  setStatus("New blank 10x10 map.");
+});
+
+// ---------------------------------------------------------------------------
+// Import / Export
+// ---------------------------------------------------------------------------
+
+function currentFileName() {
+  const x = parseInt(el.coordX.value, 10) || 0;
+  const y = parseInt(el.coordY.value, 10) || 0;
+  return `${x}_${y}.json`;
+}
+
+el.exportBtn.addEventListener("click", () => {
+  state.coords.x = parseInt(el.coordX.value, 10) || 0;
+  state.coords.y = parseInt(el.coordY.value, 10) || 0;
+
+  const payload = {
+    coords: state.coords,
+    rows: state.rows,
+    cols: state.cols,
+    terrain: state.terrain,
+    mobs: state.mobs,
+    combat_spawns: state.combat_spawns,
+    decorations: state.decorations,
+  };
+
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = currentFileName();
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+
+  setStatus(`Exported ${currentFileName()}. Drop it into res://data/models/world/exploration/maps/`);
+});
+
+el.importBtn.addEventListener("click", () => el.importFile.click());
+
+el.importFile.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      loadMapData(data);
+      setStatus(`Imported ${file.name}.`);
+    } catch (err) {
+      alert("Failed to parse JSON: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+  el.importFile.value = ""; // allow re-importing the same file later
+});
+
+function loadMapData(data) {
+  if (!data || !Array.isArray(data.terrain)) {
+    alert("Invalid map file: missing 'terrain' array.");
+    return;
+  }
+
+  closeMobPanel();
+
+  state.coords = data.coords || { x: 0, y: 0 };
+  state.rows = data.rows || data.terrain.length;
+  state.cols = data.cols || (data.terrain[0] ? data.terrain[0].length : 0);
+  state.terrain = data.terrain;
+  state.mobs = Array.isArray(data.mobs) ? data.mobs : [];
+  state.combat_spawns = data.combat_spawns && Array.isArray(data.combat_spawns.player) && Array.isArray(data.combat_spawns.enemy)
+    ? data.combat_spawns
+    : { player: [], enemy: [] };
+  state.decorations = Array.isArray(data.decorations) ? data.decorations : [];
+
+  el.coordX.value = String(state.coords.x);
+  el.coordY.value = String(state.coords.y);
+  el.rowsInput.value = String(state.rows);
+  el.colsInput.value = String(state.cols);
+
+  updateSpawnCountLabels();
+  renderGrid();
+}
+
+// ---------------------------------------------------------------------------
+// Misc
+// ---------------------------------------------------------------------------
+
+function setStatus(text) {
+  el.statusText.textContent = text;
+}
+
+// ---------------------------------------------------------------------------
+// Init
+// ---------------------------------------------------------------------------
+
+buildToolbar();
+renderGrid();
+setTool({ type: "height", level: 0 });
+updateSpawnCountLabels();
+loadEnemyTypes();
+loadDecorationModels();
+setStatus("Ready. Paint the terrain, then Export JSON.");

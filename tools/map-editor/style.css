@@ -1,0 +1,517 @@
+:root {
+  --bg: #1e1f24;
+  --panel-bg: #26282f;
+  --panel-border: #383b45;
+  --text: #e6e8ee;
+  --text-dim: #9ba0ad;
+  --accent: #5aa9e6;
+  --accent-hover: #7cbef0;
+  --gap-color: #14151a;
+  --gap-pattern: repeating-linear-gradient(
+    45deg,
+    #14151a,
+    #14151a 4px,
+    #1f2027 4px,
+    #1f2027 8px
+  );
+  --player-spawn-color: #4f8ef7;
+  --enemy-spawn-color: #f0555f;
+  --mob-color: #c77dff;
+  --decoration-color: #e0a94e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#app-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+#app-header h1 {
+  font-size: 16px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.phase-badge {
+  font-size: 11px;
+  font-weight: normal;
+  color: var(--text-dim);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-left: 6px;
+}
+
+.header-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-group label {
+  font-size: 12px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mode-toggle {
+  gap: 0;
+}
+
+.mode-btn {
+  border-radius: 0;
+  background: var(--bg);
+  border: 1px solid var(--panel-border);
+}
+
+.mode-btn:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.mode-btn:last-child {
+  border-radius: 0 4px 4px 0;
+  border-left: none;
+}
+
+.mode-btn.active {
+  background: var(--accent);
+  color: #10131a;
+  font-weight: 600;
+}
+
+input[type="number"] {
+  width: 56px;
+  background: var(--bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+button {
+  background: var(--panel-border);
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.15);
+}
+
+button.primary {
+  background: var(--accent);
+  color: #10131a;
+  font-weight: 600;
+}
+
+button.primary:hover {
+  background: var(--accent-hover);
+}
+
+#app-main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+#toolbar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--panel-bg);
+  border-right: 1px solid var(--panel-border);
+  padding: 14px;
+  overflow-y: auto;
+}
+
+#toolbar h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  margin: 0 0 10px 0;
+}
+
+#toolbar hr {
+  border: none;
+  border-top: 1px solid var(--panel-border);
+  margin: 16px 0;
+}
+
+#height-swatches {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  padding: 6px 8px;
+}
+
+.tool-btn.active {
+  border-color: var(--accent);
+  background: rgba(90, 169, 230, 0.15);
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  flex-shrink: 0;
+}
+
+.gap-pattern {
+  background: var(--gap-pattern);
+}
+
+.player-spawn-swatch {
+  background: var(--player-spawn-color);
+}
+
+.enemy-spawn-swatch {
+  background: var(--enemy-spawn-color);
+}
+
+.mob-swatch {
+  background: var(--mob-color);
+}
+
+.spawn-tool-btn {
+  margin-bottom: 8px;
+}
+
+.brush-custom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.brush-custom label {
+  font-size: 12px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+#grid-wrapper {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+#grid {
+  display: grid;
+  gap: 2px;
+  user-select: none;
+}
+
+.cell {
+  width: 32px;
+  height: 32px;
+  border-radius: 2px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: filter 0.05s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cell:hover {
+  filter: brightness(1.25);
+  outline: 1px solid var(--accent);
+}
+
+.cell.gap {
+  background: var(--gap-pattern);
+}
+
+.cell.dimmed {
+  filter: brightness(0.55) saturate(0.6);
+}
+
+.cell.dimmed:hover {
+  filter: brightness(0.75) saturate(0.7);
+  outline: 1px solid var(--accent);
+}
+
+.spawn-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.spawn-badge.player {
+  background: var(--player-spawn-color);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.spawn-badge.enemy {
+  background: var(--enemy-spawn-color);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.mob-marker {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--mob-color);
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #10131a;
+  pointer-events: none;
+}
+
+.mob-tool-btn {
+  margin-bottom: 8px;
+}
+
+#mob-panel {
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+}
+
+.mob-panel-title {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+
+.mob-roster-add {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mob-roster-add select {
+  flex: 1;
+  background: var(--panel-bg);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  font-size: 12px;
+  padding: 4px;
+}
+
+#mob-roster-list {
+  list-style: none;
+  margin: 0 0 8px 0;
+  padding: 0;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+#mob-roster-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--panel-bg);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+#mob-roster-list button {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+button.danger {
+  background: var(--enemy-spawn-color);
+  color: #10131a;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+#mob-done-btn {
+  width: 100%;
+}
+
+.decoration-category-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  margin: 10px 0 6px 0;
+}
+
+.decoration-pack-toggle {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.decoration-pack-toggle .mode-btn {
+  flex: 1;
+  font-size: 11px;
+  padding: 6px 4px;
+  text-align: center;
+}
+
+.decoration-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.decoration-swatch-btn {
+  padding: 3px;
+  aspect-ratio: 1;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.decoration-swatch-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.decoration-swatch-btn.active {
+  border-color: var(--decoration-color);
+  background: rgba(224, 169, 78, 0.2);
+}
+
+.rotation-buttons {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.rotation-buttons button {
+  flex: 1;
+  padding: 4px 0;
+  font-size: 11px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+}
+
+.rotation-buttons button.active {
+  border-color: var(--accent);
+  background: rgba(90, 169, 230, 0.25);
+  font-weight: 600;
+}
+
+.cell-floor-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.85;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.cell-prop-badges {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: 1px;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.prop-badge-icon {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  background: rgba(20, 21, 26, 0.75);
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+#app-footer {
+  padding: 6px 16px;
+  background: var(--panel-bg);
+  border-top: 1px solid var(--panel-border);
+  font-size: 11px;
+  color: var(--text-dim);
+}

@@ -1,0 +1,88 @@
+class_name ExplorationMapLayouts
+extends RefCounted
+## Static data source for procedural exploration maps.
+##
+## Each map is a plain 2D grid of integers, stored as a JSON file at
+## [code]res://data/models/world/exploration/maps/{x}_{y}.json[/code] -- this is
+## the file you edit (by hand, or via the browser-based map editor tool in
+## [code]tools/map-editor/[/code]) to change what a map looks like. No Blender,
+## no scene editing, no GDScript editing needed.
+##
+## JSON file shape:[br]
+## [codeblock]
+## {
+##   "coords": { "x": 0, "y": 0 },
+##   "rows": 10,
+##   "cols": 10,
+##   "terrain": [[0, 0, ...], ...],
+##   "mobs": [],
+##   "combat_spawns": { "player": [], "enemy": [] }
+## }
+## [/codeblock]
+##
+## Grid key (the [code]terrain[/code] field):[br]
+## [b]-1[/b] = no tile (a gap/pit -- nothing there, pawn cannot walk onto it)[br]
+## [b] 0[/b] = ground level[br]
+## [b] 1[/b] = +1 step (see [constant HEIGHT_STEP] for world-unit height)[br]
+## [b] 2[/b], [b]3[/b], [b]4[/b]... = higher steps[br][br]
+## Row 0 is the map's NORTH edge, the last row is the SOUTH edge.[br]
+## Column 0 is the map's WEST edge, the last column is the EAST edge.[br][br]
+## Used by: [ProceduralTacticsArena]
+
+## The world-space size of one tile (X/Z), in meters.[br]
+## This must be identical across every map -- it is hard-baked as ±1.0 local
+## offsets into the neighbor-detection raycasts ([code]tile_raycasting.tscn[/code]),
+## so changing it here alone would silently break pathfinding/movement.
+const TILE_SIZE: float = 1.0
+## The world-space height of one grid step (Y), in meters
+const HEIGHT_STEP: float = 0.5
+## Value used in a grid to mean "no tile here"
+const EMPTY: int = -1
+
+## Folder containing one JSON file per map, named "{x}_{y}.json"
+const MAPS_DIR: String = "res://data/models/world/exploration/maps/"
+
+## In-memory cache of parsed map files, keyed by [Vector2i] coordinates, so a
+## map already loaded this session isn't re-read/re-parsed from disk every time.
+static var _cache: Dictionary = {}
+
+
+## Returns the full parsed map data for the given coordinates (the whole JSON
+## document as a [Dictionary]: [code]coords[/code], [code]rows[/code],
+## [code]cols[/code], [code]terrain[/code], [code]mobs[/code],
+## [code]combat_spawns[/code]), or [code]null[/code] if no map file exists for
+## those coordinates.
+## [param map_coords] The (x, y) map coordinates
+## [returns] The parsed map [Dictionary], or null
+static func get_map_data(map_coords: Vector2i) -> Variant:
+	if _cache.has(map_coords):
+		return _cache[map_coords]
+	
+	var path: String = "%s%d_%d.json" % [MAPS_DIR, map_coords.x, map_coords.y]
+	if not FileAccess.file_exists(path):
+		return null
+	
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if not file:
+		push_error("ExplorationMapLayouts: failed to open map file '%s'" % path)
+		return null
+	
+	var text: String = file.get_as_text()
+	var parsed: Variant = JSON.parse_string(text)
+	if parsed == null or not (parsed is Dictionary):
+		push_error("ExplorationMapLayouts: invalid JSON in map file '%s'" % path)
+		return null
+	
+	_cache[map_coords] = parsed
+	return parsed
+
+
+## Returns the height-grid (2D array of ints) for the given map coordinates,
+## or [code]null[/code] if none is defined.
+## [param map_coords] The (x, y) map coordinates
+## [returns] The 2D grid (Array of Array of int), or null
+static func get_grid(map_coords: Vector2i) -> Variant:
+	var data: Variant = get_map_data(map_coords)
+	if data == null:
+		return null
+	return data.get("terrain")
