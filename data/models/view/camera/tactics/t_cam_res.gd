@@ -49,6 +49,13 @@ static var zoom_speed: float
 var current_fov: float = 50.0
 ## Target Field of View for smooth transition
 var target_fov: float = 50.0
+## Base FOV captured from Camera3D at startup (design-time value, never changed)
+var base_fov: float = 0.0
+## Multiplier applied to base_fov in landscape mode (0.5 = 50% more zoomed in)
+const LANDSCAPE_ZOOM_FACTOR: float = 0.5
+## Tracks last known orientation so resize events that don't flip orientation
+## don't reset the player's manual scroll-zoom
+static var is_portrait: bool = true
 #endregion
 
 #region Panning

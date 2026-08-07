@@ -1,0 +1,15 @@
+[gd_resource type="StyleBoxTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" uid="uid://b5a83xgkb4uyi" path="res://assets/textures/ui/kenney_fantasy_borders/border.png" id="1_border"]
+
+[resource]
+texture = ExtResource("1_border")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+modulate_color = Color(0.4, 0.45, 0.55, 0.55)

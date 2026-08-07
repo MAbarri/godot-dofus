@@ -1,6 +1,9 @@
-[gd_resource type="Resource" script_class="StatsResource" load_steps=2 format=3 uid="uid://1fetqfwxu88y"]
+[gd_resource type="Resource" script_class="StatsResource" load_steps=5 format=3 uid="uid://1fetqfwxu88y"]
 
 [ext_resource type="Script" path="res://data/models/world/stats/stats_res.gd" id="1_ednwr"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_shot.tres" id="spell_1"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_power_shot.tres" id="spell_2"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_brace.tres" id="spell_3"]
 
 [resource]
 script = ExtResource("1_ednwr")
@@ -16,3 +19,5 @@ attack_range = 6
 attack_power = 10
 mp_max = 6
 ap_max = 15
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3")]
+

@@ -10,19 +10,19 @@ signal called_skip_turn
 #region Stage Selection
 ## Constant for the pawn selection stage
 const STAGE_SELECT_PAWN: int = 0
-## Constant for the action display stage
+## Constant for the action display stage (hotbar shown, movement tiles highlighted)
 const STAGE_SHOW_ACTIONS: int = 1
-## Constant for the movement display stage
+## Constant for the movement display stage (legacy, now merged into STAGE_SHOW_ACTIONS)
 const STAGE_SHOW_MOVEMENTS: int = 2
 ## Constant for the location selection stage
 const STAGE_SELECT_LOCATION: int = 3
 ## Constant for the pawn movement stage
 const STAGE_MOVE_PAWN: int = 4
-## Constant for the target display stage
+## Constant for the spell-target display stage
 const STAGE_DISPLAY_TARGETS: int = 5
-## Constant for the attack target selection stage
+## Constant for the spell-target selection stage
 const STAGE_SELECT_ATTACK_TARGET: int = 6
-## Constant for the attack execution stage
+## Constant for the spell execution stage
 const STAGE_ATTACK: int = 7
 ## The current stage of the participant's turn
 var stage: int = 0
@@ -33,8 +33,15 @@ var curr_pawn: TacticsPawn = null:
 	set(val):
 		curr_pawn = val
 		DebugLog.debug_nospam("pawn", val)
-## The pawn that can be attacked
+## The pawn chosen as the spell target
 var attackable_pawn: TacticsPawn = null
+## The spell the player (or AI) has selected to cast this action
+var selected_spell: SpellResource = null
+## The consumable item the player has selected to use this action.
+## Mutually exclusive with [member selected_spell]: only one is set at a time.
+## Uses the same targeting stages (DISPLAY_TARGETS → SELECT_ATTACK_TARGET → ATTACK)
+## as spells; the stage-machine reads [member selected_item] when [member selected_spell] is null.
+var selected_item: ItemResource = null
 ## The node containing the target pawns
 var targets: Node = null
 

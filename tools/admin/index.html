@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tactical RPG — Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      letter-spacing: 0.08em;
+      color: #a0c4ff;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 0.9rem;
+      margin-top: -1.5rem;
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+    }
+
+    .card {
+      background: #16213e;
+      border: 1px solid #2a2a5a;
+      border-radius: 12px;
+      padding: 2rem 2.5rem;
+      width: 220px;
+      text-align: center;
+      text-decoration: none;
+      color: #e0e0e0;
+      transition: border-color 0.2s, transform 0.15s;
+      cursor: pointer;
+    }
+
+    .card:hover:not(.disabled) {
+      border-color: #a0c4ff;
+      transform: translateY(-3px);
+    }
+
+    .card.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .card-icon { font-size: 2.8rem; margin-bottom: 0.75rem; }
+    .card-title { font-size: 1.1rem; font-weight: 600; }
+    .card-desc { font-size: 0.8rem; color: #888; margin-top: 0.4rem; }
+
+    footer {
+      font-size: 0.75rem;
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚔ Tactical RPG — Admin</h1>
+  <p class="subtitle">Choose a tool to open</p>
+
+  <div class="cards">
+    <a class="card" href="/map-editor/index.html">
+      <div class="card-icon">🗺</div>
+      <div class="card-title">Maps Editor</div>
+      <div class="card-desc">Design terrain, place mobs, decorations and spawn points</div>
+    </a>
+
+    <a class="card" href="/spell-editor/index.html">
+      <div class="card-icon">✨</div>
+      <div class="card-title">Spells Editor</div>
+      <div class="card-desc">Create and configure spells, abilities and effects</div>
+    </a>
+
+    <a class="card" href="/character-editor/index.html">
+      <div class="card-icon">🧙</div>
+      <div class="card-title">Characters Editor</div>
+      <div class="card-desc">Create heroes and enemies, assign spells, manage the player roster</div>
+    </a>
+
+    <a class="card" href="/item-editor/index.html">
+      <div class="card-icon">🗡️</div>
+      <div class="card-title">Items Editor</div>
+      <div class="card-desc">Create equipment and consumable items, configure stat modifiers and effects</div>
+    </a>
+  </div>
+
+  <footer>Godot Tactical RPG · Local Dev Tools</footer>
+</body>
+</html>

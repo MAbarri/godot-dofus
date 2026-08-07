@@ -1,0 +1,323 @@
+# AGENTS.md — AI Agent Orientation Guide
+# Godot Tactical RPG
+
+This file is the entry point for any AI coding agent working on this project.
+Read it first. Then read `docs/README.md` for the full current-state picture.
+
+---
+
+## Session Log & Doc-Sync Convention
+
+**Whenever the user says "update the docs for AI":**
+1. Update this file (`AGENTS.md`) — fix any stale key-file descriptions, gaps, or constraints.
+2. Update `docs/README.md` — "What is built" table, gaps list, feature docs index.
+3. Add or update the relevant `docs/features/NN-*.md` files for each major feature touched.
+4. The goal is that a brand-new session with zero prior context can pick up exactly where the last one left off.
+
+---
+
+## Project in one sentence
+
+A **turn-based tactical RPG** built on Godot 4.7 (mobile renderer), with a
+procedural tile-based arena, an AP/MP resource system, a full spell system,
+an inventory system (equipment + consumables), exploration/combat modes, a
+browser-based admin toolset for authoring maps, spells, characters, and items,
+and a fantasy-themed adaptive HUD.
+
+---
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Engine | Godot 4.7.1 (`config/features=["4.7","Mobile"]`, `renderer/rendering_method="mobile"`) |
+| Language | GDScript (strict typing preferred, `@export` on all resource fields) |
+| Maps | JSON files at `res://data/models/world/exploration/maps/{x}_{y}.json` |
+| Browser tools | Plain HTML/CSS/JS (ES modules, no framework), served via `serve` from `tools/` |
+| UI theme | Kenney Fantasy UI Borders (CC0) — `assets/textures/ui/kenney_fantasy_borders/` |
+
+---
+
+## Hard constraints — never violate these
+
+- **`TILE_SIZE = 1.0`** — every map tile is exactly 1 metre. Baked into
+  `tile_raycasting.tscn` raycast offsets. Do not change.
+- **`HEIGHT_STEP = 0.5`** — each height level adds 0.5m. Integer terrain
+  values in JSON, `-1` = gap, `0` = ground, `≥1` = stepped up.
+- **`ATTACK_AP_COST = 7` is a legacy constant** — actual spell costs are now
+  per-`SpellResource.ap_cost`. Do not use the constant for new spells.
+- **Never `queue_free()` a dead pawn** — dead pawns are hidden
+  (`visible=false`, collision off, `set_physics_process(false)`). Use-after-
+  free risk if freed. See `pawn_serv.gd::_handle_death()`.
+- **Test maps `0_0.json`, `1_0.json`, `1_1.json`** contain live user data.
+  Never overwrite. Use coordinates like `77_77` for throwaway tests, always
+  clean up after.
+- **`cast_spell_on_pawn()` one-shot guard** — `TacticsPawnCombatService::
+  cast_spell_on_pawn()` uses `pawn.res.has_applied_spell_effect: bool` to
+  ensure the spell effect and AP spend fire **exactly once** per cast (not once
+  per frame during the animation window). If refactoring this function, keep
+  the guard. Removing it causes damage/heal/shield and full AP drain to apply
+  every frame (~45× per cast). See `pawn/service/combat.gd` +
+  `pawn_res.gd::has_applied_spell_effect`.
+- **`InventoryService.use_consumable()` uses the same one-shot guard** —
+  `TacticsPawnResource.has_applied_spell_effect` is reused for consumable use
+  in `inventory_serv.gd`. The same guard must be respected; do not call
+  `use_consumable()` without checking it first.
+
+---
+
+## Architecture conventions
+
+### Resource + Service pattern (used everywhere)
+```
+SomeResource  (extends Resource, @export fields, static vars for cross-script state)
+SomeService   (extends RefCounted, pure logic, injected Resource in _init)
+SomeNode      (extends Node3D/Control, holds a Service, calls it in _process)
+```
+Key resources: `TacticsCameraResource`, `TacticsParticipantResource`,
+`TacticsPawnResource`, `TacticsControlsResource`, `StatsResource`,
+`SpellResource`.
+
+### Combat stage machine
+`TacticsParticipantResource.stage` is the single integer driving the entire
+combat turn loop, dispatched every frame in `turn.gd::handle_player_turn()`:
+
+| Stage | Constant | Meaning |
+|---|---|---|
+| 0 | `STAGE_SELECT_PAWN` | Waiting for player to click a pawn |
+| 1 | `STAGE_SHOW_ACTIONS` | Pawn selected — show hotbar + highlight reachable tiles |
+| 2 | `STAGE_SHOW_MOVEMENTS` | **Dead/unreachable** — merged into stage 1 |
+| 3 | `STAGE_SELECT_LOCATION` | Waiting for player to click a move tile |
+| 4 | `STAGE_MOVE_PAWN` | Pawn is walking |
+| 5 | `STAGE_DISPLAY_TARGETS` | Spell selected — mark targetable tiles |
+| 6 | `STAGE_SELECT_ATTACK_TARGET` | Waiting for player to click a target |
+| 7 | `STAGE_ATTACK` | Spell animation resolving |
+
+Player's turn **never ends automatically** — only `end_pawn_turn()` (End Turn
+button) or `skip_turn()` trigger it. The "Debug: Skip All" button was removed
+from the HUD in the session that restructured the bottom bar; `_player_wants_to_skip_turn()` still exists as a method but has no UI trigger.
+
+### Team / faction detection
+There is no team-ID field. Allegiance is determined by node parentage:
+- `pawn.get_parent()` is either `TacticsPlayer` or `TacticsOpponent`.
+- Ally = same parent; Enemy = different parent; Self = same pawn reference.
+
+### Spell system
+Spells are `SpellResource` `.tres` files in `data/models/world/spells/`.
+Each class has spells assigned via `StatsResource.spells: Array[SpellResource]`
+(up to 6 per character, shown in hotbar order).
+`SpellResource.effect_type` is mutually exclusive: `DAMAGE / HEAL / SHIELD`.
+`SpellResource.target_type`: `ENEMIES_ONLY / SELF_ONLY / SELF_AND_TEAM / EVERYONE`.
+Cast tracking per-turn lives in `TacticsPawnResource.spell_casts: Dictionary`.
+Spell icons: PNG files in `assets/textures/ui/icons/spells/` — **no `.gdignore`
+in that folder** (was mistakenly present, now removed). Godot imports them
+normally. Reference them via `res://` path in `SpellResource.icon`.
+
+### AP / MP system
+- `mp_current` — remaining movement tiles this turn (1 MP = 1 tile stepped).
+- `ap_current` — remaining action points (cast costs `SpellResource.ap_cost`).
+- `turn_ended: bool` — set by End Turn; `can_act()` is `not turn_ended and is_alive()`.
+- Pools reset in `reset_turn(stats)` at the start of each round.
+
+### Shield mechanic
+`TacticsPawnResource.shield_current` absorbs incoming damage before health.
+Use `stats.apply_damage(amount, pawn_res)`, not `apply_to_curr_health(-amount)`.
+Shield stacks additively, does not decay, resets to 0 at turn start.
+
+### Pathfinding / tile marking
+- `process_surrounding_tiles(root, distance, allies=[])` — BFS flood-fill.
+  `pf_distance` = true graph-hop distance (obstacle and height aware).
+- `mark_reachable_tiles(arena, root, distance)` — origin tile excluded
+  intentionally (pf_distance=0 fails `_has_dist` check).
+- `get_pathfinding_tilestack(to)` — stops BEFORE the origin tile
+  (`while to and to.pf_root`), so origin is never in the returned stack.
+- `mark_spell_targets(arena, caster_tile, spell, caster_pawn)` — marks ALL
+  in-range tiles for visual display. Faction check happens at click time in
+  `selection.gd::_is_valid_spell_target()`.
+
+### HUD bar — always visible, mode-driven content
+`TacticsControls` is a **single persistent instance** parented at the `Main`
+level, never recreated between mode changes. The `HUDBar` is **always visible**.
+- `controls.gd::set_hud_mode(is_exploration: bool)` — called by `main.gd` at
+  every mode transition; switches labels/content between combat and exploration
+  placeholder state.
+- `ui.gd::set_actions_menu_visibility()` is a **no-op** — bar visibility is
+  never toggled; only content/enabled-state changes.
+- Portrait vs landscape: `_update_hud_height()` is triggered by
+  `get_tree().root.size_changed` and `NOTIFICATION_WM_SIZE_CHANGED`. It reads
+  `DisplayServer.window_get_size()` (not `get_viewport().get_visible_rect()`
+  which returns the virtual canvas size). Guard with `is_node_ready()`.
+- Spell grid: always 16 slots — 8×2 landscape, 4×4 portrait (same total).
+
+### Browser tools — shared project-root handle
+All three browser tools (Map / Spell / Character editors) share a single
+`FileSystemDirectoryHandle` stored in IndexedDB via `tools/shared/fs-store.js`.
+- First use: user clicks "Load …" → `showDirectoryPicker()` → pick the **repo
+  root** folder (the one containing `data/`, `tools/`, `assets/`, `project.godot`).
+- Subsequent uses: `getOrPickReadyDir(subPath)` silently reuses the stored
+  handle (at most a lightweight browser permission re-confirmation click).
+- If wrong folder picked: `getOrPickReadyDir` catches the failed `getSubDir`
+  call, clears the bad handle from IndexedDB, and throws a descriptive error.
+- Icon/sprite previews: `resPathToBlobUrl(resPath)` in `fs-store.js` converts
+  any `res://` path to a blob URL by walking the stored handle — used on load
+  in both the spell editor and character editor.
+
+---
+
+## Key file locations
+
+```
+data/
+  main.gd                                      — root scene script (loads maps, routes outcomes,
+                                                  calls set_hud_mode() on transitions)
+  models/
+    world/
+      spells/
+        spell_res.gd                           — SpellResource class (TargetType/EffectType enums)
+        *.tres                                 — spell files (3+ per class × 7 classes)
+      stats/
+        stats_res.gd                           — StatsResource (mp_max, ap_max, spells array)
+        hero/*.tres  mob/*.tres                — per-class stats
+        player_roster.json                     — editable player team manifest (read by main.gd)
+      exploration/maps/{x}_{y}.json            — map terrain+mobs+spawns+decorations
+      items/
+        item_res.gd                            — ItemResource class (ItemType/EquipSlot/EffectType enums)
+        party_inventory_res.gd                 — PartyInventoryResource (runtime party_bag + equipment dicts)
+        player_inventory.json                  — persisted party bag + per-hero equipped items
+        service/inventory_serv.gd              — InventoryService: load/save JSON, equip/unequip,
+                                                  apply_equipment_to_stats(), use_consumable() ONE-SHOT GUARD
+      combat/participant/
+        particpt_res.gd                        — stage constants, curr_pawn, selected_spell,
+                                                  selected_item (ItemResource|null) — set mutually exclusively
+        pawn/pawn_res.gd                       — mp_current, ap_current, turn_ended,
+                                                  shield_current, has_applied_spell_effect
+        pawn/service/combat.gd                 — cast_spell_on_pawn() — ONE-SHOT GUARD HERE
+        service/turn.gd                        — handle_player_turn() stage dispatcher
+        service/combat.gd                      — attack_pawn() orchestrator (handles both spell & item paths)
+        player_service/plyr_serv.gd            — show_available_pawn_actions(), display_attackable_targets()
+                                                  (duck-types over SpellResource|ItemResource for targeting)
+        opponent_service/oppnt_serv.gd         — AI spell selection (attack-first heuristic)
+    view/
+      camera/tactics/
+        t_cam_res.gd                           — is_dragging, drag_delta, accept_pressed();
+                                                  also: base_fov, LANDSCAPE_ZOOM_FACTOR (0.5),
+                                                  is_portrait (static) — orientation zoom state
+        service/zoom.gd                        — zoom_camera(), apply_zoom_smoothing(),
+                                                  zoom_out_for_targeting(), restore_baseline_zoom(),
+                                                  reset_cam_zoom() (legacy, orientation-unaware)
+        service/t_cam_serv.gd                  — setup() connects size_changed → _apply_orientation_zoom();
+                                                  _apply_orientation_zoom() sets FOV per orientation
+        service/panning.gd                     — drag_pan() (click-and-drag camera)
+      control/tactics/
+        t_ctrl_res.gd                          — actions dict (EndTurn/Cancel only now),
+                                                   called_update_stats_preview signal
+        service/selection.gd                   — player_wants_to_cast(), player_wants_to_use_item(),
+                                                  _is_valid_spell_target() (duck-types Resource action)
+        service/ui.gd                          — set_actions_menu_visibility() → NO-OP (bar always visible)
+      ui/
+        theme.tres                             — global Theme resource (fantasy border buttons/panels)
+  modules/
+    tactics/
+      level/
+        arena/
+          tactics_arena.gd                     — mark_spell_targets(), get_best_spell_target()
+          tile/tactics_tile.gd                 — reachable, attackable, pf_distance, pf_root
+          procedural_arena.gd                  — generates tiles+floor meshes+decorations at runtime;
+                                                  _place_decorations_for_cell() (rotation/scale/outline apply
+                                                  PLANNED — see docs/features/10-visual-improvements.md);
+                                                  _attach_floor_meshes() (structural box + floor overlay
+                                                  PLANNED);
+                                                  FLOOR_COLORS, FLOOR_THICKNESS, FLOOR_BASELINE constants
+        pawn/pawn.gd                           — can_cast_spell(), cast_spell_on_pawn(), can_act()
+        participants/player/tactics_player.gd
+        participants/opponent/tactics_opponent.gd
+    controls/
+      controls.gd                              — HUD logic: set_hud_mode(), _update_hud_height(),
+                                                  16-slot spell grid, portrait/landscape scaling
+      controls.tscn                            — HUDBar (CharacterInfo 1/4 | SpellTable 2/4 | Actions 1/4)
+    ui/
+      compass/compass.gd                       — N/S/E/W compass (exploration only)
+      stats_panel/stats_panel.gd               — CharacterInfo section script (inside HUDBar)
+assets/
+  scene/main.tscn                              — root scene (UI, Camera, TacticsControls, World,
+                                                  WorldEnvironment, BackgroundQuad MeshInstance3D)
+  maps/exploration/{x}_{y}.tscn               — exploration level scenes
+  maps/exploration/arena/procedural_arena.tscn — DirectionalLight3D "s" (shadows PLANNED, not yet enabled)
+  maps/level/arena/test_arena.tscn             — DirectionalLight3D "s" (shadows PLANNED, not yet enabled)
+  models/kenney_mini_arena/  kenney_nature_kit/ — decoration 3D assets
+  textures/ui/icons/spells/                    — spell icon PNGs (no .gdignore — Godot imports normally)
+  textures/ui/kenney_fantasy_borders/          — fantasy border PNGs + StyleBoxTexture .tres files
+  textures/ui/backgrounds/maps-background.png  — parchment fantasy map image used as 3D background quad
+data/
+  shaders/outline.gdshader                     — (PLANNED, not yet created) inverted-hull outline shader;
+                                                  applied as next_pass on all decoration MeshInstance3D surfaces
+tools/
+  serve.json                                   — serve routing config (/ → /admin/)
+  shared/fs-store.js                           — IndexedDB project-root handle (shared by all tools)
+  admin/index.html                             — hub page (Maps / Spells / Characters / Items editors)
+  map-editor/                                  — terrain/mob/decoration browser editor
+  spell-editor/                                — spell CRUD editor (auto-loads via fs-store)
+  character-editor/                            — character/stats CRUD, spell assignment, player roster,
+                                                  inventory equipment + party bag panels
+  item-editor/                                 — ItemResource CRUD editor (equipment + consumables)
+```
+
+---
+
+## Testing convention
+
+Headless Godot scripts (no display required):
+```bash
+# Run a test script
+timeout 30 /Users/abarri/Downloads/Godot.app/Contents/MacOS/Godot --headless --path . --script test_foo.gd
+
+# Refresh global class cache / trigger asset import after adding new files
+timeout 30 /Users/abarri/Downloads/Godot.app/Contents/MacOS/Godot --headless --path . --editor --quit
+```
+Test scripts extend `SceneTree`, use `_process()` as a frame-counter, `quit(0/1)`
+to signal pass/fail. Always clean up disposable test map files (use coords like
+`77_77`) after each test run.
+
+**Godot binary location (this machine):** `/Users/abarri/Downloads/Godot.app/Contents/MacOS/Godot`
+
+---
+
+## What does NOT exist yet (known gaps)
+
+- **Touch input** — no `InputEventScreenTouch/Drag` handling. Camera pan/zoom
+  are keyboard/mouse/gamepad only for now.
+- **Line-of-sight** — `SpellResource.requires_line_of_sight` field exists but
+  the check always passes (stubbed). No occlusion system implemented.
+- **Persistent mob defeat** — mobs respawn every exploration reload. No save system.
+- **Party/save system** — player roster is editable via the Characters Editor
+  (`player_roster.json`) but there is no full save/load system yet.
+- **Surrender button logic** — button exists in the HUD (Actions section) and
+  is wired to `_player_wants_to_surrender()` stub. No logic implemented.
+- **Exploration HUD content** — Actions section shows "Btn1/Btn2/Btn3" placeholders
+  in exploration mode. CharacterInfo and SpellTable are empty. Content TBD.
+- **Shield/AP/MP bars** — currently text labels only. No ProgressBar widgets for
+  shield or AP/MP (only HP has a bar). Deferred from UI reskin pass.
+- **AI item use** — opponent AI does not use consumables; item use is player-only.
+- **Equip during combat** — `InventoryPanel` shows equip UI only in exploration
+  mode. No in-combat equip/unequip flow.
+- **Loot/drops** — no system for mobs to drop items on defeat.
+- **Crafting** — not implemented.
+- **Visual improvements (6 items PLANNED)** — directional shadows, prop randomization,
+  glow/color adjustment, textured floor overlay, outline shader, subtle fog.
+  Full spec in `docs/features/10-visual-improvements.md`.
+  - Shadows: `DirectionalLight3D "s"` in both arena .tscn files has `shadow_enabled`
+    unset (false). Needs `shadow_enabled = true` + distance/blur tuning.
+  - Outline shader: `data/shaders/outline.gdshader` does not yet exist.
+  - Textured floor: `_make_textured_floor_overlay()` method does not yet exist in
+    `procedural_arena.gd`.
+  - Prop randomization: `_place_decorations_for_cell()` has no RNG logic yet.
+  - Glow/fog/color adjustment: not yet set on `Environment_bg` in `main.tscn`.
+- **SSAO / SSIL / SSR / SDFGI** — **permanently excluded**. These are Forward+ only
+  features; this project uses the Forward Mobile renderer and they are silently
+  ignored if enabled. Do not attempt to add them.
+
+---
+
+## Full feature documentation
+
+See `docs/README.md` and the numbered files in `docs/features/`.

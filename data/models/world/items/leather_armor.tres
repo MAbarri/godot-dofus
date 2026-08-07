@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://btfykqdu2u351" path="res://data/models/world/items/item_res.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_name = "Leather Armor"
+icon = ""
+description = "Hardened leather plates. Increases maximum health and reduces incoming damage through bulk."
+item_type = 0
+equip_slot = 1
+stat_modifiers = {"max_health": 20}
+granted_spell = null
+target_type = 0
+effect_type = 1
+ap_cost = 3
+max_range = 0
+min_range = 0
+damage = 0
+heal_amount = 0
+shield_amount = 0
+max_stack = 1

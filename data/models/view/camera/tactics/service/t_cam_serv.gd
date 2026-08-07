@@ -30,8 +30,24 @@ func setup(camera: TacticsCamera, cam_node: Camera3D) -> void:
 	if not res:
 		push_error("TacticsCamera needs a CameraResource (T Cam) from /data/models/view/camera/tactics/")
 	else:
-		res.target_fov = cam_node.fov
+		res.base_fov = cam_node.fov
 		res.viewport_size = camera.get_viewport().size
+		_apply_orientation_zoom(cam_node)
+		camera.get_tree().root.size_changed.connect(func(): _apply_orientation_zoom(cam_node))
+
+
+## Apply orientation-specific zoom. Only fires on a real portrait↔landscape flip
+## so that the player's manual scroll-zoom isn't reset on minor window resizes.
+func _apply_orientation_zoom(cam_node: Camera3D) -> void:
+	var win_size: Vector2i = DisplayServer.window_get_size()
+	var portrait: bool = win_size.y > win_size.x
+	if portrait == TacticsCameraResource.is_portrait:
+		return
+	TacticsCameraResource.is_portrait = portrait
+	var fov: float = res.base_fov if portrait else res.base_fov * TacticsCameraResource.LANDSCAPE_ZOOM_FACTOR
+	res.target_fov = fov
+	res.current_fov = fov
+	cam_node.fov = fov
 
 
 ## Main processing function for camera behavior

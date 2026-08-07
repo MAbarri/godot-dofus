@@ -1,33 +1,61 @@
 class_name TacticsPawnCombatService
 extends RefCounted
-## Service class for managing combat actions of pawns in the tactics game
+## Service class for managing spell-cast actions of pawns in the tactics game
 
 
-## Executes an attack from one pawn to another
+## Executes a spell cast from [param pawn] targeting [param target_pawn].
+## Called every physics frame during STAGE_ATTACK until the animation resolves.
 ##
-## @param pawn: The attacking TacticsPawn
-## @param target_pawn: The TacticsPawn being attacked
+## @param pawn: The casting TacticsPawn
+## @param target_pawn: The TacticsPawn receiving the spell effect
+## @param spell: The [SpellResource] being cast
 ## @param delta: Time elapsed since the last frame
-## @return: Whether the attack was completed
-func attack_target_pawn(pawn: TacticsPawn, target_pawn: TacticsPawn, delta: float) -> bool:
-	# Make the attacking pawn face the target
-	pawn.serv.movement.look_at_direction(pawn, target_pawn.global_position - pawn.global_position)
+## @return: True once the cast animation has fully resolved
+func cast_spell_on_pawn(pawn: TacticsPawn, target_pawn: TacticsPawn, spell: SpellResource, delta: float) -> bool:
+	# Make the caster face the target (skip for self-casts)
+	if target_pawn != pawn:
+		pawn.serv.movement.look_at_direction(pawn, target_pawn.global_position - pawn.global_position)
 	
-	# Once the attack animation wind-up has passed, apply damage and spend AP
-	if pawn.can_pawn_attack() and pawn.res.wait_delay > TacticsPawnResource.MIN_TIME_FOR_ATTACK / 4.0:
-		target_pawn.stats.apply_to_curr_health(-pawn.stats.attack_power)
-		
-		if DebugLog.debug_enabled:
-			print_rich("[color=pink]Attacked ", target_pawn, " for ", pawn.stats.attack_power,
-					" damage. AP remaining: ", pawn.res.ap_current - TacticsPawnResource.ATTACK_AP_COST, "[/color]")
-		
-		# Spend AP (emits pawn_attacked signal internally)
-		pawn.res.spend_attack_ap()
+	# Apply the spell effect exactly once, once the wind-up portion of the animation has passed
+	if not pawn.res.has_applied_spell_effect \
+			and pawn.res.can_cast_spell(spell) \
+			and pawn.res.wait_delay > TacticsPawnResource.MIN_TIME_FOR_ATTACK / 4.0:
+		_apply_spell_effect(pawn, target_pawn, spell)
+		pawn.res.spend_spell(spell)
+		pawn.res.has_applied_spell_effect = true
 	
-	# Let the remaining animation finish before returning "done"
+	# Wait for the full animation to finish before declaring "done"
 	if pawn.res.wait_delay < TacticsPawnResource.MIN_TIME_FOR_ATTACK:
 		pawn.res.wait_delay += delta
 		return false
 	
 	pawn.res.wait_delay = 0.0
+	pawn.res.has_applied_spell_effect = false
 	return true
+
+
+## Applies the spell's effect to [param target_pawn].
+func _apply_spell_effect(caster: TacticsPawn, target: TacticsPawn, spell: SpellResource) -> void:
+	match spell.effect_type:
+		SpellResource.EffectType.DAMAGE:
+			target.stats.apply_damage(spell.damage, target.res)
+			# Lifesteal: caster recovers HP proportional to damage dealt (capped by life_steal_amount)
+			if spell.life_steal_amount > 0:
+				var stolen: int = mini(spell.life_steal_amount, spell.damage)
+				caster.stats.apply_to_curr_health(stolen)
+			if DebugLog.debug_enabled:
+				print_rich("[color=pink]%s cast '%s' on %s for %d dmg. AP left: %d[/color]" % [
+					caster, spell.spell_name, target, spell.damage,
+					caster.res.ap_current - spell.ap_cost])
+
+		SpellResource.EffectType.HEAL:
+			target.stats.apply_to_curr_health(spell.heal_amount)
+			if DebugLog.debug_enabled:
+				print_rich("[color=cyan]%s cast '%s' on %s, healed %d HP.[/color]" % [
+					caster, spell.spell_name, target, spell.heal_amount])
+
+		SpellResource.EffectType.SHIELD:
+			target.res.shield_current += spell.shield_amount
+			if DebugLog.debug_enabled:
+				print_rich("[color=yellow]%s cast '%s' on %s, added %d shield.[/color]" % [
+					caster, spell.spell_name, target, spell.shield_amount])

@@ -24,7 +24,6 @@ func _ready() -> void:
 	serv = TacticsPawnService.new()
 	serv.setup(self)
 	controls.set_actions_menu_visibility(false, self)
-	show_pawn_stats(false)
 	# Pools are initialised to 0 at construction; reset_turn() fills them once
 	# the pawn is added to an arena and stats have been imported.
 	res.reset_turn(stats)
@@ -42,13 +41,6 @@ func _physics_process(delta: float) -> void:
 ## @return: Whether the centering operation was successful
 func center() -> bool:
 	return character.adjust_to_center(self)
-
-
-## Shows or hides the pawn's stats UI
-##
-## @param v: Whether to show (true) or hide (false) the stats
-func show_pawn_stats(v: bool) -> void:
-	$Character/CharacterUI.visible = v
 
 
 ## Gets the tile the pawn is currently on
@@ -71,17 +63,22 @@ func can_pawn_move() -> bool:
 	return res.mp_current > 0 and not res.turn_ended and is_alive()
 
 
-## Checks if the pawn can attack this turn.[br]
-## True when AP >= ATTACK_AP_COST, turn not yet ended, and pawn is alive.
+## Checks if the pawn can cast a specific spell this turn.
+## True when the spell is affordable (AP), within cast-count limit, turn not ended, and pawn is alive.
+func can_cast_spell(spell: SpellResource) -> bool:
+	return res.can_cast_spell(spell) and not res.turn_ended and is_alive()
+
+
+## Returns true if the pawn has any spell it can still cast (used by UI/AI).
 func can_pawn_attack() -> bool:
-	return res.ap_current >= TacticsPawnResource.ATTACK_AP_COST and not res.turn_ended and is_alive()
+	for spell: SpellResource in stats.spells:
+		if can_cast_spell(spell):
+			return true
+	return false
 
 
 ## Checks if the pawn can perform any action this turn.[br]
 ## True as long as the turn has not been explicitly ended and the pawn is alive.
-## A pawn with 0 MP and insufficient AP still returns true here until the player
-## clicks "End Turn" -- this keeps the action menu visible and prevents the
-## turn-exhaustion auto-switch from firing prematurely.
 func can_act() -> bool:
 	return not res.turn_ended and is_alive()
 
@@ -96,17 +93,22 @@ func end_pawn_turn() -> void:
 	res.end_pawn_turn()
 
 
-## Initiates an attack on a target pawn
-##
-## @param target_pawn: The TacticsPawn to attack
-## @param delta: Time elapsed since the last frame
-## @return: Whether the attack was successful
+## Executes a spell cast on a target pawn (called every frame during STAGE_ATTACK
+## until the animation resolves and the method returns true).
+## [param spell] The SpellResource being cast
+func cast_spell_on_pawn(target_pawn: TacticsPawn, spell: SpellResource, delta: float) -> bool:
+	return serv.cast_spell_on_pawn(self, target_pawn, spell, delta)
+
+
+## Legacy wrapper kept for any lingering call sites -- delegates to cast_spell_on_pawn
+## using the first damage spell in the pawn's list (or a no-op if none found).
 func attack_target_pawn(target_pawn: TacticsPawn, delta: float) -> bool:
-	return serv.attack_target_pawn(self, target_pawn, delta)
+	for spell: SpellResource in stats.spells:
+		if spell.effect_type == SpellResource.EffectType.DAMAGE and res.can_cast_spell(spell):
+			return cast_spell_on_pawn(target_pawn, spell, delta)
+	return true  # no spell available, skip cleanly
 
 
 ## Moves the pawn along its designated path
-##
-## @param delta: Time elapsed since the last frame
 func move_along_path(delta: float) -> void:
 	serv.movement.move_along_path(self, delta)

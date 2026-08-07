@@ -1,18 +1,22 @@
-[gd_resource type="Resource" script_class="StatsResource" load_steps=2 format=3 uid="uid://c065vh6vqrtcc"]
+[gd_resource type="Resource" script_class="StatsResource" load_steps=5 format=3 uid="uid://c065vh6vqrtcc"]
 
-[ext_resource type="Script" path="res://data/models/world/stats/stats_res.gd" id="1_nbj3d"]
+[ext_resource type="Script" uid="uid://bstao6cuv2kdv" path="res://data/models/world/stats/stats_res.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://data/models/world/spells/skeleton_shot.tres" id="spell_1"]
+[ext_resource type="Resource" path="res://data/models/world/spells/skeleton_power_shot.tres" id="spell_2"]
+[ext_resource type="Resource" path="res://data/models/world/spells/skeleton_brace.tres" id="spell_3"]
 
 [resource]
-script = ExtResource("1_nbj3d")
-override_name = ""
+script = ExtResource("1_stats")
+override_name = "Skeleton Ass Bitch"
 expertise = ""
 strategy = 1
 level = 1
 sprite = "res://assets/textures/actor/mob/chr_pawn_skeleton.png"
 movement = 5
-jump = 1.0
+jump = 2.0
 max_health = 12
 attack_range = 6
 attack_power = 10
 mp_max = 6
 ap_max = 15
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3")]

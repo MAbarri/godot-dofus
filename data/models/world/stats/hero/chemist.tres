@@ -1,6 +1,9 @@
-[gd_resource type="Resource" script_class="StatsResource" load_steps=2 format=3 uid="uid://decaxywkgyj1r"]
+[gd_resource type="Resource" script_class="StatsResource" load_steps=5 format=3 uid="uid://decaxywkgyj1r"]
 
 [ext_resource type="Script" path="res://data/models/world/stats/stats_res.gd" id="1_gb38y"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_throw.tres" id="spell_1"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_volatile_mix.tres" id="spell_2"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_tonic.tres" id="spell_3"]
 
 [resource]
 script = ExtResource("1_gb38y")
@@ -16,3 +19,5 @@ attack_range = 3
 attack_power = 12
 mp_max = 5
 ap_max = 12
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3")]
+

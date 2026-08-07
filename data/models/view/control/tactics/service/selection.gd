@@ -28,13 +28,13 @@ func select_pawn(player: TacticsPlayer, ctrl: TacticsControls) -> void:
 	arena.reset_all_tile_markers()
 	if ctrl.curr_pawn:
 		controls.set_actions_menu_visibility(false, participant.curr_pawn)
-		ctrl.curr_pawn.show_pawn_stats(false)
 	
 	ctrl.curr_pawn = _select_hovered_pawn(ctrl)
 	if not ctrl.curr_pawn:
 		return
 	else:
-		ctrl.curr_pawn.show_pawn_stats(true)
+		# Hover override: show hovered pawn's stats even before they're selected
+		controls.update_stats_preview(ctrl.curr_pawn)
 	
 	if TacticsCameraResource.accept_pressed() and ctrl.curr_pawn.can_act():
 		if ctrl.curr_pawn in player.get_children():
@@ -70,20 +70,49 @@ func select_new_location(ctrl: TacticsControls) -> void:
 		participant.stage = 4
 
 
-## Handles the selection of a pawn to attack.
+## Handles the selection of a spell/item target pawn.[br]
+## The range is displayed on ALL tiles in range (empty or occupied) -- faction
+## validation only happens here at click-confirmation time.
 func select_pawn_to_attack(ctrl: TacticsControls) -> void:
 	controls.set_actions_menu_visibility(true, participant.curr_pawn)
-	if participant.attackable_pawn:
-		controls.set_actions_menu_visibility(false, participant.attackable_pawn)
-		participant.attackable_pawn.show_pawn_stats(false)
 	var tile: TacticsTile = _select_hovered_tile(ctrl)
-	participant.attackable_pawn = tile.get_tile_occupier() if tile else null
+	
+	# Resolve target from the hovered tile
+	var occupier: TacticsPawn = tile.get_tile_occupier() if tile else null
+	
+	# Resolve active action (spell takes priority, then item)
+	var action: Resource = participant.selected_spell if participant.selected_spell else participant.selected_item
+	if action and action.target_type == SpellResource.TargetType.SELF_ONLY:
+		participant.attackable_pawn = participant.curr_pawn
+	else:
+		participant.attackable_pawn = occupier
+	
 	if participant.attackable_pawn:
-		controls.set_actions_menu_visibility(true, participant.attackable_pawn)
-		participant.attackable_pawn.show_pawn_stats(true)
+		# Hover override: show hovered target's stats while aiming
+		controls.update_stats_preview(participant.attackable_pawn)
+	
 	if TacticsCameraResource.accept_pressed() and tile and tile.attackable:
-		t_cam.target = participant.attackable_pawn
-		participant.stage = 7
+		# Faction check at click-time
+		if _is_valid_spell_target(action, participant.curr_pawn, participant.attackable_pawn, tile):
+			t_cam.target = participant.attackable_pawn if participant.attackable_pawn else participant.curr_pawn
+			participant.stage = 7
+
+
+## Returns true if [param target_pawn] (or the tile itself for area spells) is
+## a valid target for [param action] (a [SpellResource] or [ItemResource]) cast by [param caster].
+func _is_valid_spell_target(action: Resource, caster: TacticsPawn, target: TacticsPawn, _tile: TacticsTile) -> bool:
+	if not action:
+		return false
+	match action.target_type:
+		SpellResource.TargetType.SELF_ONLY:
+			return target == caster
+		SpellResource.TargetType.ENEMIES_ONLY:
+			return target != null and target.get_parent() != caster.get_parent() and target.is_alive()
+		SpellResource.TargetType.SELF_AND_TEAM:
+			return target != null and (target == caster or target.get_parent() == caster.get_parent()) and target.is_alive()
+		SpellResource.TargetType.EVERYONE:
+			return target != null and target.is_alive()
+	return false
 
 
 ## Handles the player's intention to cancel.[br]
@@ -93,26 +122,60 @@ func select_pawn_to_attack(ctrl: TacticsControls) -> void:
 ## - From move-related stages (1–4) → fully deselects (stage 0), since there is
 ##   no longer a separate "action menu without tiles" intermediate state.
 func player_wants_to_cancel() -> void:
-	if participant.display_opponent_stats:
-		participant.display_opponent_stats = false
+	var was_targeting: bool = participant.stage > 4
+	participant.selected_spell = null
+	participant.selected_item = null
 	participant.stage = 1 if participant.stage > 4 else 0
+	if was_targeting:
+		TacticsCamera.serv.zoom.restore_baseline_zoom()
 
 
 ## Handles the player's intention to wait.
 func player_wants_to_end_turn() -> void:
-	if participant.display_opponent_stats:
-		participant.display_opponent_stats = false
 	participant.curr_pawn.end_pawn_turn()
 	participant.stage = 0
 
 
 ## Handles the player's intention to skip turn.
 func player_wants_to_skip_turn() -> void:
-	if participant.display_opponent_stats:
-		participant.display_opponent_stats = false
 	participant.skip_turn()
 
 
-## Handles the player's intention to attack.
-func player_wants_to_attack() -> void:
+## Handles the player selecting a spell from the hotbar.[br]
+## Sets [member TacticsParticipantResource.selected_spell] and enters
+## STAGE_DISPLAY_TARGETS (5) so targeting can begin.
+func player_wants_to_cast(spell: SpellResource) -> void:
+	if not participant.curr_pawn or not participant.curr_pawn.can_cast_spell(spell):
+		return
+	participant.selected_spell = spell
+	participant.selected_item = null
 	participant.stage = 5
+	TacticsCamera.serv.zoom.zoom_out_for_targeting(20.0)
+
+
+## Handles the player selecting a consumable item from the hotbar.[br]
+## Sets [member TacticsParticipantResource.selected_item] and enters
+## STAGE_DISPLAY_TARGETS (5) so targeting can begin.
+## Requires an [InventoryService] to check quantity and AP affordability.
+func player_wants_to_use_item(item: ItemResource, inv_service: InventoryService) -> void:
+	if not participant.curr_pawn:
+		return
+	if not participant.curr_pawn.can_act():
+		return
+	if participant.curr_pawn.res.ap_current < item.ap_cost:
+		return
+	if inv_service.get_quantity(item) <= 0:
+		return
+	participant.selected_item = item
+	participant.selected_spell = null
+	participant.stage = 5
+	TacticsCamera.serv.zoom.zoom_out_for_targeting(20.0)
+
+
+## Legacy single-attack shortcut -- selects the first castable damage spell.
+## Kept so any legacy call sites don't break immediately.
+func player_wants_to_attack() -> void:
+	for spell: SpellResource in participant.curr_pawn.stats.spells:
+		if spell.effect_type == SpellResource.EffectType.DAMAGE and participant.curr_pawn.can_cast_spell(spell):
+			player_wants_to_cast(spell)
+			return

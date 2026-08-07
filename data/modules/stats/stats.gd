@@ -28,6 +28,8 @@ var sprite: String
 var mp_max: int
 ## Maximum Action Points per turn
 var ap_max: int
+## Spells available to this pawn (ordered as shown on the hotbar)
+var spells: Array[SpellResource] = []
 #endregion
 
 #region Offensive Stats
@@ -51,9 +53,36 @@ func import_stats(stats: StatsResource) -> void:
 	attack_range = stats.attack_range
 	mp_max = stats.mp_max
 	ap_max = stats.ap_max
+	# Copy spell array so appended granted-spells don't mutate the shared StatsResource
+	spells = stats.spells.duplicate()
 
-## Provided a health operation as a parameter (e.g. "-2", "1"), adds the value to current health. As a consequence, this function serves for both damage and healing.
+
+## Layers equipped-item stat modifiers and granted spells on top of the base stats
+## already loaded by [method import_stats].  Called by [Expertise._ready] immediately
+## after [method import_stats] so the pawn enters combat with full equipment bonuses.
+## [param inv_service] The session-wide [InventoryService] held on [code]main.gd[/code].
+func apply_equipment(inv_service: InventoryService) -> void:
+	inv_service.apply_equipment_to_stats(expertise.to_lower(), self)
+
+## Applies a raw health delta (positive = heal, negative = damage).
+## Does NOT route through shield -- use [method apply_damage] for
+## incoming hits so shield is consumed first.
 func apply_to_curr_health(new: int) -> void:
-	print("Target initial health: ", curr_health, " - Applying damage: ", new)
-	curr_health = clamp(curr_health + new, 0, max_health) # Apply health change and clamp to valid range
+	print("Target initial health: ", curr_health, " - Applying: ", new)
+	curr_health = clamp(curr_health + new, 0, max_health)
 	print("Target final health: ", curr_health)
+
+
+## Applies [param amount] points of incoming damage to the pawn, consuming
+## the pawn's [member TacticsPawnResource.shield_current] before reducing
+## health.  Always pass a positive value; the sign flip is handled internally.
+## [param pawn_res] The target pawn's [TacticsPawnResource] (for shield access).
+func apply_damage(amount: int, pawn_res: TacticsPawnResource) -> void:
+	var remaining: int = amount
+	if pawn_res.shield_current > 0:
+		var absorbed: int = mini(pawn_res.shield_current, remaining)
+		pawn_res.shield_current -= absorbed
+		remaining -= absorbed
+		print("Shield absorbed ", absorbed, " damage. Shield remaining: ", pawn_res.shield_current)
+	if remaining > 0:
+		apply_to_curr_health(-remaining)

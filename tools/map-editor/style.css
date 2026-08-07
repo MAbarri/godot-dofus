@@ -139,6 +139,21 @@ button.primary:hover {
   overflow: hidden;
 }
 
+/* preview-panel sits in the same flex slot as app-main */
+#preview-panel {
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#preview-panel.visible {
+  flex: 1;
+  display: flex;
+}
+
+/* hide via hidden attribute — nothing extra needed */
+
 #toolbar {
   width: 220px;
   flex-shrink: 0;
@@ -514,4 +529,39 @@ button.danger {
   border-top: 1px solid var(--panel-border);
   font-size: 11px;
   color: var(--text-dim);
+}
+
+/* ── 3D Preview tab ────────────────────────────────────────────────────────── */
+
+.tab-toggle {
+  margin-left: auto; /* push to right side of header */
+}
+
+#preview-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--panel-border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.preview-status-text {
+  font-size: 11px;
+  color: var(--text-dim);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#preview3d-canvas {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
 }

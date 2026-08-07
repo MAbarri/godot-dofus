@@ -1,0 +1,180 @@
+# Godot Tactical RPG — Documentation
+
+This is the master documentation index. Read `AGENTS.md` at the repo root
+first for the quick-start orientation guide.
+
+---
+
+## Current system state (as of last documentation pass)
+
+### What is built and working
+
+| System | Status | Key files |
+|---|---|---|
+| Procedural tile arena | ✅ | `ProceduralTacticsArena`, maps JSON |
+| Exploration mode (free-roam) | ✅ | `exploration_level.gd` |
+| Combat mode (turn-based) | ✅ | `combat_level.gd`, `turn.gd` |
+| Map/mob/decoration JSON pipeline | ✅ | `data/models/world/exploration/maps/` |
+| Decoration packs (2 Kenney kits) | ✅ | `assets/models/kenney_mini_arena/`, `kenney_nature_kit/` |
+| AP/MP resource system | ✅ | `pawn_res.gd`, `stats_res.gd` |
+| Spell system (up to 6 spells/class × 7 classes) | ✅ | `data/models/world/spells/` |
+| Shield mechanic | ✅ | `TacticsPawnResource.shield_current` |
+| 16-slot adaptive spell grid (8×2 landscape / 4×4 portrait) | ✅ | `controls.gd`, `controls.tscn` |
+| AI spell selection (attack-first) | ✅ | `oppnt_serv.gd` |
+| Always-visible 3-section HUD bar | ✅ | `controls.gd`, `controls.tscn` |
+| Portrait/landscape adaptive HUD scaling | ✅ | `controls.gd::_update_hud_height()` |
+| Fantasy UI theme (Kenney borders) | ✅ | `data/models/view/ui/theme.tres` |
+| Compass widget (N/S/E/W) | ✅ | `compass.gd`, `main.tscn` |
+| Click-and-drag camera pan | ✅ | `panning.gd`, `t_cam_res.gd` |
+| Orientation-aware camera zoom (landscape = 50% more zoomed in) | ✅ | `t_cam_res.gd`, `t_cam_serv.gd` |
+| Spell-targeting zoom-out (camera pulls back when a spell is selected) | ✅ | `zoom.gd`, `selection.gd`, `combat.gd` |
+| Mobile portrait/landscape support | ✅ | `project.godot`, `main.gd` |
+| Browser admin hub | ✅ | `tools/admin/index.html` |
+| Browser map editor | ✅ | `tools/map-editor/` |
+| Browser spell editor | ✅ | `tools/spell-editor/` |
+| Browser character editor | ✅ | `tools/character-editor/` |
+| Shared browser fs-store (one folder pick, all tools) | ✅ | `tools/shared/fs-store.js` |
+| Player roster manifest (`player_roster.json`) | ✅ | `data/models/world/stats/player_roster.json` |
+| Inventory system (equip + consumables) | ✅ | `data/models/world/items/`, `docs/features/10-inventory-system.md` |
+| Browser item editor | ✅ | `tools/item-editor/` |
+
+### What does NOT exist yet
+
+- **Touch input** — no `InputEventScreenTouch/Drag`. Camera pan/zoom use mouse/keyboard/gamepad only.
+- **Line-of-sight** — `SpellResource.requires_line_of_sight` is stubbed (check always passes).
+- **Persistent mob defeat** — mobs respawn every exploration reload. No save system.
+- **Party/save system** — player roster is now editable via the Characters Editor
+  (`player_roster.json`), but there is no full save/load system yet.
+- **Surrender button logic** — button exists in HUD, wired to a stub. No logic implemented.
+- **Exploration HUD content** — Actions section shows "Btn1/Btn2/Btn3" placeholders.
+  CharacterInfo and SpellTable are empty during exploration. Content TBD.
+- **Shield/AP/MP bars** — text labels only. No ProgressBar for shield or AP/MP (only HP has a bar).
+- **Visual improvements (6 items PLANNED)** — directional shadows, prop randomization,
+  glow/color adjustment, textured floor overlay, outline shader, subtle fog.
+  Full spec in `docs/features/10-visual-improvements.md`.
+- **SSAO / SSIL / SSR / SDFGI** — permanently excluded (Forward+ only; Mobile renderer silently ignores them).
+
+---
+
+## Per-class spell assignments
+
+| Class | Normal Attack | High Damage | Support | MP | AP |
+|---|---|---|---|---|---|
+| Archer | Shot (7 AP ×2) | Power Shot (14 AP) | Brace — Shield +15 (10 AP) | 6 | 15 |
+| Chemist | Throw (7 AP ×2) | Volatile Mix (11 AP) | Tonic — Heal +15 (8 AP) | 5 | 12 |
+| Cleric | Strike (7 AP ×2) | Smite (11 AP) | Heal +20 (8 AP) | 5 | 12 |
+| Knight | Slash (7 AP ×2) | Cleave (14 AP) | Shield Wall — Shield +25 (10 AP) | 4 | 18 |
+| Skeleton | Bone Shot (7 AP ×2) | Power Shot (14 AP) | Brace — Shield +15 (10 AP) | 6 | 15 |
+| Skeleton Captain | Slash (7 AP ×2) | Cleave (12 AP) | Shield Wall — Shield +20 (8 AP) | 4 | 14 |
+| Skeleton Mage | Dark Bolt (7 AP ×2) | Void Bolt (11 AP) | Life Drain — Heal +15 (8 AP) | 5 | 12 |
+
+Attack AP cost: 7 per cast. All spells at `data/models/world/spells/`.
+
+---
+
+## Map JSON schema (current)
+
+```json
+{
+  "coords": { "x": 0, "y": 0 },
+  "rows": 10, "cols": 10,
+  "terrain": [[ -1, 0, 1, ... ]],
+  "mobs": [
+    { "row": 6, "col": 6, "id": "mob_0", "roster": ["skeleton", "skeleton_mage"] }
+  ],
+  "combat_spawns": {
+    "player": [{ "row": 1, "col": 1 }, ...],
+    "enemy":  [{ "row": 8, "col": 8 }, ...]
+  },
+  "decorations": [
+    { "row": 3, "col": 4, "model": "wall", "rotation": 0, "layer": "prop", "pack": "mini_arena" },
+    { "row": 5, "col": 5, "model": "tree_default", "rotation": 0, "layer": "prop", "pack": "nature_kit" }
+  ]
+}
+```
+
+Terrain values: `-1` = gap, `0` = ground, `≥1` = height step (0.5m each).
+Decoration `layer`: `"floor"` replaces tile surface; `"prop"` stacks on top (unlimited).
+Decoration `pack`: `"mini_arena"` (default) or `"nature_kit"`.
+Files live at `res://data/models/world/exploration/maps/{x}_{y}.json`.
+
+---
+
+## Player Roster manifest
+
+`data/models/world/stats/player_roster.json` — editable in the Characters Editor:
+
+```json
+{ "heroes": ["archer", "chemist", "cleric"] }
+```
+
+Hero IDs match filenames in `data/models/world/stats/hero/` (without `.tres`).
+Read at runtime by `main.gd::_default_test_player_roster()` via `FileAccess` + `JSON.parse_string`.
+Falls back to the 3-hero default if absent or empty.
+
+---
+
+## SpellResource schema
+
+```
+spell_name: String
+icon: String              # res:// path to PNG in assets/textures/ui/icons/spells/
+ap_cost: int
+min_range: int            # 0 = self tile valid
+max_range: int
+requires_line_of_sight: bool  # stubbed, always passes
+target_type: enum         # ENEMIES_ONLY=0, SELF_ONLY=1, SELF_AND_TEAM=2, EVERYONE=3
+effect_type: enum         # DAMAGE=0, HEAL=1, SHIELD=2
+damage: int               # used if DAMAGE
+life_steal_amount: int    # used if DAMAGE; caster recovers this much HP per hit
+heal_amount: int          # used if HEAL
+shield_amount: int        # used if SHIELD; stacks additively on target
+max_casts_per_turn: int   # default 1
+```
+
+---
+
+## HUD bar layout
+
+The bottom HUD is a single always-visible `HUDBar` (`PanelContainer`), split 1:2:1:
+
+```
+┌────────────────┬───────────────────────────────┬────────────────┐
+│ CharacterInfo  │         SpellTable             │    Actions     │
+│ Name           │ [S1][S2][S3][S4][S5][S6][S7][S8] │  [ Cancel  ]   │
+│ HP ████ 35/35  │ [S9][..][  ][  ][  ][  ][  ][  ] │  [ End Turn]   │
+│ AP 15  MP 6    │      (landscape: 8×2)           │  [Surrender]   │
+└────────────────┴───────────────────────────────┴────────────────┘
+```
+
+Portrait mode: 4×4 grid, bar height = 30% of screen height, fonts/buttons scale.
+Landscape mode: 8×2 grid, bar height = 148px fixed.
+Empty slots are disabled placeholder buttons.
+Mode switching: `main.gd` calls `controls.set_hud_mode(is_exploration)` on every map load.
+
+---
+
+## Feature docs index
+
+| Doc | What it covers |
+|---|---|
+| [01-map-decorations-and-assets.md](features/01-map-decorations-and-assets.md) | Decoration system, Kenney packs, paint-brush editor UX, pack selector |
+| [02-mobile-responsive-layout.md](features/02-mobile-responsive-layout.md) | Portrait/landscape support, canvas_items stretch, KEEP_WIDTH camera, orientation toggle |
+| [03-camera-controls.md](features/03-camera-controls.md) | Compass widget, click-and-drag panning, drag threshold / ui_accept suppression, orientation-aware zoom, spell-targeting zoom-out |
+| [04-combat-resource-and-spell-system.md](features/04-combat-resource-and-spell-system.md) | AP/MP system, spell system, shield mechanic, AI heuristic, dynamic hotbar, one-shot cast guard bug fix |
+| [05-stats-panel-ui.md](features/05-stats-panel-ui.md) | Stats panel history (now merged into HUDBar CharacterInfo section) |
+| [06-dev-tooling.md](features/06-dev-tooling.md) | Admin hub, map editor, spell editor, serve.json routing, fs-store shared handle |
+| [07-character-editor.md](features/07-character-editor.md) | Character editor, StatsResource form, spell assignment, enemy_types.json auto-sync, player roster JSON |
+| [08-ui-reskin.md](features/08-ui-reskin.md) | Kenney Fantasy UI Borders import, 9-slice StyleBoxTexture, global Theme.tres, panel/button reskin |
+| [09-hud-restructure.md](features/09-hud-restructure.md) | Always-visible HUDBar, 3-section layout, portrait/landscape adaptive scaling, set_hud_mode() |
+| [10-visual-improvements.md](features/10-visual-improvements.md) | **PLANNED** — directional shadows, prop randomization, glow/adjustment, textured floor, outline shader, fog |
+
+---
+
+## Archive
+
+`docs/features/archive/` contains the original phase planning documents
+(Phases 1–3: terrain pipeline, combat unification, mobs/encounters). These
+describe design decisions and the *why* behind the initial architecture — still
+useful as historical context, though the implementation details may be
+partially superseded by later changes.

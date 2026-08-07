@@ -1,25 +1,8 @@
 class_name TacticsPawnHudService
 extends RefCounted
-## Service class for managing the HUD (Heads-Up Display) of a pawn in the tactics game
-
-
-## Updates the health display of the pawn's character UI
-##
-## @param pawn: The TacticsPawn whose health display needs to be updated
-func update_character_health(pawn: TacticsPawn) -> void:
-	var _health_label: Label3D = pawn.get_node("Character/CharacterUI/HealthLabel")
-	_health_label.text = str(pawn.stats.curr_health) + "/" + str(pawn.stats.max_health)
-
-
-## Updates the AP / MP resource display of the pawn's character UI
-##
-## @param pawn: The TacticsPawn whose resource display needs to be updated
-func update_character_resources(pawn: TacticsPawn) -> void:
-	var _res_label: Label3D = pawn.get_node("Character/CharacterUI/ResourceLabel")
-	_res_label.text = "AP %d/%d  MP %d/%d" % [
-		pawn.res.ap_current, pawn.stats.ap_max,
-		pawn.res.mp_current, pawn.stats.mp_max,
-	]
+## Service class for managing the HUD (Heads-Up Display) of a pawn in the tactics game.
+## Health/AP/MP/Shield are now shown in the screen-anchored StatsPanel (bottom-left).
+## This service only handles the pawn-sprite tinting for unable-to-act state.
 
 
 ## Applies a tint to the pawn's sprite when it's unable to act

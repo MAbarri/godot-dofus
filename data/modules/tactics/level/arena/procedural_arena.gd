@@ -41,8 +41,13 @@ const DECORATION_PACK_DIRS: Dictionary = {
 ## Which pack a decoration entry belongs to when its data has no explicit [code]pack[/code] field.
 const DEFAULT_DECORATION_PACK: String = "mini_arena"
 
-## Thickness of the always-visible floor block under each tile, in meters
+## Thickness of the always-visible floor block under each tile, in meters.
+## This is only the cap thickness for level-0 tiles; higher tiles extend further
+## down as full columns to avoid side gaps (see [method _make_floor_mesh]).
 const FLOOR_THICKNESS: float = 0.1
+## Y position of the common baseline all tile columns extend down to.
+## Kept well above the ground plane so their bottom faces never coplanar with it.
+const FLOOR_BASELINE: float = -0.1
 ## Ground color per height level -- darker at low elevation, lighter higher up.
 ## Levels beyond the last entry reuse the last color.
 const FLOOR_COLORS: Array[Color] = [
@@ -66,6 +71,7 @@ func configure_tiles() -> void:
 	super.configure_tiles()
 	_attach_floor_meshes()
 	_attach_mob_markers()
+	_add_arena_ground_plane()
 
 
 ## Builds one flat [MeshInstance3D] per grid cell into $Tiles, using the height-grid
@@ -249,6 +255,9 @@ func _attach_floor_meshes() -> void:
 
 
 ## Builds the always-visible ground block for a tile, colored by its height level.[br]
+## The box extends from the tile surface all the way down to [constant FLOOR_BASELINE],
+## making each tile a solid column -- this closes any visible side gaps between
+## adjacent tiles at different height levels (which a thin cap would leave open).[br]
 ## Sits just below the tile's own position so it doesn't z-fight with the hover/reachable
 ## overlay [TacticsTile] draws on the "Tile" mesh.
 ## [param level] The grid height level of the tile this floor belongs to
@@ -258,14 +267,22 @@ func _make_floor_mesh(level: int) -> MeshInstance3D:
 	var floor_instance: MeshInstance3D = MeshInstance3D.new()
 	floor_instance.name = "Floor"
 	
+	# Column height = distance from this tile's surface down to the shared baseline.
+	# For level 0: 0.0 - FLOOR_BASELINE = 0.15m  (a thin cap)
+	# For level 1: 0.5 - FLOOR_BASELINE = 0.65m  (fills the full gap below)
+	# For level N: N*0.5 - FLOOR_BASELINE
+	var tile_surface_y: float = level * ExplorationMapLayouts.HEIGHT_STEP
+	var col_height: float = tile_surface_y - FLOOR_BASELINE
+	
 	var box: BoxMesh = BoxMesh.new()
 	box.size = Vector3(
 		ExplorationMapLayouts.TILE_SIZE * 1.01,
-		FLOOR_THICKNESS,
+		col_height,
 		ExplorationMapLayouts.TILE_SIZE * 1.01,
 	)
 	floor_instance.mesh = box
-	floor_instance.position = Vector3(0, -FLOOR_THICKNESS / 2.0, 0)
+	# Centre the column between the tile surface and the baseline
+	floor_instance.position = Vector3(0, -col_height / 2.0, 0)
 	
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.albedo_color = FLOOR_COLORS[clampi(level, 0, FLOOR_COLORS.size() - 1)]
@@ -350,3 +367,38 @@ func _resolve_decoration_model_path(entry: Dictionary) -> String:
 	var pack_id: String = entry.get("pack", DEFAULT_DECORATION_PACK)
 	var pack_dir: String = DECORATION_PACK_DIRS.get(pack_id, DECORATION_PACK_DIRS[DEFAULT_DECORATION_PACK])
 	return "%s%s.glb" % [pack_dir, entry.get("model", "")]
+
+
+## Adds a single large flat plane at [constant FLOOR_BASELINE] covering the entire arena
+## footprint. This is a safety net that catches any remaining visual gaps the camera might
+## see through when looking at height transitions from a steep angle -- e.g. gap tiles,
+## the outer edge of the map, or any corner where the column geometry doesn't fully cover
+## the background. Uses the level-0 floor color so it blends with low-elevation tiles.
+func _add_arena_ground_plane() -> void:
+	var map_data: Variant = ExplorationMapLayouts.get_map_data(map_coords)
+	if map_data == null:
+		return
+	
+	var rows: int = int(map_data.get("rows", 0))
+	var cols: int = int(map_data.get("cols", 0))
+	if rows == 0 or cols == 0:
+		return
+	
+	var plane_w: float = cols * ExplorationMapLayouts.TILE_SIZE
+	var plane_d: float = rows * ExplorationMapLayouts.TILE_SIZE
+	
+	var mesh_instance: MeshInstance3D = MeshInstance3D.new()
+	mesh_instance.name = "ArenaGroundPlane"
+	
+	var box: BoxMesh = BoxMesh.new()
+	box.size = Vector3(plane_w, 0.5, plane_d)  # thick slab — never coplanar with column bottoms
+	mesh_instance.mesh = box
+	# Top face at FLOOR_BASELINE - 0.2, well below all column bottoms (deepest = FLOOR_BASELINE)
+	mesh_instance.position = Vector3(0, FLOOR_BASELINE - 0.45, 0)
+	
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = FLOOR_COLORS[0]
+	material.roughness = 0.9
+	mesh_instance.material_override = material
+	
+	add_child(mesh_instance)

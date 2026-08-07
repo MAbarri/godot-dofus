@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
+
+[ext_resource type="Script" uid="uid://btfykqdu2u351" path="res://data/models/world/items/item_res.gd" id="1_item"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_shield_wall.tres" id="2_spell"]
+
+[resource]
+script = ExtResource("1_item")
+item_name = "Iron Sword"
+icon = ""
+description = "A sturdy iron sword. Its weight lends a defensive edge — the wielder gains a Shield Wall technique."
+item_type = 0
+equip_slot = 0
+stat_modifiers = {"attack_power": 8}
+granted_spell = ExtResource("2_spell")
+target_type = 0
+effect_type = 1
+ap_cost = 3
+max_range = 0
+min_range = 0
+damage = 0
+heal_amount = 0
+shield_amount = 0
+max_stack = 1

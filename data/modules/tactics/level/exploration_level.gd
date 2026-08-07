@@ -212,7 +212,10 @@ func _try_move_to(tile: TacticsTile) -> void:
 
 ## Checks if the leader is standing on a map-edge tile (no neighbor in some direction),
 ## and requests a map change if so. The leader's position is handed off as a reference so
-## the new map can pick the best-matching tile along the entry edge.
+## the new map can pick the best-matching tile along the entry edge.[br]
+## Gap tiles (-1) also have no collision body, so any tile adjacent to a gap would also
+## return false from has_neighbor_in_direction -- we guard against that by additionally
+## verifying the tile sits on the actual map boundary in that direction before emitting.
 func _check_for_transition() -> void:
 	var current_tile: TacticsTile = leader.get_tile()
 	if not current_tile:
@@ -221,8 +224,43 @@ func _check_for_transition() -> void:
 	var raycast: TacticsTileRaycast = current_tile.get_node("RayCasting")
 	for direction: String in DIRECTION_DELTAS.keys():
 		if not raycast.has_neighbor_in_direction(direction):
-			transition_requested.emit(DIRECTION_DELTAS[direction], OPPOSITE_DIRECTION[direction], leader.global_position)
-			return
+			if _is_on_map_border(current_tile, direction):
+				transition_requested.emit(DIRECTION_DELTAS[direction], OPPOSITE_DIRECTION[direction], leader.global_position)
+				return
+
+
+## Returns true only if the given tile sits on the true outer boundary of the map in the
+## given direction. Used to distinguish a real map-edge (should trigger a transition) from
+## a tile that is merely adjacent to a gap/pit mid-map (must NOT trigger a transition).[br]
+## Works by recovering the tile's grid row/col from its world position using the same
+## formula ProceduralTacticsArena uses to place tiles, then checking whether that
+## row/col is at the map's outer edge in the queried direction.
+## [param tile] The tile to test
+## [param direction] One of "north", "south", "east", "west"
+## [returns] Whether this tile is on the map's outer edge in that direction
+func _is_on_map_border(tile: TacticsTile, direction: String) -> bool:
+	var map_data: Variant = ExplorationMapLayouts.get_map_data(arena.map_coords)
+	if map_data == null:
+		return true  # Fallback: treat as border if map data is missing
+	
+	var rows: int = int(map_data.get("rows", 0))
+	var cols: int = int(map_data.get("cols", 0))
+	if rows == 0 or cols == 0:
+		return true
+	
+	var half_width: float = (cols - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+	var half_depth: float  = (rows - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+	
+	var tile_col: int = roundi((tile.global_position.x + half_width) / ExplorationMapLayouts.TILE_SIZE)
+	var tile_row: int = roundi((tile.global_position.z + half_depth) / ExplorationMapLayouts.TILE_SIZE)
+	
+	match direction:
+		"north": return tile_row == 0
+		"south": return tile_row == rows - 1
+		"west":  return tile_col == 0
+		"east":  return tile_col == cols - 1
+	
+	return false
 
 
 ## Checks if the leader is standing on a mob's tile (tagged "mob_tile" by
@@ -252,10 +290,14 @@ func _find_tile_in_group(group: String) -> TacticsTile:
 
 
 ## Finds the border tile (no neighbor in the given direction) whose position is closest to
-## the reference position. Used so a leader crossing from one map into another appears at
-## the corresponding spot along the shared edge, instead of snapping back to a fixed corner.[br]
-## Deliberately ignores the Y axis when measuring distance: height differences between maps
-## must not pull the match off-center laterally.
+## the reference position along the axis PARALLEL to the shared edge.[br]
+## Only the parallel axis is compared so that maps of different sizes align correctly:
+## entering from east/west → only Z is compared (the edge runs along Z);
+## entering from north/south → only X is compared (the edge runs along X).[br]
+## Comparing the full XZ distance breaks when maps have different sizes, because the
+## perpendicular axis has a completely different range on each map, making every tile
+## appear equidistant from the reference position and producing random placement.[br]
+## Deliberately ignores Y: height differences between maps must not skew lateral matching.
 ## [param direction] The compass direction the returned tile must have no neighbor in
 ## [param reference_position] The position to match against (typically the leader's last position)
 ## [returns] The closest matching border tile, or null if this map has no edge in that direction
@@ -266,11 +308,14 @@ func _find_closest_border_tile(direction: String, reference_position: Vector3) -
 	for tile: TacticsTile in arena.get_node("Tiles").get_children():
 		var raycast: TacticsTileRaycast = tile.get_node("RayCasting")
 		if not raycast.has_neighbor_in_direction(direction):
-			# XZ-only distance: ignore height so tall/sunken edges still match laterally
-			var dist: float = Vector2(
-				tile.global_position.x - reference_position.x,
-				tile.global_position.z - reference_position.z
-			).length()
+			# Compare ONLY the axis parallel to the shared edge, not full XZ distance.
+			# East/West edges run along Z → compare Z only.
+			# North/South edges run along X → compare X only.
+			var dist: float
+			if direction == "east" or direction == "west":
+				dist = abs(tile.global_position.z - reference_position.z)
+			else:
+				dist = abs(tile.global_position.x - reference_position.x)
 			if dist < best_dist:
 				best_dist = dist
 				best_tile = tile

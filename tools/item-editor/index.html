@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Item Editor — Tactics RPG</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .item-type-tabs { display:flex; gap:6px; margin-bottom:12px; }
+    .item-type-tabs button { flex:1; padding:6px; border-radius:4px; border:1px solid var(--border); background:var(--surface); cursor:pointer; color:var(--text); }
+    .item-type-tabs button.active { background:var(--accent); color:#fff; }
+    .section-equip, .section-consumable { display:none; }
+    .section-equip.visible, .section-consumable.visible { display:block; }
+    .stat-mod-row { display:flex; gap:6px; align-items:center; margin-bottom:4px; }
+    .stat-mod-row select, .stat-mod-row input { flex:1; }
+    .stat-mod-row button { padding:2px 8px; }
+    #stat-mods-list { margin-bottom:6px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>🗡️ Item Editor</h1>
+        <a href="../admin/index.html" style="font-size:0.75rem;color:var(--muted)">← Admin Hub</a>
+      </div>
+
+      <div id="api-warning" class="api-warning" style="display:none">
+        File System Access API not supported. Use Chrome or Edge.
+      </div>
+
+      <div class="folder-actions">
+        <button id="open-folder-btn" class="btn-primary">📂 Load Items</button>
+        <button id="change-folder-btn" class="btn-secondary" style="display:none">🔄 Change Folder</button>
+      </div>
+
+      <div class="list-controls">
+        <input type="text" id="item-search" placeholder="Search items…" />
+        <button id="new-item-btn" class="btn-primary" disabled>＋ New Item</button>
+      </div>
+
+      <ul id="item-list" class="spell-list"></ul>
+    </aside>
+
+    <main class="editor-panel">
+      <div id="empty-state" class="empty-state">
+        <p>Select an item to edit, or create a new one.</p>
+      </div>
+
+      <form id="item-form" style="display:none" autocomplete="off">
+        <div class="form-header">
+          <div>
+            <div id="form-item-name" class="form-title">Item Name</div>
+            <div id="form-filename" class="form-filename">filename.tres</div>
+          </div>
+          <div class="form-header-actions">
+            <button type="button" id="revert-btn" class="btn-secondary">↩ Revert</button>
+            <button type="button" id="delete-btn" class="btn-danger">🗑 Remove</button>
+            <button type="submit" class="btn-primary">💾 Save</button>
+          </div>
+        </div>
+
+        <div class="form-body">
+          <div class="form-col">
+            <label>Item Name</label>
+            <input id="f-name" type="text" placeholder="Health Potion" />
+
+            <label>Item Type</label>
+            <div class="item-type-tabs">
+              <button type="button" id="tab-equipment" class="active">⚔️ Equipment</button>
+              <button type="button" id="tab-consumable">🧪 Consumable</button>
+            </div>
+            <input type="hidden" id="f-item-type" value="0" />
+
+            <label>Description</label>
+            <textarea id="f-description" rows="3" placeholder="What does this item do?"></textarea>
+
+            <label>Icon (res:// path)</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="f-icon-path" type="text" placeholder="res://assets/textures/ui/icons/items/sword.png" style="flex:1" />
+              <div id="icon-preview-box" class="icon-preview">🗡️</div>
+            </div>
+            <input id="f-icon-file" type="file" accept="image/*" style="margin-top:4px;font-size:0.75rem;" />
+          </div>
+
+          <div class="form-col">
+
+            <!-- EQUIPMENT fields -->
+            <div class="section-equip visible" id="section-equip">
+              <label>Equip Slot</label>
+              <select id="f-equip-slot">
+                <option value="0">Weapon</option>
+                <option value="1">Armor</option>
+                <option value="2">Accessory</option>
+              </select>
+
+              <label>Stat Modifiers</label>
+              <div id="stat-mods-list"></div>
+              <button type="button" id="add-stat-mod-btn" class="btn-secondary" style="width:100%;margin-bottom:12px;">＋ Add Stat Modifier</button>
+
+              <label>Granted Spell (res:// path to .tres, or blank)</label>
+              <input id="f-granted-spell" type="text" placeholder="res://data/models/world/spells/knight_slash.tres" />
+              <small style="color:var(--muted)">Optional bonus spell the hero gains while this item is equipped.</small>
+            </div>
+
+            <!-- CONSUMABLE fields -->
+            <div class="section-consumable" id="section-consumable">
+              <label>Target Type</label>
+              <select id="f-target-type">
+                <option value="0">Enemies Only</option>
+                <option value="1">Self Only</option>
+                <option value="2">Self + Team</option>
+                <option value="3">Everyone</option>
+              </select>
+
+              <label>Effect Type</label>
+              <select id="f-effect-type">
+                <option value="0">Damage</option>
+                <option value="1">Heal</option>
+                <option value="2">Shield</option>
+              </select>
+
+              <label>AP Cost</label>
+              <input id="f-ap-cost" type="number" min="1" max="99" value="3" />
+
+              <div style="display:flex;gap:12px;">
+                <div style="flex:1">
+                  <label>Min Range</label>
+                  <input id="f-min-range" type="number" min="0" max="20" value="0" />
+                </div>
+                <div style="flex:1">
+                  <label>Max Range</label>
+                  <input id="f-max-range" type="number" min="0" max="20" value="0" />
+                </div>
+              </div>
+
+              <div id="block-damage">
+                <label>Damage</label>
+                <input id="f-damage" type="number" min="0" max="999" value="0" />
+              </div>
+              <div id="block-heal">
+                <label>Heal Amount</label>
+                <input id="f-heal" type="number" min="0" max="999" value="0" />
+              </div>
+              <div id="block-shield">
+                <label>Shield Amount</label>
+                <input id="f-shield" type="number" min="0" max="999" value="0" />
+              </div>
+
+              <label>Max Stack</label>
+              <input id="f-max-stack" type="number" min="1" max="99" value="5" />
+            </div>
+
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <div id="status-bar" class="status-bar">Ready.</div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

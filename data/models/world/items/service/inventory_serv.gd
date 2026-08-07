@@ -1,0 +1,275 @@
+class_name InventoryService
+extends RefCounted
+## Manages the party's shared inventory and per-hero equipment.
+##
+## Responsibilities:
+## 1. Load/save [PartyInventoryResource] ↔ [code]player_inventory.json[/code]
+## 2. Equip / unequip items on a hero
+## 3. Aggregate stat modifiers and granted spells for a hero at spawn time
+## 4. Use consumables in combat (AP spend + effect apply + quantity decrement + save)
+##
+## Typical lifecycle (mirrors [code]_default_test_player_roster()[/code] in [code]main.gd[/code]):
+## 1. [code]InventoryService.load_or_default()[/code] at game start → returns a populated
+##    [PartyInventoryResource] stored on [code]main.gd[/code] (or its equivalent).
+## 2. At pawn spawn, [code]Stats.import_stats()[/code] calls
+##    [code]InventoryService.apply_equipment_to_stats()[/code] to layer in bonuses.
+## 3. During combat the HUD calls [code]use_consumable()[/code] when the player picks an item.
+
+const INVENTORY_PATH: String = "res://data/models/world/items/player_inventory.json"
+
+## The single shared inventory for the current play session.
+## Set by [method load_or_default] and held here so all subsystems can reference it.
+var inventory: PartyInventoryResource = PartyInventoryResource.new()
+
+
+## Loads [code]player_inventory.json[/code] into [member inventory] and returns it.
+## Creates a blank inventory (and writes the default JSON) if the file is missing.
+func load_or_default() -> PartyInventoryResource:
+	inventory = PartyInventoryResource.new()
+
+	if not FileAccess.file_exists(INVENTORY_PATH):
+		save()   # write an empty skeleton so the file exists
+		return inventory
+
+	var file: FileAccess = FileAccess.open(INVENTORY_PATH, FileAccess.READ)
+	if not file:
+		push_error("InventoryService: could not open %s" % INVENTORY_PATH)
+		return inventory
+
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+
+	if not parsed is Dictionary:
+		push_warning("InventoryService: inventory JSON is malformed — starting empty")
+		return inventory
+
+	# ── party bag ────────────────────────────────────────────────────────────
+	if parsed.has("party_bag") and parsed["party_bag"] is Dictionary:
+		for res_path: String in parsed["party_bag"].keys():
+			var qty: int = int(parsed["party_bag"][res_path])
+			if qty > 0 and ResourceLoader.exists(res_path):
+				inventory.party_bag[res_path] = qty
+			elif not ResourceLoader.exists(res_path):
+				push_warning("InventoryService: unknown item path in party_bag '%s' — skipping" % res_path)
+
+	# ── equipment ────────────────────────────────────────────────────────────
+	if parsed.has("equipment") and parsed["equipment"] is Dictionary:
+		for hero_id: String in parsed["equipment"].keys():
+			var slots: Variant = parsed["equipment"][hero_id]
+			if not slots is Dictionary:
+				continue
+			var hero_equip: Dictionary = {}
+			for slot_str: String in slots.keys():
+				var slot: int = int(slot_str)
+				var item_path: String = str(slots[slot_str])
+				if ResourceLoader.exists(item_path):
+					var item: ItemResource = load(item_path) as ItemResource
+					if item:
+						hero_equip[slot] = item
+					else:
+						push_warning("InventoryService: '%s' is not an ItemResource — skipping" % item_path)
+				else:
+					push_warning("InventoryService: unknown item path in equipment '%s' — skipping" % item_path)
+			if not hero_equip.is_empty():
+				inventory.equipment[hero_id] = hero_equip
+
+	return inventory
+
+
+## Serialises [member inventory] back to [code]player_inventory.json[/code].
+func save() -> void:
+	var data: Dictionary = {
+		"party_bag": {},
+		"equipment": {},
+	}
+
+	# party bag: path → quantity
+	for res_path: String in inventory.party_bag.keys():
+		data["party_bag"][res_path] = inventory.party_bag[res_path]
+
+	# equipment: hero_id → { slot_int_as_string → res_path }
+	for hero_id: String in inventory.equipment.keys():
+		var hero_equip: Dictionary = inventory.equipment[hero_id]
+		var slots_out: Dictionary = {}
+		for slot: int in hero_equip.keys():
+			var item: ItemResource = hero_equip[slot] as ItemResource
+			if item:
+				slots_out[str(slot)] = item.resource_path
+		if not slots_out.is_empty():
+			data["equipment"][hero_id] = slots_out
+
+	var path: String = INVENTORY_PATH
+	# Convert res:// → absolute path for FileAccess.open in WRITE mode
+	if path.begins_with("res://"):
+		path = ProjectSettings.globalize_path(path)
+
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if not file:
+		push_error("InventoryService: could not write inventory to %s" % path)
+		return
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+
+
+# ── Equip / unequip ──────────────────────────────────────────────────────────
+
+## Equips [param item] on [param hero_id] in its designated slot, replacing
+## whatever was there before.  Saves immediately.
+func equip(hero_id: String, item: ItemResource) -> void:
+	if item.item_type != ItemResource.ItemType.EQUIPMENT:
+		push_warning("InventoryService.equip: item '%s' is not equipment" % item.item_name)
+		return
+	if not inventory.equipment.has(hero_id):
+		inventory.equipment[hero_id] = {}
+	inventory.equipment[hero_id][item.equip_slot] = item
+	save()
+
+
+## Removes whatever item is in [param slot] for [param hero_id].  No-op if nothing
+## is equipped there.  Saves immediately.
+func unequip(hero_id: String, slot: ItemResource.EquipSlot) -> void:
+	if inventory.equipment.has(hero_id) and inventory.equipment[hero_id].has(slot):
+		inventory.equipment[hero_id].erase(slot)
+		save()
+
+
+## Returns the [ItemResource] equipped by [param hero_id] in [param slot],
+## or [code]null[/code] if that slot is empty.
+func get_equipped(hero_id: String, slot: ItemResource.EquipSlot) -> ItemResource:
+	if inventory.equipment.has(hero_id) and inventory.equipment[hero_id].has(slot):
+		return inventory.equipment[hero_id][slot] as ItemResource
+	return null
+
+
+# ── Stats integration ────────────────────────────────────────────────────────
+
+## Applies the stat modifiers and granted spells from all equipped items for
+## [param hero_id] on top of [param stats].
+## Called by [method Stats.import_stats] after copying base [StatsResource] fields.
+##
+## [param hero_id] must match the key used in [member PartyInventoryResource.equipment],
+## which is the [code]StatsResource.expertise[/code] value (lowercase, e.g. "knight").
+func apply_equipment_to_stats(hero_id: String, stats: Stats) -> void:
+	if not inventory.equipment.has(hero_id):
+		return
+	for slot: int in inventory.equipment[hero_id].keys():
+		var item: ItemResource = inventory.equipment[hero_id][slot] as ItemResource
+		if not item:
+			continue
+		# Apply flat stat modifiers
+		for stat_key: String in item.stat_modifiers.keys():
+			var delta: int = int(item.stat_modifiers[stat_key])
+			match stat_key:
+				"max_health":
+					stats.max_health += delta
+					stats.curr_health = stats.max_health  # re-sync after boost
+				"attack_power":
+					stats.attack_power += delta
+				"attack_range":
+					stats.attack_range += delta
+				"mp_max":
+					stats.mp_max += delta
+				"ap_max":
+					stats.ap_max += delta
+				"movement":
+					stats.movement += delta
+				_:
+					push_warning("InventoryService: unknown stat_modifier key '%s' on item '%s'" % [stat_key, item.item_name])
+		# Append granted spell (if any, and not already in the list)
+		if item.granted_spell and not stats.spells.has(item.granted_spell):
+			stats.spells.append(item.granted_spell)
+
+
+# ── Consumable bag helpers ───────────────────────────────────────────────────
+
+## Returns all consumable [ItemResource]s currently in the party bag
+## (items with qty > 0) as an ordered array.  Used to populate the combat hotbar.
+func get_available_consumables() -> Array[ItemResource]:
+	var result: Array[ItemResource] = []
+	for res_path: String in inventory.party_bag.keys():
+		if inventory.party_bag[res_path] <= 0:
+			continue
+		if not ResourceLoader.exists(res_path):
+			continue
+		var item: ItemResource = load(res_path) as ItemResource
+		if item and item.item_type == ItemResource.ItemType.CONSUMABLE:
+			result.append(item)
+	return result
+
+
+## Returns the current stack count for [param item], or 0 if none in bag.
+func get_quantity(item: ItemResource) -> int:
+	return inventory.party_bag.get(item.resource_path, 0)
+
+
+## Adds [param qty] copies of [param item] to the party bag (respects [member ItemResource.max_stack]).
+## Saves immediately.
+func add_item(item: ItemResource, qty: int = 1) -> void:
+	var path: String = item.resource_path
+	var current: int = inventory.party_bag.get(path, 0)
+	inventory.party_bag[path] = mini(current + qty, item.max_stack)
+	save()
+
+
+## Removes one use of [param item] from the party bag.
+## Call this AFTER the item's effect has been successfully applied.
+## Saves immediately.  Removes the key entirely when qty reaches 0.
+func consume(item: ItemResource) -> void:
+	var path: String = item.resource_path
+	if not inventory.party_bag.has(path):
+		push_warning("InventoryService.consume: '%s' not in party bag" % item.item_name)
+		return
+	inventory.party_bag[path] -= 1
+	if inventory.party_bag[path] <= 0:
+		inventory.party_bag.erase(path)
+	save()
+
+
+# ── In-combat consumable use ─────────────────────────────────────────────────
+
+## Applies [param item]'s effect to [param target_pawn], spends AP from [param caster_pawn],
+## and decrements the party bag.
+##
+## Mirrors [method TacticsPawnCombatService.cast_spell_on_pawn]'s one-shot guard pattern:
+## - Caller must set [member TacticsPawnResource.has_applied_spell_effect] = false before
+##   the animation window.
+## - This method does nothing if the guard is already true (already applied this frame-loop).
+## - Sets the guard to true after applying, so re-entrant calls in the same animation window
+##   are safely ignored.
+##
+## Returns [code]true[/code] when the effect was applied, [code]false[/code] if skipped
+## (guard already set, or not enough AP).
+func use_consumable(caster_pawn: TacticsPawn, target_pawn: TacticsPawn, item: ItemResource) -> bool:
+	if item.item_type != ItemResource.ItemType.CONSUMABLE:
+		return false
+	if caster_pawn.res.has_applied_spell_effect:
+		return false   # one-shot guard — already applied this animation frame
+	if caster_pawn.res.ap_current < item.ap_cost:
+		push_warning("InventoryService.use_consumable: not enough AP (%d < %d)" % [
+			caster_pawn.res.ap_current, item.ap_cost])
+		return false
+	if get_quantity(item) <= 0:
+		push_warning("InventoryService.use_consumable: '%s' not in party bag" % item.item_name)
+		return false
+
+	# Spend AP
+	caster_pawn.res.ap_current -= item.ap_cost
+	# Set one-shot guard BEFORE applying effect
+	caster_pawn.res.has_applied_spell_effect = true
+	# Apply effect (same dispatch as TacticsPawnCombatService._apply_spell_effect)
+	match item.effect_type:
+		ItemResource.EffectType.DAMAGE:
+			target_pawn.stats.apply_damage(item.damage, target_pawn.res)
+			if DebugLog.debug_enabled:
+				print("[Item] '%s' dealt %d damage to %s" % [item.item_name, item.damage, target_pawn.stats.override_name])
+		ItemResource.EffectType.HEAL:
+			target_pawn.stats.apply_to_curr_health(item.heal_amount)
+			if DebugLog.debug_enabled:
+				print("[Item] '%s' restored %d HP to %s" % [item.item_name, item.heal_amount, target_pawn.stats.override_name])
+		ItemResource.EffectType.SHIELD:
+			target_pawn.res.shield_current += item.shield_amount
+			if DebugLog.debug_enabled:
+				print("[Item] '%s' added %d shield to %s" % [item.item_name, item.shield_amount, target_pawn.stats.override_name])
+	# Decrement party bag
+	consume(item)
+	return true

@@ -161,3 +161,67 @@ func mark_attackable_tiles(arena: TacticsArena, root: TacticsTile, distance: flo
 		var _is_root: bool = _t == root
 		
 		_t.attackable = _has_dist and _reachable or _is_root
+
+
+## Marks valid spell-target tiles, respecting min_range, max_range, and target_type.
+## Requires [method process_surrounding_tiles] to have already populated pf_distance.
+## [param arena] The TacticsArena
+## [param caster_tile] The tile the caster is standing on
+## [param action] The SpellResource or ItemResource being used (both share min_range/max_range/target_type)
+## [param caster_pawn] Used for faction checks (null = skip faction check)
+func mark_spell_targets(arena: TacticsArena, caster_tile: TacticsTile, action: Resource, caster_pawn: TacticsPawn = null) -> void:
+	var min_r: float = float(action.min_range)
+	var max_r: float = float(action.max_range)
+	
+	for _t: TacticsTile in arena.get_node("Tiles").get_children():
+		# Self-only spells: only the caster's own tile
+		if action.target_type == SpellResource.TargetType.SELF_ONLY:
+			_t.attackable = _t == caster_tile
+			continue
+		
+		# Distance check (BFS hops)
+		var dist: float = _t.pf_distance
+		var is_root: bool = _t == caster_tile
+		
+		var dist_ok: bool
+		if is_root:
+			dist_ok = min_r == 0
+		else:
+			dist_ok = dist >= min_r and dist <= max_r
+		
+		if not dist_ok:
+			_t.attackable = false
+			continue
+		
+		# Mark ALL tiles in range as attackable for visual display (shows the range
+		# as a coloured area).  The faction/occupier check happens at click-time in
+		# select_pawn_to_attack(), so the player can see where they could cast even
+		# if no valid target currently stands on a tile.
+		_t.attackable = true
+
+
+## Returns the best target pawn for [param spell] cast by [param caster] among [param candidate_pawns].
+## For damage spells: returns the lowest-HP alive pawn within range.
+## For heal/shield spells: returns the most-hurt (lowest HP%) alive pawn within range.
+func get_best_spell_target(spell: SpellResource, caster: TacticsPawn, candidate_pawns: Array) -> TacticsPawn:
+	var best: TacticsPawn = null
+	for p: TacticsPawn in candidate_pawns:
+		if not p.is_alive():
+			continue
+		var tile: TacticsTile = p.get_tile()
+		if not tile or not tile.attackable:
+			continue
+		if best == null:
+			best = p
+			continue
+		match spell.effect_type:
+			SpellResource.EffectType.DAMAGE:
+				if p.stats.curr_health < best.stats.curr_health:
+					best = p
+			SpellResource.EffectType.HEAL, SpellResource.EffectType.SHIELD:
+				# Prefer the target with the lowest HP (most hurt)
+				var p_ratio: float = float(p.stats.curr_health) / float(p.stats.max_health)
+				var best_ratio: float = float(best.stats.curr_health) / float(best.stats.max_health)
+				if p_ratio < best_ratio:
+					best = p
+	return best

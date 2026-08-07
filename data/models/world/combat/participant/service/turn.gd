@@ -45,6 +45,10 @@ func handle_player_turn(delta: float, player: TacticsPlayer, participant: Tactic
 	# STAGE_SHOW_MOVEMENTS (2) is now unreachable (merged into STAGE_SHOW_ACTIONS) but kept
 	# harmlessly in the list for safety.
 	controls.set_actions_menu_visibility(res.stage in [res.STAGE_SHOW_ACTIONS, res.STAGE_SHOW_MOVEMENTS, res.STAGE_SELECT_LOCATION, res.STAGE_DISPLAY_TARGETS, res.STAGE_SELECT_ATTACK_TARGET], res.curr_pawn)
+	# Baseline stats-panel update: shows the selected pawn's live stats every frame.
+	# Hover overrides (in selection.gd) emit a second update in the same frame that wins
+	# because it fires after this one in the call chain.
+	controls.update_stats_preview(res.curr_pawn)
 	
 	match res.stage:
 		res.STAGE_SELECT_PAWN: controls.select_pawn(player)
@@ -65,6 +69,7 @@ func handle_player_turn(delta: float, player: TacticsPlayer, participant: Tactic
 func handle_opponent_turn(delta: float, opponent: TacticsOpponent, participant: TacticsParticipant) -> void:
 	res.targets = participant.get_node("%TacticsPlayer")
 	controls.set_actions_menu_visibility(false, null)
+	controls.update_stats_preview(null)  # hide panel during opponent's turn
 	if res.stage > 4:
 		res.stage = 0
 		DebugLog.debug_nospam("turn_stage", res.stage)

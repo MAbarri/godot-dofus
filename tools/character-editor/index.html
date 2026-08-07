@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Characters Editor — Tactical RPG</title>
+  <link rel="stylesheet" href="/character-editor/style.css" />
+  <style>
+    #inventory-panel { background:var(--surface,#1e1e2e); border-top:1px solid var(--border,#333); padding:0.5rem 0; margin-top:4px; }
+    #inventory-header { display:flex; justify-content:space-between; align-items:center; padding:0 0.5rem 0.4rem; font-weight:600; }
+    .inv-section-title { font-size:0.72rem; color:var(--accent,#7c9eef); text-transform:uppercase; letter-spacing:.05em; padding:0 0.5rem 0.2rem; }
+    .inv-equip-hero { padding:0 0.5rem 0.4rem; }
+    .inv-equip-hero-name { font-size:0.8rem; font-weight:600; margin-bottom:2px; }
+    .inv-slot-row { display:flex; gap:4px; align-items:center; margin-bottom:2px; font-size:0.75rem; }
+    .inv-slot-label { width:70px; color:var(--muted,#888); flex-shrink:0; }
+    .inv-slot-name { flex:1; }
+    .inv-bag-row { display:flex; gap:4px; align-items:center; padding:0 0.5rem 2px; font-size:0.75rem; }
+    .inv-bag-name { flex:1; }
+    .inv-bag-qty { color:var(--muted); width:40px; text-align:right; }
+    #sidebar { overflow-y:auto; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<div id="header">
+  <a class="back-link" href="/admin/index.html">← Admin</a>
+  <h1>🧙 Characters Editor</h1>
+  <div class="header-actions">
+    <button class="btn btn-primary"   id="load-btn">📂 Load Characters</button>
+    <button class="btn btn-secondary" id="change-folder-btn" style="display:none" title="Pick a different project root">↩ Change Folder…</button>
+    <button class="btn btn-success"   id="new-char-btn" disabled>＋ New Character</button>
+    <button class="btn btn-secondary" id="inv-toggle-btn" disabled>🎒 Inventory</button>
+  </div>
+</div>
+
+<!-- ── Sidebar ── -->
+<div id="sidebar">
+  <div id="sidebar-top">
+    <input id="char-search" type="text" placeholder="Search characters…" />
+    <div id="type-filter">
+      <button class="filter-btn active" data-type="all">All</button>
+      <button class="filter-btn" data-type="hero">Heroes</button>
+      <button class="filter-btn" data-type="mob">Mobs</button>
+    </div>
+  </div>
+  <div id="char-list">
+    <div style="color:var(--muted);font-size:0.8rem;padding:0.5rem;text-align:center">
+      Click "Load Characters" to get started
+    </div>
+  </div>
+
+  <!-- Player Roster section -->
+  <div id="roster-panel">
+    <div id="roster-header">
+      <span>Player Roster</span>
+      <button class="btn btn-sm btn-secondary" id="roster-save-btn" disabled>💾 Save Roster</button>
+    </div>
+    <div id="roster-hint">
+      Drag to reorder. Only heroes are shown.
+    </div>
+    <ul id="roster-list"></ul>
+    <div id="roster-add-row">
+      <select id="roster-hero-select" disabled>
+        <option value="">— add hero —</option>
+      </select>
+      <button class="btn btn-sm btn-success" id="roster-add-btn" disabled>＋</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ── -->
+<div id="main">
+  <div id="api-warning" style="display:none">
+    ⚠️ The File System Access API is not supported in this browser.
+    Please use <strong>Chrome</strong> or <strong>Edge</strong> to use this editor.
+  </div>
+
+  <div id="empty-state">
+    <div class="big">🧙</div>
+    <div>Select a character to edit, or click <strong>＋ New Character</strong></div>
+    <div style="font-size:0.8rem;color:var(--muted)">
+      Characters live in <code>data/models/world/stats/hero/</code> and <code>mob/</code>
+    </div>
+  </div>
+
+  <!-- Edit form -->
+  <form id="char-form" style="display:none" autocomplete="off">
+
+    <div class="form-title">
+      <span id="form-char-name">Character Name</span>
+      <span class="filename" id="form-filename"></span>
+      <span id="form-type-badge" class="type-badge hero">Hero</span>
+    </div>
+
+    <!-- ── Identity ── -->
+    <div class="form-section">
+      <div class="form-section-title">Identity</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f-override-name">Display Name <span class="hint">(overrides expertise if set)</span></label>
+          <input id="f-override-name" type="text" placeholder="e.g. Sir Aldric" />
+        </div>
+        <div class="field">
+          <label for="f-expertise">Class / Expertise</label>
+          <input id="f-expertise" type="text" placeholder="e.g. Knight" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f-type">Type</label>
+          <select id="f-type">
+            <option value="hero">Hero (player)</option>
+            <option value="mob">Mob (enemy)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-strategy">Strategy</label>
+          <select id="f-strategy">
+            <option value="0">Tank</option>
+            <option value="1">Flank</option>
+            <option value="2">Physical</option>
+            <option value="3">Distance</option>
+            <option value="4">Support</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-level">Level</label>
+          <input id="f-level" type="number" min="1" max="99" value="1" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Sprite ── -->
+    <div class="form-section">
+      <div class="form-section-title">Sprite</div>
+      <div class="icon-upload-row">
+        <div class="sprite-preview-box" id="sprite-preview-box">👤</div>
+        <div class="icon-fields">
+          <div class="field">
+            <label for="f-sprite-path">res:// path to sprite PNG</label>
+            <input id="f-sprite-path" type="text"
+              placeholder="res://assets/textures/actor/character/chr_pawn_x.png" />
+          </div>
+          <label class="icon-upload-btn">
+            📁 Pick PNG (preview only)
+            <input id="f-sprite-file" type="file" accept="image/png" style="display:none" />
+          </label>
+          <div style="font-size:0.73rem;color:var(--muted)">
+            Picking a file auto-fills the path and shows a preview.<br>
+            You still need to manually copy the PNG into your Godot project.
+  </div>
+</div>
+
+<!-- ── Inventory sidebar panel ── -->
+<div id="inventory-panel" style="display:none">
+  <div id="inventory-header">
+    <span>🎒 Party Inventory</span>
+    <button class="btn btn-sm btn-secondary" id="inv-save-btn" disabled>💾 Save</button>
+  </div>
+  <div style="font-size:0.73rem;color:var(--muted);padding:0 0.5rem 0.4rem">
+    Edit <code>player_inventory.json</code> — equipment per hero &amp; shared consumables.
+  </div>
+
+  <!-- Equipment sub-section -->
+  <div class="inv-section-title">Equipment per Hero</div>
+  <div id="inv-equip-list">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- Party bag sub-section -->
+  <div class="inv-section-title" style="margin-top:8px">Party Bag (consumables)</div>
+  <div id="inv-bag-list">
+    <!-- Populated by JS -->
+  </div>
+  <div id="inv-bag-add-row" style="display:flex;gap:4px;margin-top:6px;padding:0 0.5rem">
+    <select id="inv-item-select" disabled style="flex:1">
+      <option value="">— add consumable —</option>
+    </select>
+    <input id="inv-item-qty" type="number" min="1" max="99" value="1" style="width:50px" />
+    <button class="btn btn-sm btn-success" id="inv-add-btn" disabled>＋</button>
+  </div>
+</div>
+      </div>
+    </div>
+
+    <!-- ── Base Stats ── -->
+    <div class="form-section">
+      <div class="form-section-title">Base Stats</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f-max-health">Max Health</label>
+          <input id="f-max-health" type="number" min="1" max="9999" value="30" />
+        </div>
+        <div class="field">
+          <label for="f-movement">Movement (tiles)</label>
+          <input id="f-movement" type="number" min="1" max="20" value="3" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f-mp-max">MP Max</label>
+          <input id="f-mp-max" type="number" min="1" max="99" value="6" />
+        </div>
+        <div class="field">
+          <label for="f-ap-max">AP Max</label>
+          <input id="f-ap-max" type="number" min="1" max="99" value="15" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f-attack-range">Attack Range (tiles)</label>
+          <input id="f-attack-range" type="number" min="1" max="20" value="1" />
+        </div>
+        <div class="field">
+          <label for="f-attack-power">Attack Power</label>
+          <input id="f-attack-power" type="number" min="0" max="999" value="10" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Spells ── -->
+    <div class="form-section">
+      <div class="form-section-title">Spells <span class="hint">(hotbar order — up to 6)</span></div>
+
+      <ul id="spell-slots">
+        <!-- Populated by JS -->
+      </ul>
+
+      <div id="spell-add-row">
+        <select id="spell-select">
+          <option value="">— pick a spell to add —</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-success" id="spell-add-btn">＋ Add</button>
+      </div>
+
+      <div style="font-size:0.73rem;color:var(--muted);margin-top:0.3rem">
+        Spells are loaded from <code>data/models/world/spells/</code>.
+        Drag slots to reorder. Shown in hotbar order.
+      </div>
+    </div>
+
+    <!-- ── Actions ── -->
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">💾 Save to Disk</button>
+      <button type="button" class="btn btn-secondary" id="revert-btn">↩ Revert Changes</button>
+      <button type="button" class="btn btn-danger"    id="delete-btn">🗑 Remove from List</button>
+    </div>
+
+    <div style="font-size:0.75rem;color:var(--muted)">
+      <strong>Save</strong> writes the <code>.tres</code> file directly to disk.<br>
+      Saving a <em>mob</em> also updates <code>tools/map-editor/enemy_types.json</code>.<br>
+      <strong>Remove from List</strong> hides this entry from the session — file is not deleted.
+    </div>
+  </form>
+</div>
+
+<!-- ── Status bar ── -->
+<div id="status-bar">Loading characters…</div>
+
+<script type="module" src="/character-editor/app.js"></script>
+</body>
+</html>

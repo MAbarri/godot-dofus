@@ -1,18 +1,23 @@
-[gd_resource type="Resource" script_class="StatsResource" load_steps=2 format=3 uid="uid://14x26y1535he"]
+[gd_resource type="Resource" script_class="StatsResource" load_steps=6 format=3 uid="uid://14x26y1535he"]
 
-[ext_resource type="Script" path="res://data/models/world/stats/stats_res.gd" id="1_k2p1h"]
+[ext_resource type="Script" uid="uid://bstao6cuv2kdv" path="res://data/models/world/stats/stats_res.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_slash.tres" id="spell_1"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_cleave.tres" id="spell_2"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_shield_wall.tres" id="spell_3"]
+[ext_resource type="Resource" path="res://data/models/world/spells/thunder_bolt.tres" id="spell_4"]
 
 [resource]
-script = ExtResource("1_k2p1h")
+script = ExtResource("1_stats")
 override_name = "Oliver"
 expertise = "Knight"
 strategy = 0
 level = 1
-sprite = "res://assets/textures/actor/character/chr_pawn_knight.png"
-movement = 3
-jump = 1.0
-max_health = 50
+sprite = "res://assets/textures/actor/character/chr_pawn_wizard.png"
+movement = 8
+jump = 4.0
+max_health = 500
 attack_range = 1
 attack_power = 20
-mp_max = 4
-ap_max = 18
+mp_max = 8
+ap_max = 22
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3"), ExtResource("spell_4")]

@@ -26,8 +26,10 @@ extends Resource
 @export var max_health: int = 5
 ## Maximum Movement Points per turn. Cost: 1 MP per tile stepped.
 @export var mp_max: int = 6
-## Maximum Action Points per turn. Cost: ATTACK_AP_COST AP per attack (see TacticsPawnResource).
+## Maximum Action Points per turn. Cost: spell.ap_cost AP per cast.
 @export var ap_max: int = 15
+## Spells available to this class. Listed in the order shown on the hotbar.
+@export var spells: Array[SpellResource] = []
 #endregion
 
 #region Offensive Stats

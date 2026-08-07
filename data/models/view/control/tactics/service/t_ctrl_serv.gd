@@ -46,6 +46,7 @@ func setup(ctrl: TacticsControls) -> void:
 		controls.connect("called_select_pawn", ctrl.select_pawn)
 		controls.connect("called_select_pawn_to_attack", ctrl.select_pawn_to_attack)
 		controls.connect("called_select_new_location", ctrl.select_new_location)
+		controls.connect("called_update_stats_preview", ctrl.update_stats_preview)
 	if not t_cam:
 		push_error("TacticsCamera needs a CameraResource (T Cam) from /data/models/view/camera/tactics/")
 	if not arena:
@@ -98,6 +99,16 @@ func player_wants_to_skip_turn() -> void:
 	pawn_selection_service.player_wants_to_skip_turn()
 
 
-## Handles player's attack action.
+## Handles player's attack action (legacy -- triggers first damage spell).
 func player_wants_to_attack() -> void:
 	pawn_selection_service.player_wants_to_attack()
+
+
+## Handles player selecting a spell from the hotbar.
+func player_wants_to_cast(spell: SpellResource) -> void:
+	pawn_selection_service.player_wants_to_cast(spell)
+
+
+## Handles player selecting a consumable item from the hotbar or inventory panel.
+func player_wants_to_use_item(item: ItemResource, inv_service: InventoryService) -> void:
+	pawn_selection_service.player_wants_to_use_item(item, inv_service)

@@ -21,8 +21,7 @@ func _ready() -> void:
 ##
 ## @param _delta: Time elapsed since the last frame (unused)
 func _physics_process(_delta: float) -> void:
-	# Toggle the display of enemy stats
-	player_serv.toggle_enemy_stats(get_node("../TacticsOpponent"))
+	pass  # toggle_enemy_stats removed -- stats are now shown in the screen StatsPanel
 
 
 ## Checks if the player's pawn is properly configured

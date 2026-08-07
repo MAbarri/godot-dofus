@@ -16,18 +16,21 @@ signal called_select_new_location
 signal called_set_cursor_shape_to_move
 ## Signal emitted when the cursor shape needs to be set to "arrow".
 signal called_set_cursor_shape_to_arrow
+## Signal emitted to update the bottom-left stats panel for [param pawn].
+## Pass null to hide the panel.
+signal called_update_stats_preview
 
 ## Indicates whether the current input device is a joystick.
 @export var is_joystick: bool
 ## Indicates whether the input hints are folded.
 @export var input_hints_folded: bool
 
-## Dictionary of available actions and their corresponding methods.
+## Dictionary of available utility action buttons and their handler methods.[br]
+## Spell buttons are built dynamically in [method TacticsControls._rebuild_spell_hotbar]
+## and are NOT in this dictionary.
 var actions: Dictionary = {
 	"EndTurn": "_player_wants_to_end_turn",
 	"Cancel": "_player_wants_to_cancel",
-	"Attack": "_player_wants_to_attack",
-	"Debug_next_turn": "_player_wants_to_skip_turn"
 }
 
 
@@ -64,3 +67,8 @@ func set_cursor_shape_to_move() -> void:
 ## Sets the cursor shape to "arrow".
 func set_cursor_shape_to_arrow() -> void:
 	called_set_cursor_shape_to_arrow.emit()
+
+
+## Emits signal to update the bottom-left stats panel.
+func update_stats_preview(pawn: TacticsPawn) -> void:
+	called_update_stats_preview.emit(pawn)

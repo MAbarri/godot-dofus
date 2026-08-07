@@ -14,21 +14,15 @@ func _init(_controls: TacticsControlsResource) -> void:
 ## Updates the controller hints based on the current input device.
 func update_controller_hints(ctrl: TacticsControls) -> void:
 	if controls.is_joystick:
-		ctrl.get_node("%ControllerHints").texture = ctrl.layout_xbox # Set Xbox layout if using joystick
+		ctrl.get_node("%ControllerHints").texture = ctrl.layout_xbox
 	else:
-		ctrl.get_node("%ControllerHints").texture = ctrl.layout_pc # Set PC layout otherwise
+		ctrl.get_node("%ControllerHints").texture = ctrl.layout_pc
 
 
-## Sets the visibility of the actions menu and updates action button states.
+## Drives HUD section content based on whether there is an actionable pawn.[br]
+## The HUDBar is now always visible — this method no longer toggles bar visibility.
+## Content (spell grid, character info, button states) is driven by controls.gd.
 func set_actions_menu_visibility(v: bool, p: TacticsPawn, ctrl: TacticsControls) -> void:
-	if not ctrl.get_node("Actions").visible:
-		ctrl.get_node("Actions/Attack").grab_focus() # Focus on Attack when menu first opens
-	
-	# Show menu only when the pawn can still act (turn not yet manually ended, alive)
-	ctrl.get_node("Actions").visible = v and p.can_act()
-	
-	if not p:
-		return
-	
-	# Attack is disabled when the pawn doesn't have enough AP for another attack
-	ctrl.get_node("Actions/Attack").disabled = not p.can_pawn_attack()
+	# HUDBar visibility is permanent — nothing to toggle here.
+	# All per-section state is handled in TacticsControls.set_actions_menu_visibility().
+	pass

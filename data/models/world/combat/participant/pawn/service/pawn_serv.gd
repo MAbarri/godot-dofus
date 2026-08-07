@@ -40,8 +40,6 @@ func process(pawn: TacticsPawn, delta: float) -> void:
 	movement.move_along_path(pawn, delta)
 	animation.start_animator(pawn)
 	ui.tint_when_unable_to_act(pawn)
-	ui.update_character_health(pawn)
-	ui.update_character_resources(pawn)
 
 
 ## Hides a pawn and disables its collision once its health reaches 0, so it disappears
@@ -71,3 +69,6 @@ func _handle_death(pawn: TacticsPawn) -> bool:
 ## @return: Whether the attack was successful
 func attack_target_pawn(pawn: TacticsPawn, target_pawn: TacticsPawn, delta: float) -> bool:
 	return combat.attack_target_pawn(pawn, target_pawn, delta)
+
+func cast_spell_on_pawn(pawn: TacticsPawn, target_pawn: TacticsPawn, spell: SpellResource, delta: float) -> bool:
+	return combat.cast_spell_on_pawn(pawn, target_pawn, spell, delta)

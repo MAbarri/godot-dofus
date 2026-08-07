@@ -25,23 +25,6 @@ func _init(_res: TacticsParticipantResource, _camera: TacticsCameraResource, _co
 	arena = _arena
 
 
-## Toggles the display of enemy pawn stats
-##
-## @param opponent_node: The opponent's node containing enemy pawns
-func toggle_enemy_stats(opponent_node: Node) -> void:
-	var enemy_pawns: Array = opponent_node.get_children()
-	
-	if res.display_opponent_stats:
-		for p: TacticsPawn in enemy_pawns:
-			p.res.pawn_hud_enabled = true
-			p.show_pawn_stats(true)
-	else:
-		for p: TacticsPawn in enemy_pawns:
-			if p.res.pawn_hud_enabled == true:
-				p.show_pawn_stats(false)
-				p.res.pawn_hud_enabled = false
-
-
 ## Checks if all player pawns are properly configured
 ##
 ## @param player: The TacticsPlayer node to check
@@ -77,18 +60,29 @@ func show_available_pawn_actions() -> void:
 		arena.mark_hover_tile(p.get_tile())
 
 
-## Displays attackable targets for the current pawn
+## Displays available spell/item targets for the selected action.[br]
+## Reads [member TacticsParticipantResource.selected_spell] first; if null, reads
+## [member TacticsParticipantResource.selected_item] instead (both share the same
+## [code]target_type[/code], [code]min_range[/code], and [code]max_range[/code] fields).
 func display_attackable_targets() -> void:
 	arena.reset_all_tile_markers()
 	var p: TacticsPawn = res.curr_pawn
-	if not p:
+	# Resolve the active action: spell takes priority, then item
+	var action: Resource = res.selected_spell if res.selected_spell else res.selected_item
+	if not p or not action:
 		return
 	
-	res.display_opponent_stats = true
-	
 	camera.target = p
-	arena.process_surrounding_tiles(p.get_tile(), float(p.stats.attack_range))
-	arena.mark_attackable_tiles(p.get_tile(), float(p.stats.attack_range))
+	
+	if action.target_type == SpellResource.TargetType.SELF_ONLY:
+		# Self-only: only the caster's tile is valid -- no BFS needed
+		p.get_tile().attackable = true
+		res.stage = res.STAGE_SELECT_ATTACK_TARGET
+		return
+	
+	# BFS up to max_range, then mark tiles within [min_range, max_range] as attackable
+	arena.process_surrounding_tiles(p.get_tile(), float(action.max_range))
+	arena.mark_spell_targets(p.get_tile(), action)
 	res.stage = res.STAGE_SELECT_ATTACK_TARGET
 
 

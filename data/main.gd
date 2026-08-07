@@ -5,6 +5,11 @@ extends Node
 ## The current instance of the TacticsLevel
 var level_instance: TacticsLevel
 
+## Shared party inventory service — loaded once at startup, held here so all
+## subsystems can access it via [code]Main.inventory_service[/code] (or via the
+## autoload alias once a save system exists).
+var inventory_service: InventoryService = InventoryService.new()
+
 ## The current instance of the ExplorationLevel
 var exploration_instance: ExplorationLevel
 ## The (x, y) coordinates of the currently loaded exploration map
@@ -26,11 +31,14 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 @onready var compass: Control = $UI/Compass
 ## Reference to the TacticsCamera node, used to wire the compass pivot
 @onready var tactics_camera: TacticsCamera = $Camera/TacticsCamera
+## Reference to the persistent TacticsControls HUD node
+@onready var tactics_controls: TacticsControls = $TacticsControls
 #endregion
 
 #region: --- Processing ---
 ## Called when the node enters the scene tree for the first time
 func _ready() -> void:
+	inventory_service.load_or_default() # Load party inventory from JSON (or create default)
 	demo_map.grab_focus() # Set focus on the demo map button
 	compass.t_pivot = tactics_camera.t_pivot # Wire compass to camera pivot
 
@@ -147,6 +155,7 @@ func load_combat_map(coords: Vector2i, player_roster: Array[StatsResource], enem
 	level_instance = instance
 	world.add_child(level_instance) # Add the new level to the World node
 	$UI/MapSelector.visible = false # Hide the map selector UI
+	tactics_controls.set_hud_mode(false) # Switch HUD to combat mode
 
 ## Unloads the current exploration map instance
 func unload_exploration() -> void:
@@ -186,18 +195,45 @@ func load_exploration_map(coords: Vector2i, entry_direction: String = "", refere
 	map_coords_label.text = "Map  (%d, %d)" % [coords.x, coords.y] # Update coordinate display
 	map_coords_label.visible = true
 	compass.visible = true # Show compass in exploration mode
+	tactics_controls.set_hud_mode(true) # Switch HUD to exploration mode
 
 
-## Returns the fixed placeholder player team used everywhere combat can currently be
-## triggered from (the "Combat Test" debug button, and real mob encounters).[br]
-## There is no party/save system yet -- when one exists, this is what it should replace.
-## [returns] A small test roster of 3 heroes
+## Returns the player team used everywhere combat can be triggered.[br]
+## Reads from [code]data/models/world/stats/player_roster.json[/code] if it exists
+## (editable in the browser Characters Editor).  Falls back to the 3-hero default
+## (Archer / Chemist / Cleric) if the file is absent or unreadable.[br]
+## [returns] Ordered list of StatsResource for the player team
 func _default_test_player_roster() -> Array[StatsResource]:
-	return [
-		load("res://data/models/world/stats/hero/archer.tres"),
-		load("res://data/models/world/stats/hero/chemist.tres"),
-		load("res://data/models/world/stats/hero/cleric.tres"),
-	]
+	const ROSTER_PATH: String = "res://data/models/world/stats/player_roster.json"
+	const FALLBACK: Array[String] = ["archer", "chemist", "cleric"]
+
+	var ids: Array[String] = []
+
+	if FileAccess.file_exists(ROSTER_PATH):
+		var file: FileAccess = FileAccess.open(ROSTER_PATH, FileAccess.READ)
+		if file:
+			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			file.close()
+			if parsed is Dictionary and parsed.has("heroes") and parsed["heroes"] is Array:
+				for id: Variant in parsed["heroes"]:
+					if id is String:
+						ids.append(id)
+
+	if ids.is_empty():
+		ids.assign(FALLBACK)
+
+	var roster: Array[StatsResource] = []
+	for id: String in ids:
+		var path: String = "res://data/models/world/stats/hero/%s.tres" % id
+		if ResourceLoader.exists(path):
+			roster.append(load(path))
+		else:
+			push_warning("main: player_roster.json references unknown hero '%s' — skipping" % id)
+
+	if roster.is_empty():
+		push_error("main: player roster is empty after loading — check player_roster.json")
+
+	return roster
 
 
 ## Called when the "Toggle Orientation" debug button is pressed

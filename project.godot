@@ -28,6 +28,13 @@ gdscript/warnings/inferred_declaration=1
 gdscript/warnings/unsafe_cast=1
 gdscript/warnings/unsafe_call_argument=1
 
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [file_customization]
 
 folder_colors={
@@ -40,6 +47,10 @@ folder_colors={
 "res://maps/": "orange",
 "res://modules/": "yellow"
 }
+
+[gui]
+
+theme/custom="res://data/models/view/ui/theme.tres"
 
 [input]
 
@@ -157,13 +168,6 @@ debug_toggle_orientation={
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":true,"meta_pressed":false,"pressed":false,"keycode":79,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
 ]
 }
-
-[display]
-
-window/size/viewport_width=1280
-window/size/viewport_height=720
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [rendering]
 

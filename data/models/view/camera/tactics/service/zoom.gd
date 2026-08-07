@@ -29,3 +29,19 @@ func reset_cam_zoom(cam_node: Camera3D, camera: TacticsCamera) -> void:
 	
 	var tween: Tween = camera.create_tween()
 	tween.tween_property(cam_node, "fov", res.target_fov, res.zoom_duration).set_trans(Tween.TRANS_SINE)
+
+
+## Smoothly zoom out by [param delta_fov] FOV units (positive = zoom out / wider),
+## clamped to [member TacticsCameraResource.max_zoom].
+## Used when entering spell-targeting mode so the player can see potential targets.
+func zoom_out_for_targeting(delta_fov: float) -> void:
+	res.target_fov = clamp(res.target_fov + delta_fov, res.min_zoom, res.max_zoom)
+
+
+## Restore target_fov to the orientation-correct baseline (portrait = base_fov,
+## landscape = base_fov * LANDSCAPE_ZOOM_FACTOR). Smooth lerp is handled by the
+## existing apply_zoom_smoothing() call each frame — no tween needed.
+func restore_baseline_zoom() -> void:
+	var fov: float = res.base_fov if TacticsCameraResource.is_portrait \
+		else res.base_fov * TacticsCameraResource.LANDSCAPE_ZOOM_FACTOR
+	res.target_fov = fov

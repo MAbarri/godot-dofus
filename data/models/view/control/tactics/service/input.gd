@@ -41,15 +41,18 @@ func get_3d_canvas_mouse_position(collision_mask: int, ctrl: TacticsControls) ->
 ## Returns true if the mouse is over any of the specified UI elements.
 func is_mouse_hovering_ui_elem(
 		ctrl: TacticsControls, elm: Array[String] = TacticsConfig.ui_elem) -> bool:
+	var mouse_pos: Vector2 = ctrl.get_viewport().get_mouse_position()
 	for e: String in elm:
-		if ctrl.get_node(e).visible:
-			match e:
-				"%Actions":
-					for action: Button in ctrl.get_node(e).get_children():
-						if action.get_global_rect().has_point(ctrl.get_viewport().get_mouse_position()): 
-							return true
-				"%Hints":
-					for hint: TextureRect in ctrl.get_node(e).get_children():
-						if hint.get_global_rect().has_point(ctrl.get_viewport().get_mouse_position()): 
-							return true
+		var node: Control = ctrl.get_node_or_null(e)
+		if not node or not node.visible:
+			continue
+		match e:
+			"%BottomBar":
+				# Check the whole BottomBar rect (covers both spell hotbar and utility buttons)
+				if node.get_global_rect().has_point(mouse_pos):
+					return true
+			"%Hints":
+				for hint: TextureRect in node.get_children():
+					if hint.get_global_rect().has_point(mouse_pos):
+						return true
 	return false

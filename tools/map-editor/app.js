@@ -1,5 +1,3 @@
-"use strict";
-
 /**
  * Tactical RPG — Map Editor (Phase 1: terrain, Phase 2: combat spawn tiles,
  * Phase 3: mobs, Decorations: grid-snapped props/floor variety)
@@ -41,6 +39,10 @@
  *   numbered player-spawn tiles and 8 numbered enemy-spawn tiles. This layout
  *   is bound to the map and reused for every fight that happens on it.
  */
+
+// ES module imports — must be at top of file
+import * as Preview3D from "/map-editor/preview3d.js";
+import { getProjectRoot, pickProjectRoot } from "/shared/fs-store.js";
 
 // ---------------------------------------------------------------------------
 // Constants — mirrors ProceduralTacticsArena.FLOOR_COLORS (procedural_arena.gd)
@@ -242,7 +244,7 @@ function setupRotationButtons(container, onChange) {
 
 async function loadEnemyTypes() {
   try {
-    const res = await fetch("enemy_types.json");
+    const res = await fetch("/map-editor/enemy_types.json");
     enemyTypes = await res.json();
   } catch (err) {
     console.error("Failed to load enemy_types.json", err);
@@ -265,7 +267,7 @@ async function loadEnemyTypes() {
 
 async function loadDecorationModels() {
   try {
-    const res = await fetch("decoration_models.json");
+    const res = await fetch("/map-editor/decoration_models.json");
     decorationModels = await res.json();
   } catch (err) {
     console.error("Failed to load decoration_models.json", err);
@@ -301,7 +303,7 @@ function buildDecorationSwatches(container, models) {
     btn.dataset.model = model.id;
     btn.dataset.pack = model.pack;
     btn.title = model.label;
-    btn.innerHTML = `<img src="${model.icon}" alt="${model.label}">`;
+    btn.innerHTML = `<img src="/map-editor/${model.icon}" alt="${model.label}">`;
     btn.addEventListener("click", () => setTool({ type: "decoration", model: model.id, category: model.category, pack: model.pack }));
     container.appendChild(btn);
   });
@@ -701,7 +703,7 @@ function applyCellVisual(cellDiv, row, col) {
       if (model) {
         const overlay = document.createElement("div");
         overlay.className = "cell-floor-overlay";
-        overlay.style.backgroundImage = `url("${model.icon}")`;
+        overlay.style.backgroundImage = `url("/map-editor/${model.icon}")`;
         overlay.style.transform = `rotate(${floor.rotation}deg)`;
         cellDiv.appendChild(overlay);
       }
@@ -715,7 +717,7 @@ function applyCellVisual(cellDiv, row, col) {
         const model = findDecorationModel(entry.model, entry.pack);
         const icon = document.createElement("img");
         icon.className = "prop-badge-icon";
-        icon.src = model ? model.icon : "";
+        icon.src = model ? "/map-editor/" + model.icon : "";
         icon.alt = "";
         icon.style.transform = `rotate(${entry.rotation}deg)`;
         badgeContainer.appendChild(icon);
@@ -894,3 +896,70 @@ updateSpawnCountLabels();
 loadEnemyTypes();
 loadDecorationModels();
 setStatus("Ready. Paint the terrain, then Export JSON.");
+
+// ---------------------------------------------------------------------------
+// 3D Preview Tab
+// ---------------------------------------------------------------------------
+
+const elTabEditorBtn   = document.getElementById("tab-editor-btn");
+const elTabPreviewBtn  = document.getElementById("tab-preview-btn");
+const elPreviewPanel   = document.getElementById("preview-panel");
+const elPreviewCanvas  = document.getElementById("preview3d-canvas");
+const elPreviewStatus  = document.getElementById("preview-status");
+const elPreviewLoadBtn = document.getElementById("preview-load-btn");
+const elPreviewRefresh = document.getElementById("preview-refresh-btn");
+
+let _previewInitialised = false;
+let _currentTab = "editor"; // "editor" | "preview"
+
+function showTab(tab) {
+  _currentTab = tab;
+  const isPreview = tab === "preview";
+
+  document.getElementById("app-main").hidden = isPreview;
+  elPreviewPanel.classList.toggle("visible", isPreview);
+
+  elTabEditorBtn.classList.toggle("active",  !isPreview);
+  elTabPreviewBtn.classList.toggle("active",  isPreview);
+
+  if (isPreview) {
+    if (!_previewInitialised) {
+      Preview3D.init(elPreviewCanvas, (msg) => { elPreviewStatus.textContent = msg; });
+      _previewInitialised = true;
+      // Auto-load project root from IndexedDB (silent, best-effort)
+      getProjectRoot().then((root) => {
+        if (root) {
+          Preview3D.setProjectRoot(root);
+          elPreviewStatus.textContent = "Project folder loaded. Rendering…";
+        }
+        Preview3D.render(state);
+      });
+    } else {
+      Preview3D.resize();
+      Preview3D.render(state);
+    }
+  }
+}
+
+elTabEditorBtn.addEventListener("click",  () => showTab("editor"));
+elTabPreviewBtn.addEventListener("click", () => showTab("preview"));
+
+elPreviewLoadBtn.addEventListener("click", async () => {
+  try {
+    const root = await pickProjectRoot();
+    Preview3D.setProjectRoot(root);
+    elPreviewStatus.textContent = "Project folder loaded. Rendering…";
+    Preview3D.render(state);
+  } catch (err) {
+    elPreviewStatus.textContent = `Error: ${err.message}`;
+  }
+});
+
+elPreviewRefresh.addEventListener("click", () => {
+  Preview3D.resize();
+  Preview3D.render(state);
+});
+
+window.addEventListener("resize", () => {
+  if (_currentTab === "preview") Preview3D.resize();
+});

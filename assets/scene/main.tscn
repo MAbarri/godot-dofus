@@ -4,23 +4,45 @@
 [ext_resource type="PackedScene" uid="uid://1ujfoei6r514" path="res://data/modules/tactics/camera/camera.tscn" id="2_j6uwt"]
 [ext_resource type="PackedScene" uid="uid://bky8ul2628kxw" path="res://data/modules/tactics/controls/controls.tscn" id="3_swndv"]
 [ext_resource type="Script" uid="uid://c00uyybgtg7ip" path="res://data/modules/ui/compass/compass.gd" id="4_compass"]
+[ext_resource type="Texture2D" uid="uid://dt1f1sehob2gw" path="res://assets/textures/ui/kenney_fantasy_borders/panel.png" id="5_panel_tex"]
+[ext_resource type="Texture2D" uid="uid://bkcw13pyfknig" path="res://assets/textures/ui/backgrounds/maps-background.png" id="6_mapbg"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_compass_bg"]
-bg_color = Color(0, 0, 0, 0.38)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.25)
-corner_radius_top_left = 45
-corner_radius_top_right = 45
-corner_radius_bottom_right = 45
-corner_radius_bottom_left = 45
+[sub_resource type="PlaneMesh" id="PlaneMesh_bg"]
+size = Vector2(80, 80)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bg"]
+shading_mode = 0
+albedo_color = Color(0.5, 0.45, 0.38, 1.0)
+albedo_texture = ExtResource("6_mapbg")
+
+[sub_resource type="Environment" id="Environment_bg"]
+background_mode = 1
+background_color = Color(0.08, 0.06, 0.04, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_compass_bg"]
+texture = ExtResource("5_panel_tex")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+modulate_color = Color(0.06, 0.07, 0.1, 0.82)
 
 [sub_resource type="ImageTexture" id="ImageTexture_sa2p4"]
 
 [node name="Main" type="Node" unique_id=218570837]
 script = ExtResource("1_pra24")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2080801521]
+environment = SubResource("Environment_bg")
+
+[node name="BackgroundQuad" type="MeshInstance3D" parent="." unique_id=2080801522]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -2, 0)
+mesh = SubResource("PlaneMesh_bg")
+surface_material_override/0 = SubResource("StandardMaterial3D_bg")
 
 [node name="Camera" type="Node3D" parent="." unique_id=1255595402]
 
@@ -110,7 +132,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_compass_bg")
+theme_override_styles/panel = SubResource("StyleBoxTexture_compass_bg")
 
 [node name="Dial" type="Control" parent="UI/Compass" unique_id=1889213652]
 layout_mode = 1

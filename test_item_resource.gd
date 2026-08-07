@@ -1,0 +1,28 @@
+extends SceneTree
+## Regression test: ItemResource .tres files load and parse correctly.
+## Run: timeout 30 <godot> --headless --path . --script test_item_resource.gd
+
+func _initialize() -> void:
+	var cases := [
+		["res://data/models/world/items/iron_sword.tres",   ItemResource.ItemType.EQUIPMENT,  "Iron Sword",    ItemResource.EquipSlot.WEAPON],
+		["res://data/models/world/items/leather_armor.tres", ItemResource.ItemType.EQUIPMENT, "Leather Armor", ItemResource.EquipSlot.ARMOR],
+		["res://data/models/world/items/health_potion.tres", ItemResource.ItemType.CONSUMABLE,"Health Potion", ItemResource.EquipSlot.ACCESSORY],
+	]
+	var ok := true
+	for c in cases:
+		var item: ItemResource = load(c[0]) as ItemResource
+		if not item: printerr("FAIL load: ", c[0]); ok = false; continue
+		if item.item_type != c[1]: printerr("FAIL item_type: ", c[0]); ok = false; continue
+		if item.item_name != c[2]: printerr("FAIL item_name: ", c[0]); ok = false; continue
+		print("OK  ", item.item_name, "  type=", ItemResource.ItemType.keys()[item.item_type])
+	# Check sword's stat modifier and granted spell
+	var sword: ItemResource = load("res://data/models/world/items/iron_sword.tres")
+	assert(sword.stat_modifiers.get("attack_power") == 8, "sword attack_power modifier")
+	assert(sword.granted_spell != null, "sword has granted_spell")
+	print("OK  Iron Sword  stat_modifier attack_power=", sword.stat_modifiers["attack_power"], "  granted=", sword.granted_spell.spell_name)
+	if ok:
+		print("\nAll ItemResource tests PASSED")
+		quit(0)
+	else:
+		printerr("\nSome tests FAILED")
+		quit(1)

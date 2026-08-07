@@ -9,8 +9,6 @@ var curr_frame: int = 0
 
 ## Reference to the AnimationTree node
 @onready var animation_tree: AnimationTree = $AnimationTree
-## Reference to the Label3D node displaying the pawn's name
-@onready var character_ui_name_label: Label3D = $CharacterUI/NameLabel
 
 
 ## Sets up the pawn sprite with the given stats and expertise
@@ -28,7 +26,6 @@ func setup(stats: Stats, expertise: String) -> void:
 	animator.start("IDLE")
 	animation_tree.active = true
 	texture = load(stats.sprite) as Texture2D
-	character_ui_name_label.text = stats.override_name if stats.override_name else expertise
 
 
 ## Starts the appropriate animation based on the pawn's movement and state

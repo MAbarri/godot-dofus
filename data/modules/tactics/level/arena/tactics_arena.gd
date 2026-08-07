@@ -74,3 +74,20 @@ func mark_reachable_tiles(root: TacticsTile, distance: float) -> void:
 ## [param distance] The maximum attack distance
 func mark_attackable_tiles(root: TacticsTile, distance: float) -> void:
 	serv.mark_attackable_tiles(self, root, distance)
+
+
+## Marks valid spell-target tiles for [param spell] cast from [param caster_tile].[br]
+## Respects [member SpellResource.min_range], [member SpellResource.max_range],
+## and [member SpellResource.target_type].  Requires [method process_surrounding_tiles]
+## to have already been called so pf_distance values are populated.
+## [param caster_tile] The tile the caster stands on
+## [param spell] The spell being cast
+## [param caster_pawn] The pawn casting the spell (used for faction checks)
+func mark_spell_targets(caster_tile: TacticsTile, action: Resource, caster_pawn: TacticsPawn = null) -> void:
+	serv.mark_spell_targets(self, caster_tile, action, caster_pawn)
+
+
+## Returns the best spell target tile for [param spell] cast by [param caster] in [param candidate_pawns].
+## Used by the AI to pick targets without a human clicking.
+func get_best_spell_target(spell: SpellResource, caster: TacticsPawn, candidate_pawns: Array) -> TacticsPawn:
+	return serv.get_best_spell_target(spell, caster, candidate_pawns)
