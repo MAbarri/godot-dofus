@@ -1,11 +1,10 @@
 # 10 — Visual Improvements
 
-## Status: PLANNED (not yet implemented)
+## Status: IMPLEMENTED ✅
 
-This document is the implementation spec for six visual improvements reviewed
-and approved after consultation with an external AI advisor. Improvements are
-ordered by implementation batch — batch A is trivial resource edits, batch B is
-trivial script edits, batch C is the medium-effort procedural arena changes.
+This document is the implementation record for six visual improvements reviewed
+and approved after consultation with an external AI advisor. All items are
+implemented and running.
 
 ---
 
@@ -179,9 +178,10 @@ func _make_textured_floor_overlay() -> Node3D:
     # (tile.position is already set before _attach_floor_meshes() runs)
     # This is called per-tile, so we use a local rng seeded by tile index
     var overlay: Node3D = load(options[randi() % options.size()]).instantiate()
-    overlay.name = "FloorOverlay"
-    overlay.position = Vector3.ZERO  # sits at tile surface (parent tile's position)
-    return overlay
+   overlay.name = "FloorOverlay"
+   overlay.position = Vector3(0, -0.002, 0)  # slight Y offset to avoid z-fighting with tile PlaneMesh
+   _apply_outline(overlay)
+   return overlay
 ```
 
 **Determinism note:** The `_make_textured_floor_overlay()` call does not have direct access to the tile's map coordinates at this point (the for-loop iterates `TacticsTile` nodes). For full determinism, seed by the tile's `global_position` hash or pass a per-tile seed. Alternatively, accept that floor-type alternation is random each load (visual-only, non-gameplay). This is a low-stakes decision — flag at implementation time.
@@ -208,7 +208,7 @@ func _make_textured_floor_overlay() -> Node3D:
 shader_type spatial;
 render_mode cull_front, unshaded, depth_draw_opaque;
 
-uniform float outline_width : hint_range(0.0, 0.1) = 0.015;
+uniform float outline_width : hint_range(0.0, 0.1) = 0.03;
 uniform vec4 outline_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 
 void vertex() {
@@ -221,7 +221,7 @@ void fragment() {
 }
 ```
 
-**Note on `outline_width = 0.015`:** at Kenney model scale (1m tile grid), 0.015 ≈ 1.5cm world-space expansion — visually equivalent to ~1-2px at typical gameplay zoom. Tune up for more prominent outlines.
+**Note on `outline_width = 0.03`:** at Kenney model scale (1m tile grid), 0.03 ≈ 3cm world-space expansion — visually equivalent to ~2-4px at typical gameplay zoom.
 
 **New helper method in `procedural_arena.gd`:**
 
@@ -275,8 +275,8 @@ _apply_outline(instance)
 
 | File | Role | Status |
 |---|---|---|
-| `assets/maps/exploration/arena/procedural_arena.tscn` | Enable shadows on DirectionalLight3D | Not yet changed |
-| `assets/maps/level/arena/test_arena.tscn` | Enable shadows on DirectionalLight3D | Not yet changed |
-| `assets/scene/main.tscn` (`Environment_bg`) | Add glow, color adjustment, fog | Not yet changed |
-| `data/modules/tactics/level/arena/procedural_arena.gd` | Prop randomization, floor overlay, outline apply | Not yet changed |
-| `data/shaders/outline.gdshader` | New file — inverted-hull outline shader | Not yet created |
+| `assets/maps/exploration/arena/procedural_arena.tscn` | `shadow_enabled=true`, max_distance=30, blur=0.5 | ✅ Done |
+| `assets/maps/level/arena/test_arena.tscn` | Same shadow settings | ✅ Done |
+| `assets/scene/main.tscn` (`Environment_bg`) | Glow, color adjustment, fog | ✅ Done |
+| `data/modules/tactics/level/arena/procedural_arena.gd` | Prop randomization, floor overlay (y=-0.002 z-fight fix), outline apply | ✅ Done |
+| `data/shaders/outline.gdshader` | Inverted-hull outline shader (outline_width=0.03) | ✅ Done |

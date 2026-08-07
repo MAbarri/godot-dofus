@@ -90,9 +90,10 @@ func _on_exploration_mob_encountered(roster: Array) -> void:
 ##
 ## @param map_delta: The (x, y) offset of the neighboring map to load
 ## @param entry_direction: The edge of the new map the leader should appear on
-## @param reference_position: The leader's last position, used to match it to the closest tile on that edge
-func _on_exploration_transition_requested(map_delta: Vector2i, entry_direction: String, reference_position: Vector3) -> void:
-	load_exploration_map(exploration_coords + map_delta, entry_direction, reference_position)
+## @param edge_fraction: Normalised 0..1 fraction of where along the shared edge the
+##   crossing happened; passed straight through to the new map for tile matching
+func _on_exploration_transition_requested(map_delta: Vector2i, entry_direction: String, edge_fraction: float) -> void:
+	load_exploration_map(exploration_coords + map_delta, entry_direction, edge_fraction)
 
 ## Called once a [CombatLevel] detects one side has no living pawns left.[br]
 ## Win -> shows a brief "Victory!" message, then returns to the same exploration map the
@@ -170,13 +171,13 @@ func unload_exploration() -> void:
 ## Called two ways:[br]
 ## - Directly (e.g. from a menu button), with no [param entry_direction] -- the leader appears on
 ##   the map's "spawn_default" tile.[br]
-## - From a border transition, with an [param entry_direction] and [param reference_position] -- the
-##   leader appears on the closest-matching tile along that edge instead.
+## - From a border transition, with an [param entry_direction] and [param edge_fraction] -- the
+##   leader appears on the best-matching tile along that edge (fraction-based, map-size independent).
 ##
 ## @param coords: The (x, y) coordinates of the map to load
 ## @param entry_direction: Which edge of the new map the leader is entering from (empty = use spawn_default)
-## @param reference_position: The leader's last position, used to find the closest tile on that edge
-func load_exploration_map(coords: Vector2i, entry_direction: String = "", reference_position: Vector3 = Vector3.ZERO) -> void:
+## @param edge_fraction: Normalised 0..1 fraction of where along the shared edge the crossing happened
+func load_exploration_map(coords: Vector2i, entry_direction: String = "", edge_fraction: float = 0.5) -> void:
 	var map_path: String = "res://assets/maps/exploration/%d_%d.tscn" % [coords.x, coords.y] # Construct the map path
 	if not ResourceLoader.exists(map_path):
 		DebugLog.debug_nospam("exploration_missing_map", map_path) # No map at these coordinates -- ignore the transition
@@ -187,7 +188,7 @@ func load_exploration_map(coords: Vector2i, entry_direction: String = "", refere
 	exploration_coords = coords
 	exploration_instance = load(map_path).instantiate() # Load and instantiate the new map
 	exploration_instance.initial_entry_direction = entry_direction # Tell it which edge to enter from (if any)
-	exploration_instance.initial_reference_position = reference_position
+	exploration_instance.initial_edge_fraction = edge_fraction
 	exploration_instance.transition_requested.connect(_on_exploration_transition_requested) # Listen for further transitions
 	exploration_instance.mob_encountered.connect(_on_exploration_mob_encountered) # Listen for mob encounters
 	world.add_child(exploration_instance) # Add the new map to the World node

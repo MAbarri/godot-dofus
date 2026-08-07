@@ -18,6 +18,19 @@ albedo_texture = ExtResource("6_mapbg")
 [sub_resource type="Environment" id="Environment_bg"]
 background_mode = 1
 background_color = Color(0.08, 0.06, 0.04, 1)
+fog_enabled = true
+fog_light_color = Color(0.55, 0.6, 0.65, 1.0)
+fog_density = 0.008
+fog_sky_affect = 0.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.1
+glow_blend_mode = 2
+glow_hdr_threshold = 1.0
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.05
+adjustment_saturation = 1.1
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_compass_bg"]
 texture = ExtResource("5_panel_tex")

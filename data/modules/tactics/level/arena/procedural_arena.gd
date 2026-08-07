@@ -252,6 +252,7 @@ func _attach_floor_meshes() -> void:
 			continue
 		var level: int = roundi(tile.position.y / ExplorationMapLayouts.HEIGHT_STEP)
 		tile.add_child(_make_floor_mesh(level))
+		tile.add_child(_make_textured_floor_overlay(tile.position))
 
 
 ## Builds the always-visible ground block for a tile, colored by its height level.[br]
@@ -290,6 +291,28 @@ func _make_floor_mesh(level: int) -> MeshInstance3D:
 	floor_instance.material_override = material
 	
 	return floor_instance
+
+
+## Adds a Kenney floor.glb or floor-detail.glb model as a visual surface overlay
+## on top of the structural colour box. Alternates between the two variants using
+## a seed derived from the tile's world position, so the same map always looks
+## identical across reloads but different tiles get different variants.
+## [param tile_world_pos] The tile's world position — used to seed the variant choice
+## [returns] A Node3D named "FloorOverlay" sitting at the tile surface (position zero,
+## relative to the parent TacticsTile)
+func _make_textured_floor_overlay(tile_world_pos: Vector3) -> Node3D:
+	const FLOOR_MODELS: Array[String] = [
+		"res://assets/models/kenney_mini_arena/floor.glb",
+		"res://assets/models/kenney_mini_arena/floor-detail.glb",
+	]
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash(str(map_coords) + str(tile_world_pos.x) + str(tile_world_pos.z))
+	var model_path: String = FLOOR_MODELS[rng.randi() % FLOOR_MODELS.size()]
+	var overlay: Node3D = load(model_path).instantiate()
+	overlay.name = "FloorOverlay"
+	overlay.position = Vector3(0, -0.002, 0)
+	_apply_outline(overlay)
+	return overlay
 
 
 ## Adds a visible marker on every already-converted [TacticsTile] tagged "mob_tile" (see
@@ -345,17 +368,63 @@ func _make_mob_marker(stats: StatsResource) -> Sprite3D:
 ## [param parent_node] The "Decorations" [Node3D] to add the instantiated model(s) under
 ## [param entries] One or more decoration entries (each: model/rotation/layer/pack) sharing [param world_position]
 ## [param world_position] The exact world position to place each entry's model at
+## Cached outline ShaderMaterial — loaded once, shared across all decoration instances.
+var _outline_material: ShaderMaterial = null
+
+
+## Returns the shared outline ShaderMaterial, creating it on first call.
+func _get_outline_material() -> ShaderMaterial:
+	if _outline_material:
+		return _outline_material
+	_outline_material = ShaderMaterial.new()
+	_outline_material.shader = load("res://data/shaders/outline.gdshader")
+	return _outline_material
+
+
+## Recursively walks [param node] and sets the outline shader as [code]next_pass[/code]
+## on every [MeshInstance3D] surface found. Safe to call on any GLB instance root —
+## handles both surface-override materials and mesh-baked materials.
+## Skips surfaces that already have a next_pass set.
+func _apply_outline(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh_inst: MeshInstance3D = node as MeshInstance3D
+		# Check surface override materials first
+		for i: int in range(mesh_inst.get_surface_override_material_count()):
+			var mat: Material = mesh_inst.get_active_material(i)
+			if mat and not mat.next_pass:
+				mat.next_pass = _get_outline_material()
+		# Also check mesh-baked materials (common in Kenney GLBs)
+		if mesh_inst.mesh:
+			for i: int in range(mesh_inst.mesh.get_surface_count()):
+				var mat: Material = mesh_inst.mesh.surface_get_material(i)
+				if mat and not mat.next_pass:
+					mat.next_pass = _get_outline_material()
+	for child: Node in node.get_children():
+		_apply_outline(child)
+
+
 func _place_decorations_for_cell(parent_node: Node3D, entries: Array, world_position: Vector3) -> void:
 	for entry: Dictionary in entries:
 		var model_path: String = _resolve_decoration_model_path(entry)
 		if not ResourceLoader.exists(model_path):
 			push_error("ProceduralTacticsArena: unknown decoration model '%s' in pack '%s' (looked for %s)" % [entry.get("model", ""), entry.get("pack", DEFAULT_DECORATION_PACK), model_path])
 			continue
-		
+
 		var instance: Node3D = load(model_path).instantiate()
 		instance.position = world_position
-		instance.rotation.y = deg_to_rad(float(entry.get("rotation", 0)))
+		var base_rot: float = deg_to_rad(float(entry.get("rotation", 0)))
+		instance.rotation.y = base_rot
+
+		# Randomize organic props only — mini_arena walls/floors must stay grid-aligned
+		if entry.get("pack", DEFAULT_DECORATION_PACK) == "nature_kit":
+			var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+			# Seed is deterministic per map + cell so reloads always look identical
+			rng.seed = hash(str(map_coords) + str(entry.get("row", 0)) + str(entry.get("col", 0)))
+			instance.rotation.y = base_rot + deg_to_rad(rng.randf_range(-15.0, 15.0))
+			instance.scale = Vector3.ONE * rng.randf_range(0.85, 1.15)
+
 		parent_node.add_child(instance)
+		_apply_outline(instance)
 
 
 ## Resolves a decoration entry's [code]model[/code] + [code]pack[/code] fields into a full

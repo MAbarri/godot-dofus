@@ -22,9 +22,10 @@ extends Node3D
 ## [param map_delta] The (x, y) offset of the neighboring map to load
 ## [param entry_direction] The compass direction the leader is entering the new map from
 ## (i.e. the edge of the new map it should appear on)
-## [param reference_position] The leader's position when it left the old map, used to find
-## the best-matching tile along that edge so the crossing feels seamless
-signal transition_requested(map_delta: Vector2i, entry_direction: String, reference_position: Vector3)
+## [param edge_fraction] Normalised 0..1 fraction of where along the shared edge the
+## crossing happened (0 = north/west end, 1 = south/east end). Map-size and gap-layout
+## independent -- replaces the previous raw world-space Vector3 reference position.
+signal transition_requested(map_delta: Vector2i, entry_direction: String, edge_fraction: float)
 
 ## Emitted when the leader pawn steps onto a mob's tile (see [ProceduralTacticsArena]'s
 ## "mob_tile" group/metadata). Combat happens on this SAME map/coordinates -- unlike
@@ -72,9 +73,11 @@ const STAGE_MOVING: int = 2
 ## Which edge of this map the leader is entering from, when loaded through a border transition.[br]
 ## Empty string means "not set -- fall back to [member initial_spawn_group] instead".
 @export var initial_entry_direction: String = ""
-## The leader's position in the map it just left, used to find the best-matching tile along
-## [member initial_entry_direction]'s edge so the crossing feels seamless.
-@export var initial_reference_position: Vector3 = Vector3.ZERO
+## Normalised 0..1 fraction of where along the arrival edge the leader should be placed,
+## carried over from the map it just left via [signal transition_requested]. 0 = the
+## north/west end of the edge, 1 = the south/east end. Ignored when
+## [member initial_entry_direction] is empty (direct/menu load uses spawn_default instead).
+@export var initial_edge_fraction: float = 0.5
 
 ## Reference to the TacticsArena node
 var arena: TacticsArena
@@ -132,7 +135,7 @@ func _physics_process(delta: float) -> void:
 ## or at the group-marked spawn tile (direct/initial map load)
 func _place_leader_on_entry() -> void:
 	if not initial_entry_direction.is_empty():
-		var entry_tile: TacticsTile = _find_closest_border_tile(initial_entry_direction, initial_reference_position)
+		var entry_tile: TacticsTile = _find_closest_border_tile(initial_entry_direction, initial_edge_fraction)
 		if entry_tile:
 			explorer.place_leader_at(entry_tile.global_position)
 			return
@@ -225,7 +228,8 @@ func _check_for_transition() -> void:
 	for direction: String in DIRECTION_DELTAS.keys():
 		if not raycast.has_neighbor_in_direction(direction):
 			if _is_on_map_border(current_tile, direction):
-				transition_requested.emit(DIRECTION_DELTAS[direction], OPPOSITE_DIRECTION[direction], leader.global_position)
+				var fraction: float = _compute_edge_fraction(direction, leader.global_position)
+				transition_requested.emit(DIRECTION_DELTAS[direction], OPPOSITE_DIRECTION[direction], fraction)
 				return
 
 
@@ -289,37 +293,83 @@ func _find_tile_in_group(group: String) -> TacticsTile:
 	return null
 
 
-## Finds the border tile (no neighbor in the given direction) whose position is closest to
-## the reference position along the axis PARALLEL to the shared edge.[br]
-## Only the parallel axis is compared so that maps of different sizes align correctly:
-## entering from east/west → only Z is compared (the edge runs along Z);
-## entering from north/south → only X is compared (the edge runs along X).[br]
-## Comparing the full XZ distance breaks when maps have different sizes, because the
-## perpendicular axis has a completely different range on each map, making every tile
-## appear equidistant from the reference position and producing random placement.[br]
-## Deliberately ignores Y: height differences between maps must not skew lateral matching.
-## [param direction] The compass direction the returned tile must have no neighbor in
-## [param reference_position] The position to match against (typically the leader's last position)
+## Computes where along the exit edge the leader is standing, as a normalised 0..1
+## fraction. This fraction is map-size independent and is carried to the next map so it
+## can place the leader at the corresponding position on its arrival edge.[br]
+## East/West edges run along Z: fraction = (pos.z + half_depth) / ((rows-1) * TILE_SIZE)[br]
+## North/South edges run along X: fraction = (pos.x + half_width) / ((cols-1) * TILE_SIZE)[br]
+## 0 = north/west end of the edge, 1 = south/east end. Clamped to [0, 1].
+## [param direction] The direction the leader is exiting toward
+## [param world_pos] The leader's current world position
+## [returns] Normalised edge fraction in [0.0, 1.0]
+func _compute_edge_fraction(direction: String, world_pos: Vector3) -> float:
+	var map_data: Variant = ExplorationMapLayouts.get_map_data(arena.map_coords)
+	if map_data == null:
+		return 0.5
+	var rows: int = int(map_data.get("rows", 0))
+	var cols: int = int(map_data.get("cols", 0))
+	if rows <= 1 or cols <= 1:
+		return 0.5
+	var half_width: float = (cols - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+	var half_depth: float  = (rows - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+	var fraction: float
+	if direction == "east" or direction == "west":
+		fraction = (world_pos.z + half_depth) / ((rows - 1) * ExplorationMapLayouts.TILE_SIZE)
+	else:
+		fraction = (world_pos.x + half_width) / ((cols - 1) * ExplorationMapLayouts.TILE_SIZE)
+	return clampf(fraction, 0.0, 1.0)
+
+
+## Finds the border tile on the arrival edge whose position is closest to the given
+## normalised edge fraction.[br]
+## The fraction (0..1) is denormalised into this map's world coordinate space along the
+## arrival edge axis, then the walkable border tile nearest to that target coordinate is
+## returned. This is robust to any map size and any gap layout on either side of the
+## transition -- the fraction carries "how far along the shared edge" the crossing
+## happened, independently of either map's world-space dimensions.
+## [param direction] The arrival edge (the entry direction on this map)
+## [param edge_fraction] Normalised 0..1 fraction from the departing map
 ## [returns] The closest matching border tile, or null if this map has no edge in that direction
-func _find_closest_border_tile(direction: String, reference_position: Vector3) -> TacticsTile:
+func _find_closest_border_tile(direction: String, edge_fraction: float) -> TacticsTile:
+	var map_data: Variant = ExplorationMapLayouts.get_map_data(arena.map_coords)
+	if map_data == null:
+		return null
+	var rows: int = int(map_data.get("rows", 0))
+	var cols: int = int(map_data.get("cols", 0))
+	if rows == 0 or cols == 0:
+		return null
+	var half_width: float = (cols - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+	var half_depth: float  = (rows - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+
+	# Denormalise: convert the fraction into a target world coordinate on this map's edge
+	var target: float
+	if direction == "east" or direction == "west":
+		# Arrival edge runs along Z
+		target = -half_depth + edge_fraction * (rows - 1) * ExplorationMapLayouts.TILE_SIZE
+	else:
+		# Arrival edge runs along X
+		target = -half_width + edge_fraction * (cols - 1) * ExplorationMapLayouts.TILE_SIZE
+
 	var best_tile: TacticsTile = null
 	var best_dist: float = INF
-	
+
 	for tile: TacticsTile in arena.get_node("Tiles").get_children():
 		var raycast: TacticsTileRaycast = tile.get_node("RayCasting")
 		if not raycast.has_neighbor_in_direction(direction):
-			# Compare ONLY the axis parallel to the shared edge, not full XZ distance.
-			# East/West edges run along Z → compare Z only.
-			# North/South edges run along X → compare X only.
-			var dist: float
+			# Guard: skip interior gap-adjacent tiles — only true map-border tiles are
+			# valid arrival candidates. Same problem as _check_for_transition had.
+			if not _is_on_map_border(tile, direction):
+				continue
+			var coord: float
 			if direction == "east" or direction == "west":
-				dist = abs(tile.global_position.z - reference_position.z)
+				coord = tile.global_position.z
 			else:
-				dist = abs(tile.global_position.x - reference_position.x)
+				coord = tile.global_position.x
+			var dist: float = abs(coord - target)
 			if dist < best_dist:
 				best_dist = dist
 				best_tile = tile
-	
+
 	return best_tile
 
 

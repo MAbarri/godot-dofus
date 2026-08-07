@@ -223,10 +223,14 @@ data/
           tactics_arena.gd                     — mark_spell_targets(), get_best_spell_target()
           tile/tactics_tile.gd                 — reachable, attackable, pf_distance, pf_root
           procedural_arena.gd                  — generates tiles+floor meshes+decorations at runtime;
-                                                  _place_decorations_for_cell() (rotation/scale/outline apply
-                                                  PLANNED — see docs/features/10-visual-improvements.md);
-                                                  _attach_floor_meshes() (structural box + floor overlay
-                                                  PLANNED);
+                                                  _place_decorations_for_cell() — nature_kit props get
+                                                  ±15° rotation jitter + ±15% scale (seeded RNG per
+                                                  map_coords+cell), then _apply_outline() on every instance;
+                                                  _attach_floor_meshes() — structural color box PLUS
+                                                  _make_textured_floor_overlay() (floor.glb/floor-detail.glb,
+                                                  y=-0.002 to avoid z-fight); _apply_outline() + 
+                                                  _get_outline_material() — cached ShaderMaterial pointing
+                                                  to outline.gdshader, applied recursively to all GLB surfaces;
                                                   FLOOR_COLORS, FLOOR_THICKNESS, FLOOR_BASELINE constants
         pawn/pawn.gd                           — can_cast_spell(), cast_spell_on_pawn(), can_act()
         participants/player/tactics_player.gd
@@ -242,15 +246,18 @@ assets/
   scene/main.tscn                              — root scene (UI, Camera, TacticsControls, World,
                                                   WorldEnvironment, BackgroundQuad MeshInstance3D)
   maps/exploration/{x}_{y}.tscn               — exploration level scenes
-  maps/exploration/arena/procedural_arena.tscn — DirectionalLight3D "s" (shadows PLANNED, not yet enabled)
-  maps/level/arena/test_arena.tscn             — DirectionalLight3D "s" (shadows PLANNED, not yet enabled)
+  maps/exploration/arena/procedural_arena.tscn — DirectionalLight3D "s" (shadow_enabled=true,
+                                                  orthogonal mode, max_distance=30, blur=0.5)
+  maps/level/arena/test_arena.tscn             — DirectionalLight3D "s" (same shadow settings)
   models/kenney_mini_arena/  kenney_nature_kit/ — decoration 3D assets
   textures/ui/icons/spells/                    — spell icon PNGs (no .gdignore — Godot imports normally)
   textures/ui/kenney_fantasy_borders/          — fantasy border PNGs + StyleBoxTexture .tres files
   textures/ui/backgrounds/maps-background.png  — parchment fantasy map image used as 3D background quad
 data/
-  shaders/outline.gdshader                     — (PLANNED, not yet created) inverted-hull outline shader;
-                                                  applied as next_pass on all decoration MeshInstance3D surfaces
+  shaders/outline.gdshader                     — inverted-hull outline shader (backface expansion, unshaded
+                                                  black, outline_width=0.03); applied as next_pass on all
+                                                  decoration + floor overlay MeshInstance3D surfaces via
+                                                  _apply_outline() in procedural_arena.gd
 tools/
   serve.json                                   — serve routing config (/ → /admin/)
   shared/fs-store.js                           — IndexedDB project-root handle (shared by all tools)
@@ -302,16 +309,6 @@ to signal pass/fail. Always clean up disposable test map files (use coords like
   mode. No in-combat equip/unequip flow.
 - **Loot/drops** — no system for mobs to drop items on defeat.
 - **Crafting** — not implemented.
-- **Visual improvements (6 items PLANNED)** — directional shadows, prop randomization,
-  glow/color adjustment, textured floor overlay, outline shader, subtle fog.
-  Full spec in `docs/features/10-visual-improvements.md`.
-  - Shadows: `DirectionalLight3D "s"` in both arena .tscn files has `shadow_enabled`
-    unset (false). Needs `shadow_enabled = true` + distance/blur tuning.
-  - Outline shader: `data/shaders/outline.gdshader` does not yet exist.
-  - Textured floor: `_make_textured_floor_overlay()` method does not yet exist in
-    `procedural_arena.gd`.
-  - Prop randomization: `_place_decorations_for_cell()` has no RNG logic yet.
-  - Glow/fog/color adjustment: not yet set on `Environment_bg` in `main.tscn`.
 - **SSAO / SSIL / SSR / SDFGI** — **permanently excluded**. These are Forward+ only
   features; this project uses the Forward Mobile renderer and they are silently
   ignored if enabled. Do not attempt to add them.

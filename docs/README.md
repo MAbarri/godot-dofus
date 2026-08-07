@@ -35,8 +35,14 @@ first for the quick-start orientation guide.
 | Browser character editor | ✅ | `tools/character-editor/` |
 | Shared browser fs-store (one folder pick, all tools) | ✅ | `tools/shared/fs-store.js` |
 | Player roster manifest (`player_roster.json`) | ✅ | `data/models/world/stats/player_roster.json` |
-| Inventory system (equip + consumables) | ✅ | `data/models/world/items/`, `docs/features/10-inventory-system.md` |
+| Inventory system (equip + consumables) | ✅ | `data/models/world/items/`, `docs/features/11-inventory-system.md` |
 | Browser item editor | ✅ | `tools/item-editor/` |
+| Parchment map background (3D quad behind arena) | ✅ | `assets/scene/main.tscn` (`BackgroundQuad` + `WorldEnvironment`) |
+| Directional shadows (mobile-tuned, both arena scenes) | ✅ | `procedural_arena.tscn`, `test_arena.tscn` |
+| Glow + color adjustment + subtle fog | ✅ | `assets/scene/main.tscn` (`Environment_bg`) |
+| Nature_kit prop rotation/scale randomization (seeded) | ✅ | `procedural_arena.gd::_place_decorations_for_cell()` |
+| Textured floor overlay (floor.glb/floor-detail.glb) | ✅ | `procedural_arena.gd::_make_textured_floor_overlay()` |
+| Inverted-hull outline shader on all decorations | ✅ | `data/shaders/outline.gdshader`, `procedural_arena.gd::_apply_outline()` |
 
 ### What does NOT exist yet
 
@@ -49,9 +55,6 @@ first for the quick-start orientation guide.
 - **Exploration HUD content** — Actions section shows "Btn1/Btn2/Btn3" placeholders.
   CharacterInfo and SpellTable are empty during exploration. Content TBD.
 - **Shield/AP/MP bars** — text labels only. No ProgressBar for shield or AP/MP (only HP has a bar).
-- **Visual improvements (6 items PLANNED)** — directional shadows, prop randomization,
-  glow/color adjustment, textured floor overlay, outline shader, subtle fog.
-  Full spec in `docs/features/10-visual-improvements.md`.
 - **SSAO / SSIL / SSR / SDFGI** — permanently excluded (Forward+ only; Mobile renderer silently ignores them).
 
 ---
@@ -167,7 +170,8 @@ Mode switching: `main.gd` calls `controls.set_hud_mode(is_exploration)` on every
 | [07-character-editor.md](features/07-character-editor.md) | Character editor, StatsResource form, spell assignment, enemy_types.json auto-sync, player roster JSON |
 | [08-ui-reskin.md](features/08-ui-reskin.md) | Kenney Fantasy UI Borders import, 9-slice StyleBoxTexture, global Theme.tres, panel/button reskin |
 | [09-hud-restructure.md](features/09-hud-restructure.md) | Always-visible HUDBar, 3-section layout, portrait/landscape adaptive scaling, set_hud_mode() |
-| [10-visual-improvements.md](features/10-visual-improvements.md) | **PLANNED** — directional shadows, prop randomization, glow/adjustment, textured floor, outline shader, fog |
+| [10-visual-improvements.md](features/10-visual-improvements.md) | Directional shadows, nature_kit prop randomization, glow/color adjustment/fog, textured floor overlay, inverted-hull outline shader |
+| [11-inventory-system.md](features/11-inventory-system.md) | Inventory system, ItemResource, equipment/consumables, InventoryService, item editor, one-shot use guard |
 
 ---
 
