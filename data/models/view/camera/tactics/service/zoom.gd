@@ -5,6 +5,7 @@ extends RefCounted
 const DELTA_SMOOTHING: int = 10
 
 var res: TacticsCameraResource
+var _targeting_zoom_applied: bool = false
 
 
 func _init(_res: TacticsCameraResource) -> void:
@@ -35,6 +36,9 @@ func reset_cam_zoom(cam_node: Camera3D, camera: TacticsCamera) -> void:
 ## clamped to [member TacticsCameraResource.max_zoom].
 ## Used when entering spell-targeting mode so the player can see potential targets.
 func zoom_out_for_targeting(delta_fov: float) -> void:
+	if _targeting_zoom_applied:
+		return
+	_targeting_zoom_applied = true
 	res.target_fov = clamp(res.target_fov + delta_fov, res.min_zoom, res.max_zoom)
 
 
@@ -42,6 +46,7 @@ func zoom_out_for_targeting(delta_fov: float) -> void:
 ## landscape = base_fov * LANDSCAPE_ZOOM_FACTOR). Smooth lerp is handled by the
 ## existing apply_zoom_smoothing() call each frame — no tween needed.
 func restore_baseline_zoom() -> void:
+	_targeting_zoom_applied = false
 	var fov: float = res.base_fov if TacticsCameraResource.is_portrait \
 		else res.base_fov * TacticsCameraResource.LANDSCAPE_ZOOM_FACTOR
 	res.target_fov = fov
