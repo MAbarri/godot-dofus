@@ -3,10 +3,12 @@
 ## Overview
 
 A persistent party inventory supporting two item types:
-- **Equipment** — passive gear worn in slots (Weapon / Armor / Accessory). Grants flat stat modifiers and optionally a bonus spell to the hero while equipped.
+- **Equipment** — passive gear worn in 7 slots (Weapon / Helmet / Chestplate / Left Bracelet / Right Bracelet / Pants / Boots). Grants flat stat modifiers and optionally a bonus spell to the hero while equipped.
 - **Consumables** — stackable items used in combat at an AP cost. Apply Damage / Heal / Shield effects using the same dispatch path as spells.
 
-Inventory persists across combat encounters via `data/models/world/items/player_inventory.json`.
+Inventory persists across combat encounters via `data/models/world/items/player_inventory.json`. The shared party bag has a hard cap of **30 distinct item stacks** (`InventoryService.MAX_BAG_STACKS`).
+
+Equip/unequip is now a fully in-game operation via the big Inventory panel (see [HUD](#hud) below) — not just a browser-tool-only operation as in the previous version of this doc.
 
 ---
 
@@ -25,7 +27,7 @@ Inventory persists across combat encounters via `data/models/world/items/player_
 
 ```gdscript
 enum ItemType   { EQUIPMENT, CONSUMABLE }
-enum EquipSlot  { WEAPON, ARMOR, ACCESSORY }
+enum EquipSlot  { WEAPON, HELMET, CHESTPLATE, BRACELET_LEFT, BRACELET_RIGHT, PANTS, BOOTS }
 enum EffectType { DAMAGE, HEAL, SHIELD }
 
 # Common
@@ -50,6 +52,33 @@ enum EffectType { DAMAGE, HEAL, SHIELD }
 
 ---
 
+## Equip / unequip
+
+`InventoryService.equip(hero_id, item)` / `.unequip(hero_id, slot)` are the only entry
+points that mutate `PartyInventoryResource.equipment` — used by both the in-game
+Inventory panel and (indirectly, via direct JSON edits) the browser Character Editor.
+
+- **`equip()`** requires the item to currently be in the shared `party_bag` (qty > 0).
+  It consumes one unit from the bag, and if the target slot already holds an item,
+  that item is returned to the bag first (a same-slot swap) — items are never
+  silently deleted.
+- **`unequip()`** returns the removed item to the bag.
+- Both respect `MAX_BAG_STACKS` (30) — an `add_item()` call that would exceed the cap
+  fails (returns `false`, logs a warning) rather than silently dropping the item or
+  ignoring the cap.
+- `get_bag_items()` returns every item (equipment **and** consumables) currently in
+  the bag — used by the Inventory panel's bag grid. `get_available_consumables()`
+  (consumables only) is still used by the combat hotbar.
+
+### NOTE: `EquipSlot` enum indices are persisted data
+
+`player_inventory.json` and `equip_slot` on every `.tres` item store the enum's
+**integer** value, not its name. Do not reorder existing `EquipSlot` entries —
+only append new ones at the end — or all authored equipment data will silently
+point at the wrong slot.
+
+---
+
 ## Stats integration
 
 `InventoryService.apply_equipment_to_stats(hero_id, stats)` is called by `Stats.apply_equipment()` (new method), which is called from `Expertise._ready()` immediately after `Stats.import_stats()`.
@@ -59,6 +88,32 @@ enum EffectType { DAMAGE, HEAL, SHIELD }
 - `hero_id` = `stats.expertise.to_lower()` (e.g. `"knight"`), matching the key used in `player_inventory.json`.
 
 `Stats.import_stats()` was also changed to `.duplicate()` the spells array so that appended granted spells do not mutate the shared `StatsResource`.
+
+### Live recompute for equip changes made mid-session
+
+`apply_equipment_to_stats()` is additive and was historically only ever run once,
+at spawn (`Expertise._ready()`). Equipping from the new in-game panel needed a way
+to reflect a change on an **already-spawned** pawn without waiting for the next spawn:
+
+- `Stats.recompute(base_stats, inv_service)` (new) resets every field from `base_stats`
+  via `import_stats()`, then re-runs `apply_equipment()`. It preserves `curr_health` as
+  a *fraction* of the (possibly changed) max_health, so equipping mid-combat doesn't
+  act as a free full heal.
+- `TacticsPawn.recompute_stats(inv_service)` (new) is the pawn-level entry point —
+  looks up its own `Expertise.starting_stats` and calls `stats.recompute()`.
+- `TacticsControls._on_inventory_equipment_changed(hero_id)` (new, in `controls.gd`)
+  is called via the panel's new `equipment_changed` signal. It searches the tree for
+  a live player-side `TacticsPawn` matching `hero_id` (case-insensitive) and, if found,
+  calls `recompute_stats()` on it. If that pawn is also the currently-selected combat
+  pawn, the spell hotbar is force-rebuilt (a `granted_spell` may have appeared/vanished)
+  and the CharacterInfo stats panel is refreshed immediately.
+- If no live pawn matches (e.g. equipping in exploration mode, or for a hero not in
+  the current fight), this is a no-op — the change still applies correctly at the
+  *next* spawn via the normal `Expertise._ready()` path.
+- The Inventory panel itself never depends on a live pawn to show stats: it always
+  builds an off-tree preview `Stats` object from `hero/{hero_id}.tres` + current
+  equipment (`InventoryPanel._compute_preview_stats()`), so the readout works
+  identically whether or not that hero is currently spawned.
 
 ---
 
@@ -86,9 +141,14 @@ Consumables reuse the existing combat stage machine with minimal changes:
 ## HUD
 
 - **Consumable hotbar buttons**: `_rebuild_spell_hotbar(pawn)` in `controls.gd` now fills slots after all spell buttons with consumable buttons (from `InventoryService.get_available_consumables()`). Shows item name + qty badge. Disabled when qty = 0 or insufficient AP.
-- **Inventory popup**: `InventoryPanel` node added to `controls.tscn`. Toggle via new "Inventory" button in the Actions section. Displays:
-  - Equipment section: all equipped items per hero with slot labels, stat modifier summary, and granted-spell badge.
-  - Party bag section: consumables with qty, and "Use (N AP)" buttons in combat mode. Clicking "Use" triggers the standard targeting flow.
+- **Inventory panel** (`inventory_panel.gd`): a big overlay that fills the screen **above the HUDBar** — it never overlaps the bottom action bar. Sizing/position is recomputed every time the panel opens and on every window resize (`_reposition()`, mirrors `TacticsControls._update_hud_height()`'s landscape/portrait math so its bottom edge always sits `GAP_ABOVE_HUD` px above the real HUDBar height). Margins shrink in portrait (`MARGIN_PORTRAIT` vs `MARGIN_LANDSCAPE`) so content fills more of the narrower screen. Fully interactive, not just a read-only display. Toggle via the "Inventory" button in the Actions section, available in both combat and exploration mode. Contents:
+  - **Hero portrait tabs** across the top — one per `player_roster.json` entry (archer/chemist/cleric/knight), using the existing `chr_pawn_*.png` sprites as tab icons. Clicking a tab switches which hero's equipment/stats are shown. Defaults to the currently-selected combat pawn's hero when opened mid-combat.
+  - **Equipment silhouette** (left pane) — the active hero's 7 equip slots laid out in an anatomical arrangement (Weapon to the side; Helmet/Chestplate/Pants/Boots in a center column; Bracelets flanking the chest). Empty slots show a plain label placeholder (no slot-icon art exists yet, see Known gaps); filled slots show the item's icon (or a text fallback) and a tooltip with its full stat/spell summary. **Clicking a filled slot unequips it** back into the bag.
+  - **Live stats readout** (right of the silhouette) — HP / Attack / Atk Range / Movement / MP / AP / spell count for the active hero, recomputed from base stats + current equipment on every rebuild (see [Stats integration](#stats-integration) above). Updates instantly on every equip/unequip, no panel close/reopen needed.
+  - **Party bag grid** (right pane) — 30-cell `GridContainer` (6×5 landscape, 5×6 portrait — same total, mirrors the spell hotbar's column swap) showing every item in the shared bag (equipment **and** consumables) as an icon/text button with a qty badge (`get_bag_items()`). Empty cells are inert placeholders. Header shows `Party Bag (n/30)`.
+  - **Layout**: side-by-side (equipment pane | bag pane) in landscape; stacked vertically (equipment pane above bag pane, each full-width) in portrait so neither pane is squeezed — re-evaluated automatically if the device is rotated while the panel is open.
+    - Clicking an **equipment** cell equips it onto the active hero tab's matching slot (swapping out any occupant back into the grid) and emits `equipment_changed` so a live pawn (if spawned) recomputes immediately.
+    - Clicking a **consumable** cell in combat mode fires the same "Use" flow as before (`item_use_requested` → targeting stages); in exploration mode it's inert (no combat to use it in).
 
 ---
 
@@ -101,12 +161,15 @@ Consumables reuse the existing combat stage machine with minimal changes:
 - Tab UI switches between Equipment and Consumable field sets.
 - Dynamic stat-modifier rows (add/remove key→value pairs).
 - Granted-spell path field for equipment.
+- Equip slot dropdown has 7 options (Weapon/Helmet/Chestplate/L. Bracelet/R. Bracelet/Pants/Boots).
 
 ### `tools/character-editor/` additions
 - **Inventory toggle** button in header opens the "🎒 Party Inventory" sidebar panel.
-- Equipment section: per-hero dropdowns for each equip slot, sourced from loaded `ItemResource` `.tres` files.
+- Equipment section: per-hero dropdowns for each of the 7 equip slots, sourced from loaded `ItemResource` `.tres` files.
 - Party bag section: editable qty for each consumable in the bag; "add consumable" picker.
 - "💾 Save" writes `data/models/world/items/player_inventory.json` directly.
+- This tool remains a valid alternative way to force-set a hero's equipment (e.g. for
+  testing/authoring), independent of the in-game panel — both write the same JSON schema.
 
 ### `tools/admin/index.html`
 - Added "🗡️ Items Editor" tile linking to `/item-editor/index.html`.
@@ -133,7 +196,7 @@ timeout 30 /Users/abarri/Downloads/Godot.app/Contents/MacOS/Godot --headless --p
 | File | Type | Effect |
 |---|---|---|
 | `iron_sword.tres` | EQUIPMENT / WEAPON | +8 attack_power, grants Shield Wall spell |
-| `leather_armor.tres` | EQUIPMENT / ARMOR | +20 max_health |
+| `leather_armor.tres` | EQUIPMENT / CHESTPLATE | +20 max_health |
 | `health_potion.tres` | CONSUMABLE (HEAL) | Heals 40 HP, 4 AP cost, max stack 5 |
 
 Default inventory (in `player_inventory.json`): knight has iron sword + leather armor equipped; party bag has 3 health potions.
@@ -143,6 +206,7 @@ Default inventory (in `player_inventory.json`): knight has iron sword + leather 
 ## Known gaps / not yet implemented
 
 - **AI item use** — `TacticsOpponentService` does not use consumables. Item use is player-only for now.
-- **Equipment UI in combat** — equipping/unequipping during combat is not supported (exploration mode only in the Inventory popup).
+- **No slot-icon art** — the equipment silhouette uses plain text-label placeholders for empty slots (Helmet/Chestplate/etc.); no humanoid-silhouette or slot-icon art has been sourced yet.
+- **Equip during combat is now supported** but changes only propagate to a live pawn if one is currently spawned matching that hero — if the hero isn't in the current fight (or in exploration mode), the equip is saved and takes effect at their next spawn.
 - **Loot/drops** — no system for mobs to drop items on defeat yet.
 - **Crafting** — deferred to a future feature.

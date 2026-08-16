@@ -393,7 +393,8 @@ async function loadFromDir(dirHandle, type) {
       const text = await (await handle.getFile()).text();
       const char = parseCharTres(text, name, type);
       char.fileHandle = handle;
-      char._spritePreviewUrl = await resPathToBlobUrl(char.sprite);
+      const fullUrl = await resPathToBlobUrl(char.sprite);
+      char._spritePreviewUrl = await cropTopFrameToDataUrl(fullUrl);
       characters.push(char);
     } catch (e) { console.warn("Skipping", name, e); }
   }
@@ -668,15 +669,17 @@ function handleSpritePicked() {
   const url = URL.createObjectURL(file);
   const base = activeChar?.type === "mob" ? SPRITE_BASE_MOB : SPRITE_BASE_HERO;
   el.fSpritePath.value = base + file.name;
-  refreshSpritePreview(url);
-  if (activeChar) {
-    activeChar._spritePreviewUrl = url;
-    markModified();
-  }
+  cropTopFrameToDataUrl(url).then((cropped) => {
+    refreshSpritePreview(cropped);
+    if (activeChar) {
+      activeChar._spritePreviewUrl = cropped;
+      markModified();
+    }
+  });
 }
 
 function refreshSpritePreview(src) {
-  if (src && (src.startsWith("blob:") || src.startsWith("http"))) {
+  if (src && (src.startsWith("blob:") || src.startsWith("http") || src.startsWith("data:"))) {
     el.spritePreview.innerHTML = `<img src="${src}" alt="sprite preview" />`;
     el.spritePreview.querySelector("img").onerror = () => {
       el.spritePreview.textContent = "👤";
@@ -684,6 +687,30 @@ function refreshSpritePreview(src) {
   } else {
     el.spritePreview.textContent = "👤";
   }
+}
+
+// `chr_pawn_*.png` character sheets are a vertical 2-frame stack (matches
+// Sprite3D.vframes = 2 on pawn.tscn's Character node, used by both combat and
+// exploration pawns) — the top half (frame 0) is the front-facing view. Crop
+// to just that frame for preview thumbnails instead of showing the whole
+// uncropped sheet (both frames squashed together).
+function cropTopFrameToDataUrl(url, vframes = 2) {
+  return new Promise((resolve) => {
+    if (!url) { resolve(url); return; }
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth;
+      const h = Math.floor(img.naturalHeight / vframes);
+      if (!w || !h) { resolve(url); return; }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h, 0, 0, w, h);
+      resolve(canvas.toDataURL());
+    };
+    img.onerror = () => resolve(url);
+    img.src = url;
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1151,7 +1178,7 @@ function renderInventoryPanel() {
 
 function renderInventoryEquip() {
   el.invEquipList.innerHTML = "";
-  const SLOT_NAMES = ["Weapon", "Armor", "Accessory"];
+  const SLOT_NAMES = ["Weapon", "Helmet", "Chestplate", "L. Bracelet", "R. Bracelet", "Pants", "Boots"];
   const heroes = characters.filter(c => c.type === "hero" && !c.isDeleted);
   if (heroes.length === 0) {
     el.invEquipList.innerHTML = `<div style="color:var(--muted);font-size:0.75rem;padding:0 0.5rem">No heroes loaded.</div>`;
@@ -1166,7 +1193,7 @@ function renderInventoryEquip() {
     nameEl.className = "inv-equip-hero-name";
     nameEl.textContent = hero.override_name || hero.expertise || heroId;
     section.appendChild(nameEl);
-    for (let slot = 0; slot < 3; slot++) {
+    for (let slot = 0; slot < SLOT_NAMES.length; slot++) {
       const row = document.createElement("div");
       row.className = "inv-slot-row";
       const lbl = document.createElement("span");

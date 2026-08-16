@@ -12,6 +12,8 @@ var serv: TacticsPawnService
 
 ## Reference to the Stats node, handling pawn statistics
 @onready var stats: Stats = $Expertise/Stats
+## Reference to the Expertise node (holds the base [StatsResource] this pawn was spawned from)
+@onready var expertise_node: Expertise = $Expertise
 ## The expertise (class or type) of the pawn
 @onready var expertise: String = $Expertise/Stats.expertise
 ## Reference to the TacticsPawnSprite node, handling visual representation
@@ -86,6 +88,14 @@ func can_act() -> bool:
 ## Resets the pawn's turn, restoring full MP and AP pools.
 func reset_turn() -> void:
 	res.reset_turn(stats)
+
+
+## Re-derives this pawn's stats from its base [StatsResource] + current equipment.
+## Call this after an equip/unequip change made mid-session (e.g. from the
+## inventory panel) so a live, already-spawned pawn reflects the change immediately.
+func recompute_stats(inv_service: InventoryService) -> void:
+	if expertise_node and expertise_node.starting_stats:
+		stats.recompute(expertise_node.starting_stats, inv_service)
 
 
 ## Ends the pawn's turn

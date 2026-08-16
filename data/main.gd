@@ -189,6 +189,7 @@ func load_exploration_map(coords: Vector2i, entry_direction: String = "", edge_f
 	exploration_instance = load(map_path).instantiate() # Load and instantiate the new map
 	exploration_instance.initial_entry_direction = entry_direction # Tell it which edge to enter from (if any)
 	exploration_instance.initial_edge_fraction = edge_fraction
+	exploration_instance.hud = tactics_controls # Wire HUD so UI clicks don't reach the 3D map
 	exploration_instance.transition_requested.connect(_on_exploration_transition_requested) # Listen for further transitions
 	exploration_instance.mob_encountered.connect(_on_exploration_mob_encountered) # Listen for mob encounters
 	world.add_child(exploration_instance) # Add the new map to the World node

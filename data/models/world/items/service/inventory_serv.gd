@@ -17,6 +17,12 @@ extends RefCounted
 
 const INVENTORY_PATH: String = "res://data/models/world/items/player_inventory.json"
 
+## Maximum number of distinct item stacks the shared party bag can hold at once.
+## Enforced by [method add_item]. Equipping an item removes it from the bag (freeing
+## a slot); unequipping returns it to the bag (consuming a slot, unless it stacks
+## into an existing entry).
+const MAX_BAG_STACKS: int = 30
+
 ## The single shared inventory for the current play session.
 ## Set by [method load_or_default] and held here so all subsystems can reference it.
 var inventory: PartyInventoryResource = PartyInventoryResource.new()
@@ -113,24 +119,50 @@ func save() -> void:
 
 # ── Equip / unequip ──────────────────────────────────────────────────────────
 
-## Equips [param item] on [param hero_id] in its designated slot, replacing
-## whatever was there before.  Saves immediately.
-func equip(hero_id: String, item: ItemResource) -> void:
+## Equips [param item] on [param hero_id] in its designated slot.
+##
+## [param item] must already be present in the shared [member PartyInventoryResource.party_bag]
+## (i.e. it is picked from the bag grid) — one unit is consumed from the bag.
+## If the target slot already holds an item, that item is unequipped first and
+## returned to the bag (a same-slot "swap").
+## Saves immediately. Returns [code]true[/code] on success.
+func equip(hero_id: String, item: ItemResource) -> bool:
 	if item.item_type != ItemResource.ItemType.EQUIPMENT:
 		push_warning("InventoryService.equip: item '%s' is not equipment" % item.item_name)
-		return
+		return false
+	if get_quantity(item) <= 0:
+		push_warning("InventoryService.equip: '%s' is not in the party bag" % item.item_name)
+		return false
+
 	if not inventory.equipment.has(hero_id):
 		inventory.equipment[hero_id] = {}
-	inventory.equipment[hero_id][item.equip_slot] = item
+
+	# Swap out whatever currently occupies the slot, returning it to the bag.
+	var slot: int = item.equip_slot
+	if inventory.equipment[hero_id].has(slot):
+		var previous: ItemResource = inventory.equipment[hero_id][slot] as ItemResource
+		if previous:
+			add_item(previous, 1)
+
+	# Consume the new item from the bag and equip it.
+	consume(item)
+	inventory.equipment[hero_id][slot] = item
 	save()
+	return true
 
 
-## Removes whatever item is in [param slot] for [param hero_id].  No-op if nothing
-## is equipped there.  Saves immediately.
-func unequip(hero_id: String, slot: ItemResource.EquipSlot) -> void:
+## Removes whatever item is in [param slot] for [param hero_id] and returns it to
+## the party bag. No-op if nothing is equipped there. Saves immediately.
+## Returns [code]true[/code] if an item was unequipped.
+func unequip(hero_id: String, slot: ItemResource.EquipSlot) -> bool:
 	if inventory.equipment.has(hero_id) and inventory.equipment[hero_id].has(slot):
+		var item: ItemResource = inventory.equipment[hero_id][slot] as ItemResource
 		inventory.equipment[hero_id].erase(slot)
+		if item:
+			add_item(item, 1)
 		save()
+		return true
+	return false
 
 
 ## Returns the [ItemResource] equipped by [param hero_id] in [param slot],
@@ -197,18 +229,49 @@ func get_available_consumables() -> Array[ItemResource]:
 	return result
 
 
+## Returns every [ItemResource] currently in the party bag (equipment AND
+## consumables, qty > 0), as an ordered array.  Used to populate the
+## inventory-panel bag grid.
+func get_bag_items() -> Array[ItemResource]:
+	var result: Array[ItemResource] = []
+	for res_path: String in inventory.party_bag.keys():
+		if inventory.party_bag[res_path] <= 0:
+			continue
+		if not ResourceLoader.exists(res_path):
+			continue
+		var item: ItemResource = load(res_path) as ItemResource
+		if item:
+			result.append(item)
+	return result
+
+
 ## Returns the current stack count for [param item], or 0 if none in bag.
 func get_quantity(item: ItemResource) -> int:
 	return inventory.party_bag.get(item.resource_path, 0)
 
 
-## Adds [param qty] copies of [param item] to the party bag (respects [member ItemResource.max_stack]).
-## Saves immediately.
-func add_item(item: ItemResource, qty: int = 1) -> void:
+## Returns [code]true[/code] if the bag has room for a new distinct item stack
+## (i.e. is under [constant MAX_BAG_STACKS]), or if [param item] already has an
+## existing stack (in which case it can always absorb more, up to [member ItemResource.max_stack]).
+func has_room_for(item: ItemResource) -> bool:
+	if inventory.party_bag.has(item.resource_path):
+		return true
+	return inventory.party_bag.size() < MAX_BAG_STACKS
+
+
+## Adds [param qty] copies of [param item] to the party bag (respects [member ItemResource.max_stack]
+## and the shared [constant MAX_BAG_STACKS] cap on distinct stacks).
+## Saves immediately. Returns [code]true[/code] if any quantity was added.
+func add_item(item: ItemResource, qty: int = 1) -> bool:
 	var path: String = item.resource_path
+	if not inventory.party_bag.has(path) and inventory.party_bag.size() >= MAX_BAG_STACKS:
+		push_warning("InventoryService.add_item: party bag is full (%d/%d stacks) — cannot add '%s'" % [
+			inventory.party_bag.size(), MAX_BAG_STACKS, item.item_name])
+		return false
 	var current: int = inventory.party_bag.get(path, 0)
 	inventory.party_bag[path] = mini(current + qty, item.max_stack)
 	save()
+	return true
 
 
 ## Removes one use of [param item] from the party bag.

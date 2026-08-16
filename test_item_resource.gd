@@ -5,8 +5,8 @@ extends SceneTree
 func _initialize() -> void:
 	var cases := [
 		["res://data/models/world/items/iron_sword.tres",   ItemResource.ItemType.EQUIPMENT,  "Iron Sword",    ItemResource.EquipSlot.WEAPON],
-		["res://data/models/world/items/leather_armor.tres", ItemResource.ItemType.EQUIPMENT, "Leather Armor", ItemResource.EquipSlot.ARMOR],
-		["res://data/models/world/items/health_potion.tres", ItemResource.ItemType.CONSUMABLE,"Health Potion", ItemResource.EquipSlot.ACCESSORY],
+		["res://data/models/world/items/leather_armor.tres", ItemResource.ItemType.EQUIPMENT, "Leather Armor", ItemResource.EquipSlot.CHESTPLATE],
+		["res://data/models/world/items/health_potion.tres", ItemResource.ItemType.CONSUMABLE,"Health Potion", ItemResource.EquipSlot.HELMET],
 	]
 	var ok := true
 	for c in cases:

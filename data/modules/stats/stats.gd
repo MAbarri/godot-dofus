@@ -64,6 +64,21 @@ func import_stats(stats: StatsResource) -> void:
 func apply_equipment(inv_service: InventoryService) -> void:
 	inv_service.apply_equipment_to_stats(expertise.to_lower(), self)
 
+
+## Re-derives every stat from scratch: re-imports [param base_stats] then re-applies
+## current equipment via [param inv_service].  Use this to reflect an equip/unequip
+## change made mid-session on an already-spawned pawn (equipment changes are otherwise
+## only applied once, at spawn time).
+## Preserves [member curr_health] as a fraction of the (possibly changed) max_health
+## rather than fully healing, so an equip change mid-combat doesn't act as a free heal.
+func recompute(base_stats: StatsResource, inv_service: InventoryService) -> void:
+	var health_fraction: float = 1.0
+	if max_health > 0:
+		health_fraction = float(curr_health) / float(max_health)
+	import_stats(base_stats)
+	apply_equipment(inv_service)
+	curr_health = clamp(roundi(max_health * health_fraction), 0, max_health)
+
 ## Applies a raw health delta (positive = heal, negative = damage).
 ## Does NOT route through shield -- use [method apply_damage] for
 ## incoming hits so shield is consumed first.

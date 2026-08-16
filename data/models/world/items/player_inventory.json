@@ -2,7 +2,7 @@
 	"equipment": {
 		"knight": {
 			"0": "res://data/models/world/items/iron_sword.tres",
-			"1": "res://data/models/world/items/leather_armor.tres"
+			"2": "res://data/models/world/items/leather_armor.tres"
 		}
 	},
 	"party_bag": {

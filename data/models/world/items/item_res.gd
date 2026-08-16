@@ -21,10 +21,16 @@ enum ItemType {
 }
 
 ## The gear slot this item occupies (only relevant for EQUIPMENT items).
+## NOTE: Indices are persisted as dictionary keys in [code]player_inventory.json[/code]
+## (see [InventoryService]) — do not reorder existing entries, only append.
 enum EquipSlot {
-	WEAPON,    ## Main hand / weapon slot
-	ARMOR,     ## Body armour slot
-	ACCESSORY, ## Ring, amulet, or trinket slot
+	WEAPON,          ## Main hand / weapon slot
+	HELMET,          ## Head slot
+	CHESTPLATE,      ## Torso / body armour slot
+	BRACELET_LEFT,   ## Left wrist slot
+	BRACELET_RIGHT,  ## Right wrist slot
+	PANTS,           ## Leg slot
+	BOOTS,           ## Foot slot
 }
 
 ## What a consumable does when used (mirrors [SpellResource.EffectType]).
@@ -48,7 +54,7 @@ enum EffectType {
 
 #region Equipment-only fields  (used when item_type == EQUIPMENT)
 ## Which slot this equipment occupies on the hero
-@export var equip_slot: EquipSlot = EquipSlot.ACCESSORY
+@export var equip_slot: EquipSlot = EquipSlot.HELMET
 ## Flat stat bonuses applied while this item is equipped.
 ## Keys must match field names on [StatsResource] (e.g. "attack_power", "max_health").
 ## Example: { "attack_power": 5, "max_health": 20 }

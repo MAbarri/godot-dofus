@@ -305,8 +305,8 @@ to signal pass/fail. Always clean up disposable test map files (use coords like
 - **Shield/AP/MP bars** — currently text labels only. No ProgressBar widgets for
   shield or AP/MP (only HP has a bar). Deferred from UI reskin pass.
 - **AI item use** — opponent AI does not use consumables; item use is player-only.
-- **Equip during combat** — `InventoryPanel` shows equip UI only in exploration
-  mode. No in-combat equip/unequip flow.
+- **No slot-icon art** — the Inventory panel's equipment silhouette uses text-label
+  placeholders for empty slots; no humanoid-silhouette/slot-icon art sourced yet.
 - **Loot/drops** — no system for mobs to drop items on defeat.
 - **Crafting** — not implemented.
 - **SSAO / SSIL / SSR / SDFGI** — **permanently excluded**. These are Forward+ only

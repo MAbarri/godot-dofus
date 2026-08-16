@@ -47,12 +47,16 @@ func is_mouse_hovering_ui_elem(
 		if not node or not node.visible:
 			continue
 		match e:
-			"%BottomBar":
-				# Check the whole BottomBar rect (covers both spell hotbar and utility buttons)
+			"%HUDBar":
+				# Check the whole HUDBar rect (covers spell hotbar, action buttons, inventory toggle)
 				if node.get_global_rect().has_point(mouse_pos):
 					return true
 			"%Hints":
 				for hint: TextureRect in node.get_children():
 					if hint.get_global_rect().has_point(mouse_pos):
 						return true
+			"%InventoryPanel":
+				# Check the inventory panel rect (covers Use/Close buttons and empty panel space)
+				if node.get_global_rect().has_point(mouse_pos):
+					return true
 	return false

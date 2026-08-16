@@ -6,7 +6,7 @@
  *
  * .tres format written (ItemResource schema):
  *   ItemType:   0=EQUIPMENT, 1=CONSUMABLE
- *   EquipSlot:  0=WEAPON, 1=ARMOR, 2=ACCESSORY
+ *   EquipSlot:  0=WEAPON, 1=HELMET, 2=CHESTPLATE, 3=BRACELET_LEFT, 4=BRACELET_RIGHT, 5=PANTS, 6=BOOTS
  *   EffectType: 0=DAMAGE, 1=HEAL, 2=SHIELD
  *
  * Equipment with a granted_spell uses load_steps=3 and an ext_resource for the
@@ -24,7 +24,7 @@ const SPELL_SCRIPT_PATH = "res://data/models/world/spells/spell_res.gd";
 const ITEMS_SUBPATH   = "data/models/world/items";
 const ICON_BASE_PATH  = "res://assets/textures/ui/icons/items/";
 
-const EQUIP_SLOT_LABELS   = ["Weapon", "Armor", "Accessory"];
+const EQUIP_SLOT_LABELS   = ["Weapon", "Helmet", "Chestplate", "L. Bracelet", "R. Bracelet", "Pants", "Boots"];
 const EFFECT_LABELS       = ["Damage", "Heal", "Shield"];
 const EFFECT_CLASSES      = ["damage", "heal", "shield"];
 const ITEM_TYPE_LABELS    = ["Equipment", "Consumable"];
@@ -44,7 +44,7 @@ let dirHandle = null;
  *   icon: string,
  *   description: string,
  *   item_type: number,       // 0=EQUIPMENT 1=CONSUMABLE
- *   equip_slot: number,      // 0=WEAPON 1=ARMOR 2=ACCESSORY
+ *   equip_slot: number,      // 0=WEAPON 1=HELMET 2=CHESTPLATE 3=BRACELET_LEFT 4=BRACELET_RIGHT 5=PANTS 6=BOOTS
  *   stat_modifiers: Object,  // { "attack_power": 5, ... }
  *   granted_spell: string,   // res:// path or ""
  *   target_type: number,

@@ -96,6 +96,10 @@ var _entry_placed: bool = false
 ## return null at that point, making every tile look like a border tile. We skip the
 ## first call and do placement on the second, when raycasts are guaranteed valid.
 var _init_calls: int = 0
+## Reference to the persistent TacticsControls HUD node.
+## Wired by data/main.gd after instantiation so clicks on any open UI panel
+## (InventoryPanel, HUDBar, etc.) do not also trigger tile-click movement.
+var hud: TacticsControls = null
 #endregion
 
 #region: --- Processing ---
@@ -169,6 +173,12 @@ func _init_explorer() -> void:
 ## [param delta: Time elapsed since the last frame
 func _handle_idle(delta: float) -> void:
 	ui_control.move_camera(delta) # Camera panning is always active
+	
+	# If the mouse is over a UI panel (e.g. InventoryPanel, HUDBar), suppress
+	# tile-hover highlight and click-to-move so clicks don't reach the 3D map.
+	if hud and hud.is_mouse_hovering_ui_elem():
+		arena.mark_hover_tile(null)
+		return
 	
 	var hovered: TacticsTile = _pick_tile_under_mouse()
 	arena.mark_hover_tile(hovered) # Visual feedback for the tile about to be clicked

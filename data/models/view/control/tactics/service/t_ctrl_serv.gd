@@ -112,3 +112,13 @@ func player_wants_to_cast(spell: SpellResource) -> void:
 ## Handles player selecting a consumable item from the hotbar or inventory panel.
 func player_wants_to_use_item(item: ItemResource, inv_service: InventoryService) -> void:
 	pawn_selection_service.player_wants_to_use_item(item, inv_service)
+
+
+## Delegates UI-hover check to the input service.
+func is_mouse_hovering_ui_elem(ctrl: TacticsControls) -> bool:
+	return input_service.is_mouse_hovering_ui_elem(ctrl)
+
+
+## Delegates 3D canvas mouse position lookup to the input service.
+func get_3d_canvas_mouse_position(collision_mask: int, ctrl: TacticsControls) -> Object:
+	return input_service.get_3d_canvas_mouse_position(collision_mask, ctrl)

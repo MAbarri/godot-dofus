@@ -58,8 +58,9 @@ func _ready() -> void:
 	%Surrender.pressed.connect(_player_wants_to_surrender)
 	%Inventory.pressed.connect(_player_wants_to_open_inventory)
 
-	# Connect inventory panel item_use_requested signal
+	# Connect inventory panel signals
 	%InventoryPanel.item_use_requested.connect(_player_wants_to_use_item)
+	%InventoryPanel.equipment_changed.connect(_on_inventory_equipment_changed)
 
 	# Resolve the session-wide InventoryService from the root scene node
 	var main: Node = get_tree().get_root().get_child(0)
@@ -371,9 +372,35 @@ func _player_wants_to_open_inventory() -> void:
 	if %InventoryPanel.visible:
 		%InventoryPanel.close()
 	else:
-		%InventoryPanel.open(_inv_service, not _exploration_mode)
+		var default_hero: String = ""
+		if participant.curr_pawn:
+			default_hero = participant.curr_pawn.expertise.to_lower()
+		%InventoryPanel.open(_inv_service, not _exploration_mode, default_hero)
 
 ## Handles a consumable use request from the inventory panel or hotbar.
 func _player_wants_to_use_item(item: ItemResource) -> void:
 	serv.player_wants_to_use_item(item, _inv_service)
+
+## Handles an equip/unequip change made from the inventory panel.
+## Pushes the change onto a live, already-spawned pawn (if any) so combat
+## stats and the spell hotbar reflect it immediately, without waiting for
+## the next spawn.
+func _on_inventory_equipment_changed(hero_id: String) -> void:
+	var pawn: TacticsPawn = _find_live_pawn(hero_id)
+	if not pawn:
+		return
+	pawn.recompute_stats(_inv_service)
+	if pawn == participant.curr_pawn:
+		_hotbar_pawn = null  # force a full hotbar rebuild next frame (spells may have changed)
+		stats_panel.update_for_pawn(pawn)
+
+## Searches the whole scene tree for a live player-side [TacticsPawn] whose
+## expertise matches [param hero_id] (case-insensitive). Returns null if that
+## hero isn't currently spawned (e.g. in exploration mode, or dead/not in this fight).
+func _find_live_pawn(hero_id: String) -> TacticsPawn:
+	for node: Node in get_tree().get_root().find_children("*", "TacticsPawn", true, false):
+		var pawn: TacticsPawn = node as TacticsPawn
+		if pawn and pawn.get_parent() is TacticsPlayer and pawn.expertise.to_lower() == hero_id:
+			return pawn
+	return null
 #endregion
