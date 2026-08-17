@@ -42,21 +42,15 @@ func get_3d_canvas_mouse_position(collision_mask: int, ctrl: TacticsControls) ->
 func is_mouse_hovering_ui_elem(
 		ctrl: TacticsControls, elm: Array[String] = TacticsConfig.ui_elem) -> bool:
 	var mouse_pos: Vector2 = ctrl.get_viewport().get_mouse_position()
+	var hovered: Control = ctrl.get_viewport().gui_get_hovered_control()
 	for e: String in elm:
 		var node: Control = ctrl.get_node_or_null(e)
 		if not node or not node.visible:
 			continue
-		match e:
-			"%HUDBar":
-				# Check the whole HUDBar rect (covers spell hotbar, action buttons, inventory toggle)
-				if node.get_global_rect().has_point(mouse_pos):
-					return true
-			"%Hints":
-				for hint: TextureRect in node.get_children():
-					if hint.get_global_rect().has_point(mouse_pos):
-						return true
-			"%InventoryPanel":
-				# Check the inventory panel rect (covers Use/Close buttons and empty panel space)
-				if node.get_global_rect().has_point(mouse_pos):
-					return true
+		if hovered and (hovered == node or node.is_ancestor_of(hovered)):
+			return true
+		if e == "%Hints":
+			continue
+		if node.get_global_rect().has_point(mouse_pos):
+			return true
 	return false

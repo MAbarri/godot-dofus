@@ -35,8 +35,11 @@ var actions: Dictionary = {
 
 
 ## Sets the visibility of the actions menu.
-func set_actions_menu_visibility(v: bool, p: TacticsPawn) -> void:
-	called_set_actions_menu_visibility.emit(v, p)
+func set_actions_menu_visibility(v: bool, p: Variant = null) -> void:
+	var pawn: TacticsPawn = null
+	if p != null and is_instance_valid(p) and p is TacticsPawn:
+		pawn = p
+	called_set_actions_menu_visibility.emit(v, pawn)
 
 
 ## Initiates camera movement.
@@ -70,5 +73,8 @@ func set_cursor_shape_to_arrow() -> void:
 
 
 ## Emits signal to update the bottom-left stats panel.
-func update_stats_preview(pawn: TacticsPawn) -> void:
-	called_update_stats_preview.emit(pawn)
+func update_stats_preview(pawn: Variant = null) -> void:
+	var valid: TacticsPawn = null
+	if pawn != null and is_instance_valid(pawn) and pawn is TacticsPawn:
+		valid = pawn
+	called_update_stats_preview.emit(valid)

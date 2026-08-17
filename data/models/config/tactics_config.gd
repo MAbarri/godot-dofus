@@ -40,7 +40,8 @@ static var view: Dictionary = {
 
 ## Array of UI element names used to filter out UI elements when parsing the mouse cursor position.
 static var ui_elem: Array[String] = [
-	"%HUDBar", "%Hints", "%InventoryPanel",
+	"%HUDBar", "%Hints", "%InventoryPanel", "%DialoguePanel", "%BattleResultsPanel",
+	"%LightingTuner", "%DebugLightingBtn",
 ]
 #endregion
 

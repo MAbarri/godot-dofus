@@ -5,18 +5,20 @@
 [resource]
 script = ExtResource("1_item")
 item_name = "Health Potion"
-icon = ""
+icon = "res://assets/textures/ui/icons/items/health-potion.png"
 description = "A vial of crimson liquid. Restores a moderate amount of health when consumed in battle."
 item_type = 1
 equip_slot = 2
-stat_modifiers = {}
+stat_modifiers = {  }
 granted_spell = null
 target_type = 1
 effect_type = 1
 ap_cost = 4
-max_range = 0
 min_range = 0
+max_range = 0
 damage = 0
 heal_amount = 40
 shield_amount = 0
+mp_amount = 0
+ap_amount = 0
 max_stack = 5

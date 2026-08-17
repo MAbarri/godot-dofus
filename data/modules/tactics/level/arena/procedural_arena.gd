@@ -22,6 +22,7 @@ extends TacticsArena
 ## (see [code]combat_level_template.tscn[/code]) -- a fight only shows its own participants,
 ## not the other mobs still roaming the same map's terrain.
 @export var show_mob_markers: bool = true
+var wanderers: Array[ExplorationWanderer] = []
 
 ## Folders containing the grid-aligned decoration models a map's [code]decorations[/code]
 ## data can reference by name (e.g. [code]{"model": "wall", "pack": "mini_arena"}[/code] ->
@@ -71,6 +72,7 @@ func configure_tiles() -> void:
 	super.configure_tiles()
 	_attach_floor_meshes()
 	_attach_mob_markers()
+	_attach_npc_markers()
 	_add_arena_ground_plane()
 
 
@@ -101,6 +103,7 @@ func _generate_tiles() -> void:
 	var grid: Array = map_data.get("terrain")
 	var spawn_groups_by_cell: Dictionary = _build_spawn_groups_by_cell(map_data.get("combat_spawns"))
 	var mob_data_by_cell: Dictionary = _build_mob_data_by_cell(map_data.get("mobs"))
+	var npc_data_by_cell: Dictionary = _build_npc_data_by_cell(map_data.get("npcs"))
 	var decoration_data_by_cell: Dictionary = _build_decoration_data_by_cell(map_data.get("decorations"))
 	
 	var tiles_node: Node3D = $Tiles
@@ -151,6 +154,10 @@ func _generate_tiles() -> void:
 				mesh_instance.add_to_group("mob_tile")
 				mesh_instance.set_meta("mob_id", mob.get("id", ""))
 				mesh_instance.set_meta("mob_roster", mob.get("roster", []))
+
+			if npc_data_by_cell.has(cell):
+				mesh_instance.add_to_group("npc_tile")
+				mesh_instance.set_meta("npc_data", npc_data_by_cell[cell])
 			
 			if decoration_data_by_cell.has(cell):
 				var entries: Array = decoration_data_by_cell[cell]
@@ -210,6 +217,16 @@ func _build_mob_data_by_cell(mobs: Variant) -> Dictionary:
 		var cell: Vector2i = Vector2i(int(mob.get("row", -1)), int(mob.get("col", -1)))
 		result[cell] = mob
 	
+	return result
+
+
+func _build_npc_data_by_cell(npcs: Variant) -> Dictionary:
+	var result: Dictionary = {}
+	if npcs == null or not (npcs is Array):
+		return result
+	for npc: Dictionary in npcs:
+		var cell: Vector2i = Vector2i(int(npc.get("row", -1)), int(npc.get("col", -1)))
+		result[cell] = npc
 	return result
 
 
@@ -323,40 +340,59 @@ func _make_textured_floor_overlay(tile_world_pos: Vector3) -> Node3D:
 func _attach_mob_markers() -> void:
 	if not show_mob_markers:
 		return
-	
+	var root: Node3D = _get_or_make_wanderers_root()
 	for tile: TacticsTile in $Tiles.get_children():
 		if not tile.is_in_group("mob_tile"):
 			continue
-		
 		var roster: Array = tile.get_meta("mob_roster", [])
 		if roster.is_empty():
 			continue
-		
 		var stats_path: String = "res://data/models/world/stats/mob/%s.tres" % roster[0]
 		if not ResourceLoader.exists(stats_path):
 			push_error("ProceduralTacticsArena: unknown enemy type id '%s' in mob roster" % roster[0])
 			continue
-		
 		var stats: StatsResource = load(stats_path)
-		tile.add_child(_make_mob_marker(stats))
+		var wanderer: ExplorationWanderer = ExplorationWanderer.new()
+		root.add_child(wanderer)
+		wanderer.setup_mob(tile, stats.sprite, roster)
+		wanderers.append(wanderer)
 
 
-## Builds a simple, non-animated visible marker for a mob tile, using the given unit's
-## sprite texture. Deliberately not a full [TacticsPawn] -- it's just a visual + the
-## "mob_tile" group/metadata is what [ExplorationLevel] actually checks for the encounter
-## trigger, this marker only needs to be seen, not to fight.
-## [param stats] The [StatsResource] whose sprite to display (typically the mob's first roster entry)
-## [returns] A [Sprite3D] named "MobMarker"
-func _make_mob_marker(stats: StatsResource) -> Sprite3D:
-	var sprite: Sprite3D = Sprite3D.new()
-	sprite.name = "MobMarker"
-	sprite.texture = load(stats.sprite)
-	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
-	sprite.vframes = 2 # Matches the hero/mob spritesheet layout used by TacticsPawnSprite
-	sprite.frame = 0
-	sprite.position = Vector3(0, 0.602, 0) # Matches Pawn's "Character" node offset
-	return sprite
+func _attach_npc_markers() -> void:
+	if not show_mob_markers:
+		return
+	var root: Node3D = _get_or_make_wanderers_root()
+	for tile: TacticsTile in $Tiles.get_children():
+		if not tile.is_in_group("npc_tile"):
+			continue
+		var data: Dictionary = tile.get_meta("npc_data", {})
+		var sprite_path: String = str(data.get("sprite", ""))
+		if sprite_path == "" or not ResourceLoader.exists(sprite_path):
+			push_error("ProceduralTacticsArena: NPC '%s' is missing a valid sprite" % data.get("id", "?"))
+			continue
+		var wanderer: ExplorationWanderer = ExplorationWanderer.new()
+		root.add_child(wanderer)
+		wanderer.setup_npc(tile, sprite_path, data)
+		wanderers.append(wanderer)
+
+
+func get_wanderer_on_tile(tile: TacticsTile) -> ExplorationWanderer:
+	if not tile:
+		return null
+	for wanderer: ExplorationWanderer in wanderers:
+		if wanderer.is_on_tile(tile):
+			return wanderer
+	return null
+
+
+func _get_or_make_wanderers_root() -> Node3D:
+	var existing: Node = get_node_or_null("Wanderers")
+	if existing:
+		return existing as Node3D
+	var root: Node3D = Node3D.new()
+	root.name = "Wanderers"
+	add_child(root)
+	return root
 
 
 ## Instantiates one grid-snapped decoration model per entry in [param entries], parented

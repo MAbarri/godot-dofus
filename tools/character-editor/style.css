@@ -432,6 +432,135 @@ body {
 #spell-select option { background: var(--surface2); }
 #spell-select:focus   { outline: none; border-color: var(--accent); }
 
+/* Loot drops */
+#loot-rows {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+#loot-empty-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.35rem 0.15rem;
+}
+.loot-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+}
+.loot-row .slot-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  overflow: hidden;
+}
+.loot-row .slot-icon img { width: 100%; height: 100%; object-fit: contain; }
+.loot-row .slot-name { flex: 1; min-width: 0; }
+.loot-row .slot-meta { font-size: 0.72rem; color: var(--muted); }
+.loot-row .loot-chance {
+  width: 72px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 0.3rem 0.4rem;
+  font-size: 0.85rem;
+  text-align: right;
+}
+.loot-row .loot-chance:focus { outline: none; border-color: var(--accent); }
+.loot-row .loot-chance-suffix { font-size: 0.75rem; color: var(--muted); }
+.loot-row .remove-loot {
+  background: none;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0 0.2rem;
+}
+#loot-add-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.1rem;
+  align-items: flex-start;
+}
+.item-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+#loot-item-search {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+#loot-item-search:focus { outline: none; border-color: var(--accent); }
+#loot-item-results {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  max-height: 240px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+#loot-item-results li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+#loot-item-results li:hover,
+#loot-item-results li.active { background: var(--surface); }
+#loot-item-results .item-search-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 0.8rem;
+}
+#loot-item-results .item-search-icon img { width: 100%; height: 100%; object-fit: contain; }
+#loot-item-results .item-search-name { flex: 1; }
+#loot-item-results .item-search-type {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+#loot-item-results .item-search-empty {
+  color: var(--muted);
+  cursor: default;
+  font-size: 0.78rem;
+}
+#loot-item-results .item-search-empty:hover { background: transparent; }
+
 /* Form actions */
 .form-actions {
   display: flex;

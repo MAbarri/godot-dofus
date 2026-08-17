@@ -41,6 +41,7 @@ const EMPTY: int = -1
 
 ## Folder containing one JSON file per map, named "{x}_{y}.json"
 const MAPS_DIR: String = "res://data/models/world/exploration/maps/"
+const MAP_SCENE_DIR: String = "res://assets/maps/exploration/"
 
 ## In-memory cache of parsed map files, keyed by [Vector2i] coordinates, so a
 ## map already loaded this session isn't re-read/re-parsed from disk every time.
@@ -75,6 +76,12 @@ static func get_map_data(map_coords: Vector2i) -> Variant:
 	
 	_cache[map_coords] = parsed
 	return parsed
+
+
+## Returns whether a playable exploration map exists at [param map_coords]
+## (a [code]{x}_{y}.tscn[/code] under [constant MAP_SCENE_DIR]).
+static func map_exists(map_coords: Vector2i) -> bool:
+	return ResourceLoader.exists("%s%d_%d.tscn" % [MAP_SCENE_DIR, map_coords.x, map_coords.y])
 
 
 ## Returns the height-grid (2D array of ints) for the given map coordinates,

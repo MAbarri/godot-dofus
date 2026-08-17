@@ -51,6 +51,16 @@ var display_opponent_stats: bool = false
 var turn_just_started: bool = true
 
 
+func reset_combat_state() -> void:
+	stage = STAGE_SELECT_PAWN
+	curr_pawn = null
+	attackable_pawn = null
+	selected_spell = null
+	selected_item = null
+	targets = null
+	turn_just_started = true
+
+
 ## Emits the skip_turn signal
 func skip_turn() -> void:
 	called_skip_turn.emit()

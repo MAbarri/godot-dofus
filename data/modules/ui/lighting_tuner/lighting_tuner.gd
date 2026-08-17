@@ -1,0 +1,545 @@
+class_name LightingTuner
+extends PanelContainer
+
+var _env: Environment = null
+var _quad_mat: StandardMaterial3D = null
+var _bound_light: DirectionalLight3D = null
+var _light_dirty: bool = false
+var _syncing: bool = false
+
+var _env_defaults: Dictionary = {}
+var _quad_default: Color = Color.WHITE
+var _light_defaults: Dictionary = {}
+
+var _sun_energy: HSlider
+var _sun_specular: HSlider
+var _sun_pitch: HSlider
+var _sun_yaw: HSlider
+var _sun_color: ColorPickerButton
+var _shadow_on: CheckButton
+var _shadow_blur: HSlider
+var _shadow_dist: HSlider
+var _amb_source: OptionButton
+var _amb_energy: HSlider
+var _amb_color: ColorPickerButton
+var _fog_on: CheckButton
+var _fog_density: HSlider
+var _fog_energy: HSlider
+var _fog_height: HSlider
+var _fog_height_density: HSlider
+var _fog_color: ColorPickerButton
+var _glow_on: CheckButton
+var _glow_intensity: HSlider
+var _glow_bloom: HSlider
+var _glow_hdr: HSlider
+var _glow_blend: OptionButton
+var _tone_mode: OptionButton
+var _tone_exposure: HSlider
+var _tone_white: HSlider
+var _adj_on: CheckButton
+var _adj_bright: HSlider
+var _adj_contrast: HSlider
+var _adj_sat: HSlider
+var _bg_color: ColorPickerButton
+var _quad_color: ColorPickerButton
+var _status: Label
+
+
+func _ready() -> void:
+	visible = false
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	z_index = 40
+	clip_contents = true
+	_resolve_targets()
+	_snapshot_defaults()
+	_build()
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	var light: DirectionalLight3D = _find_light()
+	if light == _bound_light:
+		return
+	_bound_light = light
+	if light == null:
+		return
+	if _light_defaults.is_empty():
+		_snapshot_light(light)
+	if _light_dirty:
+		_apply_light()
+	else:
+		_pull_light_into_controls(light)
+
+
+func toggle() -> void:
+	visible = not visible
+	if visible:
+		_resolve_targets()
+
+
+func _main() -> Node:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return null
+	return tree.root.get_child(0)
+
+
+func _resolve_targets() -> void:
+	var main: Node = _main()
+	if main == null:
+		return
+	var we: WorldEnvironment = main.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we:
+		_env = we.environment
+	var quad: MeshInstance3D = main.get_node_or_null("BackgroundQuad") as MeshInstance3D
+	if quad:
+		_quad_mat = quad.get_surface_override_material(0) as StandardMaterial3D
+
+
+func _find_light() -> DirectionalLight3D:
+	var main: Node = _main()
+	if main == null:
+		return null
+	var world: Node = main.get_node_or_null("World")
+	if world == null:
+		return null
+	var lights: Array[Node] = world.find_children("*", "DirectionalLight3D", true, false)
+	if lights.is_empty():
+		return null
+	return lights[0] as DirectionalLight3D
+
+
+func _snapshot_defaults() -> void:
+	if _env:
+		_env_defaults = {
+			"background_color": _env.background_color,
+			"ambient_light_source": _env.ambient_light_source,
+			"ambient_light_color": _env.ambient_light_color,
+			"ambient_light_energy": _env.ambient_light_energy,
+			"fog_enabled": _env.fog_enabled,
+			"fog_light_color": _env.fog_light_color,
+			"fog_light_energy": _env.fog_light_energy,
+			"fog_density": _env.fog_density,
+			"fog_height": _env.fog_height,
+			"fog_height_density": _env.fog_height_density,
+			"glow_enabled": _env.glow_enabled,
+			"glow_intensity": _env.glow_intensity,
+			"glow_bloom": _env.glow_bloom,
+			"glow_hdr_threshold": _env.glow_hdr_threshold,
+			"glow_blend_mode": _env.glow_blend_mode,
+			"tonemap_mode": _env.tonemap_mode,
+			"tonemap_exposure": _env.tonemap_exposure,
+			"tonemap_white": _env.tonemap_white,
+			"adjustment_enabled": _env.adjustment_enabled,
+			"adjustment_brightness": _env.adjustment_brightness,
+			"adjustment_contrast": _env.adjustment_contrast,
+			"adjustment_saturation": _env.adjustment_saturation,
+		}
+	if _quad_mat:
+		_quad_default = _quad_mat.albedo_color
+
+
+func _snapshot_light(light: DirectionalLight3D) -> void:
+	_light_defaults = {
+		"light_energy": light.light_energy,
+		"light_color": light.light_color,
+		"light_specular": light.light_specular,
+		"shadow_enabled": light.shadow_enabled,
+		"shadow_blur": light.shadow_blur,
+		"directional_shadow_max_distance": light.directional_shadow_max_distance,
+		"rotation_degrees": light.rotation_degrees,
+		"position": light.position,
+	}
+
+
+func _build() -> void:
+	var pad: MarginContainer = MarginContainer.new()
+	pad.add_theme_constant_override("margin_left", 10)
+	pad.add_theme_constant_override("margin_right", 10)
+	pad.add_theme_constant_override("margin_top", 8)
+	pad.add_theme_constant_override("margin_bottom", 8)
+	add_child(pad)
+	var outer: VBoxContainer = VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 6)
+	pad.add_child(outer)
+	_build_header(outer)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 4)
+	scroll.add_child(col)
+	_build_sun(col)
+	_build_ambient(col)
+	_build_fog(col)
+	_build_glow(col)
+	_build_tonemap(col)
+	_build_grade(col)
+	_build_backdrop(col)
+	_status = Label.new()
+	_status.add_theme_font_size_override("font_size", 11)
+	_status.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
+	outer.add_child(_status)
+
+
+func _build_header(outer: VBoxContainer) -> void:
+	var header: HBoxContainer = HBoxContainer.new()
+	outer.add_child(header)
+	var title: Label = Label.new()
+	title.text = "Lighting (temp)"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 16)
+	header.add_child(title)
+	var dump_btn: Button = Button.new()
+	dump_btn.text = "Copy"
+	dump_btn.pressed.connect(_dump)
+	header.add_child(dump_btn)
+	var reset_btn: Button = Button.new()
+	reset_btn.text = "Reset"
+	reset_btn.pressed.connect(_reset)
+	header.add_child(reset_btn)
+	var close_btn: Button = Button.new()
+	close_btn.text = "✕"
+	close_btn.custom_minimum_size = Vector2(32, 32)
+	close_btn.pressed.connect(func() -> void: visible = false)
+	header.add_child(close_btn)
+
+
+func _section(parent: VBoxContainer, title: String) -> void:
+	var lbl: Label = Label.new()
+	lbl.text = title
+	lbl.add_theme_font_size_override("font_size", 13)
+	lbl.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
+	parent.add_child(lbl)
+
+
+func _slider(parent: Control, title: String, vmin: float, vmax: float, step: float, value: float, on_change: Callable) -> HSlider:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var lab: Label = Label.new()
+	lab.text = title
+	lab.custom_minimum_size = Vector2(108, 0)
+	lab.add_theme_font_size_override("font_size", 12)
+	row.add_child(lab)
+	var sl: HSlider = HSlider.new()
+	sl.min_value = vmin
+	sl.max_value = vmax
+	sl.step = step
+	sl.value = value
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sl.custom_minimum_size = Vector2(80, 0)
+	row.add_child(sl)
+	var val: Label = Label.new()
+	val.custom_minimum_size = Vector2(44, 0)
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val.add_theme_font_size_override("font_size", 11)
+	val.text = "%.2f" % value
+	row.add_child(val)
+	sl.value_changed.connect(func(v: float) -> void:
+		val.text = "%.2f" % v
+		on_change.call(v)
+	)
+	return sl
+
+
+func _toggle(parent: Control, title: String, on: bool, on_change: Callable) -> CheckButton:
+	var btn: CheckButton = CheckButton.new()
+	btn.text = title
+	btn.button_pressed = on
+	btn.toggled.connect(on_change)
+	parent.add_child(btn)
+	return btn
+
+
+func _color(parent: Control, title: String, color: Color, on_change: Callable) -> ColorPickerButton:
+	var row: HBoxContainer = HBoxContainer.new()
+	parent.add_child(row)
+	var lab: Label = Label.new()
+	lab.text = title
+	lab.custom_minimum_size = Vector2(108, 0)
+	lab.add_theme_font_size_override("font_size", 12)
+	row.add_child(lab)
+	var btn: ColorPickerButton = ColorPickerButton.new()
+	btn.custom_minimum_size = Vector2(72, 24)
+	btn.color = color
+	btn.color_changed.connect(on_change)
+	row.add_child(btn)
+	return btn
+
+
+func _options(parent: Control, title: String, items: PackedStringArray, selected: int, on_change: Callable) -> OptionButton:
+	var row: HBoxContainer = HBoxContainer.new()
+	parent.add_child(row)
+	var lab: Label = Label.new()
+	lab.text = title
+	lab.custom_minimum_size = Vector2(108, 0)
+	lab.add_theme_font_size_override("font_size", 12)
+	row.add_child(lab)
+	var opt: OptionButton = OptionButton.new()
+	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for item: String in items:
+		opt.add_item(item)
+	opt.selected = clampi(selected, 0, items.size() - 1)
+	opt.item_selected.connect(on_change)
+	row.add_child(opt)
+	return opt
+
+
+func _build_sun(col: VBoxContainer) -> void:
+	_section(col, "Sun")
+	var e: float = 1.0
+	var spec: float = 0.5
+	var pitch: float = -45.0
+	var yaw: float = 45.0
+	var colr: Color = Color.WHITE
+	var sh_on: bool = true
+	var blur: float = 0.5
+	var dist: float = 30.0
+	var light: DirectionalLight3D = _find_light()
+	if light:
+		e = light.light_energy
+		spec = light.light_specular
+		pitch = light.rotation_degrees.x
+		yaw = light.rotation_degrees.y
+		colr = light.light_color
+		sh_on = light.shadow_enabled
+		blur = light.shadow_blur
+		dist = light.directional_shadow_max_distance
+	_sun_energy = _slider(col, "Energy", 0.0, 4.0, 0.05, e, func(v: float) -> void: _touch_light(); if _bound_light: _bound_light.light_energy = v)
+	_sun_specular = _slider(col, "Specular", 0.0, 2.0, 0.05, spec, func(v: float) -> void: _touch_light(); if _bound_light: _bound_light.light_specular = v)
+	_sun_pitch = _slider(col, "Pitch", -90.0, 90.0, 1.0, pitch, func(_v: float) -> void: _touch_light(); _apply_sun_rotation())
+	_sun_yaw = _slider(col, "Yaw", -180.0, 180.0, 1.0, yaw, func(_v: float) -> void: _touch_light(); _apply_sun_rotation())
+	_sun_color = _color(col, "Color", colr, func(c: Color) -> void: _touch_light(); if _bound_light: _bound_light.light_color = c)
+	_shadow_on = _toggle(col, "Shadows", sh_on, func(on: bool) -> void: _touch_light(); if _bound_light: _bound_light.shadow_enabled = on)
+	_shadow_blur = _slider(col, "Shadow blur", 0.0, 4.0, 0.05, blur, func(v: float) -> void: _touch_light(); if _bound_light: _bound_light.shadow_blur = v)
+	_shadow_dist = _slider(col, "Shadow dist", 5.0, 80.0, 1.0, dist, func(v: float) -> void: _touch_light(); if _bound_light: _bound_light.directional_shadow_max_distance = v)
+
+
+func _build_ambient(col: VBoxContainer) -> void:
+	_section(col, "Ambient")
+	var src: int = 0
+	var energy: float = 1.0
+	var colr: Color = Color(0.3, 0.3, 0.3)
+	if _env:
+		src = _env.ambient_light_source
+		energy = _env.ambient_light_energy
+		colr = _env.ambient_light_color
+	_amb_source = _options(col, "Source", PackedStringArray(["Disabled", "Color", "Sky"]), src, func(i: int) -> void:
+		if _env:
+			_env.ambient_light_source = i as Environment.AmbientSource
+	)
+	_amb_energy = _slider(col, "Energy", 0.0, 4.0, 0.05, energy, func(v: float) -> void: if _env: _env.ambient_light_energy = v)
+	_amb_color = _color(col, "Color", colr, func(c: Color) -> void: if _env: _env.ambient_light_color = c)
+
+
+func _build_fog(col: VBoxContainer) -> void:
+	_section(col, "Fog")
+	var on: bool = true
+	var density: float = 0.008
+	var energy: float = 1.0
+	var height: float = 0.0
+	var hden: float = 0.0
+	var colr: Color = Color(0.55, 0.6, 0.65)
+	if _env:
+		on = _env.fog_enabled
+		density = _env.fog_density
+		energy = _env.fog_light_energy
+		height = _env.fog_height
+		hden = _env.fog_height_density
+		colr = _env.fog_light_color
+	_fog_on = _toggle(col, "Enabled", on, func(v: bool) -> void: if _env: _env.fog_enabled = v)
+	_fog_density = _slider(col, "Density", 0.0, 0.08, 0.001, density, func(v: float) -> void: if _env: _env.fog_density = v)
+	_fog_energy = _slider(col, "Energy", 0.0, 4.0, 0.05, energy, func(v: float) -> void: if _env: _env.fog_light_energy = v)
+	_fog_height = _slider(col, "Height", -10.0, 20.0, 0.1, height, func(v: float) -> void: if _env: _env.fog_height = v)
+	_fog_height_density = _slider(col, "Height dens", 0.0, 2.0, 0.01, hden, func(v: float) -> void: if _env: _env.fog_height_density = v)
+	_fog_color = _color(col, "Color", colr, func(c: Color) -> void: if _env: _env.fog_light_color = c)
+
+
+func _build_glow(col: VBoxContainer) -> void:
+	_section(col, "Glow")
+	var on: bool = true
+	var intensity: float = 0.6
+	var bloom: float = 0.1
+	var hdr: float = 1.0
+	var blend: int = 2
+	if _env:
+		on = _env.glow_enabled
+		intensity = _env.glow_intensity
+		bloom = _env.glow_bloom
+		hdr = _env.glow_hdr_threshold
+		blend = _env.glow_blend_mode
+	_glow_on = _toggle(col, "Enabled", on, func(v: bool) -> void: if _env: _env.glow_enabled = v)
+	_glow_intensity = _slider(col, "Intensity", 0.0, 4.0, 0.05, intensity, func(v: float) -> void: if _env: _env.glow_intensity = v)
+	_glow_bloom = _slider(col, "Bloom", 0.0, 2.0, 0.01, bloom, func(v: float) -> void: if _env: _env.glow_bloom = v)
+	_glow_hdr = _slider(col, "HDR thresh", 0.0, 4.0, 0.05, hdr, func(v: float) -> void: if _env: _env.glow_hdr_threshold = v)
+	_glow_blend = _options(col, "Blend", PackedStringArray(["Additive", "Screen", "Softlight", "Replace", "Mix"]), blend, func(i: int) -> void:
+		if _env:
+			_env.glow_blend_mode = i as Environment.GlowBlendMode
+	)
+
+
+func _build_tonemap(col: VBoxContainer) -> void:
+	_section(col, "Tonemap")
+	var mode: int = 0
+	var exposure: float = 1.0
+	var white: float = 1.0
+	if _env:
+		mode = _env.tonemap_mode
+		exposure = _env.tonemap_exposure
+		white = _env.tonemap_white
+	_tone_mode = _options(col, "Mode", PackedStringArray(["Linear", "Reinhard", "Filmic", "ACES"]), mode, func(i: int) -> void:
+		if _env:
+			_env.tonemap_mode = i as Environment.ToneMapper
+	)
+	_tone_exposure = _slider(col, "Exposure", 0.1, 4.0, 0.05, exposure, func(v: float) -> void: if _env: _env.tonemap_exposure = v)
+	_tone_white = _slider(col, "White", 0.1, 8.0, 0.05, white, func(v: float) -> void: if _env: _env.tonemap_white = v)
+
+
+func _build_grade(col: VBoxContainer) -> void:
+	_section(col, "Color grade")
+	var on: bool = true
+	var bright: float = 1.0
+	var contrast: float = 1.05
+	var sat: float = 1.1
+	if _env:
+		on = _env.adjustment_enabled
+		bright = _env.adjustment_brightness
+		contrast = _env.adjustment_contrast
+		sat = _env.adjustment_saturation
+	_adj_on = _toggle(col, "Enabled", on, func(v: bool) -> void: if _env: _env.adjustment_enabled = v)
+	_adj_bright = _slider(col, "Brightness", 0.2, 2.5, 0.01, bright, func(v: float) -> void: if _env: _env.adjustment_brightness = v)
+	_adj_contrast = _slider(col, "Contrast", 0.2, 2.5, 0.01, contrast, func(v: float) -> void: if _env: _env.adjustment_contrast = v)
+	_adj_sat = _slider(col, "Saturation", 0.0, 2.5, 0.01, sat, func(v: float) -> void: if _env: _env.adjustment_saturation = v)
+
+
+func _build_backdrop(col: VBoxContainer) -> void:
+	_section(col, "Backdrop")
+	var bg: Color = Color(0.08, 0.06, 0.04)
+	var quad: Color = Color(0.5, 0.45, 0.38)
+	if _env:
+		bg = _env.background_color
+	if _quad_mat:
+		quad = _quad_mat.albedo_color
+	_bg_color = _color(col, "Clear color", bg, func(c: Color) -> void: if _env: _env.background_color = c)
+	_quad_color = _color(col, "Parchment", quad, func(c: Color) -> void: if _quad_mat: _quad_mat.albedo_color = c)
+
+
+func _touch_light() -> void:
+	if _syncing:
+		return
+	_light_dirty = true
+	if _bound_light == null:
+		_bound_light = _find_light()
+
+
+func _apply_sun_rotation() -> void:
+	if _bound_light == null or _sun_pitch == null or _sun_yaw == null:
+		return
+	_bound_light.rotation_degrees = Vector3(_sun_pitch.value, _sun_yaw.value, 0.0)
+
+
+func _apply_light() -> void:
+	if _bound_light == null:
+		return
+	_bound_light.light_energy = _sun_energy.value
+	_bound_light.light_specular = _sun_specular.value
+	_bound_light.light_color = _sun_color.color
+	_bound_light.shadow_enabled = _shadow_on.button_pressed
+	_bound_light.shadow_blur = _shadow_blur.value
+	_bound_light.directional_shadow_max_distance = _shadow_dist.value
+	_apply_sun_rotation()
+
+
+func _pull_light_into_controls(light: DirectionalLight3D) -> void:
+	if _sun_energy == null:
+		return
+	_syncing = true
+	_sun_energy.value = light.light_energy
+	_sun_specular.value = light.light_specular
+	_sun_pitch.value = light.rotation_degrees.x
+	_sun_yaw.value = light.rotation_degrees.y
+	_sun_color.color = light.light_color
+	_shadow_on.button_pressed = light.shadow_enabled
+	_shadow_blur.value = light.shadow_blur
+	_shadow_dist.value = light.directional_shadow_max_distance
+	_syncing = false
+
+
+func _reset() -> void:
+	_light_dirty = false
+	if _env:
+		for key: String in _env_defaults.keys():
+			_env.set(key, _env_defaults[key])
+	if _quad_mat:
+		_quad_mat.albedo_color = _quad_default
+	var light: DirectionalLight3D = _find_light()
+	_bound_light = light
+	if light and not _light_defaults.is_empty():
+		light.light_energy = float(_light_defaults["light_energy"])
+		light.light_color = _light_defaults["light_color"]
+		light.light_specular = float(_light_defaults["light_specular"])
+		light.shadow_enabled = bool(_light_defaults["shadow_enabled"])
+		light.shadow_blur = float(_light_defaults["shadow_blur"])
+		light.directional_shadow_max_distance = float(_light_defaults["directional_shadow_max_distance"])
+		light.rotation_degrees = _light_defaults["rotation_degrees"]
+		light.position = _light_defaults["position"]
+	_sync_controls_from_scene()
+	_status.text = "Reset to scene defaults"
+
+
+func _sync_controls_from_scene() -> void:
+	if _env == null:
+		return
+	_syncing = true
+	_amb_source.selected = _env.ambient_light_source
+	_amb_energy.value = _env.ambient_light_energy
+	_amb_color.color = _env.ambient_light_color
+	_fog_on.button_pressed = _env.fog_enabled
+	_fog_density.value = _env.fog_density
+	_fog_energy.value = _env.fog_light_energy
+	_fog_height.value = _env.fog_height
+	_fog_height_density.value = _env.fog_height_density
+	_fog_color.color = _env.fog_light_color
+	_glow_on.button_pressed = _env.glow_enabled
+	_glow_intensity.value = _env.glow_intensity
+	_glow_bloom.value = _env.glow_bloom
+	_glow_hdr.value = _env.glow_hdr_threshold
+	_glow_blend.selected = _env.glow_blend_mode
+	_tone_mode.selected = _env.tonemap_mode
+	_tone_exposure.value = _env.tonemap_exposure
+	_tone_white.value = _env.tonemap_white
+	_adj_on.button_pressed = _env.adjustment_enabled
+	_adj_bright.value = _env.adjustment_brightness
+	_adj_contrast.value = _env.adjustment_contrast
+	_adj_sat.value = _env.adjustment_saturation
+	_bg_color.color = _env.background_color
+	if _quad_mat:
+		_quad_color.color = _quad_mat.albedo_color
+	if _bound_light:
+		_pull_light_into_controls(_bound_light)
+	_syncing = false
+
+
+func _dump() -> void:
+	var lines: PackedStringArray = PackedStringArray()
+	lines.append("--- Lighting dump ---")
+	if _bound_light:
+		lines.append("SUN  energy=%.2f  specular=%.2f  color=%s" % [_bound_light.light_energy, _bound_light.light_specular, _bound_light.light_color])
+		lines.append("SUN  pitch=%.1f  yaw=%.1f  rot=%s" % [_bound_light.rotation_degrees.x, _bound_light.rotation_degrees.y, _bound_light.rotation_degrees])
+		lines.append("SHADOW  on=%s  blur=%.2f  dist=%.1f" % [_bound_light.shadow_enabled, _bound_light.shadow_blur, _bound_light.directional_shadow_max_distance])
+	if _env:
+		lines.append("AMBIENT  source=%d  energy=%.2f  color=%s" % [_env.ambient_light_source, _env.ambient_light_energy, _env.ambient_light_color])
+		lines.append("FOG  on=%s  density=%.4f  energy=%.2f  height=%.2f  hden=%.2f  color=%s" % [_env.fog_enabled, _env.fog_density, _env.fog_light_energy, _env.fog_height, _env.fog_height_density, _env.fog_light_color])
+		lines.append("GLOW  on=%s  intensity=%.2f  bloom=%.2f  hdr=%.2f  blend=%d" % [_env.glow_enabled, _env.glow_intensity, _env.glow_bloom, _env.glow_hdr_threshold, _env.glow_blend_mode])
+		lines.append("TONE  mode=%d  exposure=%.2f  white=%.2f" % [_env.tonemap_mode, _env.tonemap_exposure, _env.tonemap_white])
+		lines.append("GRADE  on=%s  bright=%.2f  contrast=%.2f  sat=%.2f" % [_env.adjustment_enabled, _env.adjustment_brightness, _env.adjustment_contrast, _env.adjustment_saturation])
+		lines.append("BG    clear=%s" % _env.background_color)
+	if _quad_mat:
+		lines.append("QUAD  albedo=%s" % _quad_mat.albedo_color)
+	var text: String = "\n".join(lines)
+	DisplayServer.clipboard_set(text)
+	print(text)
+	_status.text = "Copied to clipboard"

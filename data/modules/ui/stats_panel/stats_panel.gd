@@ -14,31 +14,30 @@ extends Control
 
 ## Shows the section populated with [param pawn]'s live data.
 ## Calling with [code]null[/code] or a dead pawn clears the section.
-func update_for_pawn(pawn: TacticsPawn) -> void:
-	if not pawn or not pawn.is_alive():
+func update_for_pawn(pawn: Variant = null) -> void:
+	var valid: TacticsPawn = null
+	if pawn != null and is_instance_valid(pawn) and pawn is TacticsPawn:
+		valid = pawn
+	if not valid or not valid.is_alive():
 		clear_pawn()
 		return
 
-	# Name
-	var pawn_name: String = pawn.stats.override_name if pawn.stats.override_name != "" else pawn.stats.expertise
-	name_label.text = pawn_name if pawn_name != "" else "Unknown"
+	var pawn_name: String = valid.stats.override_name if valid.stats.override_name != "" else valid.stats.expertise
+	name_label.text = "%s  ·  Lv %d" % [pawn_name if pawn_name != "" else "Unknown", valid.stats.level]
 
-	# Health bar
-	health_bar.max_value = pawn.stats.max_health
-	health_bar.value     = pawn.stats.curr_health
-	health_text.text     = "%d / %d" % [pawn.stats.curr_health, pawn.stats.max_health]
+	health_bar.max_value = valid.stats.max_health
+	health_bar.value     = valid.stats.curr_health
+	health_text.text     = "%d / %d" % [valid.stats.curr_health, valid.stats.max_health]
 
-	# Shield (hidden when 0)
-	if pawn.res.shield_current > 0:
-		shield_label.text    = "+ %d Shield" % pawn.res.shield_current
+	if valid.res.shield_current > 0:
+		shield_label.text    = "+ %d Shield" % valid.res.shield_current
 		shield_label.visible = true
 	else:
 		shield_label.visible = false
 
-	# AP / MP
 	resource_label.text = "AP  %d / %d     MP  %d / %d" % [
-		pawn.res.ap_current,  pawn.stats.ap_max,
-		pawn.res.mp_current,  pawn.stats.mp_max,
+		valid.res.ap_current,  valid.stats.ap_max,
+		valid.res.mp_current,  valid.stats.mp_max,
 	]
 
 

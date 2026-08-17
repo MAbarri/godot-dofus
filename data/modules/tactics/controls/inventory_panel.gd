@@ -5,9 +5,9 @@ extends PanelContainer
 ## Opened/closed by the "Inventory" button in the Actions section of the HUDBar.
 ## Lets the player pick which party hero to inspect (portrait tabs), see their 7
 ## equip slots laid out in a humanoid silhouette, and browse a 30-slot bag grid.
-## Clicking an equipment item in the bag grid equips it on the active hero
-## (swapping out whatever was there back into the bag). Clicking a filled equip
-## slot unequips it back into the bag. Stats update immediately on every change.
+## Clicking an item in the bag grid opens a detail overlay (icon, description,
+## effects). Equipment also offers Equip/Replace; consumables only have Close.
+## Clicking a filled equip slot unequips it back into the bag.
 ##
 ## The panel is parented directly under [TacticsControls] (fullscreen overlay anchor).
 ## It is intentionally built programmatically to keep the .tscn clean.
@@ -26,8 +26,8 @@ const FALLBACK_ROSTER: Array[String] = ["archer", "chemist", "cleric", "knight"]
 const ROSTER_PATH: String = "res://data/models/world/stats/player_roster.json"
 const HERO_STATS_DIR: String = "res://data/models/world/stats/hero/"
 
-const SLOT_SIZE: Vector2 = Vector2(72, 72)
-const CELL_SIZE: Vector2 = Vector2(56, 56)
+const SLOT_SIZE: Vector2 = Vector2(52, 52)
+const CELL_SIZE: Vector2 = Vector2(44, 44)
 ## Bag grid column count — landscape gets a wide 6×5 grid, portrait a taller
 ## 5×6 grid (same 30-cell total), mirroring the spell hotbar's landscape/portrait
 ## column swap so the grid fills the available shape well in both orientations.
@@ -37,7 +37,7 @@ const BAG_TOTAL_CELLS: int = 30
 
 ## Panel margin from the screen edges (left/top/right). Smaller in portrait so
 ## the panel content fills more of the narrower screen.
-const MARGIN_LANDSCAPE: float = 40.0
+const MARGIN_LANDSCAPE: float = 48.0
 const MARGIN_PORTRAIT: float  = 12.0
 ## Extra gap kept between the panel's bottom edge and the top of the HUDBar,
 ## so the panel never overlaps the bottom action bar.
@@ -46,13 +46,13 @@ const GAP_ABOVE_HUD: float = 12.0
 ## Anatomical layout of the 7 equip slots inside the silhouette [Control].
 ## Positions are top-left corners of each [SLOT_SIZE] button.
 const SLOT_LAYOUT: Dictionary = {
-	ItemResource.EquipSlot.WEAPON:         Vector2(4, 150),
-	ItemResource.EquipSlot.HELMET:         Vector2(110, 4),
-	ItemResource.EquipSlot.CHESTPLATE:     Vector2(110, 90),
-	ItemResource.EquipSlot.BRACELET_LEFT:  Vector2(30, 90),
-	ItemResource.EquipSlot.BRACELET_RIGHT: Vector2(190, 90),
-	ItemResource.EquipSlot.PANTS:          Vector2(110, 176),
-	ItemResource.EquipSlot.BOOTS:          Vector2(110, 262),
+	ItemResource.EquipSlot.WEAPON:         Vector2(2, 108),
+	ItemResource.EquipSlot.HELMET:         Vector2(80, 2),
+	ItemResource.EquipSlot.CHESTPLATE:     Vector2(80, 64),
+	ItemResource.EquipSlot.BRACELET_LEFT:  Vector2(22, 64),
+	ItemResource.EquipSlot.BRACELET_RIGHT: Vector2(138, 64),
+	ItemResource.EquipSlot.PANTS:          Vector2(80, 126),
+	ItemResource.EquipSlot.BOOTS:          Vector2(80, 188),
 }
 const SLOT_LABELS: Dictionary = {
 	ItemResource.EquipSlot.WEAPON:         "Weapon",
@@ -65,6 +65,7 @@ const SLOT_LABELS: Dictionary = {
 }
 
 var _inv_service: InventoryService = null
+var _progress_service: ProgressService = null
 var _is_combat: bool = false
 var _selected_hero_id: String = ""
 var _heroes: Array[String] = []
@@ -77,12 +78,17 @@ var _is_portrait: bool = false
 var _silhouette: Control = null
 ## Rebuilt every [method _rebuild] — Label showing the active hero's live-computed stats.
 var _stats_label: Label = null
+var _xp_level_label: Label = null
+var _xp_bar: ProgressBar = null
+var _xp_text: Label = null
 ## Rebuilt every [method _rebuild] — Label showing bag fullness ("Party Bag (n/30)").
 var _bag_header: Label = null
 ## Rebuilt every [method _rebuild] — GridContainer holding the 30 bag cells.
 var _bag_grid: GridContainer = null
 ## Shared toggle group for the hero portrait tabs.
 var _hero_tab_group: ButtonGroup = ButtonGroup.new()
+## On-demand overlay shown when inspecting a bag equipment item. Null when closed.
+var _detail_overlay: Control = null
 
 
 func _ready() -> void:
@@ -102,6 +108,7 @@ func _on_viewport_resized() -> void:
 ## [constant TacticsControls.HUD_HEIGHT_PORTRAIT_RATIO]), and shrinks its side
 ## margins in portrait so the content fills more of the narrower screen.
 func _reposition() -> void:
+	clip_contents = true
 	var win_size: Vector2i = DisplayServer.window_get_size()
 	_is_portrait = win_size.y > win_size.x
 
@@ -109,16 +116,22 @@ func _reposition() -> void:
 	if _is_portrait:
 		bar_h = floor(win_size.y * TacticsControls.HUD_HEIGHT_PORTRAIT_RATIO)
 
+	var avail_h: float = maxf(1.0, float(win_size.y) - bar_h - GAP_ABOVE_HUD)
+	var center_y: float = (avail_h * 0.5) / float(win_size.y)
 	var margin: float = MARGIN_PORTRAIT if _is_portrait else MARGIN_LANDSCAPE
+	var card_w: float = minf(920.0, float(win_size.x) - margin * 2.0)
+	var card_h: float = minf(avail_h - 16.0, 640.0 if _is_portrait else 400.0)
 
-	anchor_left   = 0.0
-	anchor_top    = 0.0
-	anchor_right  = 1.0
-	anchor_bottom = 1.0
-	offset_left   = margin
-	offset_top    = margin
-	offset_right  = -margin
-	offset_bottom = -(bar_h + GAP_ABOVE_HUD)
+	anchor_left = 0.5
+	anchor_right = 0.5
+	anchor_top = center_y
+	anchor_bottom = center_y
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BOTH
+	offset_left = -card_w * 0.5
+	offset_right = card_w * 0.5
+	offset_top = -card_h * 0.5
+	offset_bottom = card_h * 0.5
 
 
 ## Shows the panel and rebuilds its contents from the current inventory state.
@@ -126,6 +139,10 @@ func _reposition() -> void:
 ## combat pawn's expertise, lowercase). Falls back to the first roster hero.
 func open(inv_service: InventoryService, is_combat: bool, default_hero_id: String = "") -> void:
 	_inv_service = inv_service
+	_progress_service = null
+	var main: Node = get_tree().root.get_child(0) if get_tree() else null
+	if main and main.get("progress_service") is ProgressService:
+		_progress_service = main.progress_service
 	_is_combat = is_combat
 	_heroes = _load_roster()
 	if default_hero_id != "" and _heroes.has(default_hero_id):
@@ -139,6 +156,7 @@ func open(inv_service: InventoryService, is_combat: bool, default_hero_id: Strin
 
 ## Hides the panel.
 func close() -> void:
+	_close_detail()
 	visible = false
 
 
@@ -179,14 +197,24 @@ func _compute_preview_stats(hero_id: String) -> Stats:
 # ── Build ────────────────────────────────────────────────────────────────────
 
 func _rebuild() -> void:
+	_close_detail()
 	for child: Node in get_children():
 		child.queue_free()
+
+	var pad: MarginContainer = MarginContainer.new()
+	pad.add_theme_constant_override("margin_left", 12)
+	pad.add_theme_constant_override("margin_right", 12)
+	pad.add_theme_constant_override("margin_top", 8)
+	pad.add_theme_constant_override("margin_bottom", 8)
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.size_flags_vertical   = Control.SIZE_EXPAND_FILL
+	add_child(pad)
 
 	var outer: VBoxContainer = VBoxContainer.new()
 	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	outer.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-	outer.add_theme_constant_override("separation", 10)
-	add_child(outer)
+	outer.add_theme_constant_override("separation", 6)
+	pad.add_child(outer)
 
 	_build_header(outer)
 
@@ -203,7 +231,7 @@ func _rebuild() -> void:
 	var main_row: BoxContainer = VBoxContainer.new() if _is_portrait else HBoxContainer.new()
 	main_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_row.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-	main_row.add_theme_constant_override("separation", 12 if _is_portrait else 24)
+	main_row.add_theme_constant_override("separation", 8 if _is_portrait else 16)
 	outer.add_child(main_row)
 
 	_build_equipment_pane(main_row)
@@ -217,12 +245,12 @@ func _build_header(outer: VBoxContainer) -> void:
 	var title: Label = Label.new()
 	title.text = "Inventory"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_font_size_override("font_size", 18)
 	header.add_child(title)
 
 	var close_btn: Button = Button.new()
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(40, 40)
+	close_btn.custom_minimum_size = Vector2(32, 32)
 	close_btn.pressed.connect(close)
 	header.add_child(close_btn)
 
@@ -238,7 +266,7 @@ func _build_hero_tabs(outer: VBoxContainer) -> void:
 		tab.toggle_mode = true
 		tab.button_pressed = (hero_id == _selected_hero_id)
 		tab.button_group = _hero_tab_group
-		tab.custom_minimum_size = Vector2(100, 36)
+		tab.custom_minimum_size = Vector2(88, 28)
 		var sprite_path: String = "res://assets/textures/actor/character/chr_pawn_%s.png" % hero_id
 		if ResourceLoader.exists(sprite_path):
 			tab.icon = _make_portrait_texture(sprite_path)
@@ -259,23 +287,23 @@ func _build_equipment_pane(main_row: BoxContainer) -> void:
 	pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pane.size_flags_vertical   = Control.SIZE_EXPAND_FILL
 	pane.size_flags_stretch_ratio = 1.0
-	pane.add_theme_constant_override("separation", 8)
+	pane.add_theme_constant_override("separation", 4)
 	main_row.add_child(pane)
 
 	var section_lbl: Label = Label.new()
 	section_lbl.text = "── Equipment: %s ──" % _selected_hero_id.capitalize()
-	section_lbl.add_theme_font_size_override("font_size", 15)
+	section_lbl.add_theme_font_size_override("font_size", 13)
 	section_lbl.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	pane.add_child(section_lbl)
 
 	var body_row: HBoxContainer = HBoxContainer.new()
 	body_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body_row.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-	body_row.add_theme_constant_override("separation", 16)
+	body_row.add_theme_constant_override("separation", 10)
 	pane.add_child(body_row)
 
 	_silhouette = Control.new()
-	_silhouette.custom_minimum_size = Vector2(266, 340)
+	_silhouette.custom_minimum_size = Vector2(192, 242)
 	_silhouette.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	body_row.add_child(_silhouette)
 	_build_silhouette_slots()
@@ -283,17 +311,42 @@ func _build_equipment_pane(main_row: BoxContainer) -> void:
 	var stats_col: VBoxContainer = VBoxContainer.new()
 	stats_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stats_col.size_flags_vertical   = Control.SIZE_EXPAND_FILL
+	stats_col.add_theme_constant_override("separation", 6)
 	body_row.add_child(stats_col)
 
 	var stats_title: Label = Label.new()
 	stats_title.text = "Stats"
-	stats_title.add_theme_font_size_override("font_size", 14)
+	stats_title.add_theme_font_size_override("font_size", 13)
 	stats_title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	stats_col.add_child(stats_title)
 
 	_stats_label = Label.new()
-	_stats_label.add_theme_font_size_override("font_size", 14)
+	_stats_label.add_theme_font_size_override("font_size", 12)
 	stats_col.add_child(_stats_label)
+
+	_xp_level_label = Label.new()
+	_xp_level_label.add_theme_font_size_override("font_size", 13)
+	_xp_level_label.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
+	stats_col.add_child(_xp_level_label)
+
+	var xp_row: HBoxContainer = HBoxContainer.new()
+	xp_row.add_theme_constant_override("separation", 8)
+	stats_col.add_child(xp_row)
+
+	_xp_bar = ProgressBar.new()
+	_xp_bar.custom_minimum_size = Vector2(80, 12)
+	_xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_xp_bar.show_percentage = false
+	_xp_bar.add_theme_stylebox_override("fill", _make_flat_style(Color(0.85, 0.68, 0.18, 1)))
+	_xp_bar.add_theme_stylebox_override("background", _make_flat_style(Color(0.15, 0.15, 0.15, 1)))
+	_xp_bar.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	xp_row.add_child(_xp_bar)
+
+	_xp_text = Label.new()
+	_xp_text.add_theme_font_size_override("font_size", 11)
+	_xp_text.add_theme_color_override("font_color", Color(0.88, 0.88, 0.88, 1))
+	xp_row.add_child(_xp_text)
+
 	_refresh_stats_label()
 
 
@@ -345,6 +398,32 @@ func _refresh_stats_label() -> void:
 	]
 	_stats_label.text = "\n".join(lines)
 	preview.free()
+	_refresh_xp_bar()
+
+
+func _refresh_xp_bar() -> void:
+	var level: int = 0
+	var xp: int = 0
+	if _progress_service:
+		level = _progress_service.get_level(_selected_hero_id)
+		xp = _progress_service.get_xp(_selected_hero_id)
+	var needed: int = ProgressService.xp_to_next(level)
+	_xp_level_label.text = "Level %d" % level
+	if needed <= 0:
+		_xp_bar.max_value = 1
+		_xp_bar.value = 1
+		_xp_text.text = "MAX"
+	else:
+		_xp_bar.max_value = needed
+		_xp_bar.value = xp
+		_xp_text.text = "%d / %d XP" % [xp, needed]
+
+
+func _make_flat_style(color: Color) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(3)
+	return style
 
 
 # ── Bag pane ─────────────────────────────────────────────────────────────────
@@ -354,20 +433,20 @@ func _build_bag_pane(main_row: BoxContainer) -> void:
 	pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pane.size_flags_vertical   = Control.SIZE_EXPAND_FILL
 	pane.size_flags_stretch_ratio = 1.0
-	pane.add_theme_constant_override("separation", 8)
+	pane.add_theme_constant_override("separation", 4)
 	main_row.add_child(pane)
 
 	_bag_header = Label.new()
-	_bag_header.add_theme_font_size_override("font_size", 15)
+	_bag_header.add_theme_font_size_override("font_size", 13)
 	_bag_header.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	pane.add_child(_bag_header)
 
 	_bag_grid = GridContainer.new()
 	_bag_grid.columns = BAG_COLUMNS_PORTRAIT if _is_portrait else BAG_COLUMNS_LANDSCAPE
 	_bag_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bag_grid.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-	_bag_grid.add_theme_constant_override("h_separation", 6)
-	_bag_grid.add_theme_constant_override("v_separation", 6)
+	_bag_grid.size_flags_vertical   = Control.SIZE_SHRINK_BEGIN
+	_bag_grid.add_theme_constant_override("h_separation", 4)
+	_bag_grid.add_theme_constant_override("v_separation", 4)
 	pane.add_child(_bag_grid)
 
 	_build_bag_cells()
@@ -403,14 +482,205 @@ func _build_bag_cells() -> void:
 
 
 func _on_bag_item_pressed(item: ItemResource) -> void:
+	_open_item_detail(item)
+
+
+# ── Item detail overlay ──────────────────────────────────────────────────────
+
+func _open_item_detail(item: ItemResource) -> void:
+	_close_detail()
+	var equipped: ItemResource = null
 	if item.item_type == ItemResource.ItemType.EQUIPMENT:
-		if _inv_service.equip(_selected_hero_id, item):
-			equipment_changed.emit(_selected_hero_id)
-			_rebuild()
+		equipped = _inv_service.get_equipped(_selected_hero_id, item.equip_slot)
+	_detail_overlay = _build_detail_overlay(item, equipped)
+	add_child(_detail_overlay)
+
+
+func _close_detail() -> void:
+	if _detail_overlay and is_instance_valid(_detail_overlay):
+		_detail_overlay.queue_free()
+	_detail_overlay = null
+
+
+func _confirm_equip(item: ItemResource) -> void:
+	if _inv_service.equip(_selected_hero_id, item):
+		equipment_changed.emit(_selected_hero_id)
+	_close_detail()
+	_rebuild()
+
+
+func _build_detail_overlay(new_item: ItemResource, equipped: ItemResource) -> Control:
+	var inspect_only: bool = new_item.item_type != ItemResource.ItemType.EQUIPMENT
+	var replacing: bool = equipped != null and not inspect_only
+	var overlay: Control = Control.new()
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	var dim: ColorRect = ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.0, 0.0, 0.0, 0.6)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(dim)
+
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(center)
+
+	var card: PanelContainer = PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(card)
+
+	var margin: MarginContainer = MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 16)
+	card.add_child(margin)
+
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14)
+	margin.add_child(col)
+
+	var title: Label = Label.new()
+	var slot_name: String = str(SLOT_LABELS.get(new_item.equip_slot, "Item"))
+	if inspect_only:
+		title.text = new_item.item_name
+	else:
+		title.text = ("Replace %s" % slot_name) if replacing else new_item.item_name
+	title.add_theme_font_size_override("font_size", 20)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(title)
+
+	var items_row: BoxContainer = VBoxContainer.new() if (_is_portrait and replacing) else HBoxContainer.new()
+	items_row.add_theme_constant_override("separation", 20)
+	col.add_child(items_row)
+
+	if replacing:
+		items_row.add_child(_build_item_card(equipped, "Currently equipped"))
+		items_row.add_child(_build_item_card(new_item, "New item"))
+	elif inspect_only:
+		items_row.add_child(_build_item_card(new_item, "Consumable"))
+	else:
+		items_row.add_child(_build_item_card(new_item, slot_name))
+
+	var btns: HBoxContainer = HBoxContainer.new()
+	btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	btns.add_theme_constant_override("separation", 12)
+	col.add_child(btns)
+
+	if not inspect_only:
+		var confirm: Button = Button.new()
+		confirm.text = "Replace" if replacing else "Equip"
+		confirm.custom_minimum_size = Vector2(120, 40)
+		confirm.pressed.connect(_confirm_equip.bind(new_item))
+		btns.add_child(confirm)
+
+	var dismiss: Button = Button.new()
+	dismiss.text = "Close" if inspect_only else "Cancel"
+	dismiss.custom_minimum_size = Vector2(120, 40)
+	dismiss.pressed.connect(_close_detail)
+	btns.add_child(dismiss)
+
+	return overlay
+
+
+func _build_item_card(item: ItemResource, caption: String) -> Control:
+	var pane: VBoxContainer = VBoxContainer.new()
+	pane.custom_minimum_size = Vector2(240, 0)
+	pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pane.add_theme_constant_override("separation", 8)
+
+	var cap: Label = Label.new()
+	cap.text = caption
+	cap.add_theme_font_size_override("font_size", 13)
+	cap.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pane.add_child(cap)
+
+	var icon_wrap: CenterContainer = CenterContainer.new()
+	pane.add_child(icon_wrap)
+	if item.icon != "" and ResourceLoader.exists(item.icon):
+		var icon: TextureRect = TextureRect.new()
+		icon.custom_minimum_size = Vector2(96, 96)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture = load(item.icon)
+		icon_wrap.add_child(icon)
+	else:
+		var fallback: Label = Label.new()
+		fallback.text = item.item_name
+		fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		fallback.custom_minimum_size = Vector2(96, 96)
+		fallback.autowrap_mode = TextServer.AUTOWRAP_WORD
+		icon_wrap.add_child(fallback)
+
+	var name_lbl: Label = Label.new()
+	name_lbl.text = item.item_name
+	name_lbl.add_theme_font_size_override("font_size", 16)
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pane.add_child(name_lbl)
+
+	if item.description != "":
+		var desc: Label = Label.new()
+		desc.text = item.description
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.custom_minimum_size = Vector2(220, 0)
+		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pane.add_child(desc)
+
+	var effects: Label = Label.new()
+	effects.text = _item_effects_text(item)
+	effects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	effects.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pane.add_child(effects)
+
+	return pane
+
+
+func _item_effects_text(item: ItemResource) -> String:
+	var lines: Array[String] = []
+	if item.item_type == ItemResource.ItemType.EQUIPMENT:
+		for k: String in item.stat_modifiers.keys():
+			var delta: int = int(item.stat_modifiers[k])
+			var sign: String = "+" if delta >= 0 else ""
+			lines.append("%s%d %s" % [sign, delta, _pretty_stat_name(k)])
+		if item.granted_spell:
+			lines.append("Grants spell: %s" % item.granted_spell.spell_name)
 	elif item.item_type == ItemResource.ItemType.CONSUMABLE:
-		if _is_combat:
-			item_use_requested.emit(item)
-			close()
+		if item.ap_cost > 0:
+			lines.append("%d AP to use" % item.ap_cost)
+		if item.effect_type == ItemResource.EffectType.RESTORE:
+			lines.append("+%d MP" % item.mp_amount)
+			lines.append("+%d AP" % item.ap_amount)
+		elif item.effect_type == ItemResource.EffectType.HEAL:
+			lines.append("+%d HP" % item.heal_amount)
+		elif item.effect_type == ItemResource.EffectType.SHIELD:
+			lines.append("+%d Shield" % item.shield_amount)
+		elif item.effect_type == ItemResource.EffectType.DAMAGE:
+			lines.append("%d Damage" % item.damage)
+	if lines.is_empty():
+		return "No stat effects"
+	return "\n".join(lines)
+
+
+func _pretty_stat_name(stat_key: String) -> String:
+	match stat_key:
+		"max_health":
+			return "HP"
+		"attack_power":
+			return "Attack"
+		"attack_range":
+			return "Atk Range"
+		"movement":
+			return "Movement"
+		"mp_max":
+			return "MP"
+		"ap_max":
+			return "AP"
+		_:
+			return stat_key.replace("_", " ").capitalize()
 
 
 # ── Shared helpers ───────────────────────────────────────────────────────────
@@ -430,10 +700,11 @@ func _make_portrait_texture(sprite_path: String) -> Texture2D:
 	var full: Texture2D = load(sprite_path)
 	if not full:
 		return null
-	var frame_h: float = full.get_height() / float(PORTRAIT_SHEET_VFRAMES)
+	var cell_w: float = float(full.get_height() / PORTRAIT_SHEET_VFRAMES)
+	var frame_h: float = float(full.get_height()) / float(PORTRAIT_SHEET_VFRAMES)
 	var atlas: AtlasTexture = AtlasTexture.new()
 	atlas.atlas = full
-	atlas.region = Rect2(0, PORTRAIT_SHEET_FRONT_FRAME * frame_h, full.get_width(), frame_h)
+	atlas.region = Rect2(0, PORTRAIT_SHEET_FRONT_FRAME * frame_h, cell_w, frame_h)
 	return atlas
 
 
@@ -457,7 +728,11 @@ func _describe_item(item: ItemResource) -> String:
 		if item.granted_spell:
 			lines.append("✦ " + item.granted_spell.spell_name)
 	else:
-		lines.append("%d AP · %s" % [item.ap_cost, ItemResource.EffectType.keys()[item.effect_type]])
+		var effect_name: String = ItemResource.EffectType.keys()[item.effect_type]
+		if item.effect_type == ItemResource.EffectType.RESTORE:
+			lines.append("+%d MP  +%d AP" % [item.mp_amount, item.ap_amount])
+		else:
+			lines.append("%d AP · %s" % [item.ap_cost, effect_name])
 	if item.description != "":
 		lines.append(item.description)
 	return "\n".join(lines)

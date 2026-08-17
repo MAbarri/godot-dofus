@@ -9,6 +9,7 @@ var level_instance: TacticsLevel
 ## subsystems can access it via [code]Main.inventory_service[/code] (or via the
 ## autoload alias once a save system exists).
 var inventory_service: InventoryService = InventoryService.new()
+var progress_service: ProgressService = ProgressService.new()
 
 ## The current instance of the ExplorationLevel
 var exploration_instance: ExplorationLevel
@@ -29,6 +30,7 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 @onready var outcome_label: Label = $UI/OutcomeLabel
 ## Reference to the top-right compass widget (exploration mode only)
 @onready var compass: Control = $UI/Compass
+@onready var minimap: ExplorationMinimap = $UI/Minimap
 ## Reference to the TacticsCamera node, used to wire the compass pivot
 @onready var tactics_camera: TacticsCamera = $Camera/TacticsCamera
 ## Reference to the persistent TacticsControls HUD node
@@ -38,9 +40,11 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 #region: --- Processing ---
 ## Called when the node enters the scene tree for the first time
 func _ready() -> void:
-	inventory_service.load_or_default() # Load party inventory from JSON (or create default)
+	inventory_service.load_or_default()
+	progress_service.load_or_default()
 	demo_map.grab_focus() # Set focus on the demo map button
-	compass.t_pivot = tactics_camera.t_pivot # Wire compass to camera pivot
+	compass.t_pivot = tactics_camera.t_pivot
+	minimap.t_pivot = tactics_camera.t_pivot
 
 ## Handles global debug shortcuts (F9 = toggle orientation)
 func _unhandled_input(event: InputEvent) -> void:
@@ -105,11 +109,14 @@ func _on_exploration_transition_requested(map_delta: Vector2i, entry_direction: 
 ##
 ## @param player_won: Whether the player's team was the one left standing
 func _on_combat_ended(player_won: bool) -> void:
+	var summary: Dictionary = {}
+	if level_instance is CombatLevel:
+		summary = (level_instance as CombatLevel).collect_battle_results(player_won, inventory_service, progress_service)
+	tactics_controls.open_battle_results(summary)
+	await tactics_controls.battle_results_closed
 	if player_won:
-		await _show_outcome_message("Victory!")
 		load_exploration_map(exploration_coords)
 	else:
-		await _show_outcome_message("Defeat...")
 		load_exploration_map(Vector2i.ZERO)
 #endregion
 
@@ -156,6 +163,7 @@ func load_combat_map(coords: Vector2i, player_roster: Array[StatsResource], enem
 	level_instance = instance
 	world.add_child(level_instance) # Add the new level to the World node
 	$UI/MapSelector.visible = false # Hide the map selector UI
+	tactics_controls.curr_pawn = null
 	tactics_controls.set_hud_mode(false) # Switch HUD to combat mode
 
 ## Unloads the current exploration map instance
@@ -163,8 +171,9 @@ func unload_exploration() -> void:
 	if is_instance_valid(exploration_instance): # Check if the exploration instance is valid
 		exploration_instance.queue_free() # Free the current exploration instance
 	exploration_instance = null # Reset the exploration instance variable
-	map_coords_label.visible = false # Hide coordinate display when not in exploration
-	compass.visible = false # Hide compass when not in exploration
+	map_coords_label.visible = false
+	compass.visible = false
+	minimap.visible = false
 
 ## Loads the exploration map at the given coordinates -- clears existing level/exploration map in the process.[br]
 ## Does nothing (and logs a debug message) if no map file exists at those coordinates.[br][br]
@@ -194,10 +203,12 @@ func load_exploration_map(coords: Vector2i, entry_direction: String = "", edge_f
 	exploration_instance.mob_encountered.connect(_on_exploration_mob_encountered) # Listen for mob encounters
 	world.add_child(exploration_instance) # Add the new map to the World node
 	$UI/MapSelector.visible = false # Hide the map selector UI
-	map_coords_label.text = "Map  (%d, %d)" % [coords.x, coords.y] # Update coordinate display
+	map_coords_label.text = "Map  (%d, %d)" % [coords.x, coords.y]
 	map_coords_label.visible = true
-	compass.visible = true # Show compass in exploration mode
-	tactics_controls.set_hud_mode(true) # Switch HUD to exploration mode
+	compass.visible = true
+	minimap.visible = true
+	minimap.refresh(coords)
+	tactics_controls.set_hud_mode(true)
 
 
 ## Returns the player team used everywhere combat can be triggered.[br]

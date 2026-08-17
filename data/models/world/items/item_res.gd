@@ -36,9 +36,10 @@ enum EquipSlot {
 ## What a consumable does when used (mirrors [SpellResource.EffectType]).
 ## Only relevant when [member item_type] == [enum ItemType.CONSUMABLE].
 enum EffectType {
-	DAMAGE,  ## Deals damage to the target
-	HEAL,    ## Restores HP to the target
-	SHIELD,  ## Adds a damage-absorbing shield to the target
+	DAMAGE,   ## Deals damage to the target
+	HEAL,     ## Restores HP to the target
+	SHIELD,   ## Adds a damage-absorbing shield to the target
+	RESTORE,  ## Restores MP and/or AP to the target (see mp_amount / ap_amount)
 }
 
 #region Common fields
@@ -71,7 +72,7 @@ enum EffectType {
 ## What this consumable does on use
 @export var effect_type: EffectType = EffectType.HEAL
 ## AP cost to use this item in combat
-@export_range(1, 99) var ap_cost: int = 3
+@export_range(0, 99) var ap_cost: int = 3
 ## Maximum tile distance (BFS hops) to a valid target.
 ## Typically 0 (self-use) or 1 (adjacent ally).
 @export_range(0, 20) var max_range: int = 0
@@ -84,6 +85,10 @@ enum EffectType {
 @export_range(0, 999) var heal_amount: int = 0
 ## Shield points added to target (used when effect_type == SHIELD)
 @export_range(0, 999) var shield_amount: int = 0
+## MP restored on target (used when effect_type == RESTORE)
+@export_range(0, 99) var mp_amount: int = 0
+## AP restored on target (used when effect_type == RESTORE)
+@export_range(0, 99) var ap_amount: int = 0
 
 ## Maximum number of this item that stack in a single inventory slot
 @export_range(1, 99) var max_stack: int = 5

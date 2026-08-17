@@ -7,6 +7,7 @@ func _initialize() -> void:
 		["res://data/models/world/items/iron_sword.tres",   ItemResource.ItemType.EQUIPMENT,  "Iron Sword",    ItemResource.EquipSlot.WEAPON],
 		["res://data/models/world/items/leather_armor.tres", ItemResource.ItemType.EQUIPMENT, "Leather Armor", ItemResource.EquipSlot.CHESTPLATE],
 		["res://data/models/world/items/health_potion.tres", ItemResource.ItemType.CONSUMABLE,"Health Potion", ItemResource.EquipSlot.HELMET],
+		["res://data/models/world/items/npc_item.tres",      ItemResource.ItemType.CONSUMABLE,"NPC Item",      ItemResource.EquipSlot.HELMET],
 	]
 	var ok := true
 	for c in cases:
@@ -20,6 +21,11 @@ func _initialize() -> void:
 	assert(sword.stat_modifiers.get("attack_power") == 8, "sword attack_power modifier")
 	assert(sword.granted_spell != null, "sword has granted_spell")
 	print("OK  Iron Sword  stat_modifier attack_power=", sword.stat_modifiers["attack_power"], "  granted=", sword.granted_spell.spell_name)
+	var npc_item: ItemResource = load("res://data/models/world/items/npc_item.tres")
+	assert(npc_item.effect_type == ItemResource.EffectType.RESTORE, "npc item restore effect")
+	assert(npc_item.mp_amount == 10, "npc item +10 MP")
+	assert(npc_item.ap_amount == 10, "npc item +10 AP")
+	print("OK  NPC Item  restore +", npc_item.mp_amount, " MP +", npc_item.ap_amount, " AP")
 	if ok:
 		print("\nAll ItemResource tests PASSED")
 		quit(0)

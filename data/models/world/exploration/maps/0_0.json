@@ -384,6 +384,21 @@
       ]
     }
   ],
+  "npcs": [
+    {
+      "row": 4,
+      "col": 8,
+      "id": "knight_captain",
+      "name": "Knight Captain",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_knight_cpt.png",
+      "dialogue": [
+        "Hold a moment, traveler. I am Captain Aldric of the citadel guard — posted here since the first graves north of the ridge began to empty themselves. The road behind you is the last stretch of ground we still hold. Everything south of the old wall is a hunting ground now: bone, rust, and whatever still remembers how to hate the living. If you mean to cross it, you should know what you are walking into, and that no banner will ride out to pull you back.",
+        "The undead do not tire, and they do not parley. They come in ranks the way we used to — shields, spears, a mage in the rear pouring black fire over the line. Watch the captains; they keep the rabble from scattering, and if you drop one the rest lose their nerve for a breath. Keep your footing on the high tiles. A fall into those pits is a kindness compared to being pulled down into them. And if a companion falls, do not linger over the body. The dead have learned to wait for grief.",
+        "You have the look of someone who will not turn around, so I will not waste the rest of my breath on warnings. Take this tonic. It is the last of the quartermaster's stock — bitter as iron, but it will put the wind back in your legs and the strength back in your arm when the fight has wrung you dry. Use it when you must, not when you wish. Go on, then. May the next time we speak be on this side of the wall, and not among the bones."
+      ],
+      "reward_item": "res://data/models/world/items/npc_item.tres"
+    }
+  ],
   "combat_spawns": {
     "player": [
       {

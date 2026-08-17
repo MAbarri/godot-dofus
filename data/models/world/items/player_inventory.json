@@ -1,11 +1,20 @@
 {
 	"equipment": {
-		"knight": {
+		"archer": {
+			"0": "res://data/models/world/items/iron_sword.tres",
+			"2": "res://data/models/world/items/leather_armor.tres"
+		},
+		"chemist": {
+			"2": "res://data/models/world/items/leather_armor.tres"
+		},
+		"cleric": {
 			"0": "res://data/models/world/items/iron_sword.tres",
 			"2": "res://data/models/world/items/leather_armor.tres"
 		}
 	},
 	"party_bag": {
-		"res://data/models/world/items/health_potion.tres": 3
+		"res://data/models/world/items/health_potion.tres": 5,
+		"res://data/models/world/items/leather_armor.tres": 1,
+		"res://data/models/world/items/npc_item.tres": 1
 	}
 }

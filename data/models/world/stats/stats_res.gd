@@ -11,8 +11,10 @@ extends Resource
 @export_category("Init")
 ## Strategy type of the actor
 @export_enum("Tank", "Flank", "Physical", "Distance", "Support") var strategy: int
-## Current level of the actor
+## Current level of the actor (authored template; hero combat level comes from ProgressService)
 @export var level: int = 1
+## XP granted to each player hero when this enemy is defeated in a won fight. Heroes ignore this.
+@export var xp_reward: int = 0
 ## Path to the actor's sprite
 @export_file("*.png") var sprite: String = "res://assets/textures/actor/"
 
@@ -32,6 +34,17 @@ extends Resource
 @export var spells: Array[SpellResource] = []
 #endregion
 
+#region Loot (mobs)
+@export_category("Loot")
+## Items this enemy can drop on defeat. Each entry rolls independently against
+## the matching [member loot_chances] percentage. Empty = no drops.
+## Heroes ignore this table.
+@export var loot_items: Array[ItemResource] = []
+## Drop chance per [member loot_items] entry, 0–100. Independent rolls (not weighted).
+## Must stay the same length as [member loot_items]; extras on either side are ignored.
+@export var loot_chances: Array[float] = []
+#endregion
+
 #region Offensive Stats
 @export_category("Offensive")
 ## How far you can project your basic attack.
@@ -45,4 +58,35 @@ extends Resource
 ## Calculates and sets the jump height based on movement
 func set_jump() -> void:
 	jump = floor(movement / 2.0)
+
+
+## Display name used in HUD / battle results (override_name, else expertise).
+func get_display_name() -> String:
+	var n: String = override_name.strip_edges()
+	if n != "":
+		return n
+	n = expertise.strip_edges()
+	if n != "":
+		return n
+	return "Unknown"
+
+
+## Rolls this enemy's loot table. Each [member loot_items] entry is an independent
+## [member loot_chances] percent chance (0 = never, 100 = always). Returns the items
+## that dropped; an empty table yields an empty array.
+func roll_loot(rng: RandomNumberGenerator = null) -> Array[ItemResource]:
+	var gen: RandomNumberGenerator = rng
+	if gen == null:
+		gen = RandomNumberGenerator.new()
+		gen.randomize()
+	var result: Array[ItemResource] = []
+	var n: int = mini(loot_items.size(), loot_chances.size())
+	for i: int in n:
+		var item: ItemResource = loot_items[i]
+		if item == null:
+			continue
+		var chance: float = clampf(loot_chances[i], 0.0, 100.0)
+		if gen.randf() * 100.0 < chance:
+			result.append(item)
+	return result
 #endregion

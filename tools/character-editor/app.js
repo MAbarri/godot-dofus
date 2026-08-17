@@ -29,6 +29,8 @@
  *   mp_max = 4
  *   ap_max = 18
  *   spells = [ExtResource("spell_1"), ...]
+ *   loot_items = [ExtResource("drop_1"), ...]      (mobs)
+ *   loot_chances = Array[float]([60.0, 12.0])     (mobs)
  */
 
 import { getReadyDir, getOrPickReadyDir, clearProjectRoot, resPathToBlobUrl } from "../shared/fs-store.js";
@@ -87,7 +89,9 @@ let statsScriptRefId = null;
  *   ap_max: number,
  *   attack_range: number,
  *   attack_power: number,
+ *   xp_reward: number,
  *   spells: string[],   // filenames of assigned spell .tres files, in order
+ *   loot_drops: { res_path: string, chance: number }[],  // mob drop table
  *   isNew: boolean,
  *   isModified: boolean,
  *   isDeleted: boolean,
@@ -107,7 +111,7 @@ let roster = [];
 let rosterModified = false;
 
 /**
- * @typedef {{ res_path: string, item_name: string, item_type: number, equip_slot: number, ap_cost: number }} ItemMeta
+ * @typedef {{ res_path: string, item_name: string, item_type: number, equip_slot: number, ap_cost: number, icon: string, uid: string, previewUrl: string }} ItemMeta
  */
 /** @type {ItemMeta[]} all loaded ItemResource entries (from items/ directory) */
 let availableItems = [];
@@ -152,10 +156,17 @@ const el = {
   fApMax:          document.getElementById("f-ap-max"),
   fAttackRange:    document.getElementById("f-attack-range"),
   fAttackPower:    document.getElementById("f-attack-power"),
+  fXpReward:       document.getElementById("f-xp-reward"),
   // Spell assignment
   spellSlots:      document.getElementById("spell-slots"),
   spellSelect:     document.getElementById("spell-select"),
   spellAddBtn:     document.getElementById("spell-add-btn"),
+  lootSection:     document.getElementById("loot-section"),
+  lootRows:        document.getElementById("loot-rows"),
+  lootEmptyHint:   document.getElementById("loot-empty-hint"),
+  lootItemSearch:  document.getElementById("loot-item-search"),
+  lootItemResults: document.getElementById("loot-item-results"),
+  lootAddBtn:      document.getElementById("loot-add-btn"),
   // Form actions
   revertBtn:       document.getElementById("revert-btn"),
   deleteBtn:       document.getElementById("delete-btn"),
@@ -197,6 +208,16 @@ el.revertBtn.addEventListener("click", revertForm);
 el.deleteBtn.addEventListener("click", deleteChar);
 el.fSpriteFile.addEventListener("change", handleSpritePicked);
 el.spellAddBtn.addEventListener("click", addSpellSlot);
+el.lootAddBtn.addEventListener("click", addLootDrop);
+el.lootItemSearch.addEventListener("input", () => {
+  lootSearchHighlight = 0;
+  renderLootItemResults(el.lootItemSearch.value);
+});
+el.lootItemSearch.addEventListener("focus", () => renderLootItemResults(el.lootItemSearch.value));
+el.lootItemSearch.addEventListener("keydown", handleLootSearchKeydown);
+document.addEventListener("click", (e) => {
+  if (el.lootSection && !el.lootSection.contains(e.target)) hideLootItemResults();
+});
 el.rosterSaveBtn.addEventListener("click", saveRoster);
 el.rosterAddBtn.addEventListener("click", addToRoster);
 el.rosterHeroSelect.addEventListener("change", () => {
@@ -221,7 +242,7 @@ el.typeBtns.forEach(btn => {
 // Mark modified on any form field change
 [el.fOverrideName, el.fExpertise, el.fType, el.fStrategy, el.fLevel,
  el.fSpritePath, el.fMaxHealth, el.fMovement, el.fMpMax, el.fApMax,
- el.fAttackRange, el.fAttackPower].forEach(f => {
+ el.fAttackRange, el.fAttackPower, el.fXpReward].forEach(f => {
   f.addEventListener("change", markModified);
 });
 el.fOverrideName.addEventListener("input", () => {
@@ -435,6 +456,31 @@ function parseSpellsArray(text) {
   return ids.map(id => pathMap[id]).filter(Boolean);
 }
 
+/** Parse loot_items + loot_chances into [{ res_path, chance }]. */
+function parseLootDrops(text) {
+  const pathMap = {};
+  const extRe = /\[ext_resource type="Resource"[^\]]*path="([^"]+\.tres)"[^\]]*id="([^"]+)"\]/g;
+  let m;
+  while ((m = extRe.exec(text)) !== null) {
+    pathMap[m[2]] = m[1];
+  }
+
+  const itemsRaw = parseTresValue(text, "loot_items", "");
+  const chancesRaw = parseTresValue(text, "loot_chances", "");
+  if (!itemsRaw) return [];
+
+  const ids = [...String(itemsRaw).matchAll(/ExtResource\("([^"]+)"\)/g)].map(x => x[1]);
+  const strippedChances = String(chancesRaw)
+    .replace(/^Array\[float\]\(/, "")
+    .replace(/^PackedFloat32Array\(/, "");
+  const chances = [...strippedChances.matchAll(/-?\d+(?:\.\d+)?/g)].map(x => parseFloat(x[0]));
+
+  return ids.map((id, i) => ({
+    res_path: pathMap[id] || "",
+    chance: Number.isFinite(chances[i]) ? chances[i] : 100,
+  })).filter(d => d.res_path);
+}
+
 /** Extract the stats_res.gd ext_resource id (e.g. "1_ednwr") */
 function parseStatsScriptRefId(text) {
   const m = text.match(/\[ext_resource type="Script"[^\]]*path="[^"]*stats_res\.gd"[^\]]*id="([^"]+)"\]/);
@@ -461,7 +507,9 @@ function parseCharTres(text, filename, type) {
     ap_max:        parseInt(parseTresValue(text, "ap_max")       ?? "15"),
     attack_range:  parseInt(parseTresValue(text, "attack_range") ?? "1"),
     attack_power:  parseInt(parseTresValue(text, "attack_power") ?? "10"),
+    xp_reward:     parseInt(parseTresValue(text, "xp_reward")    ?? "0"),
     spells:        parseSpellsArray(text),
+    loot_drops:    parseLootDrops(text),
     isNew:         false,
     isModified:    false,
     isDeleted:     false,
@@ -481,9 +529,26 @@ function serializeCharTres(char) {
     return { id: `spell_${i + 1}`, path, uid };
   });
 
+  const lootDrops = char.type === "mob" ? (char.loot_drops || []) : [];
+  const dropPathToId = {};
+  const dropEntries = [];
+  for (const drop of lootDrops) {
+    if (!drop.res_path) continue;
+    if (!dropPathToId[drop.res_path]) {
+      const item = availableItems.find(i => i.res_path === drop.res_path);
+      const id = `drop_${dropEntries.length + 1}`;
+      dropPathToId[drop.res_path] = id;
+      dropEntries.push({
+        id,
+        path: drop.res_path,
+        uid: item?.uid ? ` uid="${item.uid}"` : "",
+      });
+    }
+  }
+
   const scriptRefId = statsScriptRefId || "1_stats";
   const uidAttr     = statsScriptUID ? ` uid="${statsScriptUID}"` : "";
-  const loadSteps   = 2 + spellEntries.length;
+  const loadSteps   = 2 + spellEntries.length + dropEntries.length;
   const charUidAttr = char.uid ? ` uid="${char.uid}"` : "";
 
   const jump = Math.floor(char.movement / 2.0);
@@ -492,6 +557,9 @@ function serializeCharTres(char) {
   out += `[ext_resource type="Script"${uidAttr} path="${STATS_SCRIPT_PATH}" id="${scriptRefId}"]\n`;
 
   for (const e of spellEntries) {
+    out += `[ext_resource type="Resource"${e.uid} path="${e.path}" id="${e.id}"]\n`;
+  }
+  for (const e of dropEntries) {
     out += `[ext_resource type="Resource"${e.uid} path="${e.path}" id="${e.id}"]\n`;
   }
 
@@ -510,10 +578,25 @@ function serializeCharTres(char) {
   out += `mp_max = ${char.mp_max}\n`;
   out += `ap_max = ${char.ap_max}\n`;
 
+  const xpReward = char.type === "mob" ? (parseInt(char.xp_reward) || 0) : 0;
+  out += `xp_reward = ${xpReward}\n`;
+
   if (spellEntries.length === 0) {
     out += `spells = []\n`;
   } else {
     out += `spells = [${spellEntries.map(e => `ExtResource("${e.id}")`).join(", ")}]\n`;
+  }
+
+  const validDrops = lootDrops.filter(d => d.res_path && dropPathToId[d.res_path]);
+  if (validDrops.length === 0) {
+    out += `loot_items = []\n`;
+    out += `loot_chances = []\n`;
+  } else {
+    out += `loot_items = [${validDrops.map(d => `ExtResource("${dropPathToId[d.res_path]}")`).join(", ")}]\n`;
+    out += `loot_chances = Array[float]([${validDrops.map(d => {
+      const n = Number(d.chance);
+      return (Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 100).toFixed(1);
+    }).join(", ")}])\n`;
   }
 
   return out;
@@ -617,9 +700,15 @@ function populateForm(char) {
   el.fApMax.value        = char.ap_max;
   el.fAttackRange.value  = char.attack_range;
   el.fAttackPower.value  = char.attack_power;
+  el.fXpReward.value     = char.xp_reward ?? 0;
   updateTypeBadge(char.type);
   refreshSpritePreview(char._spritePreviewUrl || char.sprite);
   renderSpellSlots(char.spells);
+  renderLootRows(char.loot_drops || []);
+  selectedLootItemPath = "";
+  el.lootItemSearch.value = "";
+  el.lootAddBtn.disabled = true;
+  hideLootItemResults();
 }
 
 function readForm() {
@@ -636,6 +725,7 @@ function readForm() {
     ap_max:        parseInt(el.fApMax.value) || 15,
     attack_range:  parseInt(el.fAttackRange.value) || 1,
     attack_power:  parseInt(el.fAttackPower.value) || 10,
+    xp_reward:     parseInt(el.fXpReward.value) || 0,
     // spells read from rendered slot list
     spells:        readSpellSlots(),
   };
@@ -644,6 +734,7 @@ function readForm() {
 function updateTypeBadge(type) {
   el.formTypeBadge.textContent = type === "hero" ? "Hero" : "Mob";
   el.formTypeBadge.className   = `type-badge ${type}`;
+  el.lootSection.style.display = type === "mob" ? "" : "none";
 }
 
 function markModified() {
@@ -810,6 +901,195 @@ function addSpellSlot() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Loot drops (mobs)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const ITEM_TYPE_LABELS = ["Equipment", "Consumable"];
+/** @type {string} res_path of the item currently picked in the search box */
+let selectedLootItemPath = "";
+let lootSearchHighlight = 0;
+
+function renderLootRows(drops) {
+  el.lootRows.innerHTML = "";
+  const list = drops || [];
+  el.lootEmptyHint.style.display = list.length === 0 ? "" : "none";
+
+  list.forEach((drop, idx) => {
+    const item = availableItems.find(i => i.res_path === drop.res_path);
+    const li = document.createElement("li");
+    li.className = "loot-row";
+
+    const iconEl = document.createElement("div");
+    iconEl.className = "slot-icon";
+    if (item?.previewUrl) {
+      const img = document.createElement("img");
+      img.src = item.previewUrl;
+      img.onerror = () => { iconEl.textContent = "🎒"; };
+      iconEl.appendChild(img);
+    } else {
+      iconEl.textContent = "🎒";
+    }
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "slot-name";
+    nameEl.textContent = item?.item_name || drop.res_path.split("/").pop().replace(".tres", "");
+
+    const metaEl = document.createElement("span");
+    metaEl.className = "slot-meta";
+    metaEl.textContent = item ? (ITEM_TYPE_LABELS[item.item_type] || "") : "";
+
+    const chanceInp = document.createElement("input");
+    chanceInp.type = "number";
+    chanceInp.min = "0";
+    chanceInp.max = "100";
+    chanceInp.step = "1";
+    chanceInp.className = "loot-chance";
+    chanceInp.value = String(drop.chance ?? 100);
+    chanceInp.title = "Drop chance %";
+    chanceInp.addEventListener("change", () => {
+      if (!activeChar) return;
+      let v = parseFloat(chanceInp.value);
+      if (!Number.isFinite(v)) v = 0;
+      v = Math.min(100, Math.max(0, v));
+      chanceInp.value = String(v);
+      activeChar.loot_drops[idx].chance = v;
+      markModified();
+    });
+
+    const pct = document.createElement("span");
+    pct.className = "loot-chance-suffix";
+    pct.textContent = "%";
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "remove-loot";
+    removeBtn.textContent = "✕";
+    removeBtn.title = "Remove drop";
+    removeBtn.addEventListener("click", () => {
+      if (!activeChar) return;
+      activeChar.loot_drops.splice(idx, 1);
+      markModified();
+      renderLootRows(activeChar.loot_drops);
+    });
+
+    li.append(iconEl, nameEl, metaEl, chanceInp, pct, removeBtn);
+    el.lootRows.appendChild(li);
+  });
+}
+
+function filterAvailableItems(query) {
+  const q = (query || "").trim().toLowerCase();
+  if (!q) return availableItems.slice();
+  return availableItems.filter(it => {
+    const typeLabel = ITEM_TYPE_LABELS[it.item_type] || "";
+    return it.item_name.toLowerCase().includes(q)
+      || it.res_path.toLowerCase().includes(q)
+      || typeLabel.toLowerCase().includes(q);
+  });
+}
+
+function hideLootItemResults() {
+  el.lootItemResults.hidden = true;
+  el.lootItemResults.innerHTML = "";
+}
+
+function renderLootItemResults(query) {
+  const matches = filterAvailableItems(query);
+  el.lootItemResults.innerHTML = "";
+  el.lootItemResults.hidden = false;
+
+  if (availableItems.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "item-search-empty";
+    empty.textContent = "No items loaded — open the project folder first.";
+    el.lootItemResults.appendChild(empty);
+    return;
+  }
+  if (matches.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "item-search-empty";
+    empty.textContent = "No items match that search.";
+    el.lootItemResults.appendChild(empty);
+    return;
+  }
+
+  lootSearchHighlight = Math.min(lootSearchHighlight, matches.length - 1);
+  matches.forEach((it, i) => {
+    const li = document.createElement("li");
+    if (it.res_path === selectedLootItemPath || i === lootSearchHighlight) li.classList.add("active");
+    const icon = document.createElement("div");
+    icon.className = "item-search-icon";
+    if (it.previewUrl) {
+      const img = document.createElement("img");
+      img.src = it.previewUrl;
+      img.onerror = () => { icon.textContent = "🎒"; };
+      icon.appendChild(img);
+    } else {
+      icon.textContent = "🎒";
+    }
+    const name = document.createElement("span");
+    name.className = "item-search-name";
+    name.textContent = it.item_name;
+    const type = document.createElement("span");
+    type.className = "item-search-type";
+    type.textContent = ITEM_TYPE_LABELS[it.item_type] || "";
+    li.append(icon, name, type);
+    li.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      selectLootSearchItem(it);
+    });
+    el.lootItemResults.appendChild(li);
+  });
+}
+
+function selectLootSearchItem(it) {
+  selectedLootItemPath = it.res_path;
+  el.lootItemSearch.value = it.item_name;
+  el.lootAddBtn.disabled = false;
+  hideLootItemResults();
+}
+
+function handleLootSearchKeydown(e) {
+  if (e.key === "Escape") {
+    hideLootItemResults();
+    return;
+  }
+  const matches = filterAvailableItems(el.lootItemSearch.value);
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    if (el.lootItemResults.hidden) renderLootItemResults(el.lootItemSearch.value);
+    lootSearchHighlight = Math.min(lootSearchHighlight + 1, Math.max(0, matches.length - 1));
+    renderLootItemResults(el.lootItemSearch.value);
+    return;
+  }
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    lootSearchHighlight = Math.max(lootSearchHighlight - 1, 0);
+    renderLootItemResults(el.lootItemSearch.value);
+    return;
+  }
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (!el.lootItemResults.hidden && matches[lootSearchHighlight]) {
+      selectLootSearchItem(matches[lootSearchHighlight]);
+    } else if (selectedLootItemPath) {
+      addLootDrop();
+    }
+  }
+}
+
+function addLootDrop() {
+  if (!activeChar || !selectedLootItemPath) return;
+  if (!activeChar.loot_drops) activeChar.loot_drops = [];
+  activeChar.loot_drops.push({ res_path: selectedLootItemPath, chance: 100 });
+  selectedLootItemPath = "";
+  el.lootItemSearch.value = "";
+  el.lootAddBtn.disabled = true;
+  markModified();
+  renderLootRows(activeChar.loot_drops);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Save
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -906,7 +1186,9 @@ function createNewChar() {
     ap_max:        15,
     attack_range:  1,
     attack_power:  10,
+    xp_reward:     0,
     spells:        [],
+    loot_drops:    [],
     isNew:         true,
     isModified:    false,
     isDeleted:     false,
@@ -1137,10 +1419,16 @@ async function loadInventory() {
           item_type: get("item_type",  1),
           equip_slot:get("equip_slot", 2),
           ap_cost:   get("ap_cost",    3),
+          icon:      get("icon", ""),
+          uid:       extractResourceUid(text),
+          previewUrl: "",
         });
       } catch (_) {}
     }
     availableItems.sort((a, b) => a.item_name.localeCompare(b.item_name));
+    await Promise.all(availableItems.map(async (it) => {
+      if (it.icon) it.previewUrl = await resPathToBlobUrl(it.icon);
+    }));
   }
 
   // Load inventory JSON

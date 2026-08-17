@@ -92,13 +92,12 @@ func _finish_cast(is_player: bool) -> void:
 		res.stage = res.STAGE_SHOW_ACTIONS
 
 
-## Walks up to the root scene node (Main) to retrieve the session-wide [InventoryService].
-## Returns null if none is found (e.g. in headless test environments).
+## Walks up from the current pawn to find the session-wide [InventoryService]
+## (held on Main). Returns null if none is found (e.g. in headless tests).
 func _get_inventory_service() -> InventoryService:
-	# res.curr_pawn is a Node3D -- walk up to the scene root
 	var node: Node = res.curr_pawn
-	while node and node.get_parent():
+	while node:
+		if node.get("inventory_service") is InventoryService:
+			return node.inventory_service
 		node = node.get_parent()
-	if node and node.get("inventory_service") is InventoryService:
-		return node.inventory_service
 	return null

@@ -184,7 +184,19 @@ func _handle_idle(delta: float) -> void:
 	arena.mark_hover_tile(hovered) # Visual feedback for the tile about to be clicked
 	
 	if hovered and TacticsCameraResource.accept_pressed():
+		var npc: ExplorationWanderer = _get_npc_on_tile(hovered)
+		if npc:
+			_open_npc_dialogue_data(npc.npc_data)
+			return
 		_try_move_to(hovered)
+
+
+func _open_npc_dialogue_data(data: Dictionary) -> void:
+	if not hud:
+		return
+	if data.is_empty():
+		return
+	hud.open_npc_dialogue(data)
 
 
 ## Handles camera panning and follow while the leader is walking
@@ -205,7 +217,10 @@ func _handle_moving(delta: float) -> void:
 func _try_move_to(tile: TacticsTile) -> void:
 	var origin: TacticsTile = leader.get_tile()
 	if tile == origin:
-		return # Already there
+		var mob: ExplorationWanderer = _get_mob_on_tile(tile)
+		if mob:
+			mob_encountered.emit(mob.roster)
+		return
 	
 	arena.reset_all_tile_markers()
 	arena.process_surrounding_tiles(origin, leader.stats.movement)
@@ -285,12 +300,33 @@ func _is_on_map_border(tile: TacticsTile, direction: String) -> bool:
 ## a mob tile, not both, but the mob check takes priority if it ever were)
 func _check_for_mob_encounter() -> bool:
 	var current_tile: TacticsTile = leader.get_tile()
-	if not current_tile or not current_tile.is_in_group("mob_tile"):
+	if not current_tile:
 		return false
-	
-	var roster: Array = current_tile.get_meta("mob_roster", [])
-	mob_encountered.emit(roster)
+	var wanderer: ExplorationWanderer = _get_mob_on_tile(current_tile)
+	if not wanderer:
+		return false
+	mob_encountered.emit(wanderer.roster)
 	return true
+
+
+func _get_mob_on_tile(tile: TacticsTile) -> ExplorationWanderer:
+	var wanderer: ExplorationWanderer = _get_wanderer_on_tile(tile)
+	if wanderer and wanderer.kind == ExplorationWanderer.Kind.MOB:
+		return wanderer
+	return null
+
+
+func _get_npc_on_tile(tile: TacticsTile) -> ExplorationWanderer:
+	var wanderer: ExplorationWanderer = _get_wanderer_on_tile(tile)
+	if wanderer and wanderer.kind == ExplorationWanderer.Kind.NPC:
+		return wanderer
+	return null
+
+
+func _get_wanderer_on_tile(tile: TacticsTile) -> ExplorationWanderer:
+	if arena is ProceduralTacticsArena:
+		return (arena as ProceduralTacticsArena).get_wanderer_on_tile(tile)
+	return null
 
 
 ## Finds the tile belonging to the given group

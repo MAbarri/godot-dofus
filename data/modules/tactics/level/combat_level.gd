@@ -39,19 +39,19 @@ var _combat_has_ended: bool = false
 
 
 func _ready() -> void:
-	super._ready() # Sets up arena/participant/player/opponent refs, configures tiles
+	super._ready()
+	if participant and participant.res:
+		participant.res.reset_combat_state()
 	CombatSpawnService.spawn_team(arena, player, "player", player_roster)
 	CombatSpawnService.spawn_team(arena, opponent, "enemy", enemy_roster)
 
 
 func _physics_process(delta: float) -> void:
-	super._physics_process(delta) # Runs the normal turn-stage state machine unchanged
-	
 	if _combat_has_ended:
 		return
-	
-	# Both spawn_team() calls above already completed (synchronously, in _ready())
-	# before this can ever run, so it's safe to check pawn counts from frame 1.
+
+	super._physics_process(delta)
+
 	if not _has_living_pawns(opponent):
 		_combat_has_ended = true
 		combat_ended.emit(true)
@@ -68,3 +68,75 @@ func _has_living_pawns(participant_node: Node) -> bool:
 		if pawn.is_alive():
 			return true
 	return false
+
+
+func collect_battle_results(player_won: bool, inv: InventoryService, progress: ProgressService = null) -> Dictionary:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.randomize()
+
+	var xp_pool: int = 0
+	var enemies: Array = []
+	for child: Node in opponent.get_children():
+		var pawn: TacticsPawn = child as TacticsPawn
+		if not pawn or pawn.is_alive():
+			continue
+		var entry: Dictionary = _pawn_summary(pawn)
+		var drops: Array = []
+		if player_won:
+			var stats_res: StatsResource = pawn.expertise_node.starting_stats if pawn.expertise_node else null
+			if stats_res:
+				xp_pool += maxi(0, stats_res.xp_reward)
+				for item: ItemResource in stats_res.roll_loot(rng):
+					var added: bool = false
+					if inv:
+						added = inv.add_item(item, 1)
+					drops.append({
+						"item_name": item.item_name,
+						"icon": item.icon,
+						"added": added,
+					})
+		entry["drops"] = drops
+		enemies.append(entry)
+
+	var heroes: Array = []
+	for child: Node in player.get_children():
+		var pawn: TacticsPawn = child as TacticsPawn
+		if not pawn:
+			continue
+		var entry: Dictionary = _pawn_summary(pawn)
+		var hero_id: String = pawn.stats.expertise.strip_edges().to_lower()
+		if hero_id == "" and pawn.expertise_node and pawn.expertise_node.starting_stats:
+			hero_id = pawn.expertise_node.starting_stats.resource_path.get_file().get_basename()
+		if player_won and progress:
+			var grant: Dictionary = progress.add_xp(hero_id, xp_pool)
+			entry["xp_gained"] = int(grant.get("xp_gained", 0))
+			entry["level_before"] = int(grant.get("level_before", 0))
+			entry["level_after"] = int(grant.get("level_after", 0))
+			entry["xp_after"] = int(grant.get("xp_after", 0))
+			entry["xp_to_next"] = int(grant.get("xp_to_next", 0))
+			pawn.stats.level = int(grant.get("level_after", pawn.stats.level))
+		elif progress:
+			entry["xp_gained"] = 0
+			entry["level_before"] = progress.get_level(hero_id)
+			entry["level_after"] = progress.get_level(hero_id)
+			entry["xp_after"] = progress.get_xp(hero_id)
+			entry["xp_to_next"] = ProgressService.xp_to_next(progress.get_level(hero_id))
+		heroes.append(entry)
+
+	return {
+		"player_won": player_won,
+		"heroes": heroes,
+		"enemies": enemies,
+		"xp_pool": xp_pool if player_won else 0,
+	}
+
+
+func _pawn_summary(pawn: TacticsPawn) -> Dictionary:
+	var display: String = pawn.stats.override_name.strip_edges() if pawn.stats.override_name != "" else pawn.stats.expertise.strip_edges()
+	if display == "":
+		display = "Unknown"
+	return {
+		"name": display,
+		"sprite": pawn.stats.sprite,
+		"alive": pawn.is_alive(),
+	}

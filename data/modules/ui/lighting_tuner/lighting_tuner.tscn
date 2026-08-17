@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/modules/ui/lighting_tuner/lighting_tuner.gd" id="1_script"]
+
+[node name="LightingTuner" type="PanelContainer"]
+visible = false
+z_index = 40
+z_as_relative = false
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 348.0
+offset_bottom = -160.0
+mouse_filter = 0
+script = ExtResource("1_script")

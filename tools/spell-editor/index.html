@@ -152,6 +152,36 @@
       </div>
     </div>
 
+    <!-- ── VFX ── -->
+    <div class="form-section">
+      <div class="form-section-title">Animation</div>
+
+      <div class="field">
+        <label for="f-vfx-delivery">Delivery</label>
+        <select id="f-vfx-delivery">
+          <option value="0">Instant (aura + impact)</option>
+          <option value="1">Projectile (aura + fly + impact)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="f-caster-vfx">Caster aura (res:// PNG strip)</label>
+        <input id="f-caster-vfx" type="text" placeholder="res://assets/textures/vfx/cast_melee.png" />
+      </div>
+      <div class="field">
+        <label for="f-impact-vfx">Impact (res:// PNG strip)</label>
+        <input id="f-impact-vfx" type="text" placeholder="res://assets/textures/vfx/impact_slash.png" />
+      </div>
+      <div class="field">
+        <label for="f-projectile-vfx">Projectile (res:// PNG strip)</label>
+        <input id="f-projectile-vfx" type="text" placeholder="res://assets/textures/vfx/proj_arrow.png" />
+      </div>
+      <div class="field">
+        <label for="f-projectile-speed">Projectile speed (m/s)</label>
+        <input id="f-projectile-speed" type="number" min="1" max="40" step="0.5" value="8" />
+      </div>
+    </div>
+
     <!-- ── Icon ── -->
     <div class="form-section">
       <div class="form-section-title">Icon</div>

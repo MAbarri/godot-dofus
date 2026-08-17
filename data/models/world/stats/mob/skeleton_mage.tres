@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="StatsResource" load_steps=5 format=3 uid="uid://geeqhoo6kxoi"]
+[gd_resource type="Resource" script_class="StatsResource" load_steps=7 format=3 uid="uid://geeqhoo6kxoi"]
 
 [ext_resource type="Script" uid="uid://bstao6cuv2kdv" path="res://data/models/world/stats/stats_res.gd" id="1_stats"]
 [ext_resource type="Resource" path="res://data/models/world/spells/skeleton_mage_bolt.tres" id="spell_1"]
 [ext_resource type="Resource" path="res://data/models/world/spells/skeleton_mage_dark_bolt.tres" id="spell_2"]
 [ext_resource type="Resource" path="res://data/models/world/spells/skeleton_mage_drain.tres" id="spell_3"]
+[ext_resource type="Resource" path="res://data/models/world/items/npc_item.tres" id="drop_1"]
+[ext_resource type="Resource" path="res://data/models/world/items/health_potion.tres" id="drop_2"]
 
 [resource]
 script = ExtResource("1_stats")
@@ -20,3 +22,6 @@ attack_power = 12
 mp_max = 5
 ap_max = 12
 spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3")]
+loot_items = [ExtResource("drop_1"), ExtResource("drop_2")]
+loot_chances = Array[float]([25.0, 50.0])
+xp_reward = 16

@@ -36,9 +36,11 @@ func setup(pawn: TacticsPawn) -> void:
 func process(pawn: TacticsPawn, delta: float) -> void:
 	if _handle_death(pawn):
 		return
-	pawn.get_node("Character").rotate_sprite(pawn.global_basis)
 	movement.move_along_path(pawn, delta)
 	animation.start_animator(pawn)
+	var body: TacticsPawnSprite = pawn.get_node("Character") as TacticsPawnSprite
+	body.advance_frames(delta, pawn.res.move_direction != Vector3.ZERO)
+	body.rotate_sprite(pawn.global_basis)
 	ui.tint_when_unable_to_act(pawn)
 
 

@@ -315,11 +315,9 @@ func use_consumable(caster_pawn: TacticsPawn, target_pawn: TacticsPawn, item: It
 		push_warning("InventoryService.use_consumable: '%s' not in party bag" % item.item_name)
 		return false
 
-	# Spend AP
-	caster_pawn.res.ap_current -= item.ap_cost
-	# Set one-shot guard BEFORE applying effect
+	if item.ap_cost > 0:
+		caster_pawn.res.ap_current -= item.ap_cost
 	caster_pawn.res.has_applied_spell_effect = true
-	# Apply effect (same dispatch as TacticsPawnCombatService._apply_spell_effect)
 	match item.effect_type:
 		ItemResource.EffectType.DAMAGE:
 			target_pawn.stats.apply_damage(item.damage, target_pawn.res)
@@ -333,6 +331,12 @@ func use_consumable(caster_pawn: TacticsPawn, target_pawn: TacticsPawn, item: It
 			target_pawn.res.shield_current += item.shield_amount
 			if DebugLog.debug_enabled:
 				print("[Item] '%s' added %d shield to %s" % [item.item_name, item.shield_amount, target_pawn.stats.override_name])
+		ItemResource.EffectType.RESTORE:
+			target_pawn.res.mp_current = mini(target_pawn.res.mp_current + item.mp_amount, target_pawn.stats.mp_max)
+			target_pawn.res.ap_current = mini(target_pawn.res.ap_current + item.ap_amount, target_pawn.stats.ap_max)
+			if DebugLog.debug_enabled:
+				print("[Item] '%s' restored %d MP and %d AP to %s" % [
+					item.item_name, item.mp_amount, item.ap_amount, target_pawn.stats.override_name])
 	# Decrement party bag
 	consume(item)
 	return true

@@ -23,3 +23,5 @@ func _ready() -> void:
 	var main: Node = get_tree().get_root().get_child(0)
 	if main and main.get("inventory_service") is InventoryService:
 		stats.apply_equipment(main.inventory_service)
+	if main and main.get("progress_service") is ProgressService:
+		stats.apply_progress(main.progress_service)

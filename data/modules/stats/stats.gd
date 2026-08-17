@@ -65,6 +65,13 @@ func apply_equipment(inv_service: InventoryService) -> void:
 	inv_service.apply_equipment_to_stats(expertise.to_lower(), self)
 
 
+func apply_progress(progress_service: ProgressService) -> void:
+	var hero_id: String = expertise.strip_edges().to_lower()
+	if hero_id == "":
+		return
+	progress_service.apply_to_stats(hero_id, self)
+
+
 ## Re-derives every stat from scratch: re-imports [param base_stats] then re-applies
 ## current equipment via [param inv_service].  Use this to reflect an equip/unequip
 ## change made mid-session on an already-spawned pawn (equipment changes are otherwise
@@ -77,6 +84,9 @@ func recompute(base_stats: StatsResource, inv_service: InventoryService) -> void
 		health_fraction = float(curr_health) / float(max_health)
 	import_stats(base_stats)
 	apply_equipment(inv_service)
+	var main: Node = get_tree().get_root().get_child(0) if get_tree() else null
+	if main and main.get("progress_service") is ProgressService:
+		apply_progress(main.progress_service)
 	curr_health = clamp(roundi(max_health * health_fraction), 0, max_health)
 
 ## Applies a raw health delta (positive = heal, negative = damage).

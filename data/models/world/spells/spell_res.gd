@@ -23,6 +23,11 @@ enum EffectType {
 	SHIELD,  ## Adds a damage-absorbing shield to the target
 }
 
+enum VfxDelivery {
+	INSTANT,
+	PROJECTILE,
+}
+
 ## Display name shown on the hotbar button
 @export var spell_name: String = "Unnamed Spell"
 ## Icon shown on the hotbar button  (res:// path to a .png)
@@ -63,3 +68,13 @@ enum EffectType {
 ## Defaults to 1.  The cast counter is reset at the start of each turn
 ## alongside AP and MP.
 @export_range(1, 10) var max_casts_per_turn: int = 1
+
+@export var vfx_delivery: VfxDelivery = VfxDelivery.INSTANT
+@export_file("*.png") var caster_vfx: String = ""
+@export_file("*.png") var impact_vfx: String = ""
+@export_file("*.png") var projectile_vfx: String = ""
+@export_range(1.0, 40.0) var projectile_speed: float = 8.0
+
+
+func has_vfx() -> bool:
+	return not caster_vfx.is_empty() or not impact_vfx.is_empty() or not projectile_vfx.is_empty()

@@ -4,6 +4,8 @@ extends Control
 ## 
 ## Resource Interface: [TacticsControlsResource] -- Service: [TacticsControlsService]
 
+signal battle_results_closed
+
 #region: --- Props ---
 ## Resource containing control-related data and settings
 @export var controls: TacticsControlsResource = load("res://data/models/view/control/tactics/control.tres")
@@ -61,6 +63,9 @@ func _ready() -> void:
 	# Connect inventory panel signals
 	%InventoryPanel.item_use_requested.connect(_player_wants_to_use_item)
 	%InventoryPanel.equipment_changed.connect(_on_inventory_equipment_changed)
+	%DialoguePanel.dialogue_finished.connect(_on_dialogue_finished)
+	%BattleResultsPanel.closed.connect(_on_battle_results_closed)
+	%DebugLightingBtn.pressed.connect(_on_toggle_lighting_pressed)
 
 	# Resolve the session-wide InventoryService from the root scene node
 	var main: Node = get_tree().get_root().get_child(0)
@@ -185,9 +190,12 @@ func is_mouse_hovering_ui_elem() -> bool:
 ## Drives the HUD state based on whether there is an actionable pawn.[br]
 ## Called every frame during the player's combat turn via [TacticsControlsResource] signal.
 ## Now only populates/clears content — visibility of the bar itself never changes.
-func set_actions_menu_visibility(v: bool, p: TacticsPawn) -> void:
-	serv.set_actions_menu_visibility(v, p, self)
-	var caster: TacticsPawn = participant.curr_pawn
+func set_actions_menu_visibility(v: bool, p: Variant = null) -> void:
+	var pawn: TacticsPawn = null
+	if p != null and is_instance_valid(p) and p is TacticsPawn:
+		pawn = p
+	serv.set_actions_menu_visibility(v, pawn, self)
+	var caster: TacticsPawn = participant.curr_pawn if is_instance_valid(participant.curr_pawn) else null
 	if v and caster and caster.can_act():
 		if caster != _hotbar_pawn:
 			_hotbar_pawn = caster
@@ -223,7 +231,7 @@ func select_pawn_to_attack() -> void:
 
 ## Updates the character info panel for [param pawn].[br]
 ## Pass [code]null[/code] to clear.
-func update_stats_preview(pawn: TacticsPawn) -> void:
+func update_stats_preview(pawn: Variant = null) -> void:
 	stats_panel.update_for_pawn(pawn)
 #endregion
 
@@ -284,21 +292,31 @@ func _rebuild_spell_hotbar(pawn: TacticsPawn) -> void:
 		slot += 1
 
 
-## Refreshes only the disabled states of real-spell slots (same caster, AP changed).
-## Also refreshes consumable slot disabled states.
+## Refreshes disabled states of spell slots and qty/disabled of consumable slots.
+## Rebuilds if a stack was depleted (consumable button count no longer matches).
 func _refresh_spell_hotbar_states(pawn: TacticsPawn) -> void:
 	var btns: Array = spell_hotbar.get_children()
 	var spells: Array = pawn.stats.spells
 	var consumables: Array[ItemResource] = _inv_service.get_available_consumables() if _inv_service else []
+	var offset: int = spells.size()
+	var current_consumable_btns: int = 0
+	for i: int in range(offset, btns.size()):
+		if btns[i].mouse_filter == Control.MOUSE_FILTER_IGNORE:
+			break
+		current_consumable_btns += 1
+	if current_consumable_btns != consumables.size():
+		_rebuild_spell_hotbar(pawn)
+		return
 	for i: int in range(mini(btns.size(), spells.size())):
 		btns[i].disabled = not pawn.can_cast_spell(spells[i])
-	var offset: int = spells.size()
 	for j: int in range(consumables.size()):
 		var idx: int = offset + j
 		if idx >= btns.size():
 			break
 		var item: ItemResource = consumables[j]
-		btns[idx].disabled = (_inv_service.get_quantity(item) <= 0 or pawn.res.ap_current < item.ap_cost)
+		var qty: int = _inv_service.get_quantity(item)
+		btns[idx].text = "%s ×%d" % [item.item_name, qty]
+		btns[idx].disabled = (qty <= 0 or pawn.res.ap_current < item.ap_cost)
 
 
 ## Fills all SPELL_GRID_SLOTS with empty disabled placeholder buttons.
@@ -351,6 +369,10 @@ func _set_action_button_labels_exploration() -> void:
 func _player_wants_to_cast(spell: SpellResource) -> void:
 	serv.player_wants_to_cast(spell)
 
+func _on_toggle_lighting_pressed() -> void:
+	%LightingTuner.toggle()
+
+
 func _player_wants_to_cancel() -> void:
 	serv.player_wants_to_cancel()
 
@@ -376,6 +398,44 @@ func _player_wants_to_open_inventory() -> void:
 		if participant.curr_pawn:
 			default_hero = participant.curr_pawn.expertise.to_lower()
 		%InventoryPanel.open(_inv_service, not _exploration_mode, default_hero)
+
+
+func open_npc_dialogue(data: Dictionary) -> void:
+	if %DialoguePanel.visible:
+		return
+	if %InventoryPanel.visible:
+		%InventoryPanel.close()
+	%DialoguePanel.open(data)
+
+
+func is_dialogue_open() -> bool:
+	return %DialoguePanel.visible
+
+
+func open_battle_results(summary: Dictionary) -> void:
+	if %InventoryPanel.visible:
+		%InventoryPanel.close()
+	if %DialoguePanel.visible:
+		%DialoguePanel.close()
+	%BattleResultsPanel.open(summary)
+
+
+func is_battle_results_open() -> bool:
+	return %BattleResultsPanel.visible
+
+
+func _on_battle_results_closed() -> void:
+	battle_results_closed.emit()
+
+
+func _on_dialogue_finished(reward_item_path: String) -> void:
+	if reward_item_path == "" or not _inv_service:
+		return
+	if not ResourceLoader.exists(reward_item_path):
+		return
+	var item: ItemResource = load(reward_item_path) as ItemResource
+	if item:
+		_inv_service.add_item(item, 1)
 
 ## Handles a consumable use request from the inventory panel or hotbar.
 func _player_wants_to_use_item(item: ItemResource) -> void:

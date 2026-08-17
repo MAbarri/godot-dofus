@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://btfykqdu2u351" path="res://data/models/world/items/item_res.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_name = "NPC Item"
+icon = "res://assets/textures/ui/icons/items/tonic.png"
+description = "A tonic pressed into your hands by the Knight Captain. Restores 10 MP and 10 AP when used in battle."
+item_type = 1
+equip_slot = 1
+stat_modifiers = {  }
+granted_spell = null
+target_type = 1
+effect_type = 3
+ap_cost = 0
+min_range = 0
+max_range = 0
+damage = 0
+heal_amount = 0
+shield_amount = 0
+mp_amount = 10
+ap_amount = 10
+max_stack = 5

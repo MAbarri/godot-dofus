@@ -7,7 +7,7 @@
  * .tres format written (ItemResource schema):
  *   ItemType:   0=EQUIPMENT, 1=CONSUMABLE
  *   EquipSlot:  0=WEAPON, 1=HELMET, 2=CHESTPLATE, 3=BRACELET_LEFT, 4=BRACELET_RIGHT, 5=PANTS, 6=BOOTS
- *   EffectType: 0=DAMAGE, 1=HEAL, 2=SHIELD
+ *   EffectType: 0=DAMAGE, 1=HEAL, 2=SHIELD, 3=RESTORE
  *
  * Equipment with a granted_spell uses load_steps=3 and an ext_resource for the
  * spell .tres.  All other items use load_steps=2.
@@ -25,8 +25,8 @@ const ITEMS_SUBPATH   = "data/models/world/items";
 const ICON_BASE_PATH  = "res://assets/textures/ui/icons/items/";
 
 const EQUIP_SLOT_LABELS   = ["Weapon", "Helmet", "Chestplate", "L. Bracelet", "R. Bracelet", "Pants", "Boots"];
-const EFFECT_LABELS       = ["Damage", "Heal", "Shield"];
-const EFFECT_CLASSES      = ["damage", "heal", "shield"];
+const EFFECT_LABELS       = ["Damage", "Heal", "Shield", "Restore"];
+const EFFECT_CLASSES      = ["damage", "heal", "shield", "heal"];
 const ITEM_TYPE_LABELS    = ["Equipment", "Consumable"];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -55,6 +55,8 @@ let dirHandle = null;
  *   damage: number,
  *   heal_amount: number,
  *   shield_amount: number,
+ *   mp_amount: number,
+ *   ap_amount: number,
  *   max_stack: number,
  *   isNew: boolean,
  *   isModified: boolean,
@@ -110,10 +112,13 @@ const el = {
   fDamage:         document.getElementById("f-damage"),
   fHeal:           document.getElementById("f-heal"),
   fShield:         document.getElementById("f-shield"),
+  fMpAmount:       document.getElementById("f-mp-amount"),
+  fApAmount:       document.getElementById("f-ap-amount"),
   fMaxStack:       document.getElementById("f-max-stack"),
   blockDamage:     document.getElementById("block-damage"),
   blockHeal:       document.getElementById("block-heal"),
   blockShield:     document.getElementById("block-shield"),
+  blockRestore:    document.getElementById("block-restore"),
   revertBtn:       document.getElementById("revert-btn"),
   deleteBtn:       document.getElementById("delete-btn"),
 };
@@ -148,7 +153,7 @@ el.fName.addEventListener("input", () => {
 });
 [el.fDescription, el.fIconPath, el.fEquipSlot, el.fGrantedSpell,
  el.fTargetType, el.fEffectType, el.fApCost, el.fMinRange, el.fMaxRange,
- el.fDamage, el.fHeal, el.fShield, el.fMaxStack].forEach(f => {
+ el.fDamage, el.fHeal, el.fShield, el.fMpAmount, el.fApAmount, el.fMaxStack].forEach(f => {
   f.addEventListener("change", markModified);
 });
 
@@ -287,6 +292,8 @@ function parseTres(text) {
     damage:       get("damage",       0),
     heal_amount:  get("heal_amount",  0),
     shield_amount:get("shield_amount",0),
+    mp_amount:    get("mp_amount",    0),
+    ap_amount:    get("ap_amount",    0),
     max_stack:    get("max_stack",    5),
   };
 }
@@ -335,6 +342,8 @@ max_range = ${item.max_range}
 damage = ${item.damage}
 heal_amount = ${item.heal_amount}
 shield_amount = ${item.shield_amount}
+mp_amount = ${item.mp_amount || 0}
+ap_amount = ${item.ap_amount || 0}
 max_stack = ${item.max_stack}
 `;
 }
@@ -399,7 +408,7 @@ function renderList(filter = "") {
 
 function itemEmoji(item) {
   if (item.item_type === 0) return ["⚔️","🛡️","💍"][item.equip_slot] ?? "🗡️";
-  return ["💥","🧪","✨"][item.effect_type] ?? "🎒";
+  return ["💥","🧪","✨","⚡"][item.effect_type] ?? "🎒";
 }
 function esc(s) {
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -437,6 +446,8 @@ function populateForm(item) {
   el.fDamage.value      = item.damage;
   el.fHeal.value        = item.heal_amount;
   el.fShield.value      = item.shield_amount;
+  el.fMpAmount.value    = item.mp_amount || 0;
+  el.fApAmount.value    = item.ap_amount || 0;
   el.fMaxStack.value    = item.max_stack;
   updateEffectBlocks();
   refreshIconPreview(item._previewUrl || item.icon);
@@ -460,12 +471,14 @@ function readForm() {
     granted_spell: el.fGrantedSpell.value.trim(),
     target_type:   parseInt(el.fTargetType.value),
     effect_type:   parseInt(el.fEffectType.value),
-    ap_cost:       parseInt(el.fApCost.value) || 3,
+    ap_cost:       Number.isNaN(parseInt(el.fApCost.value)) ? 3 : parseInt(el.fApCost.value),
     min_range:     parseInt(el.fMinRange.value) || 0,
     max_range:     parseInt(el.fMaxRange.value) || 0,
     damage:        parseInt(el.fDamage.value) || 0,
     heal_amount:   parseInt(el.fHeal.value) || 0,
     shield_amount: parseInt(el.fShield.value) || 0,
+    mp_amount:     parseInt(el.fMpAmount.value) || 0,
+    ap_amount:     parseInt(el.fApAmount.value) || 0,
     max_stack:     parseInt(el.fMaxStack.value) || 5,
   };
 }
@@ -484,6 +497,7 @@ function updateEffectBlocks() {
   el.blockDamage.classList.toggle("hidden", t !== 0);
   el.blockHeal.classList.toggle("hidden",   t !== 1);
   el.blockShield.classList.toggle("hidden", t !== 2);
+  el.blockRestore.classList.toggle("hidden", t !== 3);
 }
 
 // ── Stat modifier rows ────────────────────────────────────────────────────────
@@ -645,6 +659,8 @@ function createNewItem() {
     damage:          0,
     heal_amount:     0,
     shield_amount:   0,
+    mp_amount:       0,
+    ap_amount:       0,
     max_stack:       5,
     isNew:           true,
     isModified:      false,
