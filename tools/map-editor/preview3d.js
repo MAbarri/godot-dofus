@@ -141,18 +141,32 @@ export function render(mapState) {
   _clearGroup(_tileGroup);
   _clearGroup(_decoGroup);
 
-  const { rows, cols, terrain, decorations } = mapState;
+  const { rows, cols, terrain, decorations, ramps } = mapState;
+  const rampByCell = new Map();
+  if (ramps) {
+    ramps.forEach((r) => rampByCell.set(`${r.row},${r.col}`, r));
+  }
 
-  // ── Terrain tiles ──────────────────────────────────────────────────────────
-  // One MeshLambertMaterial per unique height level, shared across all tiles
-  // of that level.  We keep them in a local map so they can be reused within
-  // this render call without leaking across calls (cleared by _clearGroup).
   const matByLevel = new Map();
-
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const v = terrain[row][col];
-      if (v === GAP_VALUE) continue;
+      if (v === GAP_VALUE && !rampByCell.has(`${row},${col}`)) continue;
+
+      const ramp = rampByCell.get(`${row},${col}`);
+      if (ramp) {
+        const avg = Math.round((ramp.from + ramp.to) / 2);
+        if (!matByLevel.has(avg)) {
+          matByLevel.set(avg, new THREE.MeshLambertMaterial({ color: tileColor(avg) }));
+        }
+        const geo = _makeRampGeometry(ramp.from, ramp.to, ramp.dir);
+        const mesh = new THREE.Mesh(geo, matByLevel.get(avg));
+        mesh.position.set(col, 0, row);
+        mesh.receiveShadow = true;
+        mesh.castShadow = true;
+        _tileGroup.add(mesh);
+        continue;
+      }
 
       if (!matByLevel.has(v)) {
         matByLevel.set(v, new THREE.MeshLambertMaterial({ color: tileColor(v) }));
@@ -188,8 +202,11 @@ export function render(mapState) {
         if (template) {
           const clone = _deepClone(template);
 
+          const ramp   = ramps?.find((r) => r.row === entry.row && r.col === entry.col);
           const tv     = terrain[entry.row]?.[entry.col] ?? 0;
-          const tileTop = tv === GAP_VALUE ? 0 : Math.max(tv * HEIGHT_STEP, HEIGHT_STEP);
+          const tileTop = ramp
+            ? ((ramp.from + ramp.to) * HEIGHT_STEP) / 2
+            : (tv === GAP_VALUE ? 0 : Math.max(tv * HEIGHT_STEP, HEIGHT_STEP));
 
           clone.position.set(entry.col, tileTop, entry.row);
           clone.rotation.y = THREE.MathUtils.degToRad(entry.rotation || 0);
@@ -345,6 +362,37 @@ function _setSize() {
   const w = _canvas.clientWidth  || _canvas.parentElement?.clientWidth  || 800;
   const h = _canvas.clientHeight || _canvas.parentElement?.clientHeight || 600;
   _renderer.setSize(w, h, false);
+}
+
+function _rampCornerYs(fromH, toH, dir) {
+  const fromY = fromH * HEIGHT_STEP;
+  const toY = toH * HEIGHT_STEP;
+  if (dir === "east")  return { nw: fromY, ne: toY,   se: toY,   sw: fromY };
+  if (dir === "west")  return { nw: toY,   ne: fromY, se: fromY, sw: toY };
+  if (dir === "south") return { nw: fromY, ne: fromY, se: toY,   sw: toY };
+  return { nw: toY, ne: toY, se: fromY, sw: fromY };
+}
+
+function _makeRampGeometry(fromH, toH, dir) {
+  const hw = TILE_SIZE * 0.5;
+  const ys = _rampCornerYs(fromH, toH, dir);
+  const v = [
+    -hw, 0, hw,   hw, 0, hw,   hw, 0, -hw,   -hw, 0, -hw,
+    -hw, ys.sw, hw,   hw, ys.se, hw,   hw, ys.ne, -hw,   -hw, ys.nw, -hw,
+  ];
+  const idx = [
+    4, 5, 6,  4, 6, 7,
+    0, 2, 1,  0, 3, 2,
+    3, 7, 6,  3, 6, 2,
+    0, 1, 5,  0, 5, 4,
+    0, 4, 7,  0, 7, 3,
+    1, 2, 6,  1, 6, 5,
+  ];
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
 }
 
 function _aspect() {

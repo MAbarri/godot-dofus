@@ -35,6 +35,7 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 @onready var tactics_camera: TacticsCamera = $Camera/TacticsCamera
 ## Reference to the persistent TacticsControls HUD node
 @onready var tactics_controls: TacticsControls = $TacticsControls
+@onready var background_quad: MeshInstance3D = $BackgroundQuad
 #endregion
 
 #region: --- Processing ---
@@ -174,6 +175,8 @@ func unload_exploration() -> void:
 	map_coords_label.visible = false
 	compass.visible = false
 	minimap.visible = false
+	if background_quad:
+		background_quad.visible = true
 
 ## Loads the exploration map at the given coordinates -- clears existing level/exploration map in the process.[br]
 ## Does nothing (and logs a debug message) if no map file exists at those coordinates.[br][br]
@@ -209,6 +212,8 @@ func load_exploration_map(coords: Vector2i, entry_direction: String = "", edge_f
 	minimap.visible = true
 	minimap.refresh(coords)
 	tactics_controls.set_hud_mode(true)
+	if background_quad:
+		background_quad.visible = false
 
 
 ## Returns the player team used everywhere combat can be triggered.[br]

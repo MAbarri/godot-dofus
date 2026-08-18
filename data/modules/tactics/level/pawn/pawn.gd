@@ -49,7 +49,12 @@ func center() -> bool:
 ##
 ## @return: The TacticsTile the pawn is on
 func get_tile() -> TacticsTile:
-	return $Tile.get_collider()
+	var hit: Node = $Tile.get_collider() as Node
+	while hit:
+		if hit is TacticsTile:
+			return hit as TacticsTile
+		hit = hit.get_parent()
+	return null
 
 
 ## Checks if the pawn is alive

@@ -119,6 +119,7 @@ func _ready() -> void:
 	# Update camera boundary radius if necessary
 	if camera.boundary_radius != camera_boundary_radius:
 		camera.boundary_radius = camera_boundary_radius
+	_spawn_neighbor_previews()
 	
 	# NOTE: leader placement is NOT done here -- see _init_explorer().
 	# Tile-neighbor RayCast3D nodes are freshly added to the scene tree during configure_tiles()
@@ -146,6 +147,8 @@ func _place_leader_on_entry() -> void:
 		push_error("ExplorationLevel found no border tile for entry direction '%s'" % initial_entry_direction)
 	
 	var spawn_tile: TacticsTile = _find_tile_in_group(initial_spawn_group)
+	if not spawn_tile:
+		spawn_tile = _find_nearest_walkable_tile()
 	if spawn_tile:
 		explorer.place_leader_at(spawn_tile.global_position)
 	else:
@@ -339,6 +342,17 @@ func _find_tile_in_group(group: String) -> TacticsTile:
 	return null
 
 
+func _find_nearest_walkable_tile() -> TacticsTile:
+	var best_tile: TacticsTile = null
+	var best_dist: float = INF
+	for tile: TacticsTile in arena.get_node("Tiles").get_children():
+		var dist: float = Vector2(tile.global_position.x, tile.global_position.z).length_squared()
+		if dist < best_dist:
+			best_dist = dist
+			best_tile = tile
+	return best_tile
+
+
 ## Computes where along the exit edge the leader is standing, as a normalised 0..1
 ## fraction. This fraction is map-size independent and is carried to the next map so it
 ## can place the leader at the corresponding position on its arrival edge.[br]
@@ -435,4 +449,28 @@ func _pick_tile_under_mouse() -> TacticsTile:
 	var result: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	
 	return result.get("collider") as TacticsTile
+
+
+func _spawn_neighbor_previews() -> void:
+	if not arena is ProceduralTacticsArena:
+		return
+	var proc: ProceduralTacticsArena = arena as ProceduralTacticsArena
+	var origin: Vector2i = proc.map_coords
+	var origin_half: Vector2 = ExplorationMapLayouts.get_half_extent(origin)
+	if origin_half == Vector2.ZERO:
+		return
+	camera.boundary_radius = maxf(origin_half.x, origin_half.y) + 8.0
+	var root: Node3D = Node3D.new()
+	root.name = "NeighborMaps"
+	add_child(root)
+	for dx: int in range(-1, 2):
+		for dy: int in range(-1, 2):
+			if dx == 0 and dy == 0:
+				continue
+			var coords: Vector2i = origin + Vector2i(dx, dy)
+			if ExplorationMapLayouts.get_map_data(coords) == null:
+				continue
+			var chunk: Node3D = proc.create_visual_chunk(coords)
+			chunk.position = ExplorationMapLayouts.neighbor_origin_offset(origin, coords)
+			root.add_child(chunk)
 #endregion

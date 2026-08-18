@@ -105,6 +105,7 @@ func _generate_tiles() -> void:
 	var mob_data_by_cell: Dictionary = _build_mob_data_by_cell(map_data.get("mobs"))
 	var npc_data_by_cell: Dictionary = _build_npc_data_by_cell(map_data.get("npcs"))
 	var decoration_data_by_cell: Dictionary = _build_decoration_data_by_cell(map_data.get("decorations"))
+	var ramp_data_by_cell: Dictionary = _build_ramp_data_by_cell(map_data.get("ramps"))
 	
 	var tiles_node: Node3D = $Tiles
 	var decorations_node: Node3D = Node3D.new()
@@ -123,24 +124,31 @@ func _generate_tiles() -> void:
 			var world_x: float = col * ExplorationMapLayouts.TILE_SIZE - half_width
 			var world_z: float = row * ExplorationMapLayouts.TILE_SIZE - half_depth
 			
-			if level == ExplorationMapLayouts.EMPTY:
+			var ramp: Variant = ramp_data_by_cell.get(cell)
+			if level == ExplorationMapLayouts.EMPTY and not (ramp is Dictionary):
 				# No tile at this grid cell -- leaves a gap/pit. Any decoration here is
 				# necessarily an "obstacle" look (no walkable tile exists regardless), sitting
 				# at ground level since a gap has no height value of its own.
 				if decoration_data_by_cell.has(cell):
 					_place_decorations_for_cell(decorations_node, decoration_data_by_cell[cell], Vector3(world_x, 0.0, world_z))
 				continue
+			var surface_y: float = _cell_surface_y(level, ramp)
 			
 			var mesh_instance: MeshInstance3D = MeshInstance3D.new()
 			mesh_instance.name = "Tile_%d_%d" % [row, col]
 			
-			var plane: PlaneMesh = PlaneMesh.new()
-			# Slightly oversized (matches the 1.01 scale used on hand-authored tiles) so
-			# adjacent tiles don't leave visible seams between them
-			plane.size = Vector2.ONE * ExplorationMapLayouts.TILE_SIZE * 1.01
-			mesh_instance.mesh = plane
+			if ramp is Dictionary:
+				mesh_instance.mesh = _make_ramp_plane_mesh(ramp)
+				mesh_instance.set_meta("is_ramp", true)
+				mesh_instance.set_meta("ramp_from", int(ramp.get("from", 0)))
+				mesh_instance.set_meta("ramp_to", int(ramp.get("to", 0)))
+				mesh_instance.set_meta("ramp_dir", str(ramp.get("dir", "east")))
+			else:
+				var plane: PlaneMesh = PlaneMesh.new()
+				plane.size = Vector2.ONE * ExplorationMapLayouts.TILE_SIZE * 1.01
+				mesh_instance.mesh = plane
 			
-			mesh_instance.position = Vector3(world_x, level * ExplorationMapLayouts.HEIGHT_STEP, world_z)
+			mesh_instance.position = Vector3(world_x, surface_y, world_z)
 			
 			if row == rows / 2 and col == cols / 2:
 				mesh_instance.add_to_group("spawn_default")
@@ -167,13 +175,31 @@ func _generate_tiles() -> void:
 					# box for this tile -- the decoration model below replaces it.
 					mesh_instance.set_meta("has_custom_floor", true)
 				
-				var floor_y: float = level * ExplorationMapLayouts.HEIGHT_STEP - FLOOR_THICKNESS / 2.0
-				var prop_y: float = level * ExplorationMapLayouts.HEIGHT_STEP
+				var floor_y: float = surface_y - FLOOR_THICKNESS / 2.0
 				for entry: Dictionary in entries:
-					var y: float = floor_y if entry.get("layer", "prop") == "floor" else prop_y
+					var y: float = floor_y if entry.get("layer", "prop") == "floor" else surface_y
 					_place_decorations_for_cell(decorations_node, [entry], Vector3(world_x, y, world_z))
 			
 			tiles_node.add_child(mesh_instance)
+	_ensure_spawn_default(tiles_node)
+
+
+func _ensure_spawn_default(tiles_node: Node3D) -> void:
+	for tile: Node in tiles_node.get_children():
+		if tile.is_in_group("spawn_default"):
+			return
+	var best: Node3D = null
+	var best_dist: float = INF
+	for tile: Node in tiles_node.get_children():
+		if not (tile is Node3D):
+			continue
+		var node: Node3D = tile as Node3D
+		var dist: float = Vector2(node.position.x, node.position.z).length_squared()
+		if dist < best_dist:
+			best_dist = dist
+			best = node
+	if best:
+		best.add_to_group("spawn_default")
 
 
 ## Builds a lookup of grid cell -> list of Godot group names to tag that cell's tile
@@ -259,6 +285,117 @@ func _build_decoration_data_by_cell(decorations: Variant) -> Dictionary:
 	return result
 
 
+func _build_ramp_data_by_cell(ramps: Variant) -> Dictionary:
+	var result: Dictionary = {}
+	if ramps == null or not (ramps is Array):
+		return result
+	for entry: Dictionary in ramps:
+		var cell: Vector2i = Vector2i(int(entry.get("row", -1)), int(entry.get("col", -1)))
+		var dir: String = str(entry.get("dir", ""))
+		if dir != "east" and dir != "west" and dir != "north" and dir != "south":
+			continue
+		var from_h: int = int(entry.get("from", 0))
+		var to_h: int = int(entry.get("to", from_h))
+		if from_h == to_h or from_h < 0 or to_h < 0:
+			continue
+		result[cell] = { "dir": dir, "from": from_h, "to": to_h }
+	return result
+
+
+func _cell_surface_y(level: int, ramp: Variant) -> float:
+	if ramp is Dictionary:
+		return (int(ramp.get("from", 0)) + int(ramp.get("to", 0))) * ExplorationMapLayouts.HEIGHT_STEP * 0.5
+	return float(level) * ExplorationMapLayouts.HEIGHT_STEP
+
+
+func _ramp_top_corners(from_h: int, to_h: int, dir: String, mid_y: float) -> PackedVector3Array:
+	var hw: float = ExplorationMapLayouts.TILE_SIZE * 0.505
+	var from_y: float = float(from_h) * ExplorationMapLayouts.HEIGHT_STEP - mid_y
+	var to_y: float = float(to_h) * ExplorationMapLayouts.HEIGHT_STEP - mid_y
+	var nw: float = from_y
+	var ne: float = from_y
+	var se: float = from_y
+	var sw: float = from_y
+	match dir:
+		"east":
+			nw = from_y
+			sw = from_y
+			ne = to_y
+			se = to_y
+		"west":
+			ne = from_y
+			se = from_y
+			nw = to_y
+			sw = to_y
+		"south":
+			nw = from_y
+			ne = from_y
+			sw = to_y
+			se = to_y
+		"north":
+			sw = from_y
+			se = from_y
+			nw = to_y
+			ne = to_y
+	return PackedVector3Array([
+		Vector3(-hw, nw, -hw),
+		Vector3(hw, ne, -hw),
+		Vector3(hw, se, hw),
+		Vector3(-hw, sw, hw),
+	])
+
+
+func _add_mesh_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	st.add_vertex(a)
+	st.add_vertex(b)
+	st.add_vertex(c)
+	st.add_vertex(a)
+	st.add_vertex(c)
+	st.add_vertex(d)
+
+
+func _make_ramp_plane_mesh(ramp: Dictionary) -> ArrayMesh:
+	var from_h: int = int(ramp.get("from", 0))
+	var to_h: int = int(ramp.get("to", 0))
+	var dir: String = str(ramp.get("dir", "east"))
+	var mid_y: float = (from_h + to_h) * ExplorationMapLayouts.HEIGHT_STEP * 0.5
+	var top: PackedVector3Array = _ramp_top_corners(from_h, to_h, dir, mid_y)
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_mesh_quad(st, top[0], top[1], top[2], top[3])
+	st.generate_normals()
+	return st.commit()
+
+
+func _make_ramp_floor_mesh(from_h: int, to_h: int, dir: String, mid_y: float) -> MeshInstance3D:
+	var hw: float = ExplorationMapLayouts.TILE_SIZE * 0.505
+	var bot_y: float = FLOOR_BASELINE - mid_y
+	var top: PackedVector3Array = _ramp_top_corners(from_h, to_h, dir, mid_y)
+	var bot: PackedVector3Array = PackedVector3Array([
+		Vector3(-hw, bot_y, -hw),
+		Vector3(hw, bot_y, -hw),
+		Vector3(hw, bot_y, hw),
+		Vector3(-hw, bot_y, hw),
+	])
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_add_mesh_quad(st, top[0], top[1], top[2], top[3])
+	_add_mesh_quad(st, bot[0], bot[3], bot[2], bot[1])
+	_add_mesh_quad(st, bot[0], top[0], top[3], bot[3])
+	_add_mesh_quad(st, bot[1], bot[2], top[2], top[1])
+	_add_mesh_quad(st, bot[0], bot[1], top[1], top[0])
+	_add_mesh_quad(st, bot[3], top[3], top[2], bot[2])
+	st.generate_normals()
+	var floor_instance: MeshInstance3D = MeshInstance3D.new()
+	floor_instance.name = "Floor"
+	floor_instance.mesh = st.commit()
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = FLOOR_COLORS[clampi(from_h, 0, FLOOR_COLORS.size() - 1)]
+	material.roughness = 0.9
+	floor_instance.material_override = material
+	return floor_instance
+
+
 ## Adds a "Floor" mesh as a child of every already-converted [TacticsTile], recovering
 ## each tile's height level from its own Y position (set in [method _generate_tiles]).[br]
 ## Skips any tile tagged [code]has_custom_floor[/code] -- [method _generate_tiles] already
@@ -266,6 +403,14 @@ func _build_decoration_data_by_cell(decorations: Variant) -> Dictionary:
 func _attach_floor_meshes() -> void:
 	for tile: TacticsTile in $Tiles.get_children():
 		if tile.get_meta("has_custom_floor", false):
+			continue
+		if tile.get_meta("is_ramp", false):
+			tile.add_child(_make_ramp_floor_mesh(
+				int(tile.get_meta("ramp_from", 0)),
+				int(tile.get_meta("ramp_to", 0)),
+				str(tile.get_meta("ramp_dir", "east")),
+				tile.position.y
+			))
 			continue
 		var level: int = roundi(tile.position.y / ExplorationMapLayouts.HEIGHT_STEP)
 		tile.add_child(_make_floor_mesh(level))
@@ -406,6 +551,7 @@ func _get_or_make_wanderers_root() -> Node3D:
 ## [param world_position] The exact world position to place each entry's model at
 ## Cached outline ShaderMaterial — loaded once, shared across all decoration instances.
 var _outline_material: ShaderMaterial = null
+var _neighbor_haze_material: StandardMaterial3D = null
 
 
 ## Returns the shared outline ShaderMaterial, creating it on first call.
@@ -483,27 +629,144 @@ func _add_arena_ground_plane() -> void:
 	var map_data: Variant = ExplorationMapLayouts.get_map_data(map_coords)
 	if map_data == null:
 		return
-	
 	var rows: int = int(map_data.get("rows", 0))
 	var cols: int = int(map_data.get("cols", 0))
 	if rows == 0 or cols == 0:
 		return
-	
+	add_child(_make_ground_plane(rows, cols))
+
+
+func _make_ground_plane(rows: int, cols: int) -> MeshInstance3D:
 	var plane_w: float = cols * ExplorationMapLayouts.TILE_SIZE
 	var plane_d: float = rows * ExplorationMapLayouts.TILE_SIZE
-	
 	var mesh_instance: MeshInstance3D = MeshInstance3D.new()
 	mesh_instance.name = "ArenaGroundPlane"
-	
 	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(plane_w, 0.5, plane_d)  # thick slab — never coplanar with column bottoms
+	box.size = Vector3(plane_w, 0.5, plane_d)
 	mesh_instance.mesh = box
-	# Top face at FLOOR_BASELINE - 0.2, well below all column bottoms (deepest = FLOOR_BASELINE)
 	mesh_instance.position = Vector3(0, FLOOR_BASELINE - 0.45, 0)
-	
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.albedo_color = FLOOR_COLORS[0]
 	material.roughness = 0.9
 	mesh_instance.material_override = material
-	
-	add_child(mesh_instance)
+	return mesh_instance
+
+
+func create_visual_chunk(coords: Vector2i) -> Node3D:
+	var chunk: Node3D = Node3D.new()
+	chunk.name = "Neighbor_%d_%d" % [coords.x, coords.y]
+	chunk.process_mode = Node.PROCESS_MODE_DISABLED
+	var map_data: Variant = ExplorationMapLayouts.get_map_data(coords)
+	if map_data == null:
+		return chunk
+	var grid: Variant = map_data.get("terrain")
+	if grid == null or not (grid is Array) or grid.is_empty():
+		return chunk
+	var saved_coords: Vector2i = map_coords
+	map_coords = coords
+	var mob_data_by_cell: Dictionary = _build_mob_data_by_cell(map_data.get("mobs"))
+	var npc_data_by_cell: Dictionary = _build_npc_data_by_cell(map_data.get("npcs"))
+	var decoration_data_by_cell: Dictionary = _build_decoration_data_by_cell(map_data.get("decorations"))
+	var ramp_data_by_cell: Dictionary = _build_ramp_data_by_cell(map_data.get("ramps"))
+	var decorations_node: Node3D = Node3D.new()
+	decorations_node.name = "Decorations"
+	chunk.add_child(decorations_node)
+	var floors_node: Node3D = Node3D.new()
+	floors_node.name = "Floors"
+	chunk.add_child(floors_node)
+	var actors_node: Node3D = Node3D.new()
+	actors_node.name = "Actors"
+	chunk.add_child(actors_node)
+	var rows: int = grid.size()
+	var cols: int = grid[0].size()
+	var half_width: float = (cols - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+	var half_depth: float = (rows - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+	for row: int in range(rows):
+		for col: int in range(cols):
+			var level: int = int(grid[row][col])
+			var cell: Vector2i = Vector2i(row, col)
+			var world_x: float = col * ExplorationMapLayouts.TILE_SIZE - half_width
+			var world_z: float = row * ExplorationMapLayouts.TILE_SIZE - half_depth
+			var ramp: Variant = ramp_data_by_cell.get(cell)
+			if level == ExplorationMapLayouts.EMPTY and not (ramp is Dictionary):
+				if decoration_data_by_cell.has(cell):
+					_place_decorations_for_cell(decorations_node, decoration_data_by_cell[cell], Vector3(world_x, 0.0, world_z))
+				continue
+			var tile_y: float = _cell_surface_y(level, ramp)
+			var cell_root: Node3D = Node3D.new()
+			cell_root.position = Vector3(world_x, tile_y, world_z)
+			floors_node.add_child(cell_root)
+			var entries: Array = decoration_data_by_cell.get(cell, [])
+			var has_floor_override: bool = false
+			for entry: Dictionary in entries:
+				if entry.get("layer", "prop") == "floor":
+					has_floor_override = true
+					break
+			if not has_floor_override:
+				if ramp is Dictionary:
+					cell_root.add_child(_make_ramp_floor_mesh(
+						int(ramp.get("from", 0)),
+						int(ramp.get("to", 0)),
+						str(ramp.get("dir", "east")),
+						tile_y
+					))
+				else:
+					cell_root.add_child(_make_floor_mesh(level))
+					cell_root.add_child(_make_textured_floor_overlay(cell_root.position))
+			if not entries.is_empty():
+				var floor_y: float = tile_y - FLOOR_THICKNESS / 2.0
+				for entry: Dictionary in entries:
+					var y: float = floor_y if entry.get("layer", "prop") == "floor" else tile_y
+					_place_decorations_for_cell(decorations_node, [entry], Vector3(world_x, y, world_z))
+			if mob_data_by_cell.has(cell):
+				var roster: Array = mob_data_by_cell[cell].get("roster", [])
+				if not roster.is_empty():
+					var stats_path: String = "res://data/models/world/stats/mob/%s.tres" % roster[0]
+					if ResourceLoader.exists(stats_path):
+						var stats: StatsResource = load(stats_path)
+						_add_static_actor_sprite(actors_node, Vector3(world_x, tile_y, world_z), stats.sprite)
+			if npc_data_by_cell.has(cell):
+				var npc: Dictionary = npc_data_by_cell[cell]
+				var sprite_path: String = str(npc.get("sprite", ""))
+				if sprite_path != "" and ResourceLoader.exists(sprite_path):
+					_add_static_actor_sprite(actors_node, Vector3(world_x, tile_y, world_z), sprite_path)
+	chunk.add_child(_make_ground_plane(rows, cols))
+	_apply_neighbor_haze(chunk)
+	map_coords = saved_coords
+	return chunk
+
+
+func _add_static_actor_sprite(parent: Node3D, tile_pos: Vector3, sprite_path: String) -> void:
+	if sprite_path == "" or not ResourceLoader.exists(sprite_path):
+		return
+	var sprite: Sprite3D = Sprite3D.new()
+	sprite.texture = load(sprite_path)
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+	sprite.vframes = 2
+	sprite.frame = 0
+	sprite.position = tile_pos + Vector3(0.0, 0.602, 0.0)
+	parent.add_child(sprite)
+
+
+func _get_neighbor_haze_material() -> StandardMaterial3D:
+	if _neighbor_haze_material:
+		return _neighbor_haze_material
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.46, 0.54, 0.72, 0.4)
+	mat.disable_receive_shadows = true
+	_neighbor_haze_material = mat
+	return mat
+
+
+func _apply_neighbor_haze(node: Node) -> void:
+	if node is Sprite3D:
+		(node as Sprite3D).modulate = Color(0.55, 0.62, 0.78)
+	elif node is GeometryInstance3D:
+		var geom: GeometryInstance3D = node as GeometryInstance3D
+		geom.material_overlay = _get_neighbor_haze_material()
+		geom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child: Node in node.get_children():
+		_apply_neighbor_haze(child)

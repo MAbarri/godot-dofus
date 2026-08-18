@@ -17,6 +17,9 @@
  *   "decorations": [
  *     { "row":3, "col":4, "model":"floor-detail", "rotation":0, "layer":"floor", "pack":"mini_arena" },
  *     { "row":6, "col":6, "model":"statue", "rotation":90, "pack":"mini_arena" }
+ *   ],
+ *   "ramps": [
+ *     { "row":5, "col":3, "dir":"east", "from":0, "to":2 }
  *   ]
  * }
  *
@@ -51,6 +54,14 @@ import { getProjectRoot, pickProjectRoot } from "/shared/fs-store.js";
 const GAP_VALUE = -1;
 const MAX_SPAWNS_PER_SIDE = 8;
 const MAX_MOB_ROSTER = 8;
+const RAMP_DIRS = ["north", "south", "east", "west"];
+const RAMP_GLYPH = { north: "↑", south: "↓", east: "→", west: "←" };
+const RAMP_GRADIENT = {
+  north: "to top",
+  south: "to bottom",
+  east: "to right",
+  west: "to left",
+};
 
 // Same base palette as Godot's FLOOR_COLORS (0..1 floats converted to 0..255).
 const BASE_HEIGHT_COLORS = [
@@ -90,10 +101,12 @@ const state = {
   mobs: [],
   combat_spawns: { player: [], enemy: [] },
   decorations: [],
+  ramps: [],
 };
 
 let mode = "exploration"; // or "combat"
-let currentTool = { type: "height", level: 0 }; // exploration: {type:"height",level}|{type:"gap"}|{type:"mob"}|{type:"decoration",model,category}|{type:"decoration-erase"}; combat: {type:"player-spawn"}|{type:"enemy-spawn"}
+let currentTool = { type: "height", level: 0 }; // exploration: {type:"height",level}|{type:"gap"}|{type:"ramp"}|{type:"mob"}|{type:"decoration",model,category}|{type:"decoration-erase"}; combat: {type:"player-spawn"}|{type:"enemy-spawn"}
+let rampToolDir = "auto"; // "auto" | "north" | "south" | "east" | "west"
 let isPainting = false;
 let paintButtonHeld = -1; // which mouse button started the current paint stroke
 let enemyTypes = []; // loaded from enemy_types.json: [{id, label, ...}]
@@ -102,6 +115,8 @@ let decorationModels = []; // loaded from decoration_models.json: [{id, label, c
 let decorationToolRotation = 0; // rotation (degrees) applied to whatever decoration is painted next
 let currentDecorationPack = "mini_arena"; // which pack's swatches are currently shown in the sidebar
 let paintedDecorationCellsThisStroke = new Set(); // "row,col" keys already painted this drag stroke (avoids stacking duplicate props)
+let brushSize = 1;
+let hoverCell = null;
 
 function makeBlankTerrain(rows, cols, fill = 0) {
   return Array.from({ length: rows }, () => Array.from({ length: cols }, () => fill));
@@ -127,6 +142,9 @@ const el = {
   customLevelInput: document.getElementById("custom-level-input"),
   customLevelBtn: document.getElementById("custom-level-btn"),
   gapToolBtn: document.getElementById("gap-tool-btn"),
+  brushSizeInput: document.getElementById("brush-size-input"),
+  brushSizeButtons: document.getElementById("brush-size-buttons"),
+  brushSizeLabel: document.getElementById("brush-size-label"),
   legendList: document.getElementById("legend-list"),
   currentToolLabel: document.getElementById("current-tool-label"),
   grid: document.getElementById("grid"),
@@ -154,6 +172,8 @@ const el = {
   decorationRotationButtons: document.getElementById("decoration-rotation-buttons"),
   packMiniArenaBtn: document.getElementById("pack-mini-arena-btn"),
   packNatureKitBtn: document.getElementById("pack-nature-kit-btn"),
+  rampToolBtn: document.getElementById("ramp-tool-btn"),
+  rampDirButtons: document.getElementById("ramp-dir-buttons"),
 };
 
 // ---------------------------------------------------------------------------
@@ -198,6 +218,23 @@ function buildToolbar() {
   });
 
   el.gapToolBtn.addEventListener("click", () => setTool({ type: "gap" }));
+  el.brushSizeButtons.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => setBrushSize(parseInt(btn.dataset.size, 10)));
+  });
+  el.brushSizeInput.addEventListener("change", () => {
+    setBrushSize(parseInt(el.brushSizeInput.value, 10) || 1);
+  });
+  el.rampToolBtn.addEventListener("click", () => setTool({ type: "ramp" }));
+  el.rampDirButtons.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      rampToolDir = btn.dataset.dir;
+      el.rampDirButtons.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (currentTool.type === "ramp") {
+        el.currentToolLabel.textContent = rampToolLabel();
+      }
+    });
+  });
 
   el.customLevelBtn.addEventListener("click", () => {
     const level = Math.max(0, parseInt(el.customLevelInput.value, 10) || 0);
@@ -319,6 +356,9 @@ function buildLegend() {
   const gapLi = document.createElement("li");
   gapLi.innerHTML = `<span class="swatch gap-pattern"></span> Gap (no tile)`;
   el.legendList.appendChild(gapLi);
+  const rampLi = document.createElement("li");
+  rampLi.innerHTML = `<span class="swatch ramp-swatch"></span> Ramp (full cell between two flats)`;
+  el.legendList.appendChild(rampLi);
 }
 
 function setTool(tool) {
@@ -328,6 +368,8 @@ function setTool(tool) {
     el.currentToolLabel.textContent = "gap / no tile";
   } else if (tool.type === "height") {
     el.currentToolLabel.textContent = `level ${tool.level}`;
+  } else if (tool.type === "ramp") {
+    el.currentToolLabel.textContent = rampToolLabel();
   } else if (tool.type === "player-spawn") {
     el.currentToolLabel.textContent = "player spawn";
   } else if (tool.type === "enemy-spawn") {
@@ -341,12 +383,58 @@ function setTool(tool) {
     el.currentToolLabel.textContent = "decoration eraser";
   }
   if (tool.type !== "mob") closeMobPanel();
+  refreshBrushPreview();
+}
+
+function setBrushSize(n) {
+  brushSize = Math.max(1, Math.min(9, n || 1));
+  el.brushSizeInput.value = String(brushSize);
+  el.brushSizeLabel.textContent = `${brushSize}×${brushSize}`;
+  el.brushSizeButtons.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", parseInt(btn.dataset.size, 10) === brushSize);
+  });
+  refreshBrushPreview();
+}
+
+function usesAreaBrush() {
+  return currentTool.type === "height"
+    || currentTool.type === "gap"
+    || currentTool.type === "decoration"
+    || currentTool.type === "decoration-erase";
+}
+
+function forEachBrushCell(row, col, fn) {
+  if (!usesAreaBrush() || brushSize <= 1) {
+    fn(row, col);
+    return;
+  }
+  const r0 = row - Math.floor((brushSize - 1) / 2);
+  const c0 = col - Math.floor((brushSize - 1) / 2);
+  for (let r = r0; r < r0 + brushSize; r++) {
+    for (let c = c0; c < c0 + brushSize; c++) {
+      if (r >= 0 && c >= 0 && r < state.rows && c < state.cols) fn(r, c);
+    }
+  }
+}
+
+function clearBrushPreview() {
+  el.grid.querySelectorAll(".brush-preview").forEach((cell) => cell.classList.remove("brush-preview"));
+}
+
+function refreshBrushPreview() {
+  clearBrushPreview();
+  if (!hoverCell || mode !== "exploration" || !usesAreaBrush()) return;
+  forEachBrushCell(hoverCell.row, hoverCell.col, (r, c) => {
+    const cellDiv = el.grid.children[r * state.cols + c];
+    if (cellDiv) cellDiv.classList.add("brush-preview");
+  });
 }
 
 function refreshToolButtons() {
   const explorationBtns = [
     ...el.heightSwatches.querySelectorAll(".tool-btn"),
     el.gapToolBtn,
+    el.rampToolBtn,
     el.mobToolBtn,
     ...el.floorSwatches.querySelectorAll(".decoration-swatch-btn"),
     ...el.propSwatches.querySelectorAll(".decoration-swatch-btn"),
@@ -357,6 +445,8 @@ function refreshToolButtons() {
 
   if (currentTool.type === "gap") {
     el.gapToolBtn.classList.add("active");
+  } else if (currentTool.type === "ramp") {
+    el.rampToolBtn.classList.add("active");
   } else if (currentTool.type === "height") {
     const match = [...el.heightSwatches.querySelectorAll(".tool-btn")].find(
       (btn) => parseInt(btn.dataset.level, 10) === currentTool.level
@@ -593,6 +683,85 @@ function paintDecoration(row, col, button) {
   updateCellVisual(row, col);
 }
 
+function rampToolLabel() {
+  return rampToolDir === "auto" ? "ramp (auto)" : `ramp (${rampToolDir})`;
+}
+
+function findRamp(row, col) {
+  return state.ramps.find((r) => r.row === row && r.col === col) || null;
+}
+
+function findRampIndex(row, col) {
+  return state.ramps.findIndex((r) => r.row === row && r.col === col);
+}
+
+function removeRamp(row, col) {
+  const idx = findRampIndex(row, col);
+  if (idx === -1) return false;
+  state.ramps.splice(idx, 1);
+  return true;
+}
+
+function heightAt(row, col) {
+  if (row < 0 || col < 0 || row >= state.rows || col >= state.cols) return null;
+  const v = state.terrain[row][col];
+  if (v === GAP_VALUE) return null;
+  if (findRamp(row, col)) return null;
+  return v;
+}
+
+function pairForDir(row, col, dir) {
+  let a;
+  let b;
+  if (dir === "east" || dir === "west") {
+    a = heightAt(row, col - 1);
+    b = heightAt(row, col + 1);
+    if (a === null || b === null || a === b) return null;
+    return b > a ? { dir: "east", from: a, to: b } : { dir: "west", from: b, to: a };
+  }
+  a = heightAt(row - 1, col);
+  b = heightAt(row + 1, col);
+  if (a === null || b === null || a === b) return null;
+  return b > a ? { dir: "south", from: a, to: b } : { dir: "north", from: b, to: a };
+}
+
+function resolveRamp(row, col) {
+  if (rampToolDir !== "auto") {
+    const locked = pairForDir(row, col, rampToolDir);
+    if (!locked) return null;
+    if (locked.dir !== rampToolDir) return null;
+    return { row, col, ...locked };
+  }
+  const ew = pairForDir(row, col, "east");
+  const ns = pairForDir(row, col, "north");
+  if (ew && ns) {
+    const pick = (ew.to - ew.from) >= (ns.to - ns.from) ? ew : ns;
+    return { row, col, ...pick };
+  }
+  if (ew) return { row, col, ...ew };
+  if (ns) return { row, col, ...ns };
+  return null;
+}
+
+function paintRamp(row, col, button) {
+  if (button === 2) {
+    if (removeRamp(row, col)) updateCellVisual(row, col);
+    return;
+  }
+  const ramp = resolveRamp(row, col);
+  if (!ramp) {
+    const dirHint = rampToolDir === "auto" ? "two opposite flats of different height" : `flat neighbors to the ${rampToolDir === "east" || rampToolDir === "west" ? "east and west" : "north and south"}`;
+    setStatus(`Cannot place ramp at (${row}, ${col}): need ${dirHint}.`);
+    return;
+  }
+  const idx = findRampIndex(row, col);
+  if (idx === -1) state.ramps.push(ramp);
+  else state.ramps[idx] = ramp;
+  state.terrain[row][col] = ramp.from;
+  updateCellVisual(row, col);
+  setStatus(`Ramp ${ramp.from}→${ramp.to} ${ramp.dir} at (${row}, ${col}).`);
+}
+
 // ---------------------------------------------------------------------------
 // Grid rendering + painting
 // ---------------------------------------------------------------------------
@@ -642,6 +811,8 @@ function renderGrid() {
         paintAtCell(row, col, e.button);
       });
       cellDiv.addEventListener("mouseenter", () => {
+        hoverCell = { row, col };
+        refreshBrushPreview();
         if (mode === "exploration" && isPainting) paintAtCell(row, col, paintButtonHeld);
       });
       cellDiv.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -649,32 +820,49 @@ function renderGrid() {
       el.grid.appendChild(cellDiv);
     }
   }
+  refreshBrushPreview();
 }
 
 // Dispatches a paint action at (row, col) to the right handler for the currently
 // selected tool -- terrain (height/gap) or decorations (prop/floor/eraser).
 function paintAtCell(row, col, button) {
-  if (currentTool.type === "decoration" || currentTool.type === "decoration-erase") {
-    paintDecoration(row, col, button);
-  } else {
-    paintCell(row, col, button);
-  }
+  forEachBrushCell(row, col, (r, c) => {
+    if (currentTool.type === "decoration" || currentTool.type === "decoration-erase") {
+      paintDecoration(r, c, button);
+    } else if (currentTool.type === "ramp") {
+      paintRamp(r, c, button);
+    } else {
+      paintCell(r, c, button);
+    }
+  });
+  refreshBrushPreview();
 }
 
 function paintCell(row, col, button) {
-  // Left click (0) = paint current tool. Right click (2) = quick-erase to gap.
   const value = button === 2 ? GAP_VALUE : currentTool.type === "gap" ? GAP_VALUE : currentTool.level;
+  removeRamp(row, col);
   state.terrain[row][col] = value;
   updateCellVisual(row, col);
 }
 
 function applyCellVisual(cellDiv, row, col) {
   const value = state.terrain[row][col];
+  const ramp = findRamp(row, col);
   const style = cellStyleFor(value);
   cellDiv.className = style.className;
   cellDiv.style.background = style.background || "";
   cellDiv.innerHTML = "";
   cellDiv.title = `(${row}, ${col}) = ${value}`;
+
+  if (ramp) {
+    cellDiv.classList.add("ramp");
+    cellDiv.style.background = `linear-gradient(${RAMP_GRADIENT[ramp.dir]}, ${rgbString(heightColor(ramp.from))}, ${rgbString(heightColor(ramp.to))})`;
+    const glyph = document.createElement("span");
+    glyph.className = "ramp-glyph";
+    glyph.textContent = RAMP_GLYPH[ramp.dir];
+    cellDiv.appendChild(glyph);
+    cellDiv.title = `(${row}, ${col}) ramp ${ramp.from}→${ramp.to} ${ramp.dir}`;
+  }
 
   if (mode === "combat") {
     cellDiv.classList.add("dimmed");
@@ -767,6 +955,7 @@ el.resizeBtn.addEventListener("click", () => {
   }
   state.mobs = state.mobs.filter((m) => m.row < newRows && m.col < newCols);
   state.decorations = state.decorations.filter((d) => d.row < newRows && d.col < newCols);
+  state.ramps = state.ramps.filter((r) => r.row < newRows && r.col < newCols);
   closeMobPanel();
   updateSpawnCountLabels();
   renderGrid();
@@ -783,6 +972,7 @@ el.newBtn.addEventListener("click", () => {
   state.mobs = [];
   state.combat_spawns = { player: [], enemy: [] };
   state.decorations = [];
+  state.ramps = [];
   el.coordX.value = "0";
   el.coordY.value = "0";
   el.rowsInput.value = "10";
@@ -814,6 +1004,7 @@ el.exportBtn.addEventListener("click", () => {
     mobs: state.mobs,
     combat_spawns: state.combat_spawns,
     decorations: state.decorations,
+    ramps: state.ramps,
   };
 
   const json = JSON.stringify(payload, null, 2);
@@ -867,6 +1058,7 @@ function loadMapData(data) {
     ? data.combat_spawns
     : { player: [], enemy: [] };
   state.decorations = Array.isArray(data.decorations) ? data.decorations : [];
+  state.ramps = Array.isArray(data.ramps) ? data.ramps.filter((r) => RAMP_DIRS.includes(r.dir)) : [];
 
   el.coordX.value = String(state.coords.x);
   el.coordY.value = String(state.coords.y);
@@ -892,10 +1084,15 @@ function setStatus(text) {
 buildToolbar();
 renderGrid();
 setTool({ type: "height", level: 0 });
+setBrushSize(1);
 updateSpawnCountLabels();
 loadEnemyTypes();
 loadDecorationModels();
 setStatus("Ready. Paint the terrain, then Export JSON.");
+el.grid.addEventListener("mouseleave", () => {
+  hoverCell = null;
+  clearBrushPreview();
+});
 
 // ---------------------------------------------------------------------------
 // 3D Preview Tab

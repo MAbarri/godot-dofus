@@ -1,10 +1,10 @@
 {
   "coords": {
-    "x": 0,
+    "x": 1,
     "y": 0
   },
-  "rows": 18,
-  "cols": 18,
+  "rows": 30,
+  "cols": 30,
   "terrain": [
     [
       0,
@@ -24,209 +24,24 @@
       0,
       0,
       0,
-      0
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3
     ],
     [
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      -1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      -1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      -1,
-      -1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      -1,
-      -1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      -1,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      -1,
-      -1,
-      0,
-      -1,
-      -1,
-      -1,
-      -1,
-      -1,
-      -1,
-      -1,
-      0,
-      0,
-      0,
-      -1,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      -1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      -1,
-      0,
-      -1,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      -1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      -1,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      -1,
-      -1,
-      -1,
-      -1,
-      -1
-    ],
-    [
       0,
       0,
       0,
@@ -242,11 +57,24 @@
       0,
       0,
       1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
       2,
       3,
-      -1
+      3,
+      3,
+      3
     ],
     [
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -262,11 +90,23 @@
       0,
       0,
       1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
       2,
       3,
-      -1
+      3,
+      3
     ],
     [
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -282,11 +122,23 @@
       0,
       0,
       1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
       2,
       3,
-      -1
+      3,
+      3
     ],
     [
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -302,11 +154,23 @@
       0,
       0,
       1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
       2,
       3,
-      -1
+      3,
+      3
     ],
     [
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -322,29 +186,17 @@
       0,
       0,
       1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
       2,
       3,
-      -1
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      -1,
-      -1,
-      -1,
-      -1,
-      -1
+      3,
+      3
     ],
     [
       0,
@@ -364,51 +216,760 @@
       0,
       0,
       0,
-      0
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      3,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      3,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      3,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
     ]
   ],
-  "mobs": [
-    {
-      "row": 13,
-      "col": 8,
-      "id": "mob_13_8",
-      "roster": [
-        "skeleton",
-        "skeleton_cpn",
-        "skeleton_cpn",
-        "skeleton_mage",
-        "skeleton_mage",
-        "skeleton_mage",
-        "skeleton",
-        "skeleton"
-      ]
-    }
-  ],
-  "npcs": [
-    {
-      "row": 4,
-      "col": 8,
-      "id": "knight_captain",
-      "name": "Knight Captain",
-      "sprite": "res://assets/textures/actor/npc/npc_pawn_knight_cpt.png",
-      "dialogue": [
-        "Hold a moment, traveler. I am Captain Aldric of the citadel guard — posted here since the first graves north of the ridge began to empty themselves. The road behind you is the last stretch of ground we still hold. Everything south of the old wall is a hunting ground now: bone, rust, and whatever still remembers how to hate the living. If you mean to cross it, you should know what you are walking into, and that no banner will ride out to pull you back.",
-        "The undead do not tire, and they do not parley. They come in ranks the way we used to — shields, spears, a mage in the rear pouring black fire over the line. Watch the captains; they keep the rabble from scattering, and if you drop one the rest lose their nerve for a breath. Keep your footing on the high tiles. A fall into those pits is a kindness compared to being pulled down into them. And if a companion falls, do not linger over the body. The dead have learned to wait for grief.",
-        "You have the look of someone who will not turn around, so I will not waste the rest of my breath on warnings. Take this tonic. It is the last of the quartermaster's stock — bitter as iron, but it will put the wind back in your legs and the strength back in your arm when the fight has wrung you dry. Use it when you must, not when you wish. Go on, then. May the next time we speak be on this side of the wall, and not among the bones."
-      ],
-      "reward_item": "res://data/models/world/items/npc_item.tres"
-    }
-  ],
+  "mobs": [],
   "combat_spawns": {
     "player": [
-      {
-        "row": 2,
-        "col": 3
-      },
-      {
-        "row": 2,
-        "col": 4
-      },
       {
         "row": 2,
         "col": 5
@@ -420,10 +981,6 @@
       {
         "row": 2,
         "col": 7
-      },
-      {
-        "row": 2,
-        "col": 9
       },
       {
         "row": 2,
@@ -432,811 +989,2760 @@
       {
         "row": 2,
         "col": 10
+      },
+      {
+        "row": 2,
+        "col": 9
+      },
+      {
+        "row": 2,
+        "col": 11
+      },
+      {
+        "row": 2,
+        "col": 12
       }
     ],
     "enemy": [
       {
-        "row": 16,
-        "col": 2
+        "row": 23,
+        "col": 17
       },
       {
-        "row": 16,
-        "col": 3
+        "row": 23,
+        "col": 18
       },
       {
-        "row": 16,
-        "col": 4
+        "row": 23,
+        "col": 20
       },
       {
-        "row": 16,
-        "col": 5
+        "row": 23,
+        "col": 19
       },
       {
-        "row": 16,
-        "col": 6
+        "row": 22,
+        "col": 17
       },
       {
-        "row": 16,
-        "col": 7
+        "row": 22,
+        "col": 18
       },
       {
-        "row": 16,
-        "col": 8
+        "row": 22,
+        "col": 16
       },
       {
-        "row": 16,
-        "col": 9
+        "row": 21,
+        "col": 15
       }
     ]
   },
   "decorations": [
     {
-      "row": 11,
-      "col": 14,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 11,
-      "col": 15,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 11,
-      "col": 16,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 12,
-      "col": 14,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 12,
-      "col": 15,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 12,
-      "col": 16,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 13,
-      "col": 14,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 13,
-      "col": 15,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 13,
-      "col": 16,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 14,
-      "col": 14,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 14,
-      "col": 15,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 14,
-      "col": 16,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 15,
-      "col": 14,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 15,
-      "col": 15,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 15,
-      "col": 16,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 11,
-      "col": 13,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 12,
-      "col": 13,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 13,
-      "col": 13,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 14,
-      "col": 13,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 15,
-      "col": 13,
-      "model": "stairs",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 6,
-      "col": 5,
-      "model": "wall-corner",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 6,
+      "row": 0,
       "col": 6,
-      "model": "wall",
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 7,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 8,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 1,
+      "col": 6,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 1,
+      "col": 7,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 1,
+      "col": 8,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 2,
+      "col": 6,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 2,
+      "col": 7,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 2,
+      "col": 8,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 3,
+      "col": 6,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 3,
+      "col": 7,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 3,
+      "col": 8,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 4,
+      "col": 6,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 4,
+      "col": 7,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 4,
+      "col": 8,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 5,
+      "col": 6,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 5,
+      "col": 7,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 5,
+      "col": 8,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 3,
+      "col": 9,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 4,
+      "col": 9,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 5,
+      "col": 9,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
       "row": 6,
       "col": 7,
-      "model": "wall",
-      "rotation": 0,
-      "layer": "prop",
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
       "row": 6,
       "col": 8,
-      "model": "wall",
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
       "row": 6,
       "col": 9,
-      "model": "wall",
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 5,
+      "col": 10,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
       "row": 6,
       "col": 10,
-      "model": "wall",
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 7,
+      "col": 8,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 7,
+      "col": 9,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 7,
+      "col": 10,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 8,
+      "col": 8,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 8,
+      "col": 9,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 8,
+      "col": 10,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
       "row": 6,
       "col": 11,
-      "model": "wall-corner",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 5,
-      "col": 2,
-      "model": "wall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 6,
-      "col": 2,
-      "model": "wall",
-      "rotation": 90,
-      "layer": "prop",
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
       "row": 7,
-      "col": 2,
-      "model": "wall",
-      "rotation": 90,
-      "layer": "prop",
+      "col": 11,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
       "row": 8,
-      "col": 2,
-      "model": "wall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 0,
-      "col": 0,
-      "model": "wall-corner",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 0,
-      "col": 1,
-      "model": "wall",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 0,
-      "col": 2,
-      "model": "wall",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 0,
-      "col": 16,
-      "model": "wall",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 0,
-      "col": 17,
-      "model": "wall-corner",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 1,
-      "col": 0,
-      "model": "wall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 1,
-      "col": 17,
-      "model": "wall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 2,
-      "col": 0,
-      "model": "wall-corner",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 2,
-      "col": 17,
-      "model": "wall-corner",
+      "col": 11,
+      "model": "floor-detail",
       "rotation": 270,
-      "layer": "prop",
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
-      "row": 0,
-      "col": 4,
-      "model": "column",
+      "row": 9,
+      "col": 9,
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
-      "row": 0,
-      "col": 13,
-      "model": "column",
+      "row": 9,
+      "col": 10,
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
-      "row": 1,
-      "col": 3,
-      "model": "column-damaged",
+      "row": 9,
+      "col": 11,
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 1,
-      "col": 14,
-      "model": "column-damaged",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 0,
-      "col": 4,
-      "model": "banner",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 0,
-      "col": 13,
-      "model": "banner",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 6,
-      "col": 4,
-      "model": "column",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 6,
-      "col": 12,
-      "model": "column-damaged",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 6,
-      "col": 8,
-      "model": "banner",
-      "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
       "row": 10,
-      "col": 13,
-      "model": "column-damaged",
+      "col": 9,
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 10,
+      "col": 10,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 10,
+      "col": 11,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 9,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 10,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 11,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 12,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 13,
+      "model": "bricks",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 12,
+      "col": 11,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 12,
+      "col": 12,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 12,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 11,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 12,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 12,
+      "col": 10,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 10,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 11,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 12,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 12,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 12,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
       "row": 16,
       "col": 13,
-      "model": "column-damaged",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 11,
-      "col": 16,
-      "model": "border-straight",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 12,
-      "col": 16,
-      "model": "border-straight",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 13,
-      "col": 16,
-      "model": "border-straight",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 14,
-      "col": 16,
-      "model": "border-straight",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 15,
-      "col": 16,
-      "model": "border-straight",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 11,
-      "col": 16,
-      "model": "border-corner",
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
-      "row": 15,
-      "col": 16,
-      "model": "border-corner",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 13,
-      "col": 16,
-      "model": "trophy",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 11,
-      "col": 16,
-      "model": "statue",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 15,
-      "col": 16,
-      "model": "statue",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 13,
-      "col": 16,
-      "model": "weapon-sword",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 2,
-      "col": 1,
-      "model": "rock_largeA",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 2,
-      "col": 16,
-      "model": "rock_largeB",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 4,
-      "col": 0,
-      "model": "stone_tallA",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 4,
-      "col": 17,
-      "model": "stone_tallB",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 5,
-      "col": 13,
-      "model": "rock_largeC",
-      "rotation": 270,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 7,
-      "col": 13,
-      "model": "stone_largeA",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 8,
+      "row": 16,
       "col": 14,
-      "model": "stone_largeB",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 9,
-      "col": 6,
-      "model": "statue",
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
-      "row": 9,
-      "col": 11,
-      "model": "statue",
-      "rotation": 180,
-      "layer": "prop",
+      "row": 17,
+      "col": 12,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
-      "row": 10,
-      "col": 3,
-      "model": "campfire_stones",
+      "row": 17,
+      "col": 13,
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 10,
-      "col": 5,
-      "model": "stone_largeC",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 9,
-      "col": 8,
-      "model": "rock_largeD",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 9,
-      "col": 0,
-      "model": "weapon-rack",
-      "rotation": 0,
-      "layer": "prop",
+      "layer": "floor",
       "pack": "mini_arena"
     },
     {
-      "row": 10,
-      "col": 1,
-      "model": "rock_smallA",
+      "row": 17,
+      "col": 14,
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
+      "layer": "floor",
+      "pack": "mini_arena"
     },
     {
-      "row": 10,
-      "col": 6,
-      "model": "rock_smallC",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 9,
-      "col": 3,
-      "model": "plant_bush",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 10,
-      "col": 4,
-      "model": "grass",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 9,
+      "row": 16,
       "col": 15,
-      "model": "grass_large",
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 12,
-      "col": 3,
-      "model": "rock_largeB",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 14,
-      "col": 4,
-      "model": "rock_largeF",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit"
+      "layer": "floor",
+      "pack": "mini_arena"
     },
     {
       "row": 17,
-      "col": 2,
-      "model": "stone_tallD",
+      "col": 15,
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
+      "layer": "floor",
+      "pack": "mini_arena"
     },
     {
-      "row": 17,
+      "row": 18,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 15,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 15,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 20,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 20,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 20,
+      "col": 15,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 21,
+      "col": 13,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 21,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 21,
+      "col": 15,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 22,
+      "col": 13,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 22,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 22,
+      "col": 15,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 23,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 23,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 23,
+      "col": 15,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 24,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 24,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 24,
+      "col": 15,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 25,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 25,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 25,
+      "col": 15,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 23,
+      "col": 12,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 24,
+      "col": 12,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 25,
+      "col": 12,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 12,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 14,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 24,
       "col": 11,
-      "model": "stone_tallE",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "nature_kit"
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
     },
     {
-      "row": 11,
-      "col": 3,
-      "model": "stump_round",
+      "row": 25,
+      "col": 11,
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
+      "layer": "floor",
+      "pack": "mini_arena"
     },
     {
-      "row": 15,
+      "row": 26,
+      "col": 11,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 11,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 12,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 13,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 25,
+      "col": 10,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 10,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 10,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 9,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 9,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 9,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 10,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 11,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 8,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 8,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 8,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 7,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 7,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 7,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 6,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 6,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 6,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 5,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 5,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 5,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
       "col": 4,
-      "model": "stump_squareDetailed",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit"
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 4,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 4,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 3,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 3,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 3,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 2,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 2,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 2,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 1,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 1,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 1,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 0,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 0,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 0,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 16,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 16,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 20,
+      "col": 16,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 17,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 17,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 20,
+      "col": 17,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 18,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 18,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 20,
+      "col": 18,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 17,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 18,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 19,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 19,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 19,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 20,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 20,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 20,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 21,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 21,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 21,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
     },
     {
       "row": 16,
-      "col": 3,
-      "model": "campfire_logs",
+      "col": 19,
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
+      "layer": "floor",
+      "pack": "mini_arena"
     },
     {
-      "row": 13,
-      "col": 0,
-      "model": "statue_obelisk",
+      "row": 16,
+      "col": 20,
+      "model": "floor",
       "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
+      "layer": "floor",
+      "pack": "mini_arena"
     },
     {
-      "row": 12,
-      "col": 5,
-      "model": "rock_smallC",
+      "row": 16,
+      "col": 21,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 23,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 23,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 23,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 24,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 24,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 24,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 23,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 24,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 25,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 25,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 25,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 26,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 26,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 26,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 27,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 27,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 27,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 26,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 27,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 28,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 28,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 28,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 29,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 29,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 29,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 18,
+      "model": "floor",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 22,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 22,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 22,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 22,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 26,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 26,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 26,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 26,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 20,
+      "col": 23,
+      "model": "stairs-corner-inner",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 20,
+      "col": 22,
+      "model": "stairs-corner",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 22,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 23,
+      "model": "floor",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 24,
+      "model": "floor",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 20,
+      "col": 24,
+      "model": "floor",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 20,
+      "col": 25,
+      "model": "floor",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 19,
+      "col": 25,
+      "model": "floor",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 18,
+      "col": 25,
+      "model": "floor",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 28,
+      "model": "floor",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 29,
+      "model": "floor",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 17,
+      "model": "tree_fat",
       "rotation": 270,
       "layer": "prop",
       "pack": "nature_kit"
     },
     {
-      "row": 14,
-      "col": 9,
-      "model": "rock_smallB",
-      "rotation": 0,
+      "row": 12,
+      "col": 15,
+      "model": "tree_fat",
+      "rotation": 270,
       "layer": "prop",
       "pack": "nature_kit"
     },
     {
-      "row": 15,
-      "col": 3,
-      "model": "rock_smallD",
-      "rotation": 180,
+      "row": 12,
+      "col": 21,
+      "model": "tree_fat",
+      "rotation": 270,
       "layer": "prop",
       "pack": "nature_kit"
     },
     {
       "row": 7,
-      "col": 5,
-      "model": "grass",
-      "rotation": 0,
+      "col": 13,
+      "model": "tree_fat",
+      "rotation": 270,
       "layer": "prop",
       "pack": "nature_kit"
     },
     {
-      "row": 8,
-      "col": 9,
-      "model": "grass_leafs",
-      "rotation": 90,
+      "row": 10,
+      "col": 16,
+      "model": "tree_fat",
+      "rotation": 270,
       "layer": "prop",
       "pack": "nature_kit"
     },
     {
-      "row": 9,
+      "row": 4,
       "col": 12,
-      "model": "plant_bushSmall",
-      "rotation": 0,
+      "model": "tree_fat",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 5,
+      "col": 4,
+      "model": "tree_fat",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 13,
+      "col": 8,
+      "model": "tree_fat",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 8,
+      "model": "tree_fat",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 7,
+      "model": "tree_fat",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 28,
+      "col": 13,
+      "model": "tree_fat",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 28,
+      "col": 12,
+      "model": "tree_detailed",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 8,
+      "model": "tree_detailed",
+      "rotation": 270,
       "layer": "prop",
       "pack": "nature_kit"
     },
     {
       "row": 14,
-      "col": 6,
-      "model": "grass",
+      "col": 7,
+      "model": "tree_detailed",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 7,
+      "col": 14,
+      "model": "tree_detailed",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 3,
+      "col": 13,
+      "model": "tree_detailed",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 3,
+      "col": 12,
+      "model": "tree_pineRoundB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 6,
+      "col": 4,
+      "model": "tree_pineRoundB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 12,
+      "col": 16,
+      "model": "tree_pineRoundB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 11,
+      "col": 16,
+      "model": "tree_pineDefaultA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 13,
+      "col": 16,
+      "model": "tree_pineDefaultA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 13,
+      "col": 7,
+      "model": "tree_pineDefaultA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 8,
+      "col": 13,
+      "model": "tree_pineDefaultA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 9,
+      "model": "tree_pineDefaultA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 8,
+      "model": "ground_grass",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 7,
+      "model": "ground_grass",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 8,
+      "model": "ground_grass",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 9,
+      "model": "ground_grass",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 28,
+      "col": 25,
+      "model": "cliff_steps_rock",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 27,
+      "col": 25,
+      "model": "cliff_steps_rock",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 26,
+      "col": 25,
+      "model": "cliff_stepsCornerInner_rock",
       "rotation": 180,
       "layer": "prop",
       "pack": "nature_kit"
     },
     {
-      "row": 16,
-      "col": 10,
-      "model": "grass_leafs",
-      "rotation": 270,
+      "row": 26,
+      "col": 24,
+      "model": "cliff_stepsCorner_rock",
+      "rotation": 180,
       "layer": "prop",
       "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 23,
+      "model": "cliff_stepsCorner_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 24,
+      "model": "cliff_stepsCornerInner_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 23,
+      "model": "cliff_steps_rock",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 23,
+      "col": 23,
+      "model": "cliff_steps_rock",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 10,
+      "col": 12,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 10,
+      "col": 13,
+      "model": "bricks",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 9,
+      "col": 12,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 8,
+      "col": 12,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 7,
+      "col": 7,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 22,
+      "col": 12,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 5,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 4,
+      "model": "floor-detail",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 6,
+      "model": "bricks",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 7,
+      "model": "bricks",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 3,
+      "model": "bricks",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 23,
+      "col": 11,
+      "model": "bricks",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 21,
+      "col": 12,
+      "model": "bricks",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 6,
+      "model": "bricks",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 4,
+      "col": 5,
+      "model": "bricks",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 22,
+      "col": 3,
+      "model": "tent_detailedClosed",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 21,
+      "col": 4,
+      "model": "tent_detailedOpen",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 21,
+      "col": 6,
+      "model": "tent_smallClosed",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 22,
+      "col": 7,
+      "model": "tent_smallClosed",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 23,
+      "col": 5,
+      "model": "tent_smallOpen",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 7,
+      "model": "tent_detailedClosed",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 23,
+      "col": 4,
+      "model": "tent_detailedClosed",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 8,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 7,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 6,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 5,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 4,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 4,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 5,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 6,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 7,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 8,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 16,
+      "col": 9,
+      "model": "fence_planks",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 17,
+      "col": 9,
+      "model": "fence_planks",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 19,
+      "col": 9,
+      "model": "fence_planks",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 9,
+      "model": "fence_planks",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 3,
+      "model": "fence_planks",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 16,
+      "col": 3,
+      "model": "fence_planks",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 17,
+      "col": 3,
+      "model": "fence_planks",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 18,
+      "col": 3,
+      "model": "fence_planks",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 19,
+      "col": 3,
+      "model": "fence_planks",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 18,
+      "col": 9,
+      "model": "fence_gate",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 3,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 3,
+      "model": "fence_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 21,
+      "col": 3,
+      "model": "flower_yellowC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 21,
+      "col": 2,
+      "model": "flower_yellowC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 2,
+      "model": "flower_yellowC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 19,
+      "col": 1,
+      "model": "flower_yellowC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 21,
+      "col": 2,
+      "model": "flower_redA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 2,
+      "model": "flower_redA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 1,
+      "model": "flower_redA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 19,
+      "col": 2,
+      "model": "flower_purpleB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 1,
+      "model": "flower_purpleB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 21,
+      "col": 1,
+      "model": "flower_purpleB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 21,
+      "col": 0,
+      "model": "flower_purpleB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 4,
+      "model": "log",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 23,
+      "col": 3,
+      "model": "log_stackLarge",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 3,
+      "model": "log_stack",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 2,
+      "model": "log_stack",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 2,
+      "model": "log_stackLarge",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 3,
+      "model": "log_stackLarge",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 4,
+      "model": "log_large",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 22,
+      "col": 5,
+      "model": "campfire_logs",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 22,
+      "col": 4,
+      "model": "campfire_planks",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    }
+  ],
+  "ramps": [
+    {
+      "row": 0,
+      "col": 25,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 1,
+      "col": 25,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 2,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 3,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 4,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 5,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 6,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 7,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 8,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 9,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 10,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 11,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 12,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 13,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 18,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 19,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 20,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 21,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 22,
+      "col": 26,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 29,
+      "col": 27,
+      "dir": "east",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "row": 29,
+      "col": 25,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 22,
+      "col": 23,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 21,
+      "col": 23,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 9,
+      "col": 21,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 8,
+      "col": 21,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 7,
+      "col": 21,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 6,
+      "col": 21,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 5,
+      "col": 21,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 4,
+      "col": 21,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 3,
+      "col": 21,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 2,
+      "col": 21,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 1,
+      "col": 21,
+      "dir": "east",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "row": 0,
+      "col": 21,
+      "dir": "east",
+      "from": 1,
+      "to": 2
     }
   ]
 }

@@ -2,19 +2,19 @@
 	"heroes": {
 		"archer": {
 			"level": 4,
-			"xp": 107
+			"xp": 219
 		},
 		"chemist": {
 			"level": 4,
-			"xp": 107
+			"xp": 219
 		},
 		"cleric": {
 			"level": 4,
-			"xp": 107
+			"xp": 219
 		},
 		"knight": {
 			"level": 4,
-			"xp": 107
+			"xp": 219
 		}
 	}
 }

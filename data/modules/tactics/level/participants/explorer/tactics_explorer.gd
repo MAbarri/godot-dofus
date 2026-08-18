@@ -21,8 +21,17 @@ func get_leader() -> TacticsPawn:
 ## [param spawn_position] The world position to teleport the leader to
 func place_leader_at(spawn_position: Vector3) -> void:
 	var leader: TacticsPawn = get_leader()
-	if leader:
-		leader.global_position = spawn_position
+	if not leader:
+		return
+	leader.res.pathfinding_tilestack.clear()
+	leader.res.set_moving(false)
+	leader.res.is_jumping = false
+	leader.res.gravity = Vector3.ZERO
+	leader.velocity = Vector3.ZERO
+	leader.global_position = spawn_position
+	var tile_cast: RayCast3D = leader.get_node_or_null("Tile") as RayCast3D
+	if tile_cast:
+		tile_cast.force_raycast_update()
 
 
 ## Checks whether the leader pawn has settled onto its tile

@@ -68,6 +68,7 @@ static func _bake(coords: Vector2i) -> ImageTexture:
 				img.set_pixel(col, row, COLOR_EMPTY)
 			else:
 				img.set_pixel(col, row, _height_color(level))
+	_stamp_ramps(img, data.get("ramps"))
 	_stamp_decorations(img, data.get("decorations"), grid)
 	_stamp_points(img, data.get("mobs"), COLOR_MOB)
 	_stamp_points(img, data.get("npcs"), COLOR_NPC)
@@ -77,6 +78,20 @@ static func _bake(coords: Vector2i) -> ImageTexture:
 static func _height_color(level: int) -> Color:
 	var colors: Array[Color] = ProceduralTacticsArena.FLOOR_COLORS
 	return colors[clampi(level, 0, colors.size() - 1)]
+
+
+static func _stamp_ramps(img: Image, raw: Variant) -> void:
+	if raw == null or not raw is Array:
+		return
+	for entry: Variant in raw:
+		if not entry is Dictionary:
+			continue
+		var row: int = int(entry.get("row", -1))
+		var col: int = int(entry.get("col", -1))
+		if not _in_image(img, row, col):
+			continue
+		var avg: int = int(round((int(entry.get("from", 0)) + int(entry.get("to", 0))) / 2.0))
+		img.set_pixel(col, row, _height_color(avg))
 
 
 static func _stamp_decorations(img: Image, raw: Variant, grid: Array) -> void:

@@ -3,23 +3,1240 @@
     "x": 0,
     "y": 0
   },
-  "rows": 10,
-  "cols": 10,
+  "rows": 18,
+  "cols": 18,
   "terrain": [
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
-    [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
-    [0, 1, 1, 2, 2, 2, 2, 1, 1, 0],
-    [0, 1, 1, 2, 2, 2, 2, 1, 1, 0],
-    [0, 1, 1, 2, 2, 2, 2, 1, 1, 0],
-    [0, 1, 1, 2, 2, 2, 2, 1, 1, 0],
-    [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
-    [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      -1,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      -1,
+      -1,
+      0,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      3,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      3,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      3,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      3,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      3,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 13,
+      "col": 8,
+      "id": "mob_13_8",
+      "roster": [
+        "skeleton",
+        "skeleton_cpn",
+        "skeleton_cpn",
+        "skeleton_mage",
+        "skeleton_mage",
+        "skeleton_mage",
+        "skeleton",
+        "skeleton"
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "row": 4,
+      "col": 8,
+      "id": "knight_captain",
+      "name": "Knight Captain",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_knight_cpt.png",
+      "dialogue": [
+        "Hold a moment, traveler. I am Captain Aldric of the citadel guard — posted here since the first graves north of the ridge began to empty themselves. The road behind you is the last stretch of ground we still hold. Everything south of the old wall is a hunting ground now: bone, rust, and whatever still remembers how to hate the living. If you mean to cross it, you should know what you are walking into, and that no banner will ride out to pull you back.",
+        "The undead do not tire, and they do not parley. They come in ranks the way we used to — shields, spears, a mage in the rear pouring black fire over the line. Watch the captains; they keep the rabble from scattering, and if you drop one the rest lose their nerve for a breath. Keep your footing on the high tiles. A fall into those pits is a kindness compared to being pulled down into them. And if a companion falls, do not linger over the body. The dead have learned to wait for grief.",
+        "You have the look of someone who will not turn around, so I will not waste the rest of my breath on warnings. Take this tonic. It is the last of the quartermaster's stock — bitter as iron, but it will put the wind back in your legs and the strength back in your arm when the fight has wrung you dry. Use it when you must, not when you wish. Go on, then. May the next time we speak be on this side of the wall, and not among the bones."
+      ],
+      "reward_item": "res://data/models/world/items/npc_item.tres"
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
-  }
+    "player": [
+      {
+        "row": 2,
+        "col": 3
+      },
+      {
+        "row": 2,
+        "col": 4
+      },
+      {
+        "row": 2,
+        "col": 5
+      },
+      {
+        "row": 2,
+        "col": 6
+      },
+      {
+        "row": 2,
+        "col": 7
+      },
+      {
+        "row": 2,
+        "col": 9
+      },
+      {
+        "row": 2,
+        "col": 8
+      },
+      {
+        "row": 2,
+        "col": 10
+      }
+    ],
+    "enemy": [
+      {
+        "row": 16,
+        "col": 2
+      },
+      {
+        "row": 16,
+        "col": 3
+      },
+      {
+        "row": 16,
+        "col": 4
+      },
+      {
+        "row": 16,
+        "col": 5
+      },
+      {
+        "row": 16,
+        "col": 6
+      },
+      {
+        "row": 16,
+        "col": 7
+      },
+      {
+        "row": 16,
+        "col": 8
+      },
+      {
+        "row": 16,
+        "col": 9
+      }
+    ]
+  },
+  "decorations": [
+    {
+      "row": 11,
+      "col": 14,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 15,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 16,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 12,
+      "col": 14,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 12,
+      "col": 15,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 12,
+      "col": 16,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 14,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 15,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 16,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 14,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 15,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 16,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 14,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 15,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 16,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 13,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 12,
+      "col": 13,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 13,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 13,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 13,
+      "model": "stairs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 5,
+      "model": "wall-corner",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 6,
+      "model": "wall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 7,
+      "model": "wall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 8,
+      "model": "wall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 9,
+      "model": "wall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 10,
+      "model": "wall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 11,
+      "model": "wall-corner",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 5,
+      "col": 2,
+      "model": "wall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 2,
+      "model": "wall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 7,
+      "col": 2,
+      "model": "wall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 8,
+      "col": 2,
+      "model": "wall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 0,
+      "model": "wall-corner",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "model": "wall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "model": "wall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 16,
+      "model": "wall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 17,
+      "model": "wall-corner",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "model": "wall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 1,
+      "col": 17,
+      "model": "wall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 2,
+      "col": 0,
+      "model": "wall-corner",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 2,
+      "col": 17,
+      "model": "wall-corner",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 4,
+      "model": "column",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 13,
+      "model": "column",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "model": "column-damaged",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 1,
+      "col": 14,
+      "model": "column-damaged",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 4,
+      "model": "banner",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 0,
+      "col": 13,
+      "model": "banner",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 4,
+      "model": "column",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 12,
+      "model": "column-damaged",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 6,
+      "col": 8,
+      "model": "banner",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 10,
+      "col": 13,
+      "model": "column-damaged",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 16,
+      "col": 13,
+      "model": "column-damaged",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 16,
+      "model": "border-straight",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 12,
+      "col": 16,
+      "model": "border-straight",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 16,
+      "model": "border-straight",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 14,
+      "col": 16,
+      "model": "border-straight",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 16,
+      "model": "border-straight",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 16,
+      "model": "border-corner",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 16,
+      "model": "border-corner",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 16,
+      "model": "trophy",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 11,
+      "col": 16,
+      "model": "statue",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 16,
+      "model": "statue",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 16,
+      "model": "weapon-sword",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "model": "rock_largeA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 2,
+      "col": 16,
+      "model": "rock_largeB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 4,
+      "col": 0,
+      "model": "stone_tallA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 4,
+      "col": 17,
+      "model": "stone_tallB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 5,
+      "col": 13,
+      "model": "rock_largeC",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 7,
+      "col": 13,
+      "model": "stone_largeA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 8,
+      "col": 14,
+      "model": "stone_largeB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 9,
+      "col": 6,
+      "model": "statue",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 9,
+      "col": 11,
+      "model": "statue",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 10,
+      "col": 3,
+      "model": "campfire_stones",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 10,
+      "col": 5,
+      "model": "stone_largeC",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 9,
+      "col": 8,
+      "model": "rock_largeD",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 9,
+      "col": 0,
+      "model": "weapon-rack",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 10,
+      "col": 1,
+      "model": "rock_smallA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 10,
+      "col": 6,
+      "model": "rock_smallC",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 9,
+      "col": 3,
+      "model": "plant_bush",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 10,
+      "col": 4,
+      "model": "grass",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 9,
+      "col": 15,
+      "model": "grass_large",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 12,
+      "col": 3,
+      "model": "rock_largeB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 14,
+      "col": 4,
+      "model": "rock_largeF",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 17,
+      "col": 2,
+      "model": "stone_tallD",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 17,
+      "col": 11,
+      "model": "stone_tallE",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 11,
+      "col": 3,
+      "model": "stump_round",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 4,
+      "model": "stump_squareDetailed",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 16,
+      "col": 3,
+      "model": "campfire_logs",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 13,
+      "col": 0,
+      "model": "statue_obelisk",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 12,
+      "col": 5,
+      "model": "rock_smallC",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 14,
+      "col": 9,
+      "model": "rock_smallB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 3,
+      "model": "rock_smallD",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 7,
+      "col": 5,
+      "model": "grass",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 8,
+      "col": 9,
+      "model": "grass_leafs",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 9,
+      "col": 12,
+      "model": "plant_bushSmall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 14,
+      "col": 6,
+      "model": "grass",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 16,
+      "col": 10,
+      "model": "grass_leafs",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    }
+  ]
 }

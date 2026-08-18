@@ -16,7 +16,9 @@ extends RefCounted
 ##   "cols": 10,
 ##   "terrain": [[0, 0, ...], ...],
 ##   "mobs": [],
-##   "combat_spawns": { "player": [], "enemy": [] }
+##   "combat_spawns": { "player": [], "enemy": [] },
+##   "decorations": [],
+##   "ramps": [ { "row": 5, "col": 3, "dir": "east", "from": 0, "to": 2 } ]
 ## }
 ## [/codeblock]
 ##
@@ -24,7 +26,10 @@ extends RefCounted
 ## [b]-1[/b] = no tile (a gap/pit -- nothing there, pawn cannot walk onto it)[br]
 ## [b] 0[/b] = ground level[br]
 ## [b] 1[/b] = +1 step (see [constant HEIGHT_STEP] for world-unit height)[br]
-## [b] 2[/b], [b]3[/b], [b]4[/b]... = higher steps[br][br]
+## [b] 2[/b], [b]3[/b], [b]4[/b]... = higher steps[br]
+## Optional [code]ramps[/code] array: a full walkable cell whose surface slants from
+## [code]from[/code] to [code]to[/code] toward [code]dir[/code] ([code]north/south/east/west[/code]).
+## Adjacent cells at different heights with no ramp stay cliffs.[br][br]
 ## Row 0 is the map's NORTH edge, the last row is the SOUTH edge.[br]
 ## Column 0 is the map's WEST edge, the last column is the EAST edge.[br][br]
 ## Used by: [ProceduralTacticsArena]
@@ -93,3 +98,30 @@ static func get_grid(map_coords: Vector2i) -> Variant:
 	if data == null:
 		return null
 	return data.get("terrain")
+
+
+static func get_half_extent(map_coords: Vector2i) -> Vector2:
+	var data: Variant = get_map_data(map_coords)
+	if data == null:
+		return Vector2.ZERO
+	var rows: int = int(data.get("rows", 0))
+	var cols: int = int(data.get("cols", 0))
+	if rows <= 0 or cols <= 0:
+		return Vector2.ZERO
+	return Vector2(
+		(cols - 1) * TILE_SIZE / 2.0,
+		(rows - 1) * TILE_SIZE / 2.0
+	)
+
+
+static func neighbor_origin_offset(from_coords: Vector2i, to_coords: Vector2i) -> Vector3:
+	var delta: Vector2i = to_coords - from_coords
+	var from_half: Vector2 = get_half_extent(from_coords)
+	var to_half: Vector2 = get_half_extent(to_coords)
+	var ox: float = 0.0
+	var oz: float = 0.0
+	if delta.x != 0:
+		ox = float(delta.x) * (from_half.x + TILE_SIZE + to_half.x)
+	if delta.y != 0:
+		oz = float(delta.y) * (from_half.y + TILE_SIZE + to_half.y)
+	return Vector3(ox, 0.0, oz)

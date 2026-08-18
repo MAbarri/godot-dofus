@@ -18,7 +18,7 @@
 
 <header id="app-header">
   <a href="/admin/index.html" style="color:#888;text-decoration:none;font-size:0.8rem;margin-right:0.75rem">← Admin</a>
-  <h1>Map Editor <span class="phase-badge">Decorations</span></h1>
+  <h1>Map Editor <span class="phase-badge">Ramps</span></h1>
 
   <div class="header-group mode-toggle">
     <button id="mode-exploration-btn" class="mode-btn active">Exploration Mode</button>
@@ -65,6 +65,38 @@
       <button id="gap-tool-btn" class="tool-btn gap-swatch" data-tool="gap">
         <span class="swatch gap-pattern"></span> Gap / No tile
       </button>
+
+      <div class="brush-size">
+        <label>Brush size
+          <input type="number" id="brush-size-input" min="1" max="9" value="1">
+        </label>
+        <div class="rotation-buttons" id="brush-size-buttons">
+          <button data-size="1" class="active">1</button>
+          <button data-size="2">2</button>
+          <button data-size="3">3</button>
+          <button data-size="5">5</button>
+        </div>
+      </div>
+      <p class="hint">Paints an N×N square (height, gap, and decorations). Ramps and mobs stay 1 cell.</p>
+
+      <hr>
+
+      <h2>Ramps</h2>
+      <p class="hint">
+        A ramp is a whole 1×1 cell sitting between two flats (N/S or E/W). Paint the
+        two heights first, then click the cell between them. Adjacent different
+        heights with no ramp stay cliffs. Right-click removes a ramp.
+      </p>
+      <button id="ramp-tool-btn" class="tool-btn" data-tool="ramp">
+        <span class="swatch ramp-swatch"></span> Place Ramp
+      </button>
+      <div class="rotation-buttons" id="ramp-dir-buttons">
+        <button data-dir="auto" class="active">Auto</button>
+        <button data-dir="north">N</button>
+        <button data-dir="south">S</button>
+        <button data-dir="east">E</button>
+        <button data-dir="west">W</button>
+      </div>
 
       <hr>
 
@@ -141,6 +173,7 @@
       <p class="hint">
         Click a cell to paint it. Click-and-drag to paint multiple cells.
         Selected tool: <strong id="current-tool-label">level 0</strong>
+        · brush <strong id="brush-size-label">1×1</strong>
       </p>
     </div>
 

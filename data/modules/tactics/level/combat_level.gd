@@ -53,9 +53,11 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 
 	if not _has_living_pawns(opponent):
+		_snap_living_pawns_to_tiles()
 		_combat_has_ended = true
 		combat_ended.emit(true)
 	elif not _has_living_pawns(player):
+		_snap_living_pawns_to_tiles()
 		_combat_has_ended = true
 		combat_ended.emit(false)
 
@@ -68,6 +70,21 @@ func _has_living_pawns(participant_node: Node) -> bool:
 		if pawn.is_alive():
 			return true
 	return false
+
+
+func _snap_living_pawns_to_tiles() -> void:
+	for parent: Node in [player, opponent]:
+		if parent == null:
+			continue
+		for pawn: TacticsPawn in parent.get_children():
+			if not pawn.is_alive():
+				continue
+			pawn.res.pathfinding_tilestack.clear()
+			pawn.res.set_moving(false)
+			pawn.res.is_jumping = false
+			pawn.res.gravity = Vector3.ZERO
+			pawn.velocity = Vector3.ZERO
+			pawn.center()
 
 
 func collect_battle_results(player_won: bool, inv: InventoryService, progress: ProgressService = null) -> Dictionary:
