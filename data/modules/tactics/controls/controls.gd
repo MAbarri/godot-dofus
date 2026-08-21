@@ -145,6 +145,9 @@ func _input(event: InputEvent) -> void:
 ## In combat mode the normal turn-driven visibility logic resumes.
 func set_hud_mode(is_exploration: bool) -> void:
 	_exploration_mode = is_exploration
+	t_cam.is_exploration = is_exploration
+	if TacticsCamera.serv:
+		TacticsCamera.serv.zoom.restore_baseline_zoom()
 	if is_exploration:
 		_hotbar_pawn = null
 		_populate_empty_spell_grid()

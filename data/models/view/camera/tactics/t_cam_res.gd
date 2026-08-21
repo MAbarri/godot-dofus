@@ -52,10 +52,13 @@ var target_fov: float = 50.0
 ## Base FOV captured from Camera3D at startup (design-time value, never changed)
 var base_fov: float = 0.0
 ## Multiplier applied to base_fov in landscape mode (0.5 = 50% more zoomed in)
-const LANDSCAPE_ZOOM_FACTOR: float = 0.5
+@export_range(0.3, 1.0) var landscape_zoom_factor: float = 0.5
+## Extra FOV multiplier while exploring (1 = same as combat, higher = more zoomed out)
+@export_range(1.0, 2.5) var exploration_zoom_factor: float = 1.7
 ## Tracks last known orientation so resize events that don't flip orientation
 ## don't reset the player's manual scroll-zoom
 static var is_portrait: bool = true
+static var is_exploration: bool = true
 #endregion
 
 #region Panning
@@ -168,4 +171,13 @@ static func accept_pressed() -> bool:
 		drag_just_ended = false  # consume the flag -- only suppresses one frame
 		return false
 	return Input.is_action_just_pressed("ui_accept")
+
+
+func get_baseline_fov() -> float:
+	var fov: float = base_fov
+	if not is_portrait:
+		fov *= landscape_zoom_factor
+	if is_exploration:
+		fov *= exploration_zoom_factor
+	return clampf(fov, min_zoom, max_zoom)
 #endregion

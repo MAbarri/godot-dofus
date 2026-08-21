@@ -39,7 +39,7 @@ func process(pawn: TacticsPawn, delta: float) -> void:
 	movement.move_along_path(pawn, delta)
 	animation.start_animator(pawn)
 	var body: TacticsPawnSprite = pawn.get_node("Character") as TacticsPawnSprite
-	body.advance_frames(delta, pawn.res.move_direction != Vector3.ZERO)
+	body.advance_frames(delta, pawn.res.is_moving)
 	body.rotate_sprite(pawn.global_basis)
 	ui.tint_when_unable_to_act(pawn)
 

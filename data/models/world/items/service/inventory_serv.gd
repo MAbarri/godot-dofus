@@ -321,14 +321,17 @@ func use_consumable(caster_pawn: TacticsPawn, target_pawn: TacticsPawn, item: It
 	match item.effect_type:
 		ItemResource.EffectType.DAMAGE:
 			target_pawn.stats.apply_damage(item.damage, target_pawn.res)
+			CombatFloatText.show_damage(target_pawn, item.damage)
 			if DebugLog.debug_enabled:
 				print("[Item] '%s' dealt %d damage to %s" % [item.item_name, item.damage, target_pawn.stats.override_name])
 		ItemResource.EffectType.HEAL:
 			target_pawn.stats.apply_to_curr_health(item.heal_amount)
+			CombatFloatText.show_heal(target_pawn, item.heal_amount)
 			if DebugLog.debug_enabled:
 				print("[Item] '%s' restored %d HP to %s" % [item.item_name, item.heal_amount, target_pawn.stats.override_name])
 		ItemResource.EffectType.SHIELD:
 			target_pawn.res.shield_current += item.shield_amount
+			CombatFloatText.show_shield(target_pawn, item.shield_amount)
 			if DebugLog.debug_enabled:
 				print("[Item] '%s' added %d shield to %s" % [item.item_name, item.shield_amount, target_pawn.stats.override_name])
 		ItemResource.EffectType.RESTORE:

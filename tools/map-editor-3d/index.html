@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tactical RPG — 3D Map Editor</title>
+<link rel="stylesheet" href="/map-editor/style.css">
+<link rel="stylesheet" href="/map-editor-3d/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three":                          "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+    "three/addons/":                  "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<header id="app-header">
+  <a href="/admin/index.html" style="color:#888;text-decoration:none;font-size:0.8rem;margin-right:0.75rem">← Admin</a>
+  <h1>3D Map Editor <span class="phase-badge">Interactive</span></h1>
+
+  <div class="header-group mode-toggle">
+    <button id="mode-exploration-btn" class="mode-btn active">Exploration Mode</button>
+    <button id="mode-combat-btn" class="mode-btn">Combat Mode</button>
+  </div>
+
+  <div class="header-group">
+    <label>X <input type="number" id="coord-x" value="0" step="1"></label>
+    <label>Y <input type="number" id="coord-y" value="0" step="1"></label>
+  </div>
+
+  <div class="header-group">
+    <label>Rows <input type="number" id="rows-input" value="10" min="1" max="64"></label>
+    <label>Cols <input type="number" id="cols-input" value="10" min="1" max="64"></label>
+    <button id="resize-btn" title="Apply new rows/cols (existing terrain is preserved/cropped/padded)">Resize</button>
+    <button id="rotate-ccw-btn" title="Rotate the whole map 90° counter-clockwise (square maps only)">Rotate ↺</button>
+    <button id="rotate-cw-btn" title="Rotate the whole map 90° clockwise (square maps only)">Rotate ↻</button>
+  </div>
+
+  <div class="header-group">
+    <button id="new-btn" title="Clear everything and start a blank map">New</button>
+    <button id="import-btn">Import JSON</button>
+    <input type="file" id="import-file" accept="application/json" hidden>
+    <button id="export-btn" class="primary">Export JSON</button>
+  </div>
+
+  <div class="header-group">
+    <a href="/map-editor/index.html" class="mode-btn" style="text-decoration:none;display:inline-flex;align-items:center;padding:6px 10px">2D Editor</a>
+    <button id="preview-load-btn" class="primary">Load Project Folder</button>
+  </div>
+</header>
+
+<main id="app-main">
+  <aside id="toolbar">
+    <div id="exploration-tools">
+      <h2>Terrain Brush</h2>
+      <div id="height-swatches"></div>
+
+      <div class="brush-custom">
+        <label>Custom level
+          <input type="number" id="custom-level-input" min="0" max="99" value="0">
+        </label>
+        <button id="custom-level-btn">Use</button>
+      </div>
+
+      <button id="gap-tool-btn" class="tool-btn gap-swatch" data-tool="gap">
+        <span class="swatch gap-pattern"></span> Gap / No tile <kbd>G</kbd>
+      </button>
+      <button id="walkway-tool-btn" class="tool-btn" data-tool="walkway">
+        <span class="swatch walkway-swatch"></span> Walkable <kbd>B</kbd>
+      </button>
+      <p class="hint">Paint Walkable on water/gap cells to make a bridge tile. Terrain stays a gap so water shows underneath. Stand height is in meters from the water/gap (the pawn stand height — match the bridge deck). Right-click removes the walkway only.</p>
+      <div class="brush-custom">
+        <label>Stand height (m)
+          <input type="number" id="walkway-height-input" min="0" max="99" step="0.01" value="0">
+        </label>
+      </div>
+
+      <div class="brush-size">
+        <label>Brush size
+          <input type="number" id="brush-size-input" min="1" max="9" value="1">
+        </label>
+        <div class="rotation-buttons" id="brush-size-buttons">
+          <button data-size="1" class="active">1</button>
+          <button data-size="2">2</button>
+          <button data-size="3">3</button>
+          <button data-size="5">5</button>
+        </div>
+      </div>
+      <p class="hint">Paints an N×N square (height, gap, walkable, raise/lower, and decorations). Ramps and mobs stay 1 cell.</p>
+
+      <button id="raise-tool-btn" class="tool-btn" data-tool="raise">
+        <span class="swatch" style="background:#7cbef0"></span> Raise +1 <kbd>+</kbd>
+      </button>
+      <button id="lower-tool-btn" class="tool-btn" data-tool="lower">
+        <span class="swatch" style="background:#5a6a7a"></span> Lower −1 <kbd>-</kbd>
+      </button>
+      <p class="hint">Click a tile in the 3D view to step its height. A gap becomes level 0 when raised.</p>
+
+      <hr>
+
+      <h2>Ramps</h2>
+      <p class="hint">
+        A ramp is a whole 1×1 cell sitting between two flats (N/S or E/W). Paint the
+        two heights first, then click the cell between them. Adjacent different
+        heights with no ramp stay cliffs. Right-click removes a ramp.
+      </p>
+      <button id="ramp-tool-btn" class="tool-btn" data-tool="ramp">
+        <span class="swatch ramp-swatch"></span> Place Ramp <kbd>R</kbd>
+      </button>
+      <div class="rotation-buttons" id="ramp-dir-buttons">
+        <button data-dir="auto" class="active">Auto</button>
+        <button data-dir="north">N</button>
+        <button data-dir="south">S</button>
+        <button data-dir="east">E</button>
+        <button data-dir="west">W</button>
+      </div>
+
+      <hr>
+
+      <h2>Mobs</h2>
+      <button id="mob-tool-btn" class="tool-btn mob-tool-btn" data-tool="mob">
+        <span class="swatch mob-swatch"></span> Place / Edit Mob <kbd>M</kbd>
+      </button>
+      <p class="hint">
+        Select this tool, then click a tile to place a mob there (or edit one already
+        there). Stepping on a mob's tile during exploration starts combat against its
+        roster automatically.
+      </p>
+
+      <div id="mob-panel" hidden>
+        <p class="mob-panel-title">Mob at (<span id="mob-panel-coords"></span>)</p>
+
+        <div class="mob-roster-add">
+          <select id="mob-enemy-type-select"></select>
+          <button id="mob-add-enemy-btn">Add</button>
+        </div>
+
+        <ul id="mob-roster-list"></ul>
+        <p class="hint">Roster size: <span id="mob-roster-count">0</span>/8</p>
+
+        <button id="mob-remove-btn" class="danger">Remove This Mob</button>
+        <button id="mob-done-btn">Done</button>
+      </div>
+
+      <hr>
+
+      <h2>Decorations</h2>
+      <p class="hint">
+        Click a decoration below, then paint tiles just like the terrain brush
+        (click-and-drag). Floors and props both stack (any number per tile). Use lift
+        (<kbd>↑</kbd>/<kbd>↓</kbd>) to place a floor higher; painting again on the same
+        tile adds another layer. Right-click, or the Eraser tool, removes all decorations
+        on a tile. Rotation applies to whatever you paint next.
+      </p>
+
+      <div class="header-group mode-toggle decoration-pack-toggle" id="decoration-pack-toggle"></div>
+
+      <div class="decoration-category-label">Floors</div>
+      <div id="floor-swatches" class="decoration-swatch-grid"></div>
+
+      <div class="decoration-category-label">Props</div>
+      <div id="prop-swatches" class="decoration-swatch-grid"></div>
+
+      <button id="decoration-eraser-btn" class="tool-btn" data-tool="decoration-erase">
+        <span class="swatch gap-pattern"></span> Eraser (remove decorations) <kbd>D</kbd>
+      </button>
+
+      <div class="rotation-buttons" id="decoration-rotation-buttons">
+        <button data-rotation="0" class="active">0°</button>
+        <button data-rotation="90">90°</button>
+        <button data-rotation="180">180°</button>
+        <button data-rotation="270">270°</button>
+      </div>
+      <p class="hint">Lift <strong id="decoration-elevation-label">+0.0m</strong> <kbd>↑</kbd>/<kbd>↓</kbd></p>
+      <div class="rotation-buttons" id="decoration-elevation-buttons">
+        <button data-elevation="0" class="active">0</button>
+        <button data-elevation="1">+0.5</button>
+        <button data-elevation="2">+1</button>
+        <button data-elevation="3">+1.5</button>
+        <button data-elevation="4">+2</button>
+        <button data-elevation="6">+3</button>
+        <button data-elevation="8">+4</button>
+      </div>
+      <p class="hint">Scale <strong id="decoration-scale-label">×1.00</strong> <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></p>
+      <div class="rotation-buttons" id="decoration-scale-buttons">
+        <button data-scale="0.5">×0.5</button>
+        <button data-scale="0.75">×0.75</button>
+        <button data-scale="1" class="active">×1</button>
+        <button data-scale="1.25">×1.25</button>
+        <button data-scale="1.5">×1.5</button>
+        <button data-scale="2">×2</button>
+        <button data-scale="3">×3</button>
+      </div>
+
+      <p class="hint">Hover shows a ghost of the selected model. <kbd>←</kbd>/<kbd>→</kbd> rotate 90° · <kbd>↑</kbd>/<kbd>↓</kbd> lift 0.5m · <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> scale; click to place.</p>
+      <p class="hint">
+        Water is under Mini Arena → Floors. Paint Gap on the same cells to make it unwalkable, then Walkable on the bridge cells.
+      </p>
+      <p class="hint">
+        Tip: a Gap with no Walkable is an obstacle. Paint Walkable on a gap (bridge cells)
+        to keep it walkable while water still shows underneath. Decorations never block by themselves.
+      </p>
+
+      <hr>
+
+      <h2>Legend</h2>
+      <ul id="legend-list"></ul>
+
+      <hr>
+
+      <p class="hint">
+        Left-click paints. <kbd>A</kbd>/<kbd>E</kbd> orbit 90°. Alt/middle-drag orbits freely. Right-drag pans.
+        Selected tool: <strong id="current-tool-label">level 0</strong>
+        · brush <strong id="brush-size-label">1×1</strong>
+      </p>
+      <p class="hint">
+        Tools: <kbd>0</kbd>–<kbd>4</kbd> height · <kbd>G</kbd> gap · <kbd>+</kbd>/<kbd>-</kbd> raise/lower ·
+        <kbd>R</kbd> ramp · <kbd>M</kbd> mob · <kbd>D</kbd> deco eraser · <kbd>[</kbd>/<kbd>]</kbd> brush size ·
+        <kbd>←</kbd>/<kbd>→</kbd> rotate · <kbd>↑</kbd>/<kbd>↓</kbd> lift decoration
+      </p>
+    </div>
+
+    <div id="combat-tools" hidden>
+      <h2>Spawn Tiles</h2>
+      <p class="hint">
+        This 8-a-side spawn layout is bound to the map and reused for every fight on it.
+        Click a tile to assign the next numbered slot; click an assigned tile again to remove it.
+      </p>
+
+      <button id="player-spawn-tool-btn" class="tool-btn spawn-tool-btn" data-tool="player-spawn">
+        <span class="swatch player-spawn-swatch"></span> Player Spawn (<span id="player-spawn-count">0</span>/8) <kbd>P</kbd>
+      </button>
+      <button id="enemy-spawn-tool-btn" class="tool-btn spawn-tool-btn" data-tool="enemy-spawn">
+        <span class="swatch enemy-spawn-swatch"></span> Enemy Spawn (<span id="enemy-spawn-count">0</span>/8) <kbd>N</kbd>
+      </button>
+
+      <hr>
+
+      <p class="hint">
+        Terrain is shown dimmed here for reference only -- it's not editable in Combat
+        mode. Switch to Exploration Mode to paint terrain.
+      </p>
+    </div>
+  </aside>
+
+  <section id="viewport-wrapper">
+    <canvas id="editor3d-canvas"></canvas>
+    <div id="viewport-hint">Hover preview · Left-click paint · ←/→ rotate · ↑/↓ lift deco · A/E orbit 90° · Alt/middle orbit · Right-drag pan</div>
+  </section>
+</main>
+
+<footer id="app-footer">
+  <span id="status-text">Ready.</span>
+</footer>
+
+<script type="module" src="/map-editor-3d/app.js"></script>
+</body>
+</html>

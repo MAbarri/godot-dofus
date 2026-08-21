@@ -42,8 +42,28 @@ static func tiles_into_staticbodies(tiles_obj: Node3D) -> void:
 		_static_body.add_child(_t) # Add MeshInstance3D as child of StaticBody3D
 		_static_body.set_script(load(TILE_SRC)) # Attach TacticsTile script to StaticBody3D
 		
-		_static_body.configure_tile() # Initialize tile (raycast, hover, state)
-		_static_body.set_process(true) # Enable _process() for the tile
+		_static_body.configure_tile()
+		_replace_with_box_collision(_static_body)
+		_static_body.set_process(true)
 		
-		tiles_obj.add_child(_static_body) # Add configured StaticBody3D back to tiles_obj
-#endregion
+		tiles_obj.add_child(_static_body)
+
+
+static func _replace_with_box_collision(body: StaticBody3D) -> void:
+	var mesh_inst: MeshInstance3D = body.get_node_or_null("Tile") as MeshInstance3D
+	if mesh_inst == null or mesh_inst.mesh == null:
+		return
+	var col: CollisionShape3D = null
+	for child: Node in body.get_children():
+		if child is CollisionShape3D:
+			col = child
+			break
+	if col == null:
+		return
+	var aabb: AABB = mesh_inst.mesh.get_aabb()
+	var size: Vector3 = Vector3(maxf(aabb.size.x, 0.98), 8.0, maxf(aabb.size.z, 0.98))
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = size
+	col.shape = box
+	var top_y: float = aabb.position.y + aabb.size.y + 0.2
+	col.position = Vector3(aabb.get_center().x, top_y - size.y * 0.5, aabb.get_center().z)

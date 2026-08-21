@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/", "destination": "/admin/index.html" },
     { "source": "/spell-editor", "destination": "/spell-editor/index.html" },
+    { "source": "/map-editor-3d", "destination": "/map-editor-3d/index.html" },
     { "source": "/map-editor", "destination": "/map-editor/index.html" },
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/character-editor", "destination": "/character-editor/index.html" },

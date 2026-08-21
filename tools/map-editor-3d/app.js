@@ -1,0 +1,1451 @@
+/**
+ * Tactical RPG — Map Editor (Phase 1: terrain, Phase 2: combat spawn tiles,
+ * Phase 3: mobs, Decorations: grid-snapped props/floor variety)
+ *
+ * Produces JSON matching the schema documented in
+ * docs/features/context.md:
+ *
+ * {
+ *   "coords": { "x": 0, "y": 0 },
+ *   "rows": 10, "cols": 10,
+ *   "terrain": [[0, 0, 1, ...], ...],
+ *   "mobs": [ { "row":6, "col":6, "id":"mob_0", "roster": ["skeleton", ...] } ],
+ *   "combat_spawns": {
+ *     "player": [{"row":1,"col":1}, ...up to 8],
+ *     "enemy":  [{"row":8,"col":8}, ...up to 8]
+ *   },
+ *   "decorations": [
+ *     { "row":3, "col":4, "model":"floor-detail", "rotation":0, "layer":"floor", "pack":"mini_arena" },
+ *     { "row":6, "col":6, "model":"statue", "rotation":90, "pack":"mini_arena" }
+ *   ],
+ *   "ramps": [
+ *     { "row":5, "col":3, "dir":"east", "from":0, "to":2 }
+ *   ]
+ * }
+ *
+ * Two modes, same underlying map:
+ * - Exploration mode: paint terrain (height brush / gap tool), place mobs
+ *   (each with a roster of ≤ 8 enemy types, picked from enemy_types.json --
+ *   the same enemy types that exist in the game, see
+ *   data/models/world/stats/mob/*.tres -- kept in sync by hand for now), and
+ *   place decorations (grid-snapped models from decoration_models.json).
+ *   A decoration's "layer" is either "floor" (replaces the tile's default ground look) or
+ *   "prop" (default -- an additive object, any number per cell). Whether a
+ *   decoration blocks movement is entirely a consequence of the underlying
+ *   terrain: place it on a Gap cell and it's an obstacle (no walkable tile
+ *   exists there anyway); place it on a normal tile and it's pure decoration.
+ * - Combat mode: terrain shown dimmed as reference; click to assign up to 8
+ *   numbered player-spawn tiles and 8 numbered enemy-spawn tiles. This layout
+ *   is bound to the map and reused for every fight that happens on it.
+ */
+
+// ES module imports — must be at top of file
+import * as Scene3D from "/map-editor-3d/scene.js";
+import { getProjectRoot, pickProjectRoot } from "/shared/fs-store.js";
+import { DECORATION_PACKS } from "/map-editor/decoration_packs.js";
+import { isSquareMap, rotateMap } from "/map-editor/rotate-map.js";
+
+// ---------------------------------------------------------------------------
+// Constants — mirrors ProceduralTacticsArena.FLOOR_COLORS (procedural_arena.gd)
+// ---------------------------------------------------------------------------
+
+const GAP_VALUE = -1;
+const MAX_SPAWNS_PER_SIDE = 8;
+const MAX_MOB_ROSTER = 8;
+const RAMP_DIRS = ["north", "south", "east", "west"];
+const RAMP_GLYPH = { north: "↑", south: "↓", east: "→", west: "←" };
+const RAMP_GRADIENT = {
+  north: "to top",
+  south: "to bottom",
+  east: "to right",
+  west: "to left",
+};
+
+// Same base palette as Godot's FLOOR_COLORS (0..1 floats converted to 0..255).
+const BASE_HEIGHT_COLORS = [
+  [77, 133, 117],   // level 0 -- Color(0.30, 0.52, 0.46)
+  [107, 166, 150],  // level 1 -- Color(0.42, 0.65, 0.59)
+  [138, 186, 173],  // level 2 -- Color(0.54, 0.73, 0.68)
+  [166, 204, 191],  // level 3 -- Color(0.65, 0.80, 0.75)
+];
+
+// Godot's ProceduralTacticsArena clamps any level beyond the last defined
+// color to that last color. The editor instead keeps lightening further so
+// very tall terrain stays visually distinguishable while painting -- this is
+// purely a authoring-time convenience, it does not change exported data.
+function heightColor(level) {
+  if (level < BASE_HEIGHT_COLORS.length) {
+    return BASE_HEIGHT_COLORS[level];
+  }
+  const base = BASE_HEIGHT_COLORS[BASE_HEIGHT_COLORS.length - 1];
+  const extra = level - (BASE_HEIGHT_COLORS.length - 1);
+  const t = Math.min(0.08 * extra, 0.6); // lighten towards white, capped
+  return base.map((c) => Math.round(c + (255 - c) * t));
+}
+
+function rgbString([r, g, b]) {
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+
+const state = {
+  coords: { x: 0, y: 0 },
+  rows: 10,
+  cols: 10,
+  terrain: [],
+  mobs: [],
+  combat_spawns: { player: [], enemy: [] },
+  decorations: [],
+  ramps: [],
+  walkways: [],
+  gaps: [],
+};
+
+let mode = "exploration"; // or "combat"
+let currentTool = { type: "height", level: 0 }; // exploration: height|gap|raise|lower|ramp|mob|decoration|decoration-erase; combat: player-spawn|enemy-spawn
+let rampToolDir = "auto"; // "auto" | "north" | "south" | "east" | "west"
+let isPainting = false;
+let paintButtonHeld = -1; // which mouse button started the current paint stroke
+let enemyTypes = []; // loaded from enemy_types.json: [{id, label, ...}]
+let activeMobCell = null; // {row, col} currently open in the mob panel, or null
+let decorationModels = []; // loaded from decoration_models.json: [{id, label, category, pack, icon}]
+let decorationToolRotation = 0;
+let decorationToolElevation = 0;
+let decorationToolScale = 1;
+let walkwayToolHeight = 0;
+let currentDecorationPack = "mini_arena"; // which pack's swatches are currently shown in the sidebar
+let paintedDecorationCellsThisStroke = new Set(); // "row,col" keys already painted this drag stroke (avoids stacking duplicate props)
+let brushSize = 1;
+let hoverCell = null;
+
+function makeBlankTerrain(rows, cols, fill = 0) {
+  return Array.from({ length: rows }, () => Array.from({ length: cols }, () => fill));
+}
+
+state.terrain = makeBlankTerrain(state.rows, state.cols);
+
+// ---------------------------------------------------------------------------
+// DOM refs
+// ---------------------------------------------------------------------------
+
+const el = {
+  coordX: document.getElementById("coord-x"),
+  coordY: document.getElementById("coord-y"),
+  rowsInput: document.getElementById("rows-input"),
+  colsInput: document.getElementById("cols-input"),
+  resizeBtn: document.getElementById("resize-btn"),
+  rotateCcwBtn: document.getElementById("rotate-ccw-btn"),
+  rotateCwBtn: document.getElementById("rotate-cw-btn"),
+  newBtn: document.getElementById("new-btn"),
+  importBtn: document.getElementById("import-btn"),
+  importFile: document.getElementById("import-file"),
+  exportBtn: document.getElementById("export-btn"),
+  heightSwatches: document.getElementById("height-swatches"),
+  customLevelInput: document.getElementById("custom-level-input"),
+  customLevelBtn: document.getElementById("custom-level-btn"),
+  gapToolBtn: document.getElementById("gap-tool-btn"),
+  walkwayToolBtn: document.getElementById("walkway-tool-btn"),
+  walkwayHeightInput: document.getElementById("walkway-height-input"),
+  brushSizeInput: document.getElementById("brush-size-input"),
+  brushSizeButtons: document.getElementById("brush-size-buttons"),
+  brushSizeLabel: document.getElementById("brush-size-label"),
+  legendList: document.getElementById("legend-list"),
+  currentToolLabel: document.getElementById("current-tool-label"),
+  canvas: document.getElementById("editor3d-canvas"),
+  previewLoadBtn: document.getElementById("preview-load-btn"),
+  statusText: document.getElementById("status-text"),
+  modeExplorationBtn: document.getElementById("mode-exploration-btn"),
+  modeCombatBtn: document.getElementById("mode-combat-btn"),
+  explorationTools: document.getElementById("exploration-tools"),
+  combatTools: document.getElementById("combat-tools"),
+  playerSpawnToolBtn: document.getElementById("player-spawn-tool-btn"),
+  enemySpawnToolBtn: document.getElementById("enemy-spawn-tool-btn"),
+  playerSpawnCount: document.getElementById("player-spawn-count"),
+  enemySpawnCount: document.getElementById("enemy-spawn-count"),
+  mobToolBtn: document.getElementById("mob-tool-btn"),
+  mobPanel: document.getElementById("mob-panel"),
+  mobPanelCoords: document.getElementById("mob-panel-coords"),
+  mobEnemyTypeSelect: document.getElementById("mob-enemy-type-select"),
+  mobAddEnemyBtn: document.getElementById("mob-add-enemy-btn"),
+  mobRosterList: document.getElementById("mob-roster-list"),
+  mobRosterCount: document.getElementById("mob-roster-count"),
+  mobRemoveBtn: document.getElementById("mob-remove-btn"),
+  mobDoneBtn: document.getElementById("mob-done-btn"),
+  floorSwatches: document.getElementById("floor-swatches"),
+  propSwatches: document.getElementById("prop-swatches"),
+  decorationEraserBtn: document.getElementById("decoration-eraser-btn"),
+  decorationRotationButtons: document.getElementById("decoration-rotation-buttons"),
+  decorationElevationButtons: document.getElementById("decoration-elevation-buttons"),
+  decorationElevationLabel: document.getElementById("decoration-elevation-label"),
+  decorationScaleButtons: document.getElementById("decoration-scale-buttons"),
+  decorationScaleLabel: document.getElementById("decoration-scale-label"),
+  packToggle: document.getElementById("decoration-pack-toggle"),
+  rampToolBtn: document.getElementById("ramp-tool-btn"),
+  rampDirButtons: document.getElementById("ramp-dir-buttons"),
+  raiseToolBtn: document.getElementById("raise-tool-btn"),
+  lowerToolBtn: document.getElementById("lower-tool-btn"),
+};
+
+// ---------------------------------------------------------------------------
+// Mode toggle
+// ---------------------------------------------------------------------------
+
+function setMode(newMode) {
+  mode = newMode;
+  el.modeExplorationBtn.classList.toggle("active", mode === "exploration");
+  el.modeCombatBtn.classList.toggle("active", mode === "combat");
+  el.explorationTools.hidden = mode !== "exploration";
+  el.combatTools.hidden = mode !== "combat";
+
+  if (mode === "exploration") {
+    setTool({ type: "height", level: 0 });
+  } else {
+    setTool({ type: "player-spawn" });
+  }
+
+  renderScene();
+}
+
+el.modeExplorationBtn.addEventListener("click", () => setMode("exploration"));
+el.modeCombatBtn.addEventListener("click", () => setMode("combat"));
+
+// ---------------------------------------------------------------------------
+// Toolbar: height swatches + gap tool (exploration mode)
+// ---------------------------------------------------------------------------
+
+const QUICK_LEVELS = [0, 1, 2, 3, 4];
+
+function buildToolbar() {
+  el.heightSwatches.innerHTML = "";
+  QUICK_LEVELS.forEach((level) => {
+    const btn = document.createElement("button");
+    btn.className = "tool-btn";
+    btn.dataset.tool = "height";
+    btn.dataset.level = String(level);
+    btn.innerHTML = `<span class="swatch" style="background:${rgbString(heightColor(level))}"></span> Level ${level} <kbd>${level}</kbd>`;
+    btn.addEventListener("click", () => setTool({ type: "height", level }));
+    el.heightSwatches.appendChild(btn);
+  });
+
+  el.gapToolBtn.addEventListener("click", () => setTool({ type: "gap" }));
+  el.walkwayToolBtn.addEventListener("click", () => setTool({ type: "walkway" }));
+  el.walkwayHeightInput.addEventListener("input", () => {
+    setWalkwayHeight((parseFloat(el.walkwayHeightInput.value) || 0) / 0.5, { keepInput: true });
+  });
+  el.walkwayHeightInput.addEventListener("change", () => {
+    setWalkwayHeight((parseFloat(el.walkwayHeightInput.value) || 0) / 0.5);
+  });
+  el.raiseToolBtn.addEventListener("click", () => setTool({ type: "raise" }));
+  el.lowerToolBtn.addEventListener("click", () => setTool({ type: "lower" }));
+  el.brushSizeButtons.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => setBrushSize(parseInt(btn.dataset.size, 10)));
+  });
+  el.brushSizeInput.addEventListener("change", () => {
+    setBrushSize(parseInt(el.brushSizeInput.value, 10) || 1);
+  });
+  el.rampToolBtn.addEventListener("click", () => setTool({ type: "ramp" }));
+  el.rampDirButtons.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      rampToolDir = btn.dataset.dir;
+      el.rampDirButtons.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (currentTool.type === "ramp") {
+        el.currentToolLabel.textContent = rampToolLabel();
+      }
+    });
+  });
+
+  el.customLevelBtn.addEventListener("click", () => {
+    const level = Math.max(0, parseInt(el.customLevelInput.value, 10) || 0);
+    setTool({ type: "height", level });
+  });
+
+  el.playerSpawnToolBtn.addEventListener("click", () => setTool({ type: "player-spawn" }));
+  el.enemySpawnToolBtn.addEventListener("click", () => setTool({ type: "enemy-spawn" }));
+  el.mobToolBtn.addEventListener("click", () => setTool({ type: "mob" }));
+
+  el.mobAddEnemyBtn.addEventListener("click", addEnemyToActiveMobRoster);
+  el.mobRemoveBtn.addEventListener("click", removeActiveMob);
+  el.mobDoneBtn.addEventListener("click", closeMobPanel);
+
+  el.decorationEraserBtn.addEventListener("click", () => setTool({ type: "decoration-erase" }));
+  setupRotationButtons(el.decorationRotationButtons, (deg) => {
+    decorationToolRotation = deg;
+    refreshBrushPreview();
+  });
+  setupElevationButtons(el.decorationElevationButtons, setDecorationElevation);
+  setupScaleButtons(el.decorationScaleButtons, setDecorationScale);
+
+  buildDecorationPackToggle();
+
+  buildLegend();
+  refreshToolButtons();
+}
+
+// ---------------------------------------------------------------------------
+// Rotation button group (shared by every decoration painted)
+// ---------------------------------------------------------------------------
+
+function setupRotationButtons(container, onChange) {
+  const buttons = [...container.querySelectorAll("button")];
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      buttons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      onChange(parseInt(btn.dataset.rotation, 10));
+    });
+  });
+}
+
+function setupElevationButtons(container, onChange) {
+  const buttons = [...container.querySelectorAll("button")];
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      onChange(parseInt(btn.dataset.elevation, 10));
+    });
+  });
+}
+
+function setupScaleButtons(container, onChange) {
+  const buttons = [...container.querySelectorAll("button")];
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      onChange(parseFloat(btn.dataset.scale));
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Enemy type manifest (mirrors data/models/world/stats/mob/*.tres -- see
+// enemy_types.json, kept in sync by hand)
+// ---------------------------------------------------------------------------
+
+async function loadEnemyTypes() {
+  try {
+    const res = await fetch("/map-editor/enemy_types.json");
+    enemyTypes = await res.json();
+  } catch (err) {
+    console.error("Failed to load enemy_types.json", err);
+    enemyTypes = [];
+  }
+
+  el.mobEnemyTypeSelect.innerHTML = "";
+  enemyTypes.forEach((type) => {
+    const opt = document.createElement("option");
+    opt.value = type.id;
+    opt.textContent = type.label;
+    el.mobEnemyTypeSelect.appendChild(opt);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Decoration model manifest (mirrors the Kenney "Mini Arena" kit imported into
+// res://assets/models/kenney_mini_arena/ -- see decoration_models.json)
+// ---------------------------------------------------------------------------
+
+async function loadDecorationModels() {
+  try {
+    const res = await fetch("/map-editor/decoration_models.json");
+    decorationModels = await res.json();
+  } catch (err) {
+    console.error("Failed to load decoration_models.json", err);
+    decorationModels = [];
+  }
+
+  refreshDecorationSwatches();
+}
+
+// Rebuilds the Floor/Prop swatch grids from whichever pack is currently selected
+// (see the "Mini Arena" / "Nature Kit" toggle above them).
+function refreshDecorationSwatches() {
+  const inCurrentPack = decorationModels.filter((m) => m.pack === currentDecorationPack);
+  buildDecorationSwatches(el.floorSwatches, inCurrentPack.filter((m) => m.category === "floor"));
+  buildDecorationSwatches(el.propSwatches, inCurrentPack.filter((m) => m.category === "prop"));
+}
+
+function setDecorationPack(pack) {
+  currentDecorationPack = pack;
+  el.packToggle.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.pack === pack);
+  });
+  refreshDecorationSwatches();
+}
+
+function buildDecorationPackToggle() {
+  el.packToggle.innerHTML = "";
+  DECORATION_PACKS.forEach((pack) => {
+    const btn = document.createElement("button");
+    btn.className = "mode-btn";
+    btn.dataset.pack = pack.id;
+    btn.textContent = pack.label;
+    if (pack.id === currentDecorationPack) btn.classList.add("active");
+    btn.addEventListener("click", () => setDecorationPack(pack.id));
+    el.packToggle.appendChild(btn);
+  });
+}
+
+// Builds one icon-button "swatch" per decoration model, exactly like the terrain height
+// swatches -- clicking one selects it as the current paint brush.
+function buildDecorationSwatches(container, models) {
+  container.innerHTML = "";
+  models.forEach((model) => {
+    const btn = document.createElement("button");
+    btn.className = "decoration-swatch-btn";
+    btn.dataset.tool = "decoration";
+    btn.dataset.model = model.id;
+    btn.dataset.pack = model.pack;
+    btn.title = model.label;
+    btn.innerHTML = `<img src="/map-editor/${model.icon}" alt="${model.label}">`;
+    btn.addEventListener("click", () => setTool({ type: "decoration", model: model.id, category: model.category, pack: model.pack }));
+    container.appendChild(btn);
+  });
+}
+
+function buildLegend() {
+  el.legendList.innerHTML = "";
+  QUICK_LEVELS.forEach((level) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="swatch" style="background:${rgbString(heightColor(level))}"></span> Level ${level} (y = ${(level * 0.5).toFixed(1)}m)`;
+    el.legendList.appendChild(li);
+  });
+  const gapLi = document.createElement("li");
+  gapLi.innerHTML = `<span class="swatch gap-pattern"></span> Gap (no tile)`;
+  el.legendList.appendChild(gapLi);
+  const rampLi = document.createElement("li");
+  rampLi.innerHTML = `<span class="swatch ramp-swatch"></span> Ramp (full cell between two flats)`;
+  el.legendList.appendChild(rampLi);
+  const walkLi = document.createElement("li");
+  walkLi.innerHTML = `<span class="swatch walkway-swatch"></span> Walkable gap (bridge tile)`;
+  el.legendList.appendChild(walkLi);
+}
+
+function setTool(tool) {
+  currentTool = tool;
+  refreshToolButtons();
+  if (tool.type === "gap") {
+    el.currentToolLabel.textContent = "gap / no tile";
+  } else if (tool.type === "walkway") {
+    el.currentToolLabel.textContent = walkwayToolLabel();
+  } else if (tool.type === "raise") {
+    el.currentToolLabel.textContent = "raise +1";
+  } else if (tool.type === "lower") {
+    el.currentToolLabel.textContent = "lower −1";
+  } else if (tool.type === "height") {
+    el.currentToolLabel.textContent = `level ${tool.level}`;
+  } else if (tool.type === "ramp") {
+    el.currentToolLabel.textContent = rampToolLabel();
+  } else if (tool.type === "player-spawn") {
+    el.currentToolLabel.textContent = "player spawn";
+  } else if (tool.type === "enemy-spawn") {
+    el.currentToolLabel.textContent = "enemy spawn";
+  } else if (tool.type === "mob") {
+    el.currentToolLabel.textContent = "place / edit mob";
+  } else if (tool.type === "decoration") {
+    const model = findDecorationModel(tool.model, tool.pack);
+    el.currentToolLabel.textContent = `decoration: ${model ? model.label : tool.model} · ${decorationLiftLabel()} · ${decorationScaleLabel()}`;
+  } else if (tool.type === "decoration-erase") {
+    el.currentToolLabel.textContent = "decoration eraser";
+  }
+  if (tool.type !== "mob") closeMobPanel();
+  refreshBrushPreview();
+}
+
+function setBrushSize(n) {
+  brushSize = Math.max(1, Math.min(9, n || 1));
+  el.brushSizeInput.value = String(brushSize);
+  el.brushSizeLabel.textContent = `${brushSize}×${brushSize}`;
+  el.brushSizeButtons.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", parseInt(btn.dataset.size, 10) === brushSize);
+  });
+  refreshBrushPreview();
+}
+
+function usesAreaBrush() {
+  return currentTool.type === "height"
+    || currentTool.type === "gap"
+    || currentTool.type === "raise"
+    || currentTool.type === "lower"
+    || currentTool.type === "walkway"
+    || currentTool.type === "decoration"
+    || currentTool.type === "decoration-erase";
+}
+
+function forEachBrushCell(row, col, fn) {
+  if (!usesAreaBrush() || brushSize <= 1) {
+    fn(row, col);
+    return;
+  }
+  const r0 = row - Math.floor((brushSize - 1) / 2);
+  const c0 = col - Math.floor((brushSize - 1) / 2);
+  for (let r = r0; r < r0 + brushSize; r++) {
+    for (let c = c0; c < c0 + brushSize; c++) {
+      if (r >= 0 && c >= 0 && r < state.rows && c < state.cols) fn(r, c);
+    }
+  }
+}
+
+function clearBrushPreview() {
+  Scene3D.setToolPreview(null);
+}
+
+function refreshBrushPreview() {
+  if (!hoverCell || mode !== "exploration") {
+    Scene3D.setToolPreview(null);
+    return;
+  }
+  const cells = [];
+  const kind = currentTool.type;
+  if (kind === "height" || kind === "gap" || kind === "raise" || kind === "lower" || kind === "walkway" || kind === "decoration" || kind === "decoration-erase") {
+    forEachBrushCell(hoverCell.row, hoverCell.col, (r, c) => {
+      const cell = { row: r, col: c, y: (kind === "decoration" || kind === "decoration-erase") ? cellDecorationBaseY(r, c) : cellTopY(r, c) };
+      if (kind === "raise") {
+        const v = state.terrain[r][c];
+        cell.level = v === GAP_VALUE ? 0 : v + 1;
+      } else if (kind === "lower") {
+        const v = state.terrain[r][c];
+        if (v === GAP_VALUE || v <= 0) cell.gap = true;
+        else cell.level = v - 1;
+      } else if (kind === "height") {
+        cell.level = currentTool.level;
+      }
+      cells.push(cell);
+    });
+  } else {
+    cells.push({ row: hoverCell.row, col: hoverCell.col, y: cellTopY(hoverCell.row, hoverCell.col) });
+  }
+
+  if (kind === "decoration") {
+    Scene3D.setToolPreview({
+      kind: "decoration",
+      cells,
+      decoration: {
+        model: currentTool.model,
+        pack: currentTool.pack,
+        rotation: decorationToolRotation,
+        elevation: decorationToolElevation,
+        scale: decorationToolScale,
+        layer: currentTool.category === "floor" ? "floor" : "prop",
+      },
+    });
+    return;
+  }
+  if (kind === "decoration-erase") {
+    Scene3D.setToolPreview({ kind: "erase", cells });
+    return;
+  }
+  if (kind === "gap") {
+    Scene3D.setToolPreview({ kind: "gap", cells });
+    return;
+  }
+  if (kind === "walkway") {
+    Scene3D.setToolPreview({ kind: "walkway", height: walkwayToolHeight, cells });
+    return;
+  }
+  if (kind === "height" || kind === "raise" || kind === "lower") {
+    Scene3D.setToolPreview({ kind: "height", level: currentTool.level, cells });
+    return;
+  }
+  Scene3D.setToolPreview({ kind: "hover", cells });
+}
+
+function setDecorationRotation(deg) {
+  decorationToolRotation = ((deg % 360) + 360) % 360;
+  el.decorationRotationButtons.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", parseInt(btn.dataset.rotation, 10) === decorationToolRotation);
+  });
+  refreshBrushPreview();
+}
+
+function setDecorationElevation(n) {
+  decorationToolElevation = Math.max(0, Math.min(8, n || 0));
+  el.decorationElevationButtons.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", parseInt(btn.dataset.elevation, 10) === decorationToolElevation);
+  });
+  el.decorationElevationLabel.textContent = decorationLiftLabel();
+  if (currentTool.type === "decoration") {
+    const model = findDecorationModel(currentTool.model, currentTool.pack);
+    el.currentToolLabel.textContent = `decoration: ${model ? model.label : currentTool.model} · ${decorationLiftLabel()} · ${decorationScaleLabel()}`;
+  }
+  refreshBrushPreview();
+}
+
+function decorationLiftLabel() {
+  return `+${(decorationToolElevation * 0.5).toFixed(1)}m`;
+}
+
+function decorationScaleLabel() {
+  return `×${decorationToolScale.toFixed(2)}`;
+}
+
+function setDecorationScale(n) {
+  decorationToolScale = Math.max(0.25, Math.min(4, Math.round((n || 1) * 4) / 4));
+  el.decorationScaleButtons.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", parseFloat(btn.dataset.scale) === decorationToolScale);
+  });
+  el.decorationScaleLabel.textContent = decorationScaleLabel();
+  if (currentTool.type === "decoration") {
+    const model = findDecorationModel(currentTool.model, currentTool.pack);
+    el.currentToolLabel.textContent = `decoration: ${model ? model.label : currentTool.model} · ${decorationLiftLabel()} · ${decorationScaleLabel()}`;
+  }
+  refreshBrushPreview();
+}
+
+function walkwayToolLabel() {
+  return `walkable · +${formatWalkwayMeters(walkwayToolHeight * 0.5)}m`;
+}
+
+function formatWalkwayMeters(m) {
+  return String(Number((Math.round(m * 1000) / 1000).toFixed(3)));
+}
+
+function setWalkwayHeight(n, opts = {}) {
+  const steps = Number(n);
+  walkwayToolHeight = Number.isFinite(steps) ? Math.max(0, Math.min(198, steps)) : 0;
+  if (!opts.keepInput) {
+    el.walkwayHeightInput.value = formatWalkwayMeters(walkwayToolHeight * 0.5);
+  }
+  if (currentTool.type === "walkway") {
+    el.currentToolLabel.textContent = walkwayToolLabel();
+  }
+  refreshBrushPreview();
+}
+
+function makePaintedDecoration(row, col, layer) {
+  const entry = {
+    row,
+    col,
+    model: currentTool.model,
+    rotation: decorationToolRotation,
+    layer,
+    pack: currentTool.pack,
+  };
+  if (decorationToolElevation) entry.elevation = decorationToolElevation;
+  if (decorationToolScale !== 1) entry.scale = decorationToolScale;
+  return entry;
+}
+
+function cellTopY(row, col) {
+  const ramp = findRamp(row, col);
+  if (ramp) return ((ramp.from + ramp.to) * 0.5) * 0.5;
+  const v = state.terrain[row]?.[col];
+  if (v === GAP_VALUE) {
+    const walkway = findWalkway(row, col);
+    if (walkway) return (Number(walkway.height) || 0) * 0.5;
+    return 0;
+  }
+  if (v === undefined) return 0;
+  return v * 0.5;
+}
+
+function cellDecorationBaseY(row, col) {
+  const ramp = findRamp(row, col);
+  if (ramp) return ((ramp.from + ramp.to) * 0.5) * 0.5;
+  const v = state.terrain[row]?.[col];
+  if (v === GAP_VALUE || v === undefined) return 0;
+  return v * 0.5;
+}
+
+function refreshToolButtons() {
+  const explorationBtns = [
+    ...el.heightSwatches.querySelectorAll(".tool-btn"),
+    el.gapToolBtn,
+    el.walkwayToolBtn,
+    el.raiseToolBtn,
+    el.lowerToolBtn,
+    el.rampToolBtn,
+    el.mobToolBtn,
+    ...el.floorSwatches.querySelectorAll(".decoration-swatch-btn"),
+    ...el.propSwatches.querySelectorAll(".decoration-swatch-btn"),
+    el.decorationEraserBtn,
+  ];
+  const combatBtns = [el.playerSpawnToolBtn, el.enemySpawnToolBtn];
+  [...explorationBtns, ...combatBtns].forEach((btn) => btn.classList.remove("active"));
+
+  if (currentTool.type === "gap") {
+    el.gapToolBtn.classList.add("active");
+  } else if (currentTool.type === "walkway") {
+    el.walkwayToolBtn.classList.add("active");
+  } else if (currentTool.type === "raise") {
+    el.raiseToolBtn.classList.add("active");
+  } else if (currentTool.type === "lower") {
+    el.lowerToolBtn.classList.add("active");
+  } else if (currentTool.type === "ramp") {
+    el.rampToolBtn.classList.add("active");
+  } else if (currentTool.type === "height") {
+    const match = [...el.heightSwatches.querySelectorAll(".tool-btn")].find(
+      (btn) => parseInt(btn.dataset.level, 10) === currentTool.level
+    );
+    if (match) match.classList.add("active");
+  } else if (currentTool.type === "player-spawn") {
+    el.playerSpawnToolBtn.classList.add("active");
+  } else if (currentTool.type === "enemy-spawn") {
+    el.enemySpawnToolBtn.classList.add("active");
+  } else if (currentTool.type === "mob") {
+    el.mobToolBtn.classList.add("active");
+  } else if (currentTool.type === "decoration") {
+    const match = [...el.floorSwatches.querySelectorAll(".decoration-swatch-btn"), ...el.propSwatches.querySelectorAll(".decoration-swatch-btn")].find(
+      (btn) => btn.dataset.model === currentTool.model
+    );
+    if (match) match.classList.add("active");
+  } else if (currentTool.type === "decoration-erase") {
+    el.decorationEraserBtn.classList.add("active");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Combat spawn tiles
+// ---------------------------------------------------------------------------
+
+function findSpawnSlot(side, row, col) {
+  return state.combat_spawns[side].findIndex((s) => s.row === row && s.col === col);
+}
+
+function findSpawnSide(row, col) {
+  if (findSpawnSlot("player", row, col) !== -1) return "player";
+  if (findSpawnSlot("enemy", row, col) !== -1) return "enemy";
+  return null;
+}
+
+function toggleSpawn(side, row, col) {
+  const existingSide = findSpawnSide(row, col);
+
+  if (existingSide === side) {
+    // Clicking an already-assigned tile of the SAME side removes it, and
+    // renumbers the remaining slots to stay contiguous (0..n-1) -- this
+    // matters because CombatSpawnService looks up "spawn_{side}_N" groups
+    // by contiguous index, not by whatever number was originally assigned.
+    const idx = findSpawnSlot(side, row, col);
+    state.combat_spawns[side].splice(idx, 1);
+    updateSpawnCountLabels();
+    renderScene();
+    setStatus(`Removed ${side} spawn slot at (${row}, ${col}).`);
+    return;
+  }
+
+  if (existingSide) {
+    setStatus(`Tile (${row}, ${col}) is already a ${existingSide} spawn -- remove it first.`);
+    return;
+  }
+
+  if (state.combat_spawns[side].length >= MAX_SPAWNS_PER_SIDE) {
+    setStatus(`${side === "player" ? "Player" : "Enemy"} spawns are full (${MAX_SPAWNS_PER_SIDE}/${MAX_SPAWNS_PER_SIDE}).`);
+    return;
+  }
+
+  state.combat_spawns[side].push({ row, col });
+  updateSpawnCountLabels();
+    renderScene();
+    setStatus(`Assigned ${side} spawn slot ${state.combat_spawns[side].length} at (${row}, ${col}).`);
+}
+
+function updateSpawnCountLabels() {
+  el.playerSpawnCount.textContent = String(state.combat_spawns.player.length);
+  el.enemySpawnCount.textContent = String(state.combat_spawns.enemy.length);
+}
+
+// ---------------------------------------------------------------------------
+// Mobs
+// ---------------------------------------------------------------------------
+
+function findMob(row, col) {
+  return state.mobs.find((m) => m.row === row && m.col === col) || null;
+}
+
+function findMobIndex(row, col) {
+  return state.mobs.findIndex((m) => m.row === row && m.col === col);
+}
+
+// Click a tile with the mob tool selected: opens the panel for editing (creating
+// the mob entry immediately, even with an empty roster, so the panel has
+// something to point at -- an empty-roster mob is dropped again on "Done" if
+// nothing was ever added, see closeMobPanel).
+function openMobPanel(row, col) {
+  let mob = findMob(row, col);
+  if (!mob) {
+    mob = { row, col, id: `mob_${row}_${col}`, roster: [] };
+    state.mobs.push(mob);
+  }
+  activeMobCell = { row, col };
+  el.mobPanel.hidden = false;
+  el.mobPanelCoords.textContent = `${row}, ${col}`;
+  renderMobRosterList();
+  renderScene();
+}
+
+function closeMobPanel() {
+  if (activeMobCell) {
+    // Drop the mob entry if its roster is still empty -- avoids leaving
+    // "ghost" mobs with nothing in them from an accidental click.
+    const mob = findMob(activeMobCell.row, activeMobCell.col);
+    if (mob && mob.roster.length === 0) {
+      const idx = findMobIndex(activeMobCell.row, activeMobCell.col);
+      state.mobs.splice(idx, 1);
+    }
+  }
+  activeMobCell = null;
+  el.mobPanel.hidden = true;
+  renderScene();
+}
+
+function addEnemyToActiveMobRoster() {
+  if (!activeMobCell) return;
+  const mob = findMob(activeMobCell.row, activeMobCell.col);
+  if (!mob) return;
+
+  if (mob.roster.length >= MAX_MOB_ROSTER) {
+    setStatus(`This mob's roster is full (${MAX_MOB_ROSTER}/${MAX_MOB_ROSTER}).`);
+    return;
+  }
+
+  const enemyId = el.mobEnemyTypeSelect.value;
+  if (!enemyId) return;
+  mob.roster.push(enemyId);
+  renderMobRosterList();
+  renderScene();
+  setStatus(`Added ${enemyId} to mob at (${mob.row}, ${mob.col}).`);
+}
+
+function removeEnemyFromActiveMobRoster(index) {
+  if (!activeMobCell) return;
+  const mob = findMob(activeMobCell.row, activeMobCell.col);
+  if (!mob) return;
+  mob.roster.splice(index, 1);
+  renderMobRosterList();
+  renderScene();
+}
+
+function removeActiveMob() {
+  if (!activeMobCell) return;
+  const idx = findMobIndex(activeMobCell.row, activeMobCell.col);
+  if (idx !== -1) state.mobs.splice(idx, 1);
+  setStatus(`Removed mob at (${activeMobCell.row}, ${activeMobCell.col}).`);
+  activeMobCell = null;
+  el.mobPanel.hidden = true;
+  renderScene();
+}
+
+function renderMobRosterList() {
+  if (!activeMobCell) return;
+  const mob = findMob(activeMobCell.row, activeMobCell.col);
+  if (!mob) return;
+
+  el.mobRosterList.innerHTML = "";
+  mob.roster.forEach((enemyId, index) => {
+    const type = enemyTypes.find((t) => t.id === enemyId);
+    const li = document.createElement("li");
+
+    const label = document.createElement("span");
+    label.textContent = type ? type.label : enemyId;
+    li.appendChild(label);
+
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "x";
+    removeBtn.addEventListener("click", () => removeEnemyFromActiveMobRoster(index));
+    li.appendChild(removeBtn);
+
+    el.mobRosterList.appendChild(li);
+  });
+
+  el.mobRosterCount.textContent = String(mob.roster.length);
+}
+
+// ---------------------------------------------------------------------------
+// Decorations
+// ---------------------------------------------------------------------------
+
+// Looks up a decoration's manifest entry by (id, pack). Entries with no "pack" field
+// (e.g. loaded from a map authored before a second pack existed) default to "mini_arena",
+// matching ProceduralTacticsArena's own DEFAULT_DECORATION_PACK fallback in Godot.
+function findDecorationModel(id, pack) {
+  const effectivePack = pack || "mini_arena";
+  return decorationModels.find((m) => m.id === id && m.pack === effectivePack) || null;
+}
+
+function findFloorDecoration(row, col) {
+  return state.decorations.find((d) => d.row === row && d.col === col && d.layer === "floor") || null;
+}
+
+function findPropDecorations(row, col) {
+  return state.decorations.filter((d) => d.row === row && d.col === col && d.layer !== "floor");
+}
+
+function paintDecoration(row, col, button) {
+  if (button === 2 || currentTool.type === "decoration-erase") {
+    const before = state.decorations.length;
+    state.decorations = state.decorations.filter((d) => !(d.row === row && d.col === col));
+    if (state.decorations.length !== before) updateCellVisual(row, col);
+    return;
+  }
+
+  if (currentTool.type !== "decoration") return;
+
+  const key = `${row},${col}`;
+  if (paintedDecorationCellsThisStroke.has(key)) return;
+  paintedDecorationCellsThisStroke.add(key);
+  const layer = currentTool.category === "floor" ? "floor" : "prop";
+  state.decorations.push(makePaintedDecoration(row, col, layer));
+  updateCellVisual(row, col);
+}
+
+function rampToolLabel() {
+  return rampToolDir === "auto" ? "ramp (auto)" : `ramp (${rampToolDir})`;
+}
+
+function findRamp(row, col) {
+  return state.ramps.find((r) => r.row === row && r.col === col) || null;
+}
+
+function findRampIndex(row, col) {
+  return state.ramps.findIndex((r) => r.row === row && r.col === col);
+}
+
+function removeRamp(row, col) {
+  const idx = findRampIndex(row, col);
+  if (idx === -1) return false;
+  state.ramps.splice(idx, 1);
+  return true;
+}
+
+function findWalkway(row, col) {
+  return state.walkways.find((w) => w.row === row && w.col === col) || null;
+}
+
+function findWalkwayIndex(row, col) {
+  return state.walkways.findIndex((w) => w.row === row && w.col === col);
+}
+
+function removeWalkway(row, col) {
+  const idx = findWalkwayIndex(row, col);
+  if (idx === -1) return false;
+  state.walkways.splice(idx, 1);
+  return true;
+}
+
+function findGapIndex(row, col) {
+  return state.gaps.findIndex((g) => g.row === row && g.col === col);
+}
+
+function isGapCell(row, col) {
+  if (state.terrain[row]?.[col] === GAP_VALUE) return true;
+  return findGapIndex(row, col) !== -1;
+}
+
+function addGap(row, col) {
+  if (findGapIndex(row, col) === -1) state.gaps.push({ row, col });
+}
+
+function removeGap(row, col) {
+  const idx = findGapIndex(row, col);
+  if (idx === -1) return false;
+  state.gaps.splice(idx, 1);
+  return true;
+}
+
+function paintWalkway(row, col, button) {
+  if (button === 2) {
+    if (removeWalkway(row, col)) updateCellVisual(row, col);
+    return;
+  }
+  removeRamp(row, col);
+  addGap(row, col);
+  const entry = { row, col };
+  const h = Math.round(walkwayToolHeight * 1000) / 1000;
+  if (h) entry.height = h;
+  const idx = findWalkwayIndex(row, col);
+  if (idx === -1) state.walkways.push(entry);
+  else state.walkways[idx] = entry;
+  updateCellVisual(row, col);
+}
+
+function heightAt(row, col) {
+  if (row < 0 || col < 0 || row >= state.rows || col >= state.cols) return null;
+  if (isGapCell(row, col)) return null;
+  if (findRamp(row, col)) return null;
+  return state.terrain[row][col];
+}
+
+function pairForDir(row, col, dir) {
+  let a;
+  let b;
+  if (dir === "east" || dir === "west") {
+    a = heightAt(row, col - 1);
+    b = heightAt(row, col + 1);
+    if (a === null || b === null || a === b) return null;
+    return b > a ? { dir: "east", from: a, to: b } : { dir: "west", from: b, to: a };
+  }
+  a = heightAt(row - 1, col);
+  b = heightAt(row + 1, col);
+  if (a === null || b === null || a === b) return null;
+  return b > a ? { dir: "south", from: a, to: b } : { dir: "north", from: b, to: a };
+}
+
+function resolveRamp(row, col) {
+  if (rampToolDir !== "auto") {
+    const locked = pairForDir(row, col, rampToolDir);
+    if (!locked) return null;
+    if (locked.dir !== rampToolDir) return null;
+    return { row, col, ...locked };
+  }
+  const ew = pairForDir(row, col, "east");
+  const ns = pairForDir(row, col, "north");
+  if (ew && ns) {
+    const pick = (ew.to - ew.from) >= (ns.to - ns.from) ? ew : ns;
+    return { row, col, ...pick };
+  }
+  if (ew) return { row, col, ...ew };
+  if (ns) return { row, col, ...ns };
+  return null;
+}
+
+function paintRamp(row, col, button) {
+  if (button === 2) {
+    if (removeRamp(row, col)) updateCellVisual(row, col);
+    return;
+  }
+  const ramp = resolveRamp(row, col);
+  if (!ramp) {
+    const dirHint = rampToolDir === "auto" ? "two opposite flats of different height" : `flat neighbors to the ${rampToolDir === "east" || rampToolDir === "west" ? "east and west" : "north and south"}`;
+    setStatus(`Cannot place ramp at (${row}, ${col}): need ${dirHint}.`);
+    return;
+  }
+  const idx = findRampIndex(row, col);
+  if (idx === -1) state.ramps.push(ramp);
+  else state.ramps[idx] = ramp;
+  removeWalkway(row, col);
+  removeGap(row, col);
+  state.terrain[row][col] = ramp.from;
+  updateCellVisual(row, col);
+  setStatus(`Ramp ${ramp.from}→${ramp.to} ${ramp.dir} at (${row}, ${col}).`);
+}
+
+// ---------------------------------------------------------------------------
+// Grid rendering + painting
+// ---------------------------------------------------------------------------
+
+function renderScene(opts = {}) {
+  Scene3D.sync(state, opts);
+  refreshBrushPreview();
+}
+
+function handleCellAction(row, col, button) {
+  if (mode === "combat") {
+    if (button !== 2) {
+      const side = currentTool.type === "enemy-spawn" ? "enemy" : "player";
+      toggleSpawn(side, row, col);
+    }
+    return;
+  }
+  if (currentTool.type === "mob") {
+    if (button !== 2) {
+      if (activeMobCell && activeMobCell.row === row && activeMobCell.col === col) {
+        closeMobPanel();
+      } else {
+        closeMobPanel();
+        openMobPanel(row, col);
+      }
+    }
+    return;
+  }
+  paintAtCell(row, col, button);
+}
+
+function paintAtCell(row, col, button) {
+  forEachBrushCell(row, col, (r, c) => {
+    if (currentTool.type === "decoration" || currentTool.type === "decoration-erase") {
+      paintDecoration(r, c, button);
+    } else if (currentTool.type === "ramp") {
+      paintRamp(r, c, button);
+    } else if (currentTool.type === "walkway") {
+      paintWalkway(r, c, button);
+    } else {
+      paintCell(r, c, button);
+    }
+  });
+  renderScene();
+}
+
+function paintCell(row, col, button) {
+  removeRamp(row, col);
+  if (button === 2 || currentTool.type === "gap") {
+    addGap(row, col);
+    return;
+  }
+  if (currentTool.type === "raise") {
+    const v = state.terrain[row][col];
+    state.terrain[row][col] = v === GAP_VALUE ? 0 : v + 1;
+    removeWalkway(row, col);
+    removeGap(row, col);
+    return;
+  }
+  if (currentTool.type === "lower") {
+    const v = state.terrain[row][col];
+    if (v === GAP_VALUE) return;
+    if (v <= 0) {
+      addGap(row, col);
+      return;
+    }
+    state.terrain[row][col] = v - 1;
+    removeWalkway(row, col);
+    removeGap(row, col);
+    return;
+  }
+  removeWalkway(row, col);
+  removeGap(row, col);
+  state.terrain[row][col] = currentTool.level;
+}
+
+function updateCellVisual(_row, _col) {}
+
+window.addEventListener("mouseup", () => {
+  isPainting = false;
+  paintButtonHeld = -1;
+  paintedDecorationCellsThisStroke.clear();
+});
+
+// ---------------------------------------------------------------------------
+// Resize / New
+// ---------------------------------------------------------------------------
+
+function resizeTerrain(newRows, newCols) {
+  const resized = makeBlankTerrain(newRows, newCols, 0);
+  for (let row = 0; row < Math.min(newRows, state.rows); row++) {
+    for (let col = 0; col < Math.min(newCols, state.cols); col++) {
+      resized[row][col] = state.terrain[row][col];
+    }
+  }
+  state.terrain = resized;
+  state.rows = newRows;
+  state.cols = newCols;
+}
+
+el.resizeBtn.addEventListener("click", () => {
+  const newRows = Math.max(1, parseInt(el.rowsInput.value, 10) || state.rows);
+  const newCols = Math.max(1, parseInt(el.colsInput.value, 10) || state.cols);
+  resizeTerrain(newRows, newCols);
+  // Resizing can leave previously-assigned spawn tiles/mobs/decorations out of bounds --
+  // drop any that no longer fit, and renumber spawn slots to stay contiguous.
+  for (const side of ["player", "enemy"]) {
+    state.combat_spawns[side] = state.combat_spawns[side].filter((s) => s.row < newRows && s.col < newCols);
+  }
+  state.mobs = state.mobs.filter((m) => m.row < newRows && m.col < newCols);
+  state.decorations = state.decorations.filter((d) => d.row < newRows && d.col < newCols);
+  state.ramps = state.ramps.filter((r) => r.row < newRows && r.col < newCols);
+  state.walkways = state.walkways.filter((w) => w.row < newRows && w.col < newCols);
+  state.gaps = state.gaps.filter((g) => g.row < newRows && g.col < newCols);
+  closeMobPanel();
+  updateSpawnCountLabels();
+  updateRotateButtons();
+  renderScene({ refitCamera: true });
+  setStatus(`Resized to ${newRows}x${newCols} (existing terrain preserved where possible).`);
+});
+
+function updateRotateButtons() {
+  const square = isSquareMap(state);
+  el.rotateCwBtn.disabled = !square;
+  el.rotateCcwBtn.disabled = !square;
+}
+
+function rotateWholeMap(clockwise) {
+  if (!isSquareMap(state)) {
+    setStatus("Map rotation needs a square grid (rows = cols).");
+    return;
+  }
+  closeMobPanel();
+  rotateMap(state, clockwise);
+  hoverCell = null;
+  renderScene();
+  setStatus(`Rotated map 90° ${clockwise ? "clockwise" : "counter-clockwise"}.`);
+}
+
+el.rotateCwBtn.addEventListener("click", () => rotateWholeMap(true));
+el.rotateCcwBtn.addEventListener("click", () => rotateWholeMap(false));
+
+el.newBtn.addEventListener("click", () => {
+  if (!confirm("Clear the current map and start a new blank one?")) return;
+  closeMobPanel();
+  state.coords = { x: 0, y: 0 };
+  state.rows = 10;
+  state.cols = 10;
+  state.terrain = makeBlankTerrain(10, 10, 0);
+  state.mobs = [];
+  state.combat_spawns = { player: [], enemy: [] };
+  state.decorations = [];
+  state.ramps = [];
+  state.walkways = [];
+  state.gaps = [];
+  el.coordX.value = "0";
+  el.coordY.value = "0";
+  el.rowsInput.value = "10";
+  el.colsInput.value = "10";
+  updateSpawnCountLabels();
+  setMode("exploration");
+  renderScene({ refitCamera: true });
+  updateRotateButtons();
+  setStatus("New blank 10x10 map.");
+});
+
+// ---------------------------------------------------------------------------
+// Import / Export
+// ---------------------------------------------------------------------------
+
+function currentFileName() {
+  const x = parseInt(el.coordX.value, 10) || 0;
+  const y = parseInt(el.coordY.value, 10) || 0;
+  return `${x}_${y}.json`;
+}
+
+el.exportBtn.addEventListener("click", () => {
+  state.coords.x = parseInt(el.coordX.value, 10) || 0;
+  state.coords.y = parseInt(el.coordY.value, 10) || 0;
+
+  const payload = {
+    coords: state.coords,
+    rows: state.rows,
+    cols: state.cols,
+    terrain: state.terrain,
+    mobs: state.mobs,
+    combat_spawns: state.combat_spawns,
+    decorations: state.decorations,
+    ramps: state.ramps,
+    walkways: state.walkways,
+    gaps: state.gaps,
+  };
+
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = currentFileName();
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+
+  setStatus(`Exported ${currentFileName()}. Drop it into res://data/models/world/exploration/maps/`);
+});
+
+el.importBtn.addEventListener("click", () => el.importFile.click());
+
+el.importFile.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      loadMapData(data);
+      setStatus(`Imported ${file.name}.`);
+    } catch (err) {
+      alert("Failed to parse JSON: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+  el.importFile.value = ""; // allow re-importing the same file later
+});
+
+function loadMapData(data) {
+  if (!data || !Array.isArray(data.terrain)) {
+    alert("Invalid map file: missing 'terrain' array.");
+    return;
+  }
+
+  closeMobPanel();
+
+  state.coords = data.coords || { x: 0, y: 0 };
+  state.rows = data.rows || data.terrain.length;
+  state.cols = data.cols || (data.terrain[0] ? data.terrain[0].length : 0);
+  state.terrain = data.terrain;
+  state.mobs = Array.isArray(data.mobs) ? data.mobs : [];
+  state.combat_spawns = data.combat_spawns && Array.isArray(data.combat_spawns.player) && Array.isArray(data.combat_spawns.enemy)
+    ? data.combat_spawns
+    : { player: [], enemy: [] };
+  state.decorations = Array.isArray(data.decorations) ? data.decorations : [];
+  state.ramps = Array.isArray(data.ramps) ? data.ramps.filter((r) => RAMP_DIRS.includes(r.dir)) : [];
+  state.walkways = Array.isArray(data.walkways) ? data.walkways : [];
+  state.gaps = Array.isArray(data.gaps) ? data.gaps : [];
+
+  el.coordX.value = String(state.coords.x);
+  el.coordY.value = String(state.coords.y);
+  el.rowsInput.value = String(state.rows);
+  el.colsInput.value = String(state.cols);
+
+  updateSpawnCountLabels();
+  updateRotateButtons();
+  renderScene({ refitCamera: true });
+}
+
+// ---------------------------------------------------------------------------
+// Misc
+// ---------------------------------------------------------------------------
+
+function setStatus(text) {
+  el.statusText.textContent = text;
+}
+
+// ---------------------------------------------------------------------------
+// Init
+// ---------------------------------------------------------------------------
+
+buildToolbar();
+setTool({ type: "height", level: 0 });
+setBrushSize(1);
+updateSpawnCountLabels();
+updateRotateButtons();
+loadEnemyTypes();
+loadDecorationModels();
+
+Scene3D.init(el.canvas, (msg) => { el.statusText.textContent = msg; });
+requestAnimationFrame(() => Scene3D.resize());
+getProjectRoot().then((root) => {
+  if (root) Scene3D.setProjectRoot(root);
+  renderScene({ refitCamera: true });
+});
+setStatus("Ready. Left-click paints in 3D. Load the project folder to see decoration models.");
+
+let lastPaintedKey = "";
+let rightDown = false;
+let rightMoved = false;
+let rightStart = null;
+
+el.canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+el.canvas.addEventListener("pointerdown", (e) => {
+  if (e.button === 2) {
+    rightDown = true;
+    rightMoved = false;
+    rightStart = { x: e.clientX, y: e.clientY };
+    return;
+  }
+  if (e.button !== 0 || e.altKey) return;
+  e.stopImmediatePropagation();
+  const cell = Scene3D.pickCell(e.clientX, e.clientY);
+  if (!cell) return;
+  hoverCell = cell;
+  if (mode === "combat" || currentTool.type === "mob") {
+    handleCellAction(cell.row, cell.col, e.button);
+    return;
+  }
+  isPainting = true;
+  paintButtonHeld = e.button;
+  paintedDecorationCellsThisStroke.clear();
+  lastPaintedKey = `${cell.row},${cell.col}`;
+  hoverCell = cell;
+  handleCellAction(cell.row, cell.col, e.button);
+}, true);
+
+el.canvas.addEventListener("pointermove", (e) => {
+  if (rightDown && rightStart) {
+    const dx = e.clientX - rightStart.x;
+    const dy = e.clientY - rightStart.y;
+    if (dx * dx + dy * dy > 36) rightMoved = true;
+  }
+  const cell = Scene3D.pickCell(e.clientX, e.clientY);
+  if (!cell) {
+    hoverCell = null;
+    refreshBrushPreview();
+    return;
+  }
+  hoverCell = cell;
+  refreshBrushPreview();
+  if (!isPainting) return;
+  const key = `${cell.row},${cell.col}`;
+  if (key === lastPaintedKey) return;
+  lastPaintedKey = key;
+  handleCellAction(cell.row, cell.col, paintButtonHeld);
+});
+
+el.canvas.addEventListener("pointerup", (e) => {
+  if (e.button === 2) {
+    if (rightDown && !rightMoved) {
+      const cell = Scene3D.pickCell(e.clientX, e.clientY);
+      if (cell && mode === "exploration") {
+        paintedDecorationCellsThisStroke.clear();
+        handleCellAction(cell.row, cell.col, 2);
+      }
+    }
+    rightDown = false;
+    rightMoved = false;
+    rightStart = null;
+  }
+});
+
+el.canvas.addEventListener("pointerleave", () => {
+  hoverCell = null;
+  refreshBrushPreview();
+});
+
+el.previewLoadBtn.addEventListener("click", async () => {
+  try {
+    const root = await pickProjectRoot();
+    Scene3D.setProjectRoot(root);
+    renderScene();
+    setStatus("Project folder loaded. Rendering decorations…");
+  } catch (err) {
+    setStatus(`Error: ${err.message}`);
+  }
+});
+
+window.addEventListener("resize", () => Scene3D.resize());
+
+window.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const typing = e.target.closest("input, textarea, select");
+  if (typing) return;
+
+  const key = e.key.toLowerCase();
+  if (e.repeat && key !== "arrowup" && key !== "arrowdown") return;
+  if (key === "a") {
+    e.preventDefault();
+    Scene3D.orbitBy(-90);
+    return;
+  }
+  if (key === "e") {
+    e.preventDefault();
+    Scene3D.orbitBy(90);
+    return;
+  }
+  if (key === "[" || key === "]") {
+    e.preventDefault();
+    setBrushSize(brushSize + (key === "]" ? 1 : -1));
+    return;
+  }
+  if (key === "arrowleft" || key === "arrowright" || key === "," || key === ".") {
+    e.preventDefault();
+    const dir = (key === "arrowright" || key === ".") ? 1 : -1;
+    setDecorationRotation(decorationToolRotation + dir * 90);
+    return;
+  }
+  if (e.shiftKey && (key === "arrowup" || key === "arrowdown")) {
+    e.preventDefault();
+    setDecorationScale(decorationToolScale + (key === "arrowup" ? 0.25 : -0.25));
+    return;
+  }
+  if (key === "arrowup" || key === "arrowdown") {
+    e.preventDefault();
+    setDecorationElevation(decorationToolElevation + (key === "arrowup" ? 1 : -1));
+    return;
+  }
+
+  if (mode === "combat") {
+    if (key === "p") setTool({ type: "player-spawn" });
+    else if (key === "n") setTool({ type: "enemy-spawn" });
+    return;
+  }
+
+  if (key >= "0" && key <= "4") {
+    setTool({ type: "height", level: parseInt(key, 10) });
+    return;
+  }
+  if (key === "g") setTool({ type: "gap" });
+  else if (key === "b") setTool({ type: "walkway" });
+  else if (key === "+" || key === "=") setTool({ type: "raise" });
+  else if (key === "-" || key === "_") setTool({ type: "lower" });
+  else if (key === "r") setTool({ type: "ramp" });
+  else if (key === "m") setTool({ type: "mob" });
+  else if (key === "d") setTool({ type: "decoration-erase" });
+});

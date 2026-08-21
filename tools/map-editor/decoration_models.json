@@ -21,6 +21,13 @@
     "icon": "icons/decorations/bricks.png"
   },
   {
+    "id": "water",
+    "label": "Water",
+    "category": "floor",
+    "pack": "mini_arena",
+    "icon": "icons/decorations/water.png"
+  },
+  {
     "id": "wall",
     "label": "Wall",
     "category": "prop",
@@ -2455,5 +2462,4282 @@
     "category": "prop",
     "pack": "nature_kit",
     "icon": "icons/decorations/nature_kit/tree_thin_fall.png"
+  },
+  {
+    "id": "banner",
+    "label": "Banner",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/banner.png"
+  },
+  {
+    "id": "barrel",
+    "label": "Barrel",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/barrel.png"
+  },
+  {
+    "id": "chair",
+    "label": "Chair",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/chair.png"
+  },
+  {
+    "id": "character-human",
+    "label": "Character Human",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/character-human.png"
+  },
+  {
+    "id": "character-orc",
+    "label": "Character Orc",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/character-orc.png"
+  },
+  {
+    "id": "chest",
+    "label": "Chest",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/chest.png"
+  },
+  {
+    "id": "coin",
+    "label": "Coin",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/coin.png"
+  },
+  {
+    "id": "column",
+    "label": "Column",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/column.png"
+  },
+  {
+    "id": "dirt",
+    "label": "Dirt",
+    "category": "floor",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/dirt.png"
+  },
+  {
+    "id": "floor-detail",
+    "label": "Floor Detail",
+    "category": "floor",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/floor-detail.png"
+  },
+  {
+    "id": "floor",
+    "label": "Floor",
+    "category": "floor",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/floor.png"
+  },
+  {
+    "id": "gate",
+    "label": "Gate",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/gate.png"
+  },
+  {
+    "id": "key",
+    "label": "Key",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/key.png"
+  },
+  {
+    "id": "pot",
+    "label": "Pot",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/pot.png"
+  },
+  {
+    "id": "potion",
+    "label": "Potion",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/potion.png"
+  },
+  {
+    "id": "rocks",
+    "label": "Rocks",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/rocks.png"
+  },
+  {
+    "id": "shield-rectangle",
+    "label": "Shield Rectangle",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/shield-rectangle.png"
+  },
+  {
+    "id": "shield-round",
+    "label": "Shield Round",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/shield-round.png"
+  },
+  {
+    "id": "stairs",
+    "label": "Stairs",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/stairs.png"
+  },
+  {
+    "id": "stones",
+    "label": "Stones",
+    "category": "floor",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/stones.png"
+  },
+  {
+    "id": "table",
+    "label": "Table",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/table.png"
+  },
+  {
+    "id": "trap",
+    "label": "Trap",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/trap.png"
+  },
+  {
+    "id": "wall-half",
+    "label": "Wall Half",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/wall-half.png"
+  },
+  {
+    "id": "wall-narrow",
+    "label": "Wall Narrow",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/wall-narrow.png"
+  },
+  {
+    "id": "wall-opening",
+    "label": "Wall Opening",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/wall-opening.png"
+  },
+  {
+    "id": "wall",
+    "label": "Wall",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/wall.png"
+  },
+  {
+    "id": "weapon-spear",
+    "label": "Weapon Spear",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/weapon-spear.png"
+  },
+  {
+    "id": "weapon-sword",
+    "label": "Weapon Sword",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/weapon-sword.png"
+  },
+  {
+    "id": "wood-structure",
+    "label": "Wood Structure",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/wood-structure.png"
+  },
+  {
+    "id": "wood-support",
+    "label": "Wood Support",
+    "category": "prop",
+    "pack": "mini_dungeon",
+    "icon": "icons/decorations/mini_dungeon/wood-support.png"
+  },
+  {
+    "id": "corridor-corner",
+    "label": "Corridor Corner",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor-corner.png"
+  },
+  {
+    "id": "corridor-end",
+    "label": "Corridor End",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor-end.png"
+  },
+  {
+    "id": "corridor-intersection",
+    "label": "Corridor Intersection",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor-intersection.png"
+  },
+  {
+    "id": "corridor-junction",
+    "label": "Corridor Junction",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor-junction.png"
+  },
+  {
+    "id": "corridor-transition",
+    "label": "Corridor Transition",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor-transition.png"
+  },
+  {
+    "id": "corridor-wide-corner",
+    "label": "Corridor Wide Corner",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor-wide-corner.png"
+  },
+  {
+    "id": "corridor-wide-end",
+    "label": "Corridor Wide End",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor-wide-end.png"
+  },
+  {
+    "id": "corridor-wide-intersection",
+    "label": "Corridor Wide Intersection",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor-wide-intersection.png"
+  },
+  {
+    "id": "corridor-wide-junction",
+    "label": "Corridor Wide Junction",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor-wide-junction.png"
+  },
+  {
+    "id": "corridor-wide",
+    "label": "Corridor Wide",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor-wide.png"
+  },
+  {
+    "id": "corridor",
+    "label": "Corridor",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/corridor.png"
+  },
+  {
+    "id": "gate-door-window",
+    "label": "Gate Door Window",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/gate-door-window.png"
+  },
+  {
+    "id": "gate-door",
+    "label": "Gate Door",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/gate-door.png"
+  },
+  {
+    "id": "gate-metal-bars",
+    "label": "Gate Metal Bars",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/gate-metal-bars.png"
+  },
+  {
+    "id": "gate",
+    "label": "Gate",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/gate.png"
+  },
+  {
+    "id": "room-corner",
+    "label": "Room Corner",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/room-corner.png"
+  },
+  {
+    "id": "room-large-variation",
+    "label": "Room Large Variation",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/room-large-variation.png"
+  },
+  {
+    "id": "room-large",
+    "label": "Room Large",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/room-large.png"
+  },
+  {
+    "id": "room-small-variation",
+    "label": "Room Small Variation",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/room-small-variation.png"
+  },
+  {
+    "id": "room-small",
+    "label": "Room Small",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/room-small.png"
+  },
+  {
+    "id": "room-wide-variation",
+    "label": "Room Wide Variation",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/room-wide-variation.png"
+  },
+  {
+    "id": "room-wide",
+    "label": "Room Wide",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/room-wide.png"
+  },
+  {
+    "id": "stairs-wide",
+    "label": "Stairs Wide",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/stairs-wide.png"
+  },
+  {
+    "id": "stairs",
+    "label": "Stairs",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/stairs.png"
+  },
+  {
+    "id": "template-corner",
+    "label": "Template Corner",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-corner.png"
+  },
+  {
+    "id": "template-detail",
+    "label": "Template Detail",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-detail.png"
+  },
+  {
+    "id": "template-floor-big",
+    "label": "Template Floor Big",
+    "category": "floor",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-floor-big.png"
+  },
+  {
+    "id": "template-floor-detail-a",
+    "label": "Template Floor Detail A",
+    "category": "floor",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-floor-detail-a.png"
+  },
+  {
+    "id": "template-floor-detail",
+    "label": "Template Floor Detail",
+    "category": "floor",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-floor-detail.png"
+  },
+  {
+    "id": "template-floor-layer-hole",
+    "label": "Template Floor Layer Hole",
+    "category": "floor",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-floor-layer-hole.png"
+  },
+  {
+    "id": "template-floor-layer-raised",
+    "label": "Template Floor Layer Raised",
+    "category": "floor",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-floor-layer-raised.png"
+  },
+  {
+    "id": "template-floor-layer",
+    "label": "Template Floor Layer",
+    "category": "floor",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-floor-layer.png"
+  },
+  {
+    "id": "template-floor",
+    "label": "Template Floor",
+    "category": "floor",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-floor.png"
+  },
+  {
+    "id": "template-wall-corner",
+    "label": "Template Wall Corner",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-wall-corner.png"
+  },
+  {
+    "id": "template-wall-detail-a",
+    "label": "Template Wall Detail A",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-wall-detail-a.png"
+  },
+  {
+    "id": "template-wall-half",
+    "label": "Template Wall Half",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-wall-half.png"
+  },
+  {
+    "id": "template-wall-stairs",
+    "label": "Template Wall Stairs",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-wall-stairs.png"
+  },
+  {
+    "id": "template-wall-top",
+    "label": "Template Wall Top",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-wall-top.png"
+  },
+  {
+    "id": "template-wall",
+    "label": "Template Wall",
+    "category": "prop",
+    "pack": "modular_dungeon",
+    "icon": "icons/decorations/modular_dungeon/template-wall.png"
+  },
+  {
+    "id": "corridor-corner",
+    "label": "Corridor Corner",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor-corner.png"
+  },
+  {
+    "id": "corridor-end",
+    "label": "Corridor End",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor-end.png"
+  },
+  {
+    "id": "corridor-intersection",
+    "label": "Corridor Intersection",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor-intersection.png"
+  },
+  {
+    "id": "corridor-junction",
+    "label": "Corridor Junction",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor-junction.png"
+  },
+  {
+    "id": "corridor-transition",
+    "label": "Corridor Transition",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor-transition.png"
+  },
+  {
+    "id": "corridor-wide-corner",
+    "label": "Corridor Wide Corner",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor-wide-corner.png"
+  },
+  {
+    "id": "corridor-wide-end",
+    "label": "Corridor Wide End",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor-wide-end.png"
+  },
+  {
+    "id": "corridor-wide-intersection",
+    "label": "Corridor Wide Intersection",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor-wide-intersection.png"
+  },
+  {
+    "id": "corridor-wide-junction",
+    "label": "Corridor Wide Junction",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor-wide-junction.png"
+  },
+  {
+    "id": "corridor-wide",
+    "label": "Corridor Wide",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor-wide.png"
+  },
+  {
+    "id": "corridor",
+    "label": "Corridor",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/corridor.png"
+  },
+  {
+    "id": "gate-metal-bars",
+    "label": "Gate Metal Bars",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/gate-metal-bars.png"
+  },
+  {
+    "id": "gate-overhang",
+    "label": "Gate Overhang",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/gate-overhang.png"
+  },
+  {
+    "id": "gate-rock",
+    "label": "Gate Rock",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/gate-rock.png"
+  },
+  {
+    "id": "gate",
+    "label": "Gate",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/gate.png"
+  },
+  {
+    "id": "ladder",
+    "label": "Ladder",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/ladder.png"
+  },
+  {
+    "id": "room-corner",
+    "label": "Room Corner",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/room-corner.png"
+  },
+  {
+    "id": "room-large-variation",
+    "label": "Room Large Variation",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/room-large-variation.png"
+  },
+  {
+    "id": "room-large",
+    "label": "Room Large",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/room-large.png"
+  },
+  {
+    "id": "room-small-variation",
+    "label": "Room Small Variation",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/room-small-variation.png"
+  },
+  {
+    "id": "room-small",
+    "label": "Room Small",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/room-small.png"
+  },
+  {
+    "id": "room-wide-variation",
+    "label": "Room Wide Variation",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/room-wide-variation.png"
+  },
+  {
+    "id": "room-wide",
+    "label": "Room Wide",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/room-wide.png"
+  },
+  {
+    "id": "stairs-wide",
+    "label": "Stairs Wide",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/stairs-wide.png"
+  },
+  {
+    "id": "stairs",
+    "label": "Stairs",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/stairs.png"
+  },
+  {
+    "id": "template-corner",
+    "label": "Template Corner",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-corner.png"
+  },
+  {
+    "id": "template-detail",
+    "label": "Template Detail",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-detail.png"
+  },
+  {
+    "id": "template-floor-big",
+    "label": "Template Floor Big",
+    "category": "floor",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-floor-big.png"
+  },
+  {
+    "id": "template-floor-detail-a",
+    "label": "Template Floor Detail A",
+    "category": "floor",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-floor-detail-a.png"
+  },
+  {
+    "id": "template-floor-detail",
+    "label": "Template Floor Detail",
+    "category": "floor",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-floor-detail.png"
+  },
+  {
+    "id": "template-floor-layer-hole",
+    "label": "Template Floor Layer Hole",
+    "category": "floor",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-floor-layer-hole.png"
+  },
+  {
+    "id": "template-floor-layer-raised",
+    "label": "Template Floor Layer Raised",
+    "category": "floor",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-floor-layer-raised.png"
+  },
+  {
+    "id": "template-floor-layer",
+    "label": "Template Floor Layer",
+    "category": "floor",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-floor-layer.png"
+  },
+  {
+    "id": "template-floor",
+    "label": "Template Floor",
+    "category": "floor",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-floor.png"
+  },
+  {
+    "id": "template-wall-corner",
+    "label": "Template Wall Corner",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-wall-corner.png"
+  },
+  {
+    "id": "template-wall-detail-a",
+    "label": "Template Wall Detail A",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-wall-detail-a.png"
+  },
+  {
+    "id": "template-wall-half",
+    "label": "Template Wall Half",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-wall-half.png"
+  },
+  {
+    "id": "template-wall-stairs",
+    "label": "Template Wall Stairs",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-wall-stairs.png"
+  },
+  {
+    "id": "template-wall-top",
+    "label": "Template Wall Top",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-wall-top.png"
+  },
+  {
+    "id": "template-wall",
+    "label": "Template Wall",
+    "category": "prop",
+    "pack": "modular_cave",
+    "icon": "icons/decorations/modular_cave/template-wall.png"
+  },
+  {
+    "id": "altar-stone",
+    "label": "Altar Stone",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/altar-stone.png"
+  },
+  {
+    "id": "altar-wood",
+    "label": "Altar Wood",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/altar-wood.png"
+  },
+  {
+    "id": "bench-damaged",
+    "label": "Bench Damaged",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/bench-damaged.png"
+  },
+  {
+    "id": "bench",
+    "label": "Bench",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/bench.png"
+  },
+  {
+    "id": "border-pillar",
+    "label": "Border Pillar",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/border-pillar.png"
+  },
+  {
+    "id": "brick-wall-curve-small",
+    "label": "Brick Wall Curve Small",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/brick-wall-curve-small.png"
+  },
+  {
+    "id": "brick-wall-curve",
+    "label": "Brick Wall Curve",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/brick-wall-curve.png"
+  },
+  {
+    "id": "brick-wall-end",
+    "label": "Brick Wall End",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/brick-wall-end.png"
+  },
+  {
+    "id": "brick-wall",
+    "label": "Brick Wall",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/brick-wall.png"
+  },
+  {
+    "id": "candle-multiple",
+    "label": "Candle Multiple",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/candle-multiple.png"
+  },
+  {
+    "id": "candle",
+    "label": "Candle",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/candle.png"
+  },
+  {
+    "id": "character-ghost",
+    "label": "Character Ghost",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/character-ghost.png"
+  },
+  {
+    "id": "character-keeper",
+    "label": "Character Keeper",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/character-keeper.png"
+  },
+  {
+    "id": "character-skeleton",
+    "label": "Character Skeleton",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/character-skeleton.png"
+  },
+  {
+    "id": "character-vampire",
+    "label": "Character Vampire",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/character-vampire.png"
+  },
+  {
+    "id": "character-zombie",
+    "label": "Character Zombie",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/character-zombie.png"
+  },
+  {
+    "id": "coffin-old",
+    "label": "Coffin Old",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/coffin-old.png"
+  },
+  {
+    "id": "coffin",
+    "label": "Coffin",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/coffin.png"
+  },
+  {
+    "id": "column-large",
+    "label": "Column Large",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/column-large.png"
+  },
+  {
+    "id": "cross-column",
+    "label": "Cross Column",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/cross-column.png"
+  },
+  {
+    "id": "cross-wood",
+    "label": "Cross Wood",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/cross-wood.png"
+  },
+  {
+    "id": "cross",
+    "label": "Cross",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/cross.png"
+  },
+  {
+    "id": "crypt-a",
+    "label": "Crypt A",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/crypt-a.png"
+  },
+  {
+    "id": "crypt-b",
+    "label": "Crypt B",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/crypt-b.png"
+  },
+  {
+    "id": "crypt-door",
+    "label": "Crypt Door",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/crypt-door.png"
+  },
+  {
+    "id": "crypt-large-door",
+    "label": "Crypt Large Door",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/crypt-large-door.png"
+  },
+  {
+    "id": "crypt-large-roof",
+    "label": "Crypt Large Roof",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/crypt-large-roof.png"
+  },
+  {
+    "id": "crypt-large",
+    "label": "Crypt Large",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/crypt-large.png"
+  },
+  {
+    "id": "crypt-small-roof",
+    "label": "Crypt Small Roof",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/crypt-small-roof.png"
+  },
+  {
+    "id": "crypt-small",
+    "label": "Crypt Small",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/crypt-small.png"
+  },
+  {
+    "id": "crypt",
+    "label": "Crypt",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/crypt.png"
+  },
+  {
+    "id": "debris-wood",
+    "label": "Debris Wood",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/debris-wood.png"
+  },
+  {
+    "id": "debris",
+    "label": "Debris",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/debris.png"
+  },
+  {
+    "id": "detail-bowl",
+    "label": "Detail Bowl",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/detail-bowl.png"
+  },
+  {
+    "id": "detail-chalice",
+    "label": "Detail Chalice",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/detail-chalice.png"
+  },
+  {
+    "id": "detail-plate",
+    "label": "Detail Plate",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/detail-plate.png"
+  },
+  {
+    "id": "fence-damaged",
+    "label": "Fence Damaged",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/fence-damaged.png"
+  },
+  {
+    "id": "fence-gate",
+    "label": "Fence Gate",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/fence-gate.png"
+  },
+  {
+    "id": "fence",
+    "label": "Fence",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/fence.png"
+  },
+  {
+    "id": "fire-basket",
+    "label": "Fire Basket",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/fire-basket.png"
+  },
+  {
+    "id": "grave-border",
+    "label": "Grave Border",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/grave-border.png"
+  },
+  {
+    "id": "grave",
+    "label": "Grave",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/grave.png"
+  },
+  {
+    "id": "gravestone-bevel",
+    "label": "Gravestone Bevel",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/gravestone-bevel.png"
+  },
+  {
+    "id": "gravestone-broken",
+    "label": "Gravestone Broken",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/gravestone-broken.png"
+  },
+  {
+    "id": "gravestone-cross-large",
+    "label": "Gravestone Cross Large",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/gravestone-cross-large.png"
+  },
+  {
+    "id": "gravestone-cross",
+    "label": "Gravestone Cross",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/gravestone-cross.png"
+  },
+  {
+    "id": "gravestone-debris",
+    "label": "Gravestone Debris",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/gravestone-debris.png"
+  },
+  {
+    "id": "gravestone-decorative",
+    "label": "Gravestone Decorative",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/gravestone-decorative.png"
+  },
+  {
+    "id": "gravestone-roof",
+    "label": "Gravestone Roof",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/gravestone-roof.png"
+  },
+  {
+    "id": "gravestone-round",
+    "label": "Gravestone Round",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/gravestone-round.png"
+  },
+  {
+    "id": "gravestone-wide",
+    "label": "Gravestone Wide",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/gravestone-wide.png"
+  },
+  {
+    "id": "hay-bale-bundled",
+    "label": "Hay Bale Bundled",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/hay-bale-bundled.png"
+  },
+  {
+    "id": "hay-bale",
+    "label": "Hay Bale",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/hay-bale.png"
+  },
+  {
+    "id": "iron-fence-bar",
+    "label": "Iron Fence Bar",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/iron-fence-bar.png"
+  },
+  {
+    "id": "iron-fence-border-column",
+    "label": "Iron Fence Border Column",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/iron-fence-border-column.png"
+  },
+  {
+    "id": "iron-fence-border-curve",
+    "label": "Iron Fence Border Curve",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/iron-fence-border-curve.png"
+  },
+  {
+    "id": "iron-fence-border-gate",
+    "label": "Iron Fence Border Gate",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/iron-fence-border-gate.png"
+  },
+  {
+    "id": "iron-fence-border",
+    "label": "Iron Fence Border",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/iron-fence-border.png"
+  },
+  {
+    "id": "iron-fence-curve",
+    "label": "Iron Fence Curve",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/iron-fence-curve.png"
+  },
+  {
+    "id": "iron-fence-damaged",
+    "label": "Iron Fence Damaged",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/iron-fence-damaged.png"
+  },
+  {
+    "id": "iron-fence",
+    "label": "Iron Fence",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/iron-fence.png"
+  },
+  {
+    "id": "lantern-candle",
+    "label": "Lantern Candle",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/lantern-candle.png"
+  },
+  {
+    "id": "lantern-glass",
+    "label": "Lantern Glass",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/lantern-glass.png"
+  },
+  {
+    "id": "lightpost-all",
+    "label": "Lightpost All",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/lightpost-all.png"
+  },
+  {
+    "id": "lightpost-double",
+    "label": "Lightpost Double",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/lightpost-double.png"
+  },
+  {
+    "id": "lightpost-single",
+    "label": "Lightpost Single",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/lightpost-single.png"
+  },
+  {
+    "id": "pillar-large",
+    "label": "Pillar Large",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pillar-large.png"
+  },
+  {
+    "id": "pillar-obelisk",
+    "label": "Pillar Obelisk",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pillar-obelisk.png"
+  },
+  {
+    "id": "pillar-small",
+    "label": "Pillar Small",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pillar-small.png"
+  },
+  {
+    "id": "pillar-square",
+    "label": "Pillar Square",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pillar-square.png"
+  },
+  {
+    "id": "pine-crooked",
+    "label": "Pine Crooked",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pine-crooked.png"
+  },
+  {
+    "id": "pine-fall-crooked",
+    "label": "Pine Fall Crooked",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pine-fall-crooked.png"
+  },
+  {
+    "id": "pine-fall",
+    "label": "Pine Fall",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pine-fall.png"
+  },
+  {
+    "id": "pine",
+    "label": "Pine",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pine.png"
+  },
+  {
+    "id": "pumpkin-carved",
+    "label": "Pumpkin Carved",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pumpkin-carved.png"
+  },
+  {
+    "id": "pumpkin-tall-carved",
+    "label": "Pumpkin Tall Carved",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pumpkin-tall-carved.png"
+  },
+  {
+    "id": "pumpkin-tall",
+    "label": "Pumpkin Tall",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pumpkin-tall.png"
+  },
+  {
+    "id": "pumpkin",
+    "label": "Pumpkin",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/pumpkin.png"
+  },
+  {
+    "id": "road",
+    "label": "Road",
+    "category": "floor",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/road.png"
+  },
+  {
+    "id": "rocks-tall",
+    "label": "Rocks Tall",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/rocks-tall.png"
+  },
+  {
+    "id": "rocks",
+    "label": "Rocks",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/rocks.png"
+  },
+  {
+    "id": "shovel-dirt",
+    "label": "Shovel Dirt",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/shovel-dirt.png"
+  },
+  {
+    "id": "shovel",
+    "label": "Shovel",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/shovel.png"
+  },
+  {
+    "id": "stone-wall-column",
+    "label": "Stone Wall Column",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/stone-wall-column.png"
+  },
+  {
+    "id": "stone-wall-curve",
+    "label": "Stone Wall Curve",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/stone-wall-curve.png"
+  },
+  {
+    "id": "stone-wall-damaged",
+    "label": "Stone Wall Damaged",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/stone-wall-damaged.png"
+  },
+  {
+    "id": "stone-wall",
+    "label": "Stone Wall",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/stone-wall.png"
+  },
+  {
+    "id": "trunk-long",
+    "label": "Trunk Long",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/trunk-long.png"
+  },
+  {
+    "id": "trunk",
+    "label": "Trunk",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/trunk.png"
+  },
+  {
+    "id": "urn-round",
+    "label": "Urn Round",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/urn-round.png"
+  },
+  {
+    "id": "urn-square",
+    "label": "Urn Square",
+    "category": "prop",
+    "pack": "graveyard",
+    "icon": "icons/decorations/graveyard/urn-square.png"
+  },
+  {
+    "id": "barrel",
+    "label": "Barrel",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/barrel.png"
+  },
+  {
+    "id": "boat-row-large",
+    "label": "Boat Row Large",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/boat-row-large.png"
+  },
+  {
+    "id": "boat-row-small",
+    "label": "Boat Row Small",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/boat-row-small.png"
+  },
+  {
+    "id": "bottle-large",
+    "label": "Bottle Large",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/bottle-large.png"
+  },
+  {
+    "id": "bottle",
+    "label": "Bottle",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/bottle.png"
+  },
+  {
+    "id": "cannon-ball",
+    "label": "Cannon Ball",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/cannon-ball.png"
+  },
+  {
+    "id": "cannon-mobile",
+    "label": "Cannon Mobile",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/cannon-mobile.png"
+  },
+  {
+    "id": "cannon",
+    "label": "Cannon",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/cannon.png"
+  },
+  {
+    "id": "castle-door",
+    "label": "Castle Door",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/castle-door.png"
+  },
+  {
+    "id": "castle-gate",
+    "label": "Castle Gate",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/castle-gate.png"
+  },
+  {
+    "id": "castle-wall",
+    "label": "Castle Wall",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/castle-wall.png"
+  },
+  {
+    "id": "castle-window",
+    "label": "Castle Window",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/castle-window.png"
+  },
+  {
+    "id": "chest",
+    "label": "Chest",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/chest.png"
+  },
+  {
+    "id": "crate-bottles",
+    "label": "Crate Bottles",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/crate-bottles.png"
+  },
+  {
+    "id": "crate",
+    "label": "Crate",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/crate.png"
+  },
+  {
+    "id": "flag-high-pennant",
+    "label": "Flag High Pennant",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/flag-high-pennant.png"
+  },
+  {
+    "id": "flag-high",
+    "label": "Flag High",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/flag-high.png"
+  },
+  {
+    "id": "flag-pennant",
+    "label": "Flag Pennant",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/flag-pennant.png"
+  },
+  {
+    "id": "flag-pirate-high-pennant",
+    "label": "Flag Pirate High Pennant",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/flag-pirate-high-pennant.png"
+  },
+  {
+    "id": "flag-pirate-high",
+    "label": "Flag Pirate High",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/flag-pirate-high.png"
+  },
+  {
+    "id": "flag-pirate-pennant",
+    "label": "Flag Pirate Pennant",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/flag-pirate-pennant.png"
+  },
+  {
+    "id": "flag-pirate",
+    "label": "Flag Pirate",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/flag-pirate.png"
+  },
+  {
+    "id": "flag",
+    "label": "Flag",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/flag.png"
+  },
+  {
+    "id": "grass-patch",
+    "label": "Grass Patch",
+    "category": "floor",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/grass-patch.png"
+  },
+  {
+    "id": "grass-plant",
+    "label": "Grass Plant",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/grass-plant.png"
+  },
+  {
+    "id": "grass",
+    "label": "Grass",
+    "category": "floor",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/grass.png"
+  },
+  {
+    "id": "hole",
+    "label": "Hole",
+    "category": "floor",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/hole.png"
+  },
+  {
+    "id": "mast-ropes",
+    "label": "Mast Ropes",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/mast-ropes.png"
+  },
+  {
+    "id": "mast",
+    "label": "Mast",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/mast.png"
+  },
+  {
+    "id": "palm-bend",
+    "label": "Palm Bend",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/palm-bend.png"
+  },
+  {
+    "id": "palm-detailed-bend",
+    "label": "Palm Detailed Bend",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/palm-detailed-bend.png"
+  },
+  {
+    "id": "palm-detailed-straight",
+    "label": "Palm Detailed Straight",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/palm-detailed-straight.png"
+  },
+  {
+    "id": "palm-straight",
+    "label": "Palm Straight",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/palm-straight.png"
+  },
+  {
+    "id": "patch-grass-foliage",
+    "label": "Patch Grass Foliage",
+    "category": "floor",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/patch-grass-foliage.png"
+  },
+  {
+    "id": "patch-grass",
+    "label": "Patch Grass",
+    "category": "floor",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/patch-grass.png"
+  },
+  {
+    "id": "patch-sand-foliage",
+    "label": "Patch Sand Foliage",
+    "category": "floor",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/patch-sand-foliage.png"
+  },
+  {
+    "id": "patch-sand",
+    "label": "Patch Sand",
+    "category": "floor",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/patch-sand.png"
+  },
+  {
+    "id": "platform-planks",
+    "label": "Platform Planks",
+    "category": "floor",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/platform-planks.png"
+  },
+  {
+    "id": "platform",
+    "label": "Platform",
+    "category": "floor",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/platform.png"
+  },
+  {
+    "id": "rocks-a",
+    "label": "Rocks A",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/rocks-a.png"
+  },
+  {
+    "id": "rocks-b",
+    "label": "Rocks B",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/rocks-b.png"
+  },
+  {
+    "id": "rocks-c",
+    "label": "Rocks C",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/rocks-c.png"
+  },
+  {
+    "id": "rocks-sand-a",
+    "label": "Rocks Sand A",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/rocks-sand-a.png"
+  },
+  {
+    "id": "rocks-sand-b",
+    "label": "Rocks Sand B",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/rocks-sand-b.png"
+  },
+  {
+    "id": "rocks-sand-c",
+    "label": "Rocks Sand C",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/rocks-sand-c.png"
+  },
+  {
+    "id": "ship-ghost",
+    "label": "Ship Ghost",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/ship-ghost.png"
+  },
+  {
+    "id": "ship-large",
+    "label": "Ship Large",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/ship-large.png"
+  },
+  {
+    "id": "ship-medium",
+    "label": "Ship Medium",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/ship-medium.png"
+  },
+  {
+    "id": "ship-pirate-large",
+    "label": "Ship Pirate Large",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/ship-pirate-large.png"
+  },
+  {
+    "id": "ship-pirate-medium",
+    "label": "Ship Pirate Medium",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/ship-pirate-medium.png"
+  },
+  {
+    "id": "ship-pirate-small",
+    "label": "Ship Pirate Small",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/ship-pirate-small.png"
+  },
+  {
+    "id": "ship-small",
+    "label": "Ship Small",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/ship-small.png"
+  },
+  {
+    "id": "ship-wreck",
+    "label": "Ship Wreck",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/ship-wreck.png"
+  },
+  {
+    "id": "structure-fence-sides",
+    "label": "Structure Fence Sides",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/structure-fence-sides.png"
+  },
+  {
+    "id": "structure-fence",
+    "label": "Structure Fence",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/structure-fence.png"
+  },
+  {
+    "id": "structure-platform-dock-small",
+    "label": "Structure Platform Dock Small",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/structure-platform-dock-small.png"
+  },
+  {
+    "id": "structure-platform-dock",
+    "label": "Structure Platform Dock",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/structure-platform-dock.png"
+  },
+  {
+    "id": "structure-platform-small",
+    "label": "Structure Platform Small",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/structure-platform-small.png"
+  },
+  {
+    "id": "structure-platform",
+    "label": "Structure Platform",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/structure-platform.png"
+  },
+  {
+    "id": "structure-roof",
+    "label": "Structure Roof",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/structure-roof.png"
+  },
+  {
+    "id": "structure",
+    "label": "Structure",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/structure.png"
+  },
+  {
+    "id": "tool-paddle",
+    "label": "Tool Paddle",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tool-paddle.png"
+  },
+  {
+    "id": "tool-shovel",
+    "label": "Tool Shovel",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tool-shovel.png"
+  },
+  {
+    "id": "tower-base-door",
+    "label": "Tower Base Door",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tower-base-door.png"
+  },
+  {
+    "id": "tower-base",
+    "label": "Tower Base",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tower-base.png"
+  },
+  {
+    "id": "tower-complete-large",
+    "label": "Tower Complete Large",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tower-complete-large.png"
+  },
+  {
+    "id": "tower-complete-small",
+    "label": "Tower Complete Small",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tower-complete-small.png"
+  },
+  {
+    "id": "tower-middle-windows",
+    "label": "Tower Middle Windows",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tower-middle-windows.png"
+  },
+  {
+    "id": "tower-middle",
+    "label": "Tower Middle",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tower-middle.png"
+  },
+  {
+    "id": "tower-roof",
+    "label": "Tower Roof",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tower-roof.png"
+  },
+  {
+    "id": "tower-top",
+    "label": "Tower Top",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tower-top.png"
+  },
+  {
+    "id": "tower-watch",
+    "label": "Tower Watch",
+    "category": "prop",
+    "pack": "pirate",
+    "icon": "icons/decorations/pirate/tower-watch.png"
+  },
+  {
+    "id": "banner_blue",
+    "label": "Banner Blue",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_blue.png"
+  },
+  {
+    "id": "banner_brown",
+    "label": "Banner Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_brown.png"
+  },
+  {
+    "id": "banner_green",
+    "label": "Banner Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_green.png"
+  },
+  {
+    "id": "banner_patternA_blue",
+    "label": "Banner Patterna Blue",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternA_blue.png"
+  },
+  {
+    "id": "banner_patternA_brown",
+    "label": "Banner Patterna Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternA_brown.png"
+  },
+  {
+    "id": "banner_patternA_green",
+    "label": "Banner Patterna Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternA_green.png"
+  },
+  {
+    "id": "banner_patternA_red",
+    "label": "Banner Patterna Red",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternA_red.png"
+  },
+  {
+    "id": "banner_patternA_white",
+    "label": "Banner Patterna White",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternA_white.png"
+  },
+  {
+    "id": "banner_patternA_yellow",
+    "label": "Banner Patterna Yellow",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternA_yellow.png"
+  },
+  {
+    "id": "banner_patternB_blue",
+    "label": "Banner Patternb Blue",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternB_blue.png"
+  },
+  {
+    "id": "banner_patternB_brown",
+    "label": "Banner Patternb Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternB_brown.png"
+  },
+  {
+    "id": "banner_patternB_green",
+    "label": "Banner Patternb Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternB_green.png"
+  },
+  {
+    "id": "banner_patternB_red",
+    "label": "Banner Patternb Red",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternB_red.png"
+  },
+  {
+    "id": "banner_patternB_white",
+    "label": "Banner Patternb White",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternB_white.png"
+  },
+  {
+    "id": "banner_patternB_yellow",
+    "label": "Banner Patternb Yellow",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternB_yellow.png"
+  },
+  {
+    "id": "banner_patternC_blue",
+    "label": "Banner Patternc Blue",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternC_blue.png"
+  },
+  {
+    "id": "banner_patternC_brown",
+    "label": "Banner Patternc Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternC_brown.png"
+  },
+  {
+    "id": "banner_patternC_green",
+    "label": "Banner Patternc Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternC_green.png"
+  },
+  {
+    "id": "banner_patternC_red",
+    "label": "Banner Patternc Red",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternC_red.png"
+  },
+  {
+    "id": "banner_patternC_white",
+    "label": "Banner Patternc White",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternC_white.png"
+  },
+  {
+    "id": "banner_patternC_yellow",
+    "label": "Banner Patternc Yellow",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_patternC_yellow.png"
+  },
+  {
+    "id": "banner_red",
+    "label": "Banner Red",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_red.png"
+  },
+  {
+    "id": "banner_shield_blue",
+    "label": "Banner Shield Blue",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_shield_blue.png"
+  },
+  {
+    "id": "banner_shield_brown",
+    "label": "Banner Shield Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_shield_brown.png"
+  },
+  {
+    "id": "banner_shield_green",
+    "label": "Banner Shield Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_shield_green.png"
+  },
+  {
+    "id": "banner_shield_red",
+    "label": "Banner Shield Red",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_shield_red.png"
+  },
+  {
+    "id": "banner_shield_white",
+    "label": "Banner Shield White",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_shield_white.png"
+  },
+  {
+    "id": "banner_shield_yellow",
+    "label": "Banner Shield Yellow",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_shield_yellow.png"
+  },
+  {
+    "id": "banner_thin_blue",
+    "label": "Banner Thin Blue",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_thin_blue.png"
+  },
+  {
+    "id": "banner_thin_brown",
+    "label": "Banner Thin Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_thin_brown.png"
+  },
+  {
+    "id": "banner_thin_green",
+    "label": "Banner Thin Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_thin_green.png"
+  },
+  {
+    "id": "banner_thin_red",
+    "label": "Banner Thin Red",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_thin_red.png"
+  },
+  {
+    "id": "banner_thin_white",
+    "label": "Banner Thin White",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_thin_white.png"
+  },
+  {
+    "id": "banner_thin_yellow",
+    "label": "Banner Thin Yellow",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_thin_yellow.png"
+  },
+  {
+    "id": "banner_triple_blue",
+    "label": "Banner Triple Blue",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_triple_blue.png"
+  },
+  {
+    "id": "banner_triple_brown",
+    "label": "Banner Triple Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_triple_brown.png"
+  },
+  {
+    "id": "banner_triple_green",
+    "label": "Banner Triple Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_triple_green.png"
+  },
+  {
+    "id": "banner_triple_red",
+    "label": "Banner Triple Red",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_triple_red.png"
+  },
+  {
+    "id": "banner_triple_white",
+    "label": "Banner Triple White",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_triple_white.png"
+  },
+  {
+    "id": "banner_triple_yellow",
+    "label": "Banner Triple Yellow",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_triple_yellow.png"
+  },
+  {
+    "id": "banner_white",
+    "label": "Banner White",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_white.png"
+  },
+  {
+    "id": "banner_yellow",
+    "label": "Banner Yellow",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/banner_yellow.png"
+  },
+  {
+    "id": "barrel_large",
+    "label": "Barrel Large",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/barrel_large.png"
+  },
+  {
+    "id": "barrel_large_decorated",
+    "label": "Barrel Large Decorated",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/barrel_large_decorated.png"
+  },
+  {
+    "id": "barrel_small",
+    "label": "Barrel Small",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/barrel_small.png"
+  },
+  {
+    "id": "barrel_small_stack",
+    "label": "Barrel Small Stack",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/barrel_small_stack.png"
+  },
+  {
+    "id": "barrier",
+    "label": "Barrier",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/barrier.png"
+  },
+  {
+    "id": "barrier_colum_half",
+    "label": "Barrier Colum Half",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/barrier_colum_half.png"
+  },
+  {
+    "id": "barrier_column",
+    "label": "Barrier Column",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/barrier_column.png"
+  },
+  {
+    "id": "barrier_corner",
+    "label": "Barrier Corner",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/barrier_corner.png"
+  },
+  {
+    "id": "barrier_half",
+    "label": "Barrier Half",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/barrier_half.png"
+  },
+  {
+    "id": "bed_decorated",
+    "label": "Bed Decorated",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bed_decorated.png"
+  },
+  {
+    "id": "bed_floor",
+    "label": "Bed Floor",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bed_floor.png"
+  },
+  {
+    "id": "bed_frame",
+    "label": "Bed Frame",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bed_frame.png"
+  },
+  {
+    "id": "bottle_A_brown",
+    "label": "Bottle A Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bottle_A_brown.png"
+  },
+  {
+    "id": "bottle_A_green",
+    "label": "Bottle A Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bottle_A_green.png"
+  },
+  {
+    "id": "bottle_A_labeled_brown",
+    "label": "Bottle A Labeled Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bottle_A_labeled_brown.png"
+  },
+  {
+    "id": "bottle_A_labeled_green",
+    "label": "Bottle A Labeled Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bottle_A_labeled_green.png"
+  },
+  {
+    "id": "bottle_B_brown",
+    "label": "Bottle B Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bottle_B_brown.png"
+  },
+  {
+    "id": "bottle_B_green",
+    "label": "Bottle B Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bottle_B_green.png"
+  },
+  {
+    "id": "bottle_C_brown",
+    "label": "Bottle C Brown",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bottle_C_brown.png"
+  },
+  {
+    "id": "bottle_C_green",
+    "label": "Bottle C Green",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/bottle_C_green.png"
+  },
+  {
+    "id": "box_large",
+    "label": "Box Large",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/box_large.png"
+  },
+  {
+    "id": "box_small",
+    "label": "Box Small",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/box_small.png"
+  },
+  {
+    "id": "box_small_decorated",
+    "label": "Box Small Decorated",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/box_small_decorated.png"
+  },
+  {
+    "id": "box_stacked",
+    "label": "Box Stacked",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/box_stacked.png"
+  },
+  {
+    "id": "candle",
+    "label": "Candle",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/candle.png"
+  },
+  {
+    "id": "candle_lit",
+    "label": "Candle Lit",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/candle_lit.png"
+  },
+  {
+    "id": "candle_melted",
+    "label": "Candle Melted",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/candle_melted.png"
+  },
+  {
+    "id": "candle_thin",
+    "label": "Candle Thin",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/candle_thin.png"
+  },
+  {
+    "id": "candle_thin_lit",
+    "label": "Candle Thin Lit",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/candle_thin_lit.png"
+  },
+  {
+    "id": "candle_triple",
+    "label": "Candle Triple",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/candle_triple.png"
+  },
+  {
+    "id": "ceiling_tile",
+    "label": "Ceiling Tile",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/ceiling_tile.png"
+  },
+  {
+    "id": "chair",
+    "label": "Chair",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/chair.png"
+  },
+  {
+    "id": "chest",
+    "label": "Chest",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/chest.png"
+  },
+  {
+    "id": "chest_gold",
+    "label": "Chest Gold",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/chest_gold.png"
+  },
+  {
+    "id": "coin",
+    "label": "Coin",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/coin.png"
+  },
+  {
+    "id": "coin_stack_large",
+    "label": "Coin Stack Large",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/coin_stack_large.png"
+  },
+  {
+    "id": "coin_stack_medium",
+    "label": "Coin Stack Medium",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/coin_stack_medium.png"
+  },
+  {
+    "id": "coin_stack_small",
+    "label": "Coin Stack Small",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/coin_stack_small.png"
+  },
+  {
+    "id": "column",
+    "label": "Column",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/column.png"
+  },
+  {
+    "id": "crates_stacked",
+    "label": "Crates Stacked",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/crates_stacked.png"
+  },
+  {
+    "id": "floor_dirt_large",
+    "label": "Floor Dirt Large",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_dirt_large.png"
+  },
+  {
+    "id": "floor_dirt_large_rocky",
+    "label": "Floor Dirt Large Rocky",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_dirt_large_rocky.png"
+  },
+  {
+    "id": "floor_dirt_small_A",
+    "label": "Floor Dirt Small A",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_dirt_small_A.png"
+  },
+  {
+    "id": "floor_dirt_small_B",
+    "label": "Floor Dirt Small B",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_dirt_small_B.png"
+  },
+  {
+    "id": "floor_dirt_small_C",
+    "label": "Floor Dirt Small C",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_dirt_small_C.png"
+  },
+  {
+    "id": "floor_dirt_small_D",
+    "label": "Floor Dirt Small D",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_dirt_small_D.png"
+  },
+  {
+    "id": "floor_dirt_small_corner",
+    "label": "Floor Dirt Small Corner",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_dirt_small_corner.png"
+  },
+  {
+    "id": "floor_dirt_small_weeds",
+    "label": "Floor Dirt Small Weeds",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_dirt_small_weeds.png"
+  },
+  {
+    "id": "floor_foundation_allsides",
+    "label": "Floor Foundation Allsides",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_foundation_allsides.png"
+  },
+  {
+    "id": "floor_foundation_corner",
+    "label": "Floor Foundation Corner",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_foundation_corner.png"
+  },
+  {
+    "id": "floor_foundation_diagonal_corner",
+    "label": "Floor Foundation Diagonal Corner",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_foundation_diagonal_corner.png"
+  },
+  {
+    "id": "floor_foundation_front",
+    "label": "Floor Foundation Front",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_foundation_front.png"
+  },
+  {
+    "id": "floor_foundation_front_and_back",
+    "label": "Floor Foundation Front And Back",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_foundation_front_and_back.png"
+  },
+  {
+    "id": "floor_foundation_front_and_sides",
+    "label": "Floor Foundation Front And Sides",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_foundation_front_and_sides.png"
+  },
+  {
+    "id": "floor_tile_big_grate",
+    "label": "Floor Tile Big Grate",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_big_grate.png"
+  },
+  {
+    "id": "floor_tile_big_grate_open",
+    "label": "Floor Tile Big Grate Open",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_big_grate_open.png"
+  },
+  {
+    "id": "floor_tile_big_spikes",
+    "label": "Floor Tile Big Spikes",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_big_spikes.png"
+  },
+  {
+    "id": "floor_tile_extralarge_grates",
+    "label": "Floor Tile Extralarge Grates",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_extralarge_grates.png"
+  },
+  {
+    "id": "floor_tile_extralarge_grates_open",
+    "label": "Floor Tile Extralarge Grates Open",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_extralarge_grates_open.png"
+  },
+  {
+    "id": "floor_tile_grate",
+    "label": "Floor Tile Grate",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_grate.png"
+  },
+  {
+    "id": "floor_tile_grate_open",
+    "label": "Floor Tile Grate Open",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_grate_open.png"
+  },
+  {
+    "id": "floor_tile_large",
+    "label": "Floor Tile Large",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_large.png"
+  },
+  {
+    "id": "floor_tile_large_rocks",
+    "label": "Floor Tile Large Rocks",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_large_rocks.png"
+  },
+  {
+    "id": "floor_tile_small",
+    "label": "Floor Tile Small",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_small.png"
+  },
+  {
+    "id": "floor_tile_small_broken_A",
+    "label": "Floor Tile Small Broken A",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_small_broken_A.png"
+  },
+  {
+    "id": "floor_tile_small_broken_B",
+    "label": "Floor Tile Small Broken B",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_small_broken_B.png"
+  },
+  {
+    "id": "floor_tile_small_corner",
+    "label": "Floor Tile Small Corner",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_small_corner.png"
+  },
+  {
+    "id": "floor_tile_small_decorated",
+    "label": "Floor Tile Small Decorated",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_small_decorated.png"
+  },
+  {
+    "id": "floor_tile_small_weeds_A",
+    "label": "Floor Tile Small Weeds A",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_small_weeds_A.png"
+  },
+  {
+    "id": "floor_tile_small_weeds_B",
+    "label": "Floor Tile Small Weeds B",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_tile_small_weeds_B.png"
+  },
+  {
+    "id": "floor_wood_large",
+    "label": "Floor Wood Large",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_wood_large.png"
+  },
+  {
+    "id": "floor_wood_large_dark",
+    "label": "Floor Wood Large Dark",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_wood_large_dark.png"
+  },
+  {
+    "id": "floor_wood_small",
+    "label": "Floor Wood Small",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_wood_small.png"
+  },
+  {
+    "id": "floor_wood_small_dark",
+    "label": "Floor Wood Small Dark",
+    "category": "floor",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/floor_wood_small_dark.png"
+  },
+  {
+    "id": "keg",
+    "label": "Keg",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/keg.png"
+  },
+  {
+    "id": "keg_decorated",
+    "label": "Keg Decorated",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/keg_decorated.png"
+  },
+  {
+    "id": "key",
+    "label": "Key",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/key.png"
+  },
+  {
+    "id": "keyring",
+    "label": "Keyring",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/keyring.png"
+  },
+  {
+    "id": "keyring_hanging",
+    "label": "Keyring Hanging",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/keyring_hanging.png"
+  },
+  {
+    "id": "pillar",
+    "label": "Pillar",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/pillar.png"
+  },
+  {
+    "id": "pillar_decorated",
+    "label": "Pillar Decorated",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/pillar_decorated.png"
+  },
+  {
+    "id": "plate",
+    "label": "Plate",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/plate.png"
+  },
+  {
+    "id": "plate_food_A",
+    "label": "Plate Food A",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/plate_food_A.png"
+  },
+  {
+    "id": "plate_food_B",
+    "label": "Plate Food B",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/plate_food_B.png"
+  },
+  {
+    "id": "plate_small",
+    "label": "Plate Small",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/plate_small.png"
+  },
+  {
+    "id": "plate_stack",
+    "label": "Plate Stack",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/plate_stack.png"
+  },
+  {
+    "id": "rubble_half",
+    "label": "Rubble Half",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/rubble_half.png"
+  },
+  {
+    "id": "rubble_large",
+    "label": "Rubble Large",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/rubble_large.png"
+  },
+  {
+    "id": "shelf_large",
+    "label": "Shelf Large",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/shelf_large.png"
+  },
+  {
+    "id": "shelf_small",
+    "label": "Shelf Small",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/shelf_small.png"
+  },
+  {
+    "id": "shelf_small_candles",
+    "label": "Shelf Small Candles",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/shelf_small_candles.png"
+  },
+  {
+    "id": "shelves",
+    "label": "Shelves",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/shelves.png"
+  },
+  {
+    "id": "stairs",
+    "label": "Stairs",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs.png"
+  },
+  {
+    "id": "stairs_long",
+    "label": "Stairs Long",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_long.png"
+  },
+  {
+    "id": "stairs_long_modular_center",
+    "label": "Stairs Long Modular Center",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_long_modular_center.png"
+  },
+  {
+    "id": "stairs_long_modular_left",
+    "label": "Stairs Long Modular Left",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_long_modular_left.png"
+  },
+  {
+    "id": "stairs_long_modular_right",
+    "label": "Stairs Long Modular Right",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_long_modular_right.png"
+  },
+  {
+    "id": "stairs_modular_center",
+    "label": "Stairs Modular Center",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_modular_center.png"
+  },
+  {
+    "id": "stairs_modular_left",
+    "label": "Stairs Modular Left",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_modular_left.png"
+  },
+  {
+    "id": "stairs_modular_right",
+    "label": "Stairs Modular Right",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_modular_right.png"
+  },
+  {
+    "id": "stairs_narrow",
+    "label": "Stairs Narrow",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_narrow.png"
+  },
+  {
+    "id": "stairs_wall_left",
+    "label": "Stairs Wall Left",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_wall_left.png"
+  },
+  {
+    "id": "stairs_wall_right",
+    "label": "Stairs Wall Right",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_wall_right.png"
+  },
+  {
+    "id": "stairs_walled",
+    "label": "Stairs Walled",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_walled.png"
+  },
+  {
+    "id": "stairs_wide",
+    "label": "Stairs Wide",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_wide.png"
+  },
+  {
+    "id": "stairs_wood",
+    "label": "Stairs Wood",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_wood.png"
+  },
+  {
+    "id": "stairs_wood_decorated",
+    "label": "Stairs Wood Decorated",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stairs_wood_decorated.png"
+  },
+  {
+    "id": "stool",
+    "label": "Stool",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/stool.png"
+  },
+  {
+    "id": "sword_shield",
+    "label": "Sword Shield",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/sword_shield.png"
+  },
+  {
+    "id": "sword_shield_broken",
+    "label": "Sword Shield Broken",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/sword_shield_broken.png"
+  },
+  {
+    "id": "sword_shield_gold",
+    "label": "Sword Shield Gold",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/sword_shield_gold.png"
+  },
+  {
+    "id": "table_long",
+    "label": "Table Long",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_long.png"
+  },
+  {
+    "id": "table_long_broken",
+    "label": "Table Long Broken",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_long_broken.png"
+  },
+  {
+    "id": "table_long_decorated_A",
+    "label": "Table Long Decorated A",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_long_decorated_A.png"
+  },
+  {
+    "id": "table_long_decorated_C",
+    "label": "Table Long Decorated C",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_long_decorated_C.png"
+  },
+  {
+    "id": "table_long_tablecloth",
+    "label": "Table Long Tablecloth",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_long_tablecloth.png"
+  },
+  {
+    "id": "table_long_tablecloth_decorated_A",
+    "label": "Table Long Tablecloth Decorated A",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_long_tablecloth_decorated_A.png"
+  },
+  {
+    "id": "table_medium",
+    "label": "Table Medium",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_medium.png"
+  },
+  {
+    "id": "table_medium_broken",
+    "label": "Table Medium Broken",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_medium_broken.png"
+  },
+  {
+    "id": "table_medium_decorated_A",
+    "label": "Table Medium Decorated A",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_medium_decorated_A.png"
+  },
+  {
+    "id": "table_medium_tablecloth",
+    "label": "Table Medium Tablecloth",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_medium_tablecloth.png"
+  },
+  {
+    "id": "table_medium_tablecloth_decorated_B",
+    "label": "Table Medium Tablecloth Decorated B",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_medium_tablecloth_decorated_B.png"
+  },
+  {
+    "id": "table_small",
+    "label": "Table Small",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_small.png"
+  },
+  {
+    "id": "table_small_decorated_A",
+    "label": "Table Small Decorated A",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_small_decorated_A.png"
+  },
+  {
+    "id": "table_small_decorated_B",
+    "label": "Table Small Decorated B",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/table_small_decorated_B.png"
+  },
+  {
+    "id": "torch",
+    "label": "Torch",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/torch.png"
+  },
+  {
+    "id": "torch_lit",
+    "label": "Torch Lit",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/torch_lit.png"
+  },
+  {
+    "id": "torch_mounted",
+    "label": "Torch Mounted",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/torch_mounted.png"
+  },
+  {
+    "id": "trunk_large_A",
+    "label": "Trunk Large A",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/trunk_large_A.png"
+  },
+  {
+    "id": "trunk_large_B",
+    "label": "Trunk Large B",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/trunk_large_B.png"
+  },
+  {
+    "id": "trunk_large_C",
+    "label": "Trunk Large C",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/trunk_large_C.png"
+  },
+  {
+    "id": "trunk_medium_A",
+    "label": "Trunk Medium A",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/trunk_medium_A.png"
+  },
+  {
+    "id": "trunk_medium_B",
+    "label": "Trunk Medium B",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/trunk_medium_B.png"
+  },
+  {
+    "id": "trunk_medium_C",
+    "label": "Trunk Medium C",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/trunk_medium_C.png"
+  },
+  {
+    "id": "trunk_small_A",
+    "label": "Trunk Small A",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/trunk_small_A.png"
+  },
+  {
+    "id": "trunk_small_B",
+    "label": "Trunk Small B",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/trunk_small_B.png"
+  },
+  {
+    "id": "trunk_small_C",
+    "label": "Trunk Small C",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/trunk_small_C.png"
+  },
+  {
+    "id": "wall",
+    "label": "Wall",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall.png"
+  },
+  {
+    "id": "wall_Tsplit",
+    "label": "Wall Tsplit",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_Tsplit.png"
+  },
+  {
+    "id": "wall_Tsplit_sloped",
+    "label": "Wall Tsplit Sloped",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_Tsplit_sloped.png"
+  },
+  {
+    "id": "wall_arched",
+    "label": "Wall Arched",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_arched.png"
+  },
+  {
+    "id": "wall_archedwindow_gated",
+    "label": "Wall Archedwindow Gated",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_archedwindow_gated.png"
+  },
+  {
+    "id": "wall_archedwindow_gated_scaffold",
+    "label": "Wall Archedwindow Gated Scaffold",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_archedwindow_gated_scaffold.png"
+  },
+  {
+    "id": "wall_archedwindow_open",
+    "label": "Wall Archedwindow Open",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_archedwindow_open.png"
+  },
+  {
+    "id": "wall_broken",
+    "label": "Wall Broken",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_broken.png"
+  },
+  {
+    "id": "wall_corner",
+    "label": "Wall Corner",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_corner.png"
+  },
+  {
+    "id": "wall_corner_gated",
+    "label": "Wall Corner Gated",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_corner_gated.png"
+  },
+  {
+    "id": "wall_corner_scaffold",
+    "label": "Wall Corner Scaffold",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_corner_scaffold.png"
+  },
+  {
+    "id": "wall_corner_small",
+    "label": "Wall Corner Small",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_corner_small.png"
+  },
+  {
+    "id": "wall_cracked",
+    "label": "Wall Cracked",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_cracked.png"
+  },
+  {
+    "id": "wall_crossing",
+    "label": "Wall Crossing",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_crossing.png"
+  },
+  {
+    "id": "wall_doorway",
+    "label": "Wall Doorway",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_doorway.png"
+  },
+  {
+    "id": "wall_doorway_Tsplit",
+    "label": "Wall Doorway Tsplit",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_doorway_Tsplit.png"
+  },
+  {
+    "id": "wall_doorway_scaffold",
+    "label": "Wall Doorway Scaffold",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_doorway_scaffold.png"
+  },
+  {
+    "id": "wall_doorway_sides",
+    "label": "Wall Doorway Sides",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_doorway_sides.png"
+  },
+  {
+    "id": "wall_endcap",
+    "label": "Wall Endcap",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_endcap.png"
+  },
+  {
+    "id": "wall_gated",
+    "label": "Wall Gated",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_gated.png"
+  },
+  {
+    "id": "wall_half",
+    "label": "Wall Half",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_half.png"
+  },
+  {
+    "id": "wall_half_endcap",
+    "label": "Wall Half Endcap",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_half_endcap.png"
+  },
+  {
+    "id": "wall_half_endcap_sloped",
+    "label": "Wall Half Endcap Sloped",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_half_endcap_sloped.png"
+  },
+  {
+    "id": "wall_open_scaffold",
+    "label": "Wall Open Scaffold",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_open_scaffold.png"
+  },
+  {
+    "id": "wall_pillar",
+    "label": "Wall Pillar",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_pillar.png"
+  },
+  {
+    "id": "wall_scaffold",
+    "label": "Wall Scaffold",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_scaffold.png"
+  },
+  {
+    "id": "wall_shelves",
+    "label": "Wall Shelves",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_shelves.png"
+  },
+  {
+    "id": "wall_sloped",
+    "label": "Wall Sloped",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_sloped.png"
+  },
+  {
+    "id": "wall_window_closed",
+    "label": "Wall Window Closed",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_window_closed.png"
+  },
+  {
+    "id": "wall_window_closed_scaffold",
+    "label": "Wall Window Closed Scaffold",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_window_closed_scaffold.png"
+  },
+  {
+    "id": "wall_window_open",
+    "label": "Wall Window Open",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_window_open.png"
+  },
+  {
+    "id": "wall_window_open_scaffold",
+    "label": "Wall Window Open Scaffold",
+    "category": "prop",
+    "pack": "kaykit_dungeon",
+    "icon": "icons/decorations/kaykit_dungeon/wall_window_open_scaffold.png"
+  },
+  {
+    "id": "Archery_FirstAge_Level1",
+    "label": "Archery Firstage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Archery_FirstAge_Level1.png"
+  },
+  {
+    "id": "Archery_FirstAge_Level2",
+    "label": "Archery Firstage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Archery_FirstAge_Level2.png"
+  },
+  {
+    "id": "Archery_FirstAge_Level3",
+    "label": "Archery Firstage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Archery_FirstAge_Level3.png"
+  },
+  {
+    "id": "Archery_SecondAge_Level1",
+    "label": "Archery Secondage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Archery_SecondAge_Level1.png"
+  },
+  {
+    "id": "Archery_SecondAge_Level2",
+    "label": "Archery Secondage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Archery_SecondAge_Level2.png"
+  },
+  {
+    "id": "Archery_SecondAge_Level3",
+    "label": "Archery Secondage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Archery_SecondAge_Level3.png"
+  },
+  {
+    "id": "Barracks_FirstAge_Level1",
+    "label": "Barracks Firstage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Barracks_FirstAge_Level1.png"
+  },
+  {
+    "id": "Barracks_FirstAge_Level2",
+    "label": "Barracks Firstage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Barracks_FirstAge_Level2.png"
+  },
+  {
+    "id": "Barracks_FirstAge_Level3",
+    "label": "Barracks Firstage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Barracks_FirstAge_Level3.png"
+  },
+  {
+    "id": "Barracks_SecondAge_Level1",
+    "label": "Barracks Secondage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Barracks_SecondAge_Level1.png"
+  },
+  {
+    "id": "Barracks_SecondAge_Level2",
+    "label": "Barracks Secondage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Barracks_SecondAge_Level2.png"
+  },
+  {
+    "id": "Barracks_SecondAge_Level3",
+    "label": "Barracks Secondage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Barracks_SecondAge_Level3.png"
+  },
+  {
+    "id": "Barrel",
+    "label": "Barrel",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Barrel.png"
+  },
+  {
+    "id": "Crate",
+    "label": "Crate",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Crate.png"
+  },
+  {
+    "id": "Crate_Big_Stack2",
+    "label": "Crate Big Stack2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Crate_Big_Stack2.png"
+  },
+  {
+    "id": "Crate_Stack1",
+    "label": "Crate Stack1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Crate_Stack1.png"
+  },
+  {
+    "id": "Crate_Stack2",
+    "label": "Crate Stack2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Crate_Stack2.png"
+  },
+  {
+    "id": "Dock_FirstAge",
+    "label": "Dock Firstage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Dock_FirstAge.png"
+  },
+  {
+    "id": "Farm_Dirt_Level1",
+    "label": "Farm Dirt Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_Dirt_Level1.png"
+  },
+  {
+    "id": "Farm_Dirt_Level2",
+    "label": "Farm Dirt Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_Dirt_Level2.png"
+  },
+  {
+    "id": "Farm_Dirt_Level3",
+    "label": "Farm Dirt Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_Dirt_Level3.png"
+  },
+  {
+    "id": "Farm_FirstAge_Level1",
+    "label": "Farm Firstage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_FirstAge_Level1.png"
+  },
+  {
+    "id": "Farm_FirstAge_Level1_Wheat",
+    "label": "Farm Firstage Level1 Wheat",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_FirstAge_Level1_Wheat.png"
+  },
+  {
+    "id": "Farm_FirstAge_Level2",
+    "label": "Farm Firstage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_FirstAge_Level2.png"
+  },
+  {
+    "id": "Farm_FirstAge_Level2_Wheat",
+    "label": "Farm Firstage Level2 Wheat",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_FirstAge_Level2_Wheat.png"
+  },
+  {
+    "id": "Farm_FirstAge_Level3",
+    "label": "Farm Firstage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_FirstAge_Level3.png"
+  },
+  {
+    "id": "Farm_FirstAge_Level3_Wheat",
+    "label": "Farm Firstage Level3 Wheat",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_FirstAge_Level3_Wheat.png"
+  },
+  {
+    "id": "Farm_SecondAge_Level1",
+    "label": "Farm Secondage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_SecondAge_Level1.png"
+  },
+  {
+    "id": "Farm_SecondAge_Level1_Wheat",
+    "label": "Farm Secondage Level1 Wheat",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_SecondAge_Level1_Wheat.png"
+  },
+  {
+    "id": "Farm_SecondAge_Level2",
+    "label": "Farm Secondage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_SecondAge_Level2.png"
+  },
+  {
+    "id": "Farm_SecondAge_Level2_Wheat",
+    "label": "Farm Secondage Level2 Wheat",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_SecondAge_Level2_Wheat.png"
+  },
+  {
+    "id": "Farm_SecondAge_Level3",
+    "label": "Farm Secondage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_SecondAge_Level3.png"
+  },
+  {
+    "id": "Farm_SecondAge_Level3_Wheat",
+    "label": "Farm Secondage Level3 Wheat",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Farm_SecondAge_Level3_Wheat.png"
+  },
+  {
+    "id": "Houses_FirstAge_1_Level1",
+    "label": "Houses Firstage 1 Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_FirstAge_1_Level1.png"
+  },
+  {
+    "id": "Houses_FirstAge_1_Level2",
+    "label": "Houses Firstage 1 Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_FirstAge_1_Level2.png"
+  },
+  {
+    "id": "Houses_FirstAge_1_Level3",
+    "label": "Houses Firstage 1 Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_FirstAge_1_Level3.png"
+  },
+  {
+    "id": "Houses_FirstAge_2_Level1",
+    "label": "Houses Firstage 2 Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_FirstAge_2_Level1.png"
+  },
+  {
+    "id": "Houses_FirstAge_2_Level2",
+    "label": "Houses Firstage 2 Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_FirstAge_2_Level2.png"
+  },
+  {
+    "id": "Houses_FirstAge_2_Level3",
+    "label": "Houses Firstage 2 Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_FirstAge_2_Level3.png"
+  },
+  {
+    "id": "Houses_FirstAge_3_Level1",
+    "label": "Houses Firstage 3 Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_FirstAge_3_Level1.png"
+  },
+  {
+    "id": "Houses_FirstAge_3_Level2",
+    "label": "Houses Firstage 3 Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_FirstAge_3_Level2.png"
+  },
+  {
+    "id": "Houses_FirstAge_3_Level3",
+    "label": "Houses Firstage 3 Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_FirstAge_3_Level3.png"
+  },
+  {
+    "id": "Houses_SecondAge_1_Level1",
+    "label": "Houses Secondage 1 Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_SecondAge_1_Level1.png"
+  },
+  {
+    "id": "Houses_SecondAge_1_Level2",
+    "label": "Houses Secondage 1 Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_SecondAge_1_Level2.png"
+  },
+  {
+    "id": "Houses_SecondAge_1_Level3",
+    "label": "Houses Secondage 1 Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_SecondAge_1_Level3.png"
+  },
+  {
+    "id": "Houses_SecondAge_2_Level1",
+    "label": "Houses Secondage 2 Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_SecondAge_2_Level1.png"
+  },
+  {
+    "id": "Houses_SecondAge_2_Level2",
+    "label": "Houses Secondage 2 Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_SecondAge_2_Level2.png"
+  },
+  {
+    "id": "Houses_SecondAge_2_Level3",
+    "label": "Houses Secondage 2 Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_SecondAge_2_Level3.png"
+  },
+  {
+    "id": "Houses_SecondAge_3_Level1",
+    "label": "Houses Secondage 3 Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_SecondAge_3_Level1.png"
+  },
+  {
+    "id": "Houses_SecondAge_3_Level2",
+    "label": "Houses Secondage 3 Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_SecondAge_3_Level2.png"
+  },
+  {
+    "id": "Houses_SecondAge_3_Level3",
+    "label": "Houses Secondage 3 Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Houses_SecondAge_3_Level3.png"
+  },
+  {
+    "id": "Logs",
+    "label": "Logs",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Logs.png"
+  },
+  {
+    "id": "Market_FirstAge_Level1",
+    "label": "Market Firstage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Market_FirstAge_Level1.png"
+  },
+  {
+    "id": "Market_FirstAge_Level2",
+    "label": "Market Firstage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Market_FirstAge_Level2.png"
+  },
+  {
+    "id": "Market_FirstAge_Level3",
+    "label": "Market Firstage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Market_FirstAge_Level3.png"
+  },
+  {
+    "id": "Market_SecondAge_Level1",
+    "label": "Market Secondage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Market_SecondAge_Level1.png"
+  },
+  {
+    "id": "Market_SecondAge_Level2",
+    "label": "Market Secondage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Market_SecondAge_Level2.png"
+  },
+  {
+    "id": "Market_SecondAge_Level3",
+    "label": "Market Secondage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Market_SecondAge_Level3.png"
+  },
+  {
+    "id": "Mine",
+    "label": "Mine",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Mine.png"
+  },
+  {
+    "id": "MountainLarge_Single",
+    "label": "Mountainlarge Single",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/MountainLarge_Single.png"
+  },
+  {
+    "id": "Mountain_Group_1",
+    "label": "Mountain Group 1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Mountain_Group_1.png"
+  },
+  {
+    "id": "Mountain_Group_2",
+    "label": "Mountain Group 2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Mountain_Group_2.png"
+  },
+  {
+    "id": "Mountain_Single",
+    "label": "Mountain Single",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Mountain_Single.png"
+  },
+  {
+    "id": "Port_FirstAge_Level1",
+    "label": "Port Firstage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Port_FirstAge_Level1.png"
+  },
+  {
+    "id": "Port_FirstAge_Level2",
+    "label": "Port Firstage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Port_FirstAge_Level2.png"
+  },
+  {
+    "id": "Port_FirstAge_Level3",
+    "label": "Port Firstage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Port_FirstAge_Level3.png"
+  },
+  {
+    "id": "Port_SecondAge_Level1",
+    "label": "Port Secondage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Port_SecondAge_Level1.png"
+  },
+  {
+    "id": "Port_SecondAge_Level2",
+    "label": "Port Secondage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Port_SecondAge_Level2.png"
+  },
+  {
+    "id": "Port_SecondAge_Level3",
+    "label": "Port Secondage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Port_SecondAge_Level3.png"
+  },
+  {
+    "id": "Resource_Gold_1",
+    "label": "Resource Gold 1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_Gold_1.png"
+  },
+  {
+    "id": "Resource_Gold_2",
+    "label": "Resource Gold 2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_Gold_2.png"
+  },
+  {
+    "id": "Resource_Gold_3",
+    "label": "Resource Gold 3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_Gold_3.png"
+  },
+  {
+    "id": "Resource_PineTree",
+    "label": "Resource Pinetree",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_PineTree.png"
+  },
+  {
+    "id": "Resource_PineTree_Group",
+    "label": "Resource Pinetree Group",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_PineTree_Group.png"
+  },
+  {
+    "id": "Resource_PineTree_Group_Cut",
+    "label": "Resource Pinetree Group Cut",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_PineTree_Group_Cut.png"
+  },
+  {
+    "id": "Resource_Rock_1",
+    "label": "Resource Rock 1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_Rock_1.png"
+  },
+  {
+    "id": "Resource_Rock_2",
+    "label": "Resource Rock 2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_Rock_2.png"
+  },
+  {
+    "id": "Resource_Rock_3",
+    "label": "Resource Rock 3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_Rock_3.png"
+  },
+  {
+    "id": "Resource_Tree1",
+    "label": "Resource Tree1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_Tree1.png"
+  },
+  {
+    "id": "Resource_Tree2",
+    "label": "Resource Tree2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_Tree2.png"
+  },
+  {
+    "id": "Resource_Tree_Group",
+    "label": "Resource Tree Group",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_Tree_Group.png"
+  },
+  {
+    "id": "Resource_Tree_Group_Cut",
+    "label": "Resource Tree Group Cut",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Resource_Tree_Group_Cut.png"
+  },
+  {
+    "id": "Rock",
+    "label": "Rock",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Rock.png"
+  },
+  {
+    "id": "Rock_Group",
+    "label": "Rock Group",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Rock_Group.png"
+  },
+  {
+    "id": "Storage_FirstAge_Leve3",
+    "label": "Storage Firstage Leve3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Storage_FirstAge_Leve3.png"
+  },
+  {
+    "id": "Storage_FirstAge_Level1",
+    "label": "Storage Firstage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Storage_FirstAge_Level1.png"
+  },
+  {
+    "id": "Storage_FirstAge_Level2",
+    "label": "Storage Firstage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Storage_FirstAge_Level2.png"
+  },
+  {
+    "id": "Storage_SecondAge_Level1",
+    "label": "Storage Secondage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Storage_SecondAge_Level1.png"
+  },
+  {
+    "id": "Storage_SecondAge_Level2",
+    "label": "Storage Secondage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Storage_SecondAge_Level2.png"
+  },
+  {
+    "id": "Storage_SecondAge_Level3",
+    "label": "Storage Secondage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Storage_SecondAge_Level3.png"
+  },
+  {
+    "id": "Temple_FirstAge_Level1",
+    "label": "Temple Firstage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Temple_FirstAge_Level1.png"
+  },
+  {
+    "id": "Temple_FirstAge_Level2",
+    "label": "Temple Firstage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Temple_FirstAge_Level2.png"
+  },
+  {
+    "id": "Temple_FirstAge_Level3",
+    "label": "Temple Firstage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Temple_FirstAge_Level3.png"
+  },
+  {
+    "id": "Temple_SecondAge_Level1",
+    "label": "Temple Secondage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Temple_SecondAge_Level1.png"
+  },
+  {
+    "id": "Temple_SecondAge_Level2",
+    "label": "Temple Secondage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Temple_SecondAge_Level2.png"
+  },
+  {
+    "id": "Temple_SecondAge_Level3",
+    "label": "Temple Secondage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Temple_SecondAge_Level3.png"
+  },
+  {
+    "id": "TowerHouse_FirstAge",
+    "label": "Towerhouse Firstage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/TowerHouse_FirstAge.png"
+  },
+  {
+    "id": "TowerHouse_SecondAge",
+    "label": "Towerhouse Secondage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/TowerHouse_SecondAge.png"
+  },
+  {
+    "id": "TownCenter_FirstAge_Level1",
+    "label": "Towncenter Firstage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/TownCenter_FirstAge_Level1.png"
+  },
+  {
+    "id": "TownCenter_FirstAge_Level2",
+    "label": "Towncenter Firstage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/TownCenter_FirstAge_Level2.png"
+  },
+  {
+    "id": "TownCenter_FirstAge_Level3",
+    "label": "Towncenter Firstage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/TownCenter_FirstAge_Level3.png"
+  },
+  {
+    "id": "TownCenter_SecondAge_Level1",
+    "label": "Towncenter Secondage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/TownCenter_SecondAge_Level1.png"
+  },
+  {
+    "id": "TownCenter_SecondAge_Level2",
+    "label": "Towncenter Secondage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/TownCenter_SecondAge_Level2.png"
+  },
+  {
+    "id": "TownCenter_SecondAge_Level3",
+    "label": "Towncenter Secondage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/TownCenter_SecondAge_Level3.png"
+  },
+  {
+    "id": "WallTowers_DoorClosed_FirstAge",
+    "label": "Walltowers Doorclosed Firstage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WallTowers_DoorClosed_FirstAge.png"
+  },
+  {
+    "id": "WallTowers_DoorClosed_SecondAge",
+    "label": "Walltowers Doorclosed Secondage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WallTowers_DoorClosed_SecondAge.png"
+  },
+  {
+    "id": "WallTowers_Door_FirstAge",
+    "label": "Walltowers Door Firstage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WallTowers_Door_FirstAge.png"
+  },
+  {
+    "id": "WallTowers_Door_SecondAge",
+    "label": "Walltowers Door Secondage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WallTowers_Door_SecondAge.png"
+  },
+  {
+    "id": "WallTowers_FirstAge",
+    "label": "Walltowers Firstage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WallTowers_FirstAge.png"
+  },
+  {
+    "id": "WallTowers_SecondAge",
+    "label": "Walltowers Secondage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WallTowers_SecondAge.png"
+  },
+  {
+    "id": "Wall_FirstAge",
+    "label": "Wall Firstage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Wall_FirstAge.png"
+  },
+  {
+    "id": "Wall_SecondAge",
+    "label": "Wall Secondage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Wall_SecondAge.png"
+  },
+  {
+    "id": "WatchTower_FirstAge_Level1",
+    "label": "Watchtower Firstage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WatchTower_FirstAge_Level1.png"
+  },
+  {
+    "id": "WatchTower_FirstAge_Level2",
+    "label": "Watchtower Firstage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WatchTower_FirstAge_Level2.png"
+  },
+  {
+    "id": "WatchTower_FirstAge_Level3",
+    "label": "Watchtower Firstage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WatchTower_FirstAge_Level3.png"
+  },
+  {
+    "id": "WatchTower_SecondAge_Level1",
+    "label": "Watchtower Secondage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WatchTower_SecondAge_Level1.png"
+  },
+  {
+    "id": "WatchTower_SecondAge_Level2",
+    "label": "Watchtower Secondage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WatchTower_SecondAge_Level2.png"
+  },
+  {
+    "id": "WatchTower_SecondAge_Level3",
+    "label": "Watchtower Secondage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WatchTower_SecondAge_Level3.png"
+  },
+  {
+    "id": "Windmill_FirstAge",
+    "label": "Windmill Firstage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Windmill_FirstAge.png"
+  },
+  {
+    "id": "Windmill_SecondAge",
+    "label": "Windmill Secondage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Windmill_SecondAge.png"
+  },
+  {
+    "id": "WonderWalls_FirstAge",
+    "label": "Wonderwalls Firstage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WonderWalls_FirstAge.png"
+  },
+  {
+    "id": "WonderWalls_SecondAge",
+    "label": "Wonderwalls Secondage",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/WonderWalls_SecondAge.png"
+  },
+  {
+    "id": "Wonder_FirstAge_Level1",
+    "label": "Wonder Firstage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Wonder_FirstAge_Level1.png"
+  },
+  {
+    "id": "Wonder_FirstAge_Level2",
+    "label": "Wonder Firstage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Wonder_FirstAge_Level2.png"
+  },
+  {
+    "id": "Wonder_FirstAge_Level3",
+    "label": "Wonder Firstage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Wonder_FirstAge_Level3.png"
+  },
+  {
+    "id": "Wonder_SecondAge_Level1",
+    "label": "Wonder Secondage Level1",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Wonder_SecondAge_Level1.png"
+  },
+  {
+    "id": "Wonder_SecondAge_Level2",
+    "label": "Wonder Secondage Level2",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Wonder_SecondAge_Level2.png"
+  },
+  {
+    "id": "Wonder_SecondAge_Level3",
+    "label": "Wonder Secondage Level3",
+    "category": "prop",
+    "pack": "fantasy_rts",
+    "icon": "icons/decorations/fantasy_rts/Wonder_SecondAge_Level3.png"
   }
 ]

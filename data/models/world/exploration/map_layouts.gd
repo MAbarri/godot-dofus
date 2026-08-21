@@ -29,7 +29,14 @@ extends RefCounted
 ## [b] 2[/b], [b]3[/b], [b]4[/b]... = higher steps[br]
 ## Optional [code]ramps[/code] array: a full walkable cell whose surface slants from
 ## [code]from[/code] to [code]to[/code] toward [code]dir[/code] ([code]north/south/east/west[/code]).
-## Adjacent cells at different heights with no ramp stay cliffs.[br][br]
+## Adjacent cells at different heights with no ramp stay cliffs.[br]
+## Optional [code]walkways[/code] array: [code]{ "row", "col", "height" }[/code] marks a
+## gap cell as walkable at [code]height[/code] (same units as terrain steps; may be fractional,
+## 1 = 0.5m). Terrain stays [code]-1[/code]
+## so water/pits show underneath; a TacticsTile is still generated for pathfinding.[br]
+## Optional [code]gaps[/code] array: [code]{ "row", "col" }[/code] makes a cell unwalkable
+## without changing its terrain height, so decorations keep their elevation.
+## Terrain [code]-1[/code] is still a gap (legacy water/pits).[br][br]
 ## Row 0 is the map's NORTH edge, the last row is the SOUTH edge.[br]
 ## Column 0 is the map's WEST edge, the last column is the EAST edge.[br][br]
 ## Used by: [ProceduralTacticsArena]
@@ -46,7 +53,6 @@ const EMPTY: int = -1
 
 ## Folder containing one JSON file per map, named "{x}_{y}.json"
 const MAPS_DIR: String = "res://data/models/world/exploration/maps/"
-const MAP_SCENE_DIR: String = "res://assets/maps/exploration/"
 
 ## In-memory cache of parsed map files, keyed by [Vector2i] coordinates, so a
 ## map already loaded this session isn't re-read/re-parsed from disk every time.
@@ -84,9 +90,9 @@ static func get_map_data(map_coords: Vector2i) -> Variant:
 
 
 ## Returns whether a playable exploration map exists at [param map_coords]
-## (a [code]{x}_{y}.tscn[/code] under [constant MAP_SCENE_DIR]).
+## (a [code]{x}_{y}.json[/code] under [constant MAPS_DIR]).
 static func map_exists(map_coords: Vector2i) -> bool:
-	return ResourceLoader.exists("%s%d_%d.tscn" % [MAP_SCENE_DIR, map_coords.x, map_coords.y])
+	return FileAccess.file_exists("%s%d_%d.json" % [MAPS_DIR, map_coords.x, map_coords.y])
 
 
 ## Returns the height-grid (2D array of ints) for the given map coordinates,

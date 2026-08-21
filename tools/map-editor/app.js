@@ -20,6 +20,12 @@
  *   ],
  *   "ramps": [
  *     { "row":5, "col":3, "dir":"east", "from":0, "to":2 }
+ *   ],
+ *   "walkways": [
+ *     { "row":5, "col":3, "height":1 }
+ *   ],
+ *   "gaps": [
+ *     { "row":4, "col":3 }
  *   ]
  * }
  *
@@ -28,16 +34,12 @@
  *   (each with a roster of ≤ 8 enemy types, picked from enemy_types.json --
  *   the same enemy types that exist in the game, see
  *   data/models/world/stats/mob/*.tres -- kept in sync by hand for now), and
- *   place decorations (grid-snapped models from decoration_models.json --
- *   two Kenney packs: "mini_arena" (natively sized to this project's 1-meter
- *   tile grid) and "nature_kit" (organic props, not grid-uniform, but still
- *   just centered on the tile -- a normal look, not an error). A toggle above
- *   the swatch grids switches which pack's models are shown. A decoration's
- *   "layer" is either "floor" (replaces the tile's default ground look) or
- *   "prop" (default -- an additive object, any number per cell). Whether a
- *   decoration blocks movement is entirely a consequence of the underlying
- *   terrain: place it on a Gap cell and it's an obstacle (no walkable tile
- *   exists there anyway); place it on a normal tile and it's pure decoration.
+ *   place decorations (grid-snapped models from decoration_models.json).
+ *   A decoration's "layer" is either "floor" (replaces the tile's default ground look) or
+ *   "prop" (default -- an additive object, any number per cell). Optional "scale"
+ *   (float, omit when 1) resizes the model. Whether a decoration blocks movement is
+ *   a consequence of the underlying terrain: Gap with no walkway = obstacle;
+ *   Gap with a walkway = walkable bridge tile (water/hole still shows underneath).
  * - Combat mode: terrain shown dimmed as reference; click to assign up to 8
  *   numbered player-spawn tiles and 8 numbered enemy-spawn tiles. This layout
  *   is bound to the map and reused for every fight that happens on it.
@@ -46,6 +48,8 @@
 // ES module imports — must be at top of file
 import * as Preview3D from "/map-editor/preview3d.js";
 import { getProjectRoot, pickProjectRoot } from "/shared/fs-store.js";
+import { DECORATION_PACKS } from "/map-editor/decoration_packs.js";
+import { isSquareMap, rotateMap } from "/map-editor/rotate-map.js";
 
 // ---------------------------------------------------------------------------
 // Constants — mirrors ProceduralTacticsArena.FLOOR_COLORS (procedural_arena.gd)
@@ -102,6 +106,8 @@ const state = {
   combat_spawns: { player: [], enemy: [] },
   decorations: [],
   ramps: [],
+  walkways: [],
+  gaps: [],
 };
 
 let mode = "exploration"; // or "combat"
@@ -112,7 +118,10 @@ let paintButtonHeld = -1; // which mouse button started the current paint stroke
 let enemyTypes = []; // loaded from enemy_types.json: [{id, label, ...}]
 let activeMobCell = null; // {row, col} currently open in the mob panel, or null
 let decorationModels = []; // loaded from decoration_models.json: [{id, label, category, pack, icon}]
-let decorationToolRotation = 0; // rotation (degrees) applied to whatever decoration is painted next
+let decorationToolRotation = 0;
+let decorationToolElevation = 0;
+let decorationToolScale = 1;
+let walkwayToolHeight = 0;
 let currentDecorationPack = "mini_arena"; // which pack's swatches are currently shown in the sidebar
 let paintedDecorationCellsThisStroke = new Set(); // "row,col" keys already painted this drag stroke (avoids stacking duplicate props)
 let brushSize = 1;
@@ -134,6 +143,8 @@ const el = {
   rowsInput: document.getElementById("rows-input"),
   colsInput: document.getElementById("cols-input"),
   resizeBtn: document.getElementById("resize-btn"),
+  rotateCcwBtn: document.getElementById("rotate-ccw-btn"),
+  rotateCwBtn: document.getElementById("rotate-cw-btn"),
   newBtn: document.getElementById("new-btn"),
   importBtn: document.getElementById("import-btn"),
   importFile: document.getElementById("import-file"),
@@ -142,6 +153,8 @@ const el = {
   customLevelInput: document.getElementById("custom-level-input"),
   customLevelBtn: document.getElementById("custom-level-btn"),
   gapToolBtn: document.getElementById("gap-tool-btn"),
+  walkwayToolBtn: document.getElementById("walkway-tool-btn"),
+  walkwayHeightInput: document.getElementById("walkway-height-input"),
   brushSizeInput: document.getElementById("brush-size-input"),
   brushSizeButtons: document.getElementById("brush-size-buttons"),
   brushSizeLabel: document.getElementById("brush-size-label"),
@@ -170,8 +183,11 @@ const el = {
   propSwatches: document.getElementById("prop-swatches"),
   decorationEraserBtn: document.getElementById("decoration-eraser-btn"),
   decorationRotationButtons: document.getElementById("decoration-rotation-buttons"),
-  packMiniArenaBtn: document.getElementById("pack-mini-arena-btn"),
-  packNatureKitBtn: document.getElementById("pack-nature-kit-btn"),
+  decorationElevationButtons: document.getElementById("decoration-elevation-buttons"),
+  decorationElevationLabel: document.getElementById("decoration-elevation-label"),
+  decorationScaleButtons: document.getElementById("decoration-scale-buttons"),
+  decorationScaleLabel: document.getElementById("decoration-scale-label"),
+  packToggle: document.getElementById("decoration-pack-toggle"),
   rampToolBtn: document.getElementById("ramp-tool-btn"),
   rampDirButtons: document.getElementById("ramp-dir-buttons"),
 };
@@ -218,6 +234,13 @@ function buildToolbar() {
   });
 
   el.gapToolBtn.addEventListener("click", () => setTool({ type: "gap" }));
+  el.walkwayToolBtn.addEventListener("click", () => setTool({ type: "walkway" }));
+  el.walkwayHeightInput.addEventListener("input", () => {
+    setWalkwayHeight((parseFloat(el.walkwayHeightInput.value) || 0) / 0.5, { keepInput: true });
+  });
+  el.walkwayHeightInput.addEventListener("change", () => {
+    setWalkwayHeight((parseFloat(el.walkwayHeightInput.value) || 0) / 0.5);
+  });
   el.brushSizeButtons.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", () => setBrushSize(parseInt(btn.dataset.size, 10)));
   });
@@ -251,9 +274,10 @@ function buildToolbar() {
 
   el.decorationEraserBtn.addEventListener("click", () => setTool({ type: "decoration-erase" }));
   setupRotationButtons(el.decorationRotationButtons, (deg) => { decorationToolRotation = deg; });
+  setupElevationButtons(el.decorationElevationButtons, setDecorationElevation);
+  setupScaleButtons(el.decorationScaleButtons, setDecorationScale);
 
-  el.packMiniArenaBtn.addEventListener("click", () => setDecorationPack("mini_arena"));
-  el.packNatureKitBtn.addEventListener("click", () => setDecorationPack("nature_kit"));
+  buildDecorationPackToggle();
 
   buildLegend();
   refreshToolButtons();
@@ -270,6 +294,24 @@ function setupRotationButtons(container, onChange) {
       buttons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       onChange(parseInt(btn.dataset.rotation, 10));
+    });
+  });
+}
+
+function setupElevationButtons(container, onChange) {
+  const buttons = [...container.querySelectorAll("button")];
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      onChange(parseInt(btn.dataset.elevation, 10));
+    });
+  });
+}
+
+function setupScaleButtons(container, onChange) {
+  const buttons = [...container.querySelectorAll("button")];
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      onChange(parseFloat(btn.dataset.scale));
     });
   });
 }
@@ -324,9 +366,23 @@ function refreshDecorationSwatches() {
 
 function setDecorationPack(pack) {
   currentDecorationPack = pack;
-  el.packMiniArenaBtn.classList.toggle("active", pack === "mini_arena");
-  el.packNatureKitBtn.classList.toggle("active", pack === "nature_kit");
+  el.packToggle.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.pack === pack);
+  });
   refreshDecorationSwatches();
+}
+
+function buildDecorationPackToggle() {
+  el.packToggle.innerHTML = "";
+  DECORATION_PACKS.forEach((pack) => {
+    const btn = document.createElement("button");
+    btn.className = "mode-btn";
+    btn.dataset.pack = pack.id;
+    btn.textContent = pack.label;
+    if (pack.id === currentDecorationPack) btn.classList.add("active");
+    btn.addEventListener("click", () => setDecorationPack(pack.id));
+    el.packToggle.appendChild(btn);
+  });
 }
 
 // Builds one icon-button "swatch" per decoration model, exactly like the terrain height
@@ -359,6 +415,9 @@ function buildLegend() {
   const rampLi = document.createElement("li");
   rampLi.innerHTML = `<span class="swatch ramp-swatch"></span> Ramp (full cell between two flats)`;
   el.legendList.appendChild(rampLi);
+  const walkLi = document.createElement("li");
+  walkLi.innerHTML = `<span class="swatch walkway-swatch"></span> Walkable gap (bridge tile)`;
+  el.legendList.appendChild(walkLi);
 }
 
 function setTool(tool) {
@@ -366,6 +425,8 @@ function setTool(tool) {
   refreshToolButtons();
   if (tool.type === "gap") {
     el.currentToolLabel.textContent = "gap / no tile";
+  } else if (tool.type === "walkway") {
+    el.currentToolLabel.textContent = walkwayToolLabel();
   } else if (tool.type === "height") {
     el.currentToolLabel.textContent = `level ${tool.level}`;
   } else if (tool.type === "ramp") {
@@ -378,7 +439,7 @@ function setTool(tool) {
     el.currentToolLabel.textContent = "place / edit mob";
   } else if (tool.type === "decoration") {
     const model = findDecorationModel(tool.model, tool.pack);
-    el.currentToolLabel.textContent = `decoration: ${model ? model.label : tool.model}`;
+    el.currentToolLabel.textContent = `decoration: ${model ? model.label : tool.model} · ${decorationLiftLabel()} · ${decorationScaleLabel()}`;
   } else if (tool.type === "decoration-erase") {
     el.currentToolLabel.textContent = "decoration eraser";
   }
@@ -399,6 +460,7 @@ function setBrushSize(n) {
 function usesAreaBrush() {
   return currentTool.type === "height"
     || currentTool.type === "gap"
+    || currentTool.type === "walkway"
     || currentTool.type === "decoration"
     || currentTool.type === "decoration-erase";
 }
@@ -434,6 +496,7 @@ function refreshToolButtons() {
   const explorationBtns = [
     ...el.heightSwatches.querySelectorAll(".tool-btn"),
     el.gapToolBtn,
+    el.walkwayToolBtn,
     el.rampToolBtn,
     el.mobToolBtn,
     ...el.floorSwatches.querySelectorAll(".decoration-swatch-btn"),
@@ -445,6 +508,8 @@ function refreshToolButtons() {
 
   if (currentTool.type === "gap") {
     el.gapToolBtn.classList.add("active");
+  } else if (currentTool.type === "walkway") {
+    el.walkwayToolBtn.classList.add("active");
   } else if (currentTool.type === "ramp") {
     el.rampToolBtn.classList.add("active");
   } else if (currentTool.type === "height") {
@@ -637,20 +702,14 @@ function findDecorationModel(id, pack) {
   return decorationModels.find((m) => m.id === id && m.pack === effectivePack) || null;
 }
 
-function findFloorDecoration(row, col) {
-  return state.decorations.find((d) => d.row === row && d.col === col && d.layer === "floor") || null;
+function findFloorDecorations(row, col) {
+  return state.decorations.filter((d) => d.row === row && d.col === col && d.layer === "floor");
 }
 
 function findPropDecorations(row, col) {
   return state.decorations.filter((d) => d.row === row && d.col === col && d.layer !== "floor");
 }
 
-// Paints the currently-selected decoration brush onto a cell, exactly like the terrain
-// brush: click/drag to paint, right-click (or the Eraser tool) to remove. Floors replace
-// any existing floor on that cell (one per cell); Props stack (any number per cell) --
-// but a single drag stroke won't add duplicates of the same prop on a cell it's already
-// painted this stroke (tracked in paintedDecorationCellsThisStroke), since mouseenter can
-// fire many times while dragging slowly over one cell.
 function paintDecoration(row, col, button) {
   if (button === 2 || currentTool.type === "decoration-erase") {
     const before = state.decorations.length;
@@ -662,25 +721,83 @@ function paintDecoration(row, col, button) {
   if (currentTool.type !== "decoration") return;
 
   const key = `${row},${col}`;
-  if (currentTool.category === "floor") {
-    // Only one floor decoration per cell -- replace any existing one. Repainting the
-    // same cell with the same brush during one stroke is harmless (idempotent replace).
-    const existingIdx = state.decorations.findIndex((d) => d.row === row && d.col === col && d.layer === "floor");
-    const entry = { row, col, model: currentTool.model, rotation: decorationToolRotation, layer: "floor", pack: currentTool.pack };
-    if (existingIdx !== -1) {
-      state.decorations[existingIdx] = entry;
-    } else {
-      state.decorations.push(entry);
-    }
-  } else {
-    // Props stack, so guard against adding a duplicate every time mouseenter fires
-    // while dragging across the same cell within a single stroke.
-    if (paintedDecorationCellsThisStroke.has(key)) return;
-    paintedDecorationCellsThisStroke.add(key);
-    state.decorations.push({ row, col, model: currentTool.model, rotation: decorationToolRotation, layer: "prop", pack: currentTool.pack });
-  }
-
+  if (paintedDecorationCellsThisStroke.has(key)) return;
+  paintedDecorationCellsThisStroke.add(key);
+  const layer = currentTool.category === "floor" ? "floor" : "prop";
+  state.decorations.push(makePaintedDecoration(row, col, layer));
   updateCellVisual(row, col);
+}
+
+function decorationLiftLabel() {
+  return `+${(decorationToolElevation * 0.5).toFixed(1)}m`;
+}
+
+function decorationScaleLabel() {
+  return `×${decorationToolScale.toFixed(2)}`;
+}
+
+function setDecorationScale(n) {
+  decorationToolScale = Math.max(0.25, Math.min(4, Math.round((n || 1) * 4) / 4));
+  el.decorationScaleButtons.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", parseFloat(btn.dataset.scale) === decorationToolScale);
+  });
+  el.decorationScaleLabel.textContent = decorationScaleLabel();
+  if (currentTool.type === "decoration") {
+    const model = findDecorationModel(currentTool.model, currentTool.pack);
+    el.currentToolLabel.textContent = `decoration: ${model ? model.label : currentTool.model} · ${decorationLiftLabel()} · ${decorationScaleLabel()}`;
+  }
+}
+
+function walkwayToolLabel() {
+  return `walkable · +${formatWalkwayMeters(walkwayToolHeight * 0.5)}m`;
+}
+
+function formatWalkwayMeters(m) {
+  return String(Number((Math.round(m * 1000) / 1000).toFixed(3)));
+}
+
+function setWalkwayHeight(n, opts = {}) {
+  const steps = Number(n);
+  walkwayToolHeight = Number.isFinite(steps) ? Math.max(0, Math.min(198, steps)) : 0;
+  if (!opts.keepInput) {
+    el.walkwayHeightInput.value = formatWalkwayMeters(walkwayToolHeight * 0.5);
+  }
+  if (currentTool.type === "walkway") {
+    el.currentToolLabel.textContent = walkwayToolLabel();
+  }
+}
+
+function setDecorationElevation(n) {
+  decorationToolElevation = Math.max(0, Math.min(8, n || 0));
+  el.decorationElevationButtons.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", parseInt(btn.dataset.elevation, 10) === decorationToolElevation);
+  });
+  el.decorationElevationLabel.textContent = decorationLiftLabel();
+  if (currentTool.type === "decoration") {
+    const model = findDecorationModel(currentTool.model, currentTool.pack);
+    el.currentToolLabel.textContent = `decoration: ${model ? model.label : currentTool.model} · ${decorationLiftLabel()} · ${decorationScaleLabel()}`;
+  }
+}
+
+function setDecorationRotation(deg) {
+  decorationToolRotation = ((deg % 360) + 360) % 360;
+  el.decorationRotationButtons.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", parseInt(btn.dataset.rotation, 10) === decorationToolRotation);
+  });
+}
+
+function makePaintedDecoration(row, col, layer) {
+  const entry = {
+    row,
+    col,
+    model: currentTool.model,
+    rotation: decorationToolRotation,
+    layer,
+    pack: currentTool.pack,
+  };
+  if (decorationToolElevation) entry.elevation = decorationToolElevation;
+  if (decorationToolScale !== 1) entry.scale = decorationToolScale;
+  return entry;
 }
 
 function rampToolLabel() {
@@ -702,12 +819,62 @@ function removeRamp(row, col) {
   return true;
 }
 
+function findWalkway(row, col) {
+  return state.walkways.find((w) => w.row === row && w.col === col) || null;
+}
+
+function findWalkwayIndex(row, col) {
+  return state.walkways.findIndex((w) => w.row === row && w.col === col);
+}
+
+function removeWalkway(row, col) {
+  const idx = findWalkwayIndex(row, col);
+  if (idx === -1) return false;
+  state.walkways.splice(idx, 1);
+  return true;
+}
+
+function findGapIndex(row, col) {
+  return state.gaps.findIndex((g) => g.row === row && g.col === col);
+}
+
+function isGapCell(row, col) {
+  if (state.terrain[row]?.[col] === GAP_VALUE) return true;
+  return findGapIndex(row, col) !== -1;
+}
+
+function addGap(row, col) {
+  if (findGapIndex(row, col) === -1) state.gaps.push({ row, col });
+}
+
+function removeGap(row, col) {
+  const idx = findGapIndex(row, col);
+  if (idx === -1) return false;
+  state.gaps.splice(idx, 1);
+  return true;
+}
+
+function paintWalkway(row, col, button) {
+  if (button === 2) {
+    if (removeWalkway(row, col)) updateCellVisual(row, col);
+    return;
+  }
+  removeRamp(row, col);
+  addGap(row, col);
+  const entry = { row, col };
+  const h = Math.round(walkwayToolHeight * 1000) / 1000;
+  if (h) entry.height = h;
+  const idx = findWalkwayIndex(row, col);
+  if (idx === -1) state.walkways.push(entry);
+  else state.walkways[idx] = entry;
+  updateCellVisual(row, col);
+}
+
 function heightAt(row, col) {
   if (row < 0 || col < 0 || row >= state.rows || col >= state.cols) return null;
-  const v = state.terrain[row][col];
-  if (v === GAP_VALUE) return null;
+  if (isGapCell(row, col)) return null;
   if (findRamp(row, col)) return null;
-  return v;
+  return state.terrain[row][col];
 }
 
 function pairForDir(row, col, dir) {
@@ -757,6 +924,8 @@ function paintRamp(row, col, button) {
   const idx = findRampIndex(row, col);
   if (idx === -1) state.ramps.push(ramp);
   else state.ramps[idx] = ramp;
+  removeWalkway(row, col);
+  removeGap(row, col);
   state.terrain[row][col] = ramp.from;
   updateCellVisual(row, col);
   setStatus(`Ramp ${ramp.from}→${ramp.to} ${ramp.dir} at (${row}, ${col}).`);
@@ -766,9 +935,11 @@ function paintRamp(row, col, button) {
 // Grid rendering + painting
 // ---------------------------------------------------------------------------
 
-function cellStyleFor(value) {
-  if (value === GAP_VALUE) return { className: "cell gap", background: "" };
-  return { className: "cell", background: rgbString(heightColor(value)) };
+function cellStyleFor(row, col) {
+  const value = state.terrain[row][col];
+  const gap = isGapCell(row, col);
+  const background = value === GAP_VALUE ? "" : rgbString(heightColor(Math.max(0, value)));
+  return { className: gap ? "cell gap" : "cell", background };
 }
 
 function renderGrid() {
@@ -831,6 +1002,8 @@ function paintAtCell(row, col, button) {
       paintDecoration(r, c, button);
     } else if (currentTool.type === "ramp") {
       paintRamp(r, c, button);
+    } else if (currentTool.type === "walkway") {
+      paintWalkway(r, c, button);
     } else {
       paintCell(r, c, button);
     }
@@ -839,20 +1012,30 @@ function paintAtCell(row, col, button) {
 }
 
 function paintCell(row, col, button) {
-  const value = button === 2 ? GAP_VALUE : currentTool.type === "gap" ? GAP_VALUE : currentTool.level;
   removeRamp(row, col);
-  state.terrain[row][col] = value;
+  const isGap = button === 2 || currentTool.type === "gap";
+  if (isGap) {
+    addGap(row, col);
+    updateCellVisual(row, col);
+    return;
+  }
+  removeWalkway(row, col);
+  removeGap(row, col);
+  state.terrain[row][col] = currentTool.level;
   updateCellVisual(row, col);
 }
 
 function applyCellVisual(cellDiv, row, col) {
   const value = state.terrain[row][col];
   const ramp = findRamp(row, col);
-  const style = cellStyleFor(value);
+  const style = cellStyleFor(row, col);
   cellDiv.className = style.className;
-  cellDiv.style.background = style.background || "";
+  cellDiv.style.backgroundColor = style.background || "";
+  cellDiv.style.backgroundImage = "";
   cellDiv.innerHTML = "";
-  cellDiv.title = `(${row}, ${col}) = ${value}`;
+  cellDiv.title = isGapCell(row, col)
+    ? `(${row}, ${col}) unwalkable · height ${Math.max(0, value)}`
+    : `(${row}, ${col}) = ${value}`;
 
   if (ramp) {
     cellDiv.classList.add("ramp");
@@ -862,6 +1045,16 @@ function applyCellVisual(cellDiv, row, col) {
     glyph.textContent = RAMP_GLYPH[ramp.dir];
     cellDiv.appendChild(glyph);
     cellDiv.title = `(${row}, ${col}) ramp ${ramp.from}→${ramp.to} ${ramp.dir}`;
+  }
+
+  const walkway = findWalkway(row, col);
+  if (walkway && !ramp) {
+    cellDiv.classList.add("walkway");
+    const glyph = document.createElement("span");
+    glyph.className = "walkway-glyph";
+    glyph.textContent = "═";
+    cellDiv.appendChild(glyph);
+    cellDiv.title = `(${row}, ${col}) walkable gap · +${((Number(walkway.height) || 0) * 0.5).toFixed(2)}m`;
   }
 
   if (mode === "combat") {
@@ -885,16 +1078,18 @@ function applyCellVisual(cellDiv, row, col) {
       cellDiv.title = `(${row}, ${col}) -- mob with ${mob.roster.length} enem${mob.roster.length === 1 ? "y" : "ies"}`;
     }
 
-    const floor = findFloorDecoration(row, col);
-    if (floor) {
+    const floors = findFloorDecorations(row, col);
+    floors.forEach((floor) => {
       const model = findDecorationModel(floor.model, floor.pack);
-      if (model) {
-        const overlay = document.createElement("div");
-        overlay.className = "cell-floor-overlay";
-        overlay.style.backgroundImage = `url("/map-editor/${model.icon}")`;
-        overlay.style.transform = `rotate(${floor.rotation}deg)`;
-        cellDiv.appendChild(overlay);
-      }
+      if (!model) return;
+      const overlay = document.createElement("div");
+      overlay.className = "cell-floor-overlay";
+      overlay.style.backgroundImage = `url("/map-editor/${model.icon}")`;
+      overlay.style.transform = `rotate(${floor.rotation}deg)`;
+      cellDiv.appendChild(overlay);
+    });
+    if (floors.length > 1) {
+      cellDiv.title = `(${row}, ${col}) -- ${floors.length} floors`;
     }
 
     const props = findPropDecorations(row, col);
@@ -956,11 +1151,35 @@ el.resizeBtn.addEventListener("click", () => {
   state.mobs = state.mobs.filter((m) => m.row < newRows && m.col < newCols);
   state.decorations = state.decorations.filter((d) => d.row < newRows && d.col < newCols);
   state.ramps = state.ramps.filter((r) => r.row < newRows && r.col < newCols);
+  state.walkways = state.walkways.filter((w) => w.row < newRows && w.col < newCols);
+  state.gaps = state.gaps.filter((g) => g.row < newRows && g.col < newCols);
   closeMobPanel();
   updateSpawnCountLabels();
+  updateRotateButtons();
   renderGrid();
   setStatus(`Resized to ${newRows}x${newCols} (existing terrain preserved where possible).`);
 });
+
+function updateRotateButtons() {
+  const square = isSquareMap(state);
+  el.rotateCwBtn.disabled = !square;
+  el.rotateCcwBtn.disabled = !square;
+}
+
+function rotateWholeMap(clockwise) {
+  if (!isSquareMap(state)) {
+    setStatus("Map rotation needs a square grid (rows = cols).");
+    return;
+  }
+  closeMobPanel();
+  rotateMap(state, clockwise);
+  hoverCell = null;
+  renderGrid();
+  setStatus(`Rotated map 90° ${clockwise ? "clockwise" : "counter-clockwise"}.`);
+}
+
+el.rotateCwBtn.addEventListener("click", () => rotateWholeMap(true));
+el.rotateCcwBtn.addEventListener("click", () => rotateWholeMap(false));
 
 el.newBtn.addEventListener("click", () => {
   if (!confirm("Clear the current map and start a new blank one?")) return;
@@ -973,12 +1192,15 @@ el.newBtn.addEventListener("click", () => {
   state.combat_spawns = { player: [], enemy: [] };
   state.decorations = [];
   state.ramps = [];
+  state.walkways = [];
+  state.gaps = [];
   el.coordX.value = "0";
   el.coordY.value = "0";
   el.rowsInput.value = "10";
   el.colsInput.value = "10";
   updateSpawnCountLabels();
   setMode("exploration");
+  updateRotateButtons();
   setStatus("New blank 10x10 map.");
 });
 
@@ -1005,6 +1227,8 @@ el.exportBtn.addEventListener("click", () => {
     combat_spawns: state.combat_spawns,
     decorations: state.decorations,
     ramps: state.ramps,
+    walkways: state.walkways,
+    gaps: state.gaps,
   };
 
   const json = JSON.stringify(payload, null, 2);
@@ -1059,6 +1283,8 @@ function loadMapData(data) {
     : { player: [], enemy: [] };
   state.decorations = Array.isArray(data.decorations) ? data.decorations : [];
   state.ramps = Array.isArray(data.ramps) ? data.ramps.filter((r) => RAMP_DIRS.includes(r.dir)) : [];
+  state.walkways = Array.isArray(data.walkways) ? data.walkways : [];
+  state.gaps = Array.isArray(data.gaps) ? data.gaps : [];
 
   el.coordX.value = String(state.coords.x);
   el.coordY.value = String(state.coords.y);
@@ -1066,6 +1292,7 @@ function loadMapData(data) {
   el.colsInput.value = String(state.cols);
 
   updateSpawnCountLabels();
+  updateRotateButtons();
   renderGrid();
 }
 
@@ -1086,6 +1313,7 @@ renderGrid();
 setTool({ type: "height", level: 0 });
 setBrushSize(1);
 updateSpawnCountLabels();
+updateRotateButtons();
 loadEnemyTypes();
 loadDecorationModels();
 setStatus("Ready. Paint the terrain, then Export JSON.");
@@ -1159,4 +1387,28 @@ elPreviewRefresh.addEventListener("click", () => {
 
 window.addEventListener("resize", () => {
   if (_currentTab === "preview") Preview3D.resize();
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const typing = e.target.closest("input, textarea, select");
+  if (typing) return;
+  const key = e.key.toLowerCase();
+  if (e.repeat && key !== "arrowup" && key !== "arrowdown") return;
+  if (key === "arrowleft" || key === "arrowright" || key === "," || key === ".") {
+    e.preventDefault();
+    setDecorationRotation(decorationToolRotation + ((key === "arrowright" || key === ".") ? 90 : -90));
+    return;
+  }
+  if (e.shiftKey && (key === "arrowup" || key === "arrowdown")) {
+    e.preventDefault();
+    setDecorationScale(decorationToolScale + (key === "arrowup" ? 0.25 : -0.25));
+    return;
+  }
+  if (key === "arrowup" || key === "arrowdown") {
+    e.preventDefault();
+    setDecorationElevation(decorationToolElevation + (key === "arrowup" ? 1 : -1));
+    return;
+  }
+  if (key === "b") setTool({ type: "walkway" });
 });

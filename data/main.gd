@@ -190,15 +190,17 @@ func unload_exploration() -> void:
 ## @param entry_direction: Which edge of the new map the leader is entering from (empty = use spawn_default)
 ## @param edge_fraction: Normalised 0..1 fraction of where along the shared edge the crossing happened
 func load_exploration_map(coords: Vector2i, entry_direction: String = "", edge_fraction: float = 0.5) -> void:
-	var map_path: String = "res://assets/maps/exploration/%d_%d.tscn" % [coords.x, coords.y] # Construct the map path
-	if not ResourceLoader.exists(map_path):
+	var map_path: String = "%s%d_%d.json" % [ExplorationMapLayouts.MAPS_DIR, coords.x, coords.y]
+	if not FileAccess.file_exists(map_path):
 		DebugLog.debug_nospam("exploration_missing_map", map_path) # No map at these coordinates -- ignore the transition
 		return
 	
 	unload_level() # Levels & exploration maps are mutually exclusive
 	unload_exploration() # Unload the current exploration map
 	exploration_coords = coords
-	exploration_instance = load(map_path).instantiate() # Load and instantiate the new map
+	var template_path: String = "res://assets/maps/exploration/exploration_level_template.tscn"
+	exploration_instance = load(template_path).instantiate()
+	exploration_instance.get_node("TacticsArena").map_coords = coords
 	exploration_instance.initial_entry_direction = entry_direction # Tell it which edge to enter from (if any)
 	exploration_instance.initial_edge_fraction = edge_fraction
 	exploration_instance.hud = tactics_controls # Wire HUD so UI clicks don't reach the 3D map

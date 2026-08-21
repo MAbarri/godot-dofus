@@ -47,6 +47,4 @@ func zoom_out_for_targeting(delta_fov: float) -> void:
 ## existing apply_zoom_smoothing() call each frame — no tween needed.
 func restore_baseline_zoom() -> void:
 	_targeting_zoom_applied = false
-	var fov: float = res.base_fov if TacticsCameraResource.is_portrait \
-		else res.base_fov * TacticsCameraResource.LANDSCAPE_ZOOM_FACTOR
-	res.target_fov = fov
+	res.target_fov = res.get_baseline_fov()

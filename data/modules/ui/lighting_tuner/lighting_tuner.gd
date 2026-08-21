@@ -42,7 +42,30 @@ var _adj_contrast: HSlider
 var _adj_sat: HSlider
 var _bg_color: ColorPickerButton
 var _quad_color: ColorPickerButton
+var _outline_on: CheckButton
+var _outline_width: HSlider
+var _outline_color: ColorPickerButton
+var _water_shallow: ColorPickerButton
+var _water_deep: ColorPickerButton
+var _water_speed: HSlider
+var _water_scale: HSlider
+var _haze_color: ColorPickerButton
+var _cam_fov: HSlider
+var _cam_explore: HSlider
+var _cam_landscape: HSlider
 var _status: Label
+
+const _OUTLINE_DEFAULT_WIDTH: float = 0.03
+const _OUTLINE_DEFAULT_COLOR: Color = Color(0.0, 0.0, 0.0, 1.0)
+const _WATER_DEFAULT_SHALLOW: Color = Color(0.2285, 0.763, 0.8473, 0.8196)
+const _WATER_DEFAULT_DEEP: Color = Color(0.1383, 0.553, 0.7101, 0.8784)
+const _WATER_DEFAULT_SPEED: float = 0.72
+const _WATER_DEFAULT_SCALE: float = 0.10
+const _HAZE_DEFAULT_COLOR: Color = Color(0.46, 0.54, 0.72, 0.4)
+const _CAM_DEFAULT_EXPLORE: float = 1.7
+const _CAM_DEFAULT_LANDSCAPE: float = 0.5
+
+var _cam_defaults: Dictionary = {}
 
 
 func _ready() -> void:
@@ -75,6 +98,7 @@ func toggle() -> void:
 	visible = not visible
 	if visible:
 		_resolve_targets()
+		_sync_camera_controls()
 
 
 func _main() -> Node:
@@ -172,6 +196,10 @@ func _build() -> void:
 	col.add_theme_constant_override("separation", 4)
 	scroll.add_child(col)
 	_build_sun(col)
+	_build_camera(col)
+	_build_outline(col)
+	_build_water(col)
+	_build_haze(col)
 	_build_ambient(col)
 	_build_fog(col)
 	_build_glow(col)
@@ -254,7 +282,7 @@ func _toggle(parent: Control, title: String, on: bool, on_change: Callable) -> C
 	return btn
 
 
-func _color(parent: Control, title: String, color: Color, on_change: Callable) -> ColorPickerButton:
+func _color(parent: Control, title: String, color: Color, on_change: Callable, with_alpha: bool = false) -> ColorPickerButton:
 	var row: HBoxContainer = HBoxContainer.new()
 	parent.add_child(row)
 	var lab: Label = Label.new()
@@ -265,6 +293,7 @@ func _color(parent: Control, title: String, color: Color, on_change: Callable) -
 	var btn: ColorPickerButton = ColorPickerButton.new()
 	btn.custom_minimum_size = Vector2(72, 24)
 	btn.color = color
+	btn.get_picker().edit_alpha = with_alpha
 	btn.color_changed.connect(on_change)
 	row.add_child(btn)
 	return btn
@@ -316,6 +345,137 @@ func _build_sun(col: VBoxContainer) -> void:
 	_shadow_on = _toggle(col, "Shadows", sh_on, func(on: bool) -> void: _touch_light(); if _bound_light: _bound_light.shadow_enabled = on)
 	_shadow_blur = _slider(col, "Shadow blur", 0.0, 4.0, 0.05, blur, func(v: float) -> void: _touch_light(); if _bound_light: _bound_light.shadow_blur = v)
 	_shadow_dist = _slider(col, "Shadow dist", 5.0, 80.0, 1.0, dist, func(v: float) -> void: _touch_light(); if _bound_light: _bound_light.directional_shadow_max_distance = v)
+
+
+func _build_outline(col: VBoxContainer) -> void:
+	_section(col, "3D outline")
+	var mat: ShaderMaterial = ProceduralTacticsArena.get_shared_outline_material()
+	var on: bool = float(mat.get_shader_parameter("outline_enabled")) >= 0.5
+	var width: float = float(mat.get_shader_parameter("outline_width"))
+	var colr: Color = mat.get_shader_parameter("outline_color") as Color
+	_outline_on = _toggle(col, "Enabled", on, func(_v: bool) -> void: _apply_outline_settings())
+	_outline_width = _slider(col, "Width", 0.0, 0.15, 0.001, width, func(_v: float) -> void: _apply_outline_settings())
+	_outline_color = _color(col, "Color", colr, func(_c: Color) -> void: _apply_outline_settings(), true)
+
+
+func _build_water(col: VBoxContainer) -> void:
+	_section(col, "Water")
+	var mat: ShaderMaterial = ProceduralTacticsArena.get_shared_water_material()
+	var shallow: Color = mat.get_shader_parameter("shallow_color") as Color
+	var deep: Color = mat.get_shader_parameter("deep_color") as Color
+	var speed: float = float(mat.get_shader_parameter("wave_speed"))
+	var scale: float = float(mat.get_shader_parameter("wave_scale"))
+	_water_shallow = _color(col, "Shallow", shallow, func(_c: Color) -> void: _apply_water_settings(), true)
+	_water_deep = _color(col, "Deep", deep, func(_c: Color) -> void: _apply_water_settings(), true)
+	_water_speed = _slider(col, "Wave speed", 0.0, 2.0, 0.01, speed, func(_v: float) -> void: _apply_water_settings())
+	_water_scale = _slider(col, "Wave scale", 0.1, 8.0, 0.05, scale, func(_v: float) -> void: _apply_water_settings())
+
+
+func _build_haze(col: VBoxContainer) -> void:
+	_section(col, "Neighbor haze")
+	var mat: StandardMaterial3D = ProceduralTacticsArena.get_shared_neighbor_haze_material()
+	_haze_color = _color(col, "Tint", mat.albedo_color, func(_c: Color) -> void: _apply_haze_settings(), true)
+
+
+func _apply_outline_settings() -> void:
+	if _syncing or _outline_on == null:
+		return
+	var mat: ShaderMaterial = ProceduralTacticsArena.get_shared_outline_material()
+	mat.set_shader_parameter("outline_enabled", 1.0 if _outline_on.button_pressed else 0.0)
+	mat.set_shader_parameter("outline_width", _outline_width.value)
+	mat.set_shader_parameter("outline_color", _outline_color.color)
+
+
+func _apply_water_settings() -> void:
+	if _syncing or _water_shallow == null:
+		return
+	var mat: ShaderMaterial = ProceduralTacticsArena.get_shared_water_material()
+	mat.set_shader_parameter("shallow_color", _water_shallow.color)
+	mat.set_shader_parameter("deep_color", _water_deep.color)
+	mat.set_shader_parameter("wave_speed", _water_speed.value)
+	mat.set_shader_parameter("wave_scale", _water_scale.value)
+
+
+func _apply_haze_settings() -> void:
+	if _syncing or _haze_color == null:
+		return
+	ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color = _haze_color.color
+
+
+func _t_cam() -> TacticsCamera:
+	var main: Node = _main()
+	if main == null:
+		return null
+	return main.get_node_or_null("Camera/TacticsCamera") as TacticsCamera
+
+
+func _snapshot_camera(cam: TacticsCamera) -> void:
+	if not _cam_defaults.is_empty() or cam == null or cam.res == null:
+		return
+	_cam_defaults = {
+		"base_fov": cam.res.base_fov,
+		"exploration_zoom_factor": cam.res.exploration_zoom_factor,
+		"landscape_zoom_factor": cam.res.landscape_zoom_factor,
+	}
+
+
+func _build_camera(col: VBoxContainer) -> void:
+	_section(col, "Camera")
+	var fov: float = 51.0
+	var explore: float = _CAM_DEFAULT_EXPLORE
+	var landscape: float = _CAM_DEFAULT_LANDSCAPE
+	var cam: TacticsCamera = _t_cam()
+	if cam and cam.res:
+		_snapshot_camera(cam)
+		fov = cam.res.current_fov if cam.res.current_fov > 0.0 else cam.cam_node.fov
+		explore = cam.res.exploration_zoom_factor
+		landscape = cam.res.landscape_zoom_factor
+	_cam_fov = _slider(col, "FOV", 18.0, 97.0, 0.5, fov, func(v: float) -> void: _apply_camera_fov(v))
+	_cam_explore = _slider(col, "Explore FOV ×", 1.0, 2.5, 0.05, explore, func(_v: float) -> void: _apply_camera_factors())
+	_cam_landscape = _slider(col, "Landscape FOV ×", 0.3, 1.0, 0.05, landscape, func(_v: float) -> void: _apply_camera_factors())
+
+
+func _apply_camera_fov(v: float) -> void:
+	if _syncing:
+		return
+	var cam: TacticsCamera = _t_cam()
+	if cam == null or cam.res == null:
+		return
+	cam.res.target_fov = v
+	cam.res.current_fov = v
+	cam.cam_node.fov = v
+
+
+func _apply_camera_factors() -> void:
+	if _syncing or _cam_explore == null:
+		return
+	var cam: TacticsCamera = _t_cam()
+	if cam == null or cam.res == null:
+		return
+	cam.res.exploration_zoom_factor = _cam_explore.value
+	cam.res.landscape_zoom_factor = _cam_landscape.value
+	var fov: float = cam.res.get_baseline_fov()
+	cam.res.target_fov = fov
+	cam.res.current_fov = fov
+	cam.cam_node.fov = fov
+	_syncing = true
+	_cam_fov.value = fov
+	_syncing = false
+
+
+func _sync_camera_controls() -> void:
+	if _cam_fov == null:
+		return
+	var cam: TacticsCamera = _t_cam()
+	if cam == null or cam.res == null:
+		return
+	_snapshot_camera(cam)
+	var was_syncing: bool = _syncing
+	_syncing = true
+	_cam_fov.value = cam.res.current_fov if cam.res.current_fov > 0.0 else cam.cam_node.fov
+	_cam_explore.value = cam.res.exploration_zoom_factor
+	_cam_landscape.value = cam.res.landscape_zoom_factor
+	_syncing = was_syncing
 
 
 func _build_ambient(col: VBoxContainer) -> void:
@@ -486,6 +646,8 @@ func _reset() -> void:
 		light.directional_shadow_max_distance = float(_light_defaults["directional_shadow_max_distance"])
 		light.rotation_degrees = _light_defaults["rotation_degrees"]
 		light.position = _light_defaults["position"]
+	_reset_style_materials()
+	_reset_camera()
 	_sync_controls_from_scene()
 	_status.text = "Reset to scene defaults"
 
@@ -518,9 +680,55 @@ func _sync_controls_from_scene() -> void:
 	_bg_color.color = _env.background_color
 	if _quad_mat:
 		_quad_color.color = _quad_mat.albedo_color
+	_sync_style_controls()
+	_sync_camera_controls()
 	if _bound_light:
 		_pull_light_into_controls(_bound_light)
 	_syncing = false
+
+
+func _sync_style_controls() -> void:
+	if _outline_on == null:
+		return
+	var outline: ShaderMaterial = ProceduralTacticsArena.get_shared_outline_material()
+	_outline_on.button_pressed = float(outline.get_shader_parameter("outline_enabled")) >= 0.5
+	_outline_width.value = float(outline.get_shader_parameter("outline_width"))
+	_outline_color.color = outline.get_shader_parameter("outline_color") as Color
+	var water: ShaderMaterial = ProceduralTacticsArena.get_shared_water_material()
+	_water_shallow.color = water.get_shader_parameter("shallow_color") as Color
+	_water_deep.color = water.get_shader_parameter("deep_color") as Color
+	_water_speed.value = float(water.get_shader_parameter("wave_speed"))
+	_water_scale.value = float(water.get_shader_parameter("wave_scale"))
+	_haze_color.color = ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color
+
+
+func _reset_style_materials() -> void:
+	var outline: ShaderMaterial = ProceduralTacticsArena.get_shared_outline_material()
+	outline.set_shader_parameter("outline_enabled", 1.0)
+	outline.set_shader_parameter("outline_width", _OUTLINE_DEFAULT_WIDTH)
+	outline.set_shader_parameter("outline_color", _OUTLINE_DEFAULT_COLOR)
+	var water: ShaderMaterial = ProceduralTacticsArena.get_shared_water_material()
+	water.set_shader_parameter("shallow_color", _WATER_DEFAULT_SHALLOW)
+	water.set_shader_parameter("deep_color", _WATER_DEFAULT_DEEP)
+	water.set_shader_parameter("wave_speed", _WATER_DEFAULT_SPEED)
+	water.set_shader_parameter("wave_scale", _WATER_DEFAULT_SCALE)
+	ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color = _HAZE_DEFAULT_COLOR
+
+
+func _reset_camera() -> void:
+	var cam: TacticsCamera = _t_cam()
+	if cam == null or cam.res == null:
+		return
+	var explore: float = float(_cam_defaults.get("exploration_zoom_factor", _CAM_DEFAULT_EXPLORE))
+	var landscape: float = float(_cam_defaults.get("landscape_zoom_factor", _CAM_DEFAULT_LANDSCAPE))
+	cam.res.exploration_zoom_factor = explore
+	cam.res.landscape_zoom_factor = landscape
+	if _cam_defaults.has("base_fov") and float(_cam_defaults["base_fov"]) > 0.0:
+		cam.res.base_fov = float(_cam_defaults["base_fov"])
+	var fov: float = cam.res.get_baseline_fov()
+	cam.res.target_fov = fov
+	cam.res.current_fov = fov
+	cam.cam_node.fov = fov
 
 
 func _dump() -> void:
@@ -539,6 +747,14 @@ func _dump() -> void:
 		lines.append("BG    clear=%s" % _env.background_color)
 	if _quad_mat:
 		lines.append("QUAD  albedo=%s" % _quad_mat.albedo_color)
+	var outline: ShaderMaterial = ProceduralTacticsArena.get_shared_outline_material()
+	lines.append("OUTLINE  on=%s  width=%.3f  color=%s" % [float(outline.get_shader_parameter("outline_enabled")) >= 0.5, float(outline.get_shader_parameter("outline_width")), outline.get_shader_parameter("outline_color")])
+	var water: ShaderMaterial = ProceduralTacticsArena.get_shared_water_material()
+	lines.append("WATER  shallow=%s  deep=%s  speed=%.2f  scale=%.2f" % [water.get_shader_parameter("shallow_color"), water.get_shader_parameter("deep_color"), float(water.get_shader_parameter("wave_speed")), float(water.get_shader_parameter("wave_scale"))])
+	lines.append("HAZE  tint=%s" % ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color)
+	var cam: TacticsCamera = _t_cam()
+	if cam and cam.res:
+		lines.append("CAMERA  fov=%.1f  base=%.1f  explore=%.2f  landscape=%.2f" % [cam.res.current_fov, cam.res.base_fov, cam.res.exploration_zoom_factor, cam.res.landscape_zoom_factor])
 	var text: String = "\n".join(lines)
 	DisplayServer.clipboard_set(text)
 	print(text)

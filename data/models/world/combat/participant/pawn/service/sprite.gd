@@ -4,7 +4,7 @@ extends Sprite3D
 const IDLE_COLS: int = 2
 const RUN_COL0: int = 2
 const IDLE_FPS: float = 2.0
-const RUN_FPS: float = 2.0
+const RUN_FPS: float = 10.0
 
 var animator: AnimationNodeStateMachinePlayback = null
 var curr_frame: int = 0
@@ -45,11 +45,11 @@ func _configure_sheet() -> void:
 	frame = 0
 
 
-func start_animator(move_direction: Vector3, is_jumping: bool) -> void:
-	if move_direction == Vector3.ZERO:
-		animator.travel("IDLE")
-	elif is_jumping:
+func start_animator(is_moving: bool, is_jumping: bool) -> void:
+	if is_jumping:
 		animator.travel("JUMP")
+	elif not is_moving:
+		animator.travel("IDLE")
 
 
 func advance_frames(delta: float, running: bool) -> void:

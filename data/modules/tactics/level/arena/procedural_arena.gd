@@ -14,7 +14,7 @@ extends TacticsArena
 
 ## Which map's layout to generate -- looked up via [method ExplorationMapLayouts.get_map_data],
 ## which reads it from [code]res://data/models/world/exploration/maps/{x}_{y}.json[/code].[br]
-## Set per-map in each exploration level .tscn file.
+## Set at runtime on the shared exploration/combat templates before the arena enters the tree.
 @export var map_coords: Vector2i = Vector2i.ZERO
 
 ## Whether to show mobs' visible markers (see [method _attach_mob_markers]).[br]
@@ -29,15 +29,17 @@ var wanderers: Array[ExplorationWanderer] = []
 ## this dictionary's "mini_arena" folder's [code]wall.glb[/code]).[br]
 ## A decoration entry with no [code]pack[/code] field defaults to "mini_arena" (see
 ## [method _resolve_decoration_model_path]), so maps authored before this dictionary grew
-## a second pack keep working unchanged.[br]
-## - "mini_arena": Kenney "Mini Arena" kit (CC0), natively sized to exactly this project's
-##   1-meter tile grid -- no rescaling needed.[br]
-## - "nature_kit": Kenney "Nature Kit" (CC0) -- organic props (trees, rocks, cliffs, etc.),
-##   not grid-uniform, but placed the same way (centered on the tile) -- a non-uniform
-##   prop sitting on a 1x1 tile is a normal look, not an error.
+## extra packs keep working unchanged.
 const DECORATION_PACK_DIRS: Dictionary = {
 	"mini_arena": "res://assets/models/kenney_mini_arena/",
 	"nature_kit": "res://assets/models/kenney_nature_kit/",
+	"mini_dungeon": "res://assets/models/kenney_mini_dungeon/",
+	"modular_dungeon": "res://assets/models/kenney_modular_dungeon/",
+	"modular_cave": "res://assets/models/kenney_modular_cave/",
+	"graveyard": "res://assets/models/kenney_graveyard/",
+	"pirate": "res://assets/models/kenney_pirate/",
+	"kaykit_dungeon": "res://assets/models/kaykit_dungeon/",
+	"fantasy_rts": "res://assets/models/quaternius_fantasy_rts/",
 }
 ## Which pack a decoration entry belongs to when its data has no explicit [code]pack[/code] field.
 const DEFAULT_DECORATION_PACK: String = "mini_arena"
@@ -46,6 +48,8 @@ const DEFAULT_DECORATION_PACK: String = "mini_arena"
 ## This is only the cap thickness for level-0 tiles; higher tiles extend further
 ## down as full columns to avoid side gaps (see [method _make_floor_mesh]).
 const FLOOR_THICKNESS: float = 0.1
+const NATURE_KIT_PIVOT_Y: float = 0.05
+const FLOOR_STACK_STEP: float = 0.003
 ## Y position of the common baseline all tile columns extend down to.
 ## Kept well above the ground plane so their bottom faces never coplanar with it.
 const FLOOR_BASELINE: float = -0.1
@@ -90,10 +94,9 @@ func configure_tiles() -> void:
 ## metadata (mob id + enemy roster), so [ExplorationLevel] can detect the leader walking
 ## onto one and trigger combat -- see [method _attach_mob_markers].[br]
 ## Also places grid-snapped decorations from the map's [code]decorations[/code] data (see
-## [method _place_decorations_for_cell]) -- on ANY cell, gap or walkable, since a decoration
-## placed on a gap cell is exactly how a map marks an "obstacle": the cell already has no
-## walkable tile (nothing new needed for blocking), this just gives that empty space a
-## visual explanation (a wall, rock, etc. standing there).
+## [method _place_decorations_for_cell]) -- on ANY cell, gap or walkable. A gap with no
+## [code]walkways[/code] entry has no TacticsTile (obstacle). A gap listed in [code]walkways[/code]
+## still generates a tile for pathfinding but skips the solid floor column so water/holes show.
 func _generate_tiles() -> void:
 	var map_data: Variant = ExplorationMapLayouts.get_map_data(map_coords)
 	if map_data == null:
@@ -106,6 +109,8 @@ func _generate_tiles() -> void:
 	var npc_data_by_cell: Dictionary = _build_npc_data_by_cell(map_data.get("npcs"))
 	var decoration_data_by_cell: Dictionary = _build_decoration_data_by_cell(map_data.get("decorations"))
 	var ramp_data_by_cell: Dictionary = _build_ramp_data_by_cell(map_data.get("ramps"))
+	var walkway_data_by_cell: Dictionary = _build_walkway_data_by_cell(map_data.get("walkways"))
+	var gap_cells: Dictionary = _build_gap_cells(map_data.get("gaps"))
 	
 	var tiles_node: Node3D = $Tiles
 	var decorations_node: Node3D = Node3D.new()
@@ -125,14 +130,13 @@ func _generate_tiles() -> void:
 			var world_z: float = row * ExplorationMapLayouts.TILE_SIZE - half_depth
 			
 			var ramp: Variant = ramp_data_by_cell.get(cell)
-			if level == ExplorationMapLayouts.EMPTY and not (ramp is Dictionary):
-				# No tile at this grid cell -- leaves a gap/pit. Any decoration here is
-				# necessarily an "obstacle" look (no walkable tile exists regardless), sitting
-				# at ground level since a gap has no height value of its own.
+			var walkway: Variant = walkway_data_by_cell.get(cell)
+			var is_gap: bool = level == ExplorationMapLayouts.EMPTY or gap_cells.has(cell)
+			if is_gap and not (ramp is Dictionary) and not (walkway is Dictionary):
 				if decoration_data_by_cell.has(cell):
-					_place_decorations_for_cell(decorations_node, decoration_data_by_cell[cell], Vector3(world_x, 0.0, world_z))
+					_place_cell_decorations(decorations_node, decoration_data_by_cell[cell], world_x, _cell_surface_y(level, null), world_z)
 				continue
-			var surface_y: float = _cell_surface_y(level, ramp)
+			var surface_y: float = _cell_surface_y(level, ramp, walkway)
 			
 			var mesh_instance: MeshInstance3D = MeshInstance3D.new()
 			mesh_instance.name = "Tile_%d_%d" % [row, col]
@@ -144,6 +148,8 @@ func _generate_tiles() -> void:
 				mesh_instance.set_meta("ramp_to", int(ramp.get("to", 0)))
 				mesh_instance.set_meta("ramp_dir", str(ramp.get("dir", "east")))
 			else:
+				if walkway is Dictionary:
+					mesh_instance.set_meta("is_walkway", true)
 				var plane: PlaneMesh = PlaneMesh.new()
 				plane.size = Vector2.ONE * ExplorationMapLayouts.TILE_SIZE * 1.01
 				mesh_instance.mesh = plane
@@ -169,16 +175,12 @@ func _generate_tiles() -> void:
 			
 			if decoration_data_by_cell.has(cell):
 				var entries: Array = decoration_data_by_cell[cell]
-				var has_floor_override: bool = entries.any(func(e: Dictionary) -> bool: return e.get("layer", "prop") == "floor")
-				if has_floor_override:
-					# Tells _attach_floor_meshes() to skip building the default colored
-					# box for this tile -- the decoration model below replaces it.
-					mesh_instance.set_meta("has_custom_floor", true)
-				
-				var floor_y: float = surface_y - FLOOR_THICKNESS / 2.0
-				for entry: Dictionary in entries:
-					var y: float = floor_y if entry.get("layer", "prop") == "floor" else surface_y
-					_place_decorations_for_cell(decorations_node, [entry], Vector3(world_x, y, world_z))
+				if not (ramp is Dictionary):
+					for entry: Dictionary in entries:
+						if entry.get("layer", "prop") == "floor" and not _is_water_decoration(entry):
+							mesh_instance.set_meta("has_custom_floor", true)
+							break
+				_place_cell_decorations(decorations_node, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp)
 			
 			tiles_node.add_child(mesh_instance)
 	_ensure_spawn_default(tiles_node)
@@ -302,10 +304,36 @@ func _build_ramp_data_by_cell(ramps: Variant) -> Dictionary:
 	return result
 
 
-func _cell_surface_y(level: int, ramp: Variant) -> float:
+func _build_walkway_data_by_cell(walkways: Variant) -> Dictionary:
+	var result: Dictionary = {}
+	if walkways == null or not (walkways is Array):
+		return result
+	for entry: Dictionary in walkways:
+		var cell: Vector2i = Vector2i(int(entry.get("row", -1)), int(entry.get("col", -1)))
+		if cell.x < 0 or cell.y < 0:
+			continue
+		result[cell] = { "height": maxf(float(entry.get("height", 0)), 0.0) }
+	return result
+
+
+func _build_gap_cells(gaps: Variant) -> Dictionary:
+	var result: Dictionary = {}
+	if gaps == null or not (gaps is Array):
+		return result
+	for entry: Dictionary in gaps:
+		var cell: Vector2i = Vector2i(int(entry.get("row", -1)), int(entry.get("col", -1)))
+		if cell.x < 0 or cell.y < 0:
+			continue
+		result[cell] = true
+	return result
+
+
+func _cell_surface_y(level: int, ramp: Variant, walkway: Variant = null) -> float:
 	if ramp is Dictionary:
 		return (int(ramp.get("from", 0)) + int(ramp.get("to", 0))) * ExplorationMapLayouts.HEIGHT_STEP * 0.5
-	return float(level) * ExplorationMapLayouts.HEIGHT_STEP
+	if walkway is Dictionary:
+		return float(walkway.get("height", 0)) * ExplorationMapLayouts.HEIGHT_STEP
+	return float(maxi(level, 0)) * ExplorationMapLayouts.HEIGHT_STEP
 
 
 func _ramp_top_corners(from_h: int, to_h: int, dir: String, mid_y: float) -> PackedVector3Array:
@@ -404,6 +432,9 @@ func _attach_floor_meshes() -> void:
 	for tile: TacticsTile in $Tiles.get_children():
 		if tile.get_meta("has_custom_floor", false):
 			continue
+		if tile.get_meta("is_walkway", false):
+			tile.add_child(_make_walkway_mesh())
+			continue
 		if tile.get_meta("is_ramp", false):
 			tile.add_child(_make_ramp_floor_mesh(
 				int(tile.get_meta("ramp_from", 0)),
@@ -414,7 +445,6 @@ func _attach_floor_meshes() -> void:
 			continue
 		var level: int = roundi(tile.position.y / ExplorationMapLayouts.HEIGHT_STEP)
 		tile.add_child(_make_floor_mesh(level))
-		tile.add_child(_make_textured_floor_overlay(tile.position))
 
 
 ## Builds the always-visible ground block for a tile, colored by its height level.[br]
@@ -455,33 +485,21 @@ func _make_floor_mesh(level: int) -> MeshInstance3D:
 	return floor_instance
 
 
-## Adds a Kenney floor.glb or floor-detail.glb model as a visual surface overlay
-## on top of the structural colour box. Alternates between the two variants using
-## a seed derived from the tile's world position, so the same map always looks
-## identical across reloads but different tiles get different variants.
-## [param tile_world_pos] The tile's world position — used to seed the variant choice
-## [returns] A Node3D named "FloorOverlay" sitting at the tile surface (position zero,
-## relative to the parent TacticsTile)
-func _make_textured_floor_overlay(tile_world_pos: Vector3) -> Node3D:
-	const FLOOR_MODELS: Array[String] = [
-		"res://assets/models/kenney_mini_arena/floor.glb",
-		"res://assets/models/kenney_mini_arena/floor-detail.glb",
-	]
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = hash(str(map_coords) + str(tile_world_pos.x) + str(tile_world_pos.z))
-	var model_path: String = FLOOR_MODELS[rng.randi() % FLOOR_MODELS.size()]
-	var overlay: Node3D = load(model_path).instantiate()
-	overlay.name = "FloorOverlay"
-	overlay.position = Vector3(0, -0.002, 0)
-	_apply_outline(overlay)
-	return overlay
+func _make_walkway_mesh() -> MeshInstance3D:
+	var mesh_instance: MeshInstance3D = MeshInstance3D.new()
+	mesh_instance.name = "Walkway"
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2.ONE * ExplorationMapLayouts.TILE_SIZE * 0.92
+	mesh_instance.mesh = plane
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = Color(0.72, 0.55, 0.32, 0.55)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.roughness = 0.9
+	mesh_instance.material_override = material
+	mesh_instance.position = Vector3(0.0, 0.002, 0.0)
+	return mesh_instance
 
 
-## Adds a visible marker on every already-converted [TacticsTile] tagged "mob_tile" (see
-## [method _generate_tiles]), so mobs are visible during exploration before the leader
-## walks into them. Uses the mob roster's first enemy type's own sprite texture as the
-## marker -- e.g. a mob whose roster starts with "skeleton" is shown as a skeleton.[br]
-## Does nothing if [member show_mob_markers] is false (combat arenas).
 func _attach_mob_markers() -> void:
 	if not show_mob_markers:
 		return
@@ -549,18 +567,24 @@ func _get_or_make_wanderers_root() -> Node3D:
 ## [param parent_node] The "Decorations" [Node3D] to add the instantiated model(s) under
 ## [param entries] One or more decoration entries (each: model/rotation/layer/pack) sharing [param world_position]
 ## [param world_position] The exact world position to place each entry's model at
-## Cached outline ShaderMaterial — loaded once, shared across all decoration instances.
-var _outline_material: ShaderMaterial = null
-var _neighbor_haze_material: StandardMaterial3D = null
+static var _outline_material: ShaderMaterial = null
+static var _neighbor_haze_material: StandardMaterial3D = null
+static var _water_material: ShaderMaterial = null
 
 
-## Returns the shared outline ShaderMaterial, creating it on first call.
-func _get_outline_material() -> ShaderMaterial:
+static func get_shared_outline_material() -> ShaderMaterial:
 	if _outline_material:
 		return _outline_material
 	_outline_material = ShaderMaterial.new()
 	_outline_material.shader = load("res://data/shaders/outline.gdshader")
+	_outline_material.set_shader_parameter("outline_width", 0.03)
+	_outline_material.set_shader_parameter("outline_color", Color(0.0, 0.0, 0.0, 1.0))
+	_outline_material.set_shader_parameter("outline_enabled", 1.0)
 	return _outline_material
+
+
+func _get_outline_material() -> ShaderMaterial:
+	return get_shared_outline_material()
 
 
 ## Recursively walks [param node] and sets the outline shader as [code]next_pass[/code]
@@ -585,28 +609,143 @@ func _apply_outline(node: Node) -> void:
 		_apply_outline(child)
 
 
-func _place_decorations_for_cell(parent_node: Node3D, entries: Array, world_position: Vector3) -> void:
+func _place_decorations_for_cell(parent_node: Node3D, entries: Array, world_position: Vector3, ramp: Variant = null) -> void:
 	for entry: Dictionary in entries:
-		var model_path: String = _resolve_decoration_model_path(entry)
-		if not ResourceLoader.exists(model_path):
-			push_error("ProceduralTacticsArena: unknown decoration model '%s' in pack '%s' (looked for %s)" % [entry.get("model", ""), entry.get("pack", DEFAULT_DECORATION_PACK), model_path])
-			continue
+		var instance: Node3D
+		if _is_water_decoration(entry):
+			instance = _make_water_mesh()
+		else:
+			var model_path: String = _resolve_decoration_model_path(entry)
+			if not ResourceLoader.exists(model_path):
+				push_error("ProceduralTacticsArena: unknown decoration model '%s' in pack '%s' (looked for %s)" % [entry.get("model", ""), entry.get("pack", DEFAULT_DECORATION_PACK), model_path])
+				continue
+			instance = load(model_path).instantiate()
 
-		var instance: Node3D = load(model_path).instantiate()
 		instance.position = world_position
 		var base_rot: float = deg_to_rad(float(entry.get("rotation", 0)))
-		instance.rotation.y = base_rot
-
-		# Randomize organic props only — mini_arena walls/floors must stay grid-aligned
-		if entry.get("pack", DEFAULT_DECORATION_PACK) == "nature_kit":
-			var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-			# Seed is deterministic per map + cell so reloads always look identical
-			rng.seed = hash(str(map_coords) + str(entry.get("row", 0)) + str(entry.get("col", 0)))
-			instance.rotation.y = base_rot + deg_to_rad(rng.randf_range(-15.0, 15.0))
-			instance.scale = Vector3.ONE * rng.randf_range(0.85, 1.15)
+		var user_scale: float = float(entry.get("scale", 0.0))
+		if user_scale <= 0.0:
+			user_scale = 1.0
+		if entry.get("pack", DEFAULT_DECORATION_PACK) == "nature_kit" and not _is_water_decoration(entry):
+			_flatten_nature_kit_pivot(instance)
+		if _decoration_follows_ramp(entry, ramp):
+			_align_decoration_to_ramp(instance, ramp, base_rot, user_scale)
+		else:
+			instance.rotation.y = base_rot
+			instance.scale = Vector3.ONE * user_scale
 
 		parent_node.add_child(instance)
-		_apply_outline(instance)
+		if not _is_water_decoration(entry):
+			_apply_outline(instance)
+
+
+func _is_water_decoration(entry: Dictionary) -> bool:
+	return str(entry.get("model", "")) == "water"
+
+
+func _place_cell_decorations(parent_node: Node3D, entries: Array, world_x: float, surface_y: float, world_z: float, ramp: Variant = null) -> void:
+	for i: int in range(entries.size()):
+		var entry: Dictionary = entries[i]
+		var y: float = _decoration_y(entry, surface_y, ramp) + _floor_stack_lift(entry, entries, i)
+		_place_decorations_for_cell(parent_node, [entry], Vector3(world_x, y, world_z), ramp)
+
+
+func _floor_stack_lift(entry: Dictionary, cell_entries: Array, index: int) -> float:
+	if entry.get("layer", "prop") != "floor" or _is_water_decoration(entry):
+		return 0.0
+	var n: int = 0
+	for i: int in range(index):
+		var other: Dictionary = cell_entries[i]
+		if other.get("layer", "prop") == "floor" and not _is_water_decoration(other):
+			n += 1
+	return float(n) * FLOOR_STACK_STEP
+
+
+func _flatten_nature_kit_pivot(instance: Node3D) -> void:
+	for child: Node in instance.get_children():
+		if child is Node3D:
+			var node: Node3D = child
+			node.position = node.position + Vector3(0.0, NATURE_KIT_PIVOT_Y, 0.0)
+
+
+func _decoration_follows_ramp(entry: Dictionary, ramp: Variant) -> bool:
+	if not (ramp is Dictionary):
+		return false
+	return _is_water_decoration(entry) or entry.get("layer", "prop") == "floor"
+
+
+func _ramp_slope_angle(ramp: Dictionary) -> float:
+	var from_h: int = int(ramp.get("from", 0))
+	var to_h: int = int(ramp.get("to", 0))
+	return atan2(float(to_h - from_h) * ExplorationMapLayouts.HEIGHT_STEP, ExplorationMapLayouts.TILE_SIZE)
+
+
+func _align_decoration_to_ramp(instance: Node3D, ramp: Dictionary, yaw: float, user_scale: float) -> void:
+	var angle: float = _ramp_slope_angle(ramp)
+	var stretch: float = 1.0 / maxf(cos(angle), 0.15)
+	var dir: String = str(ramp.get("dir", "east"))
+	var euler: Vector3 = Vector3.ZERO
+	var scaled: Vector3 = Vector3.ONE * user_scale
+	match dir:
+		"west":
+			euler.z = -angle
+			scaled.x = user_scale * stretch
+		"south":
+			euler.x = -angle
+			scaled.z = user_scale * stretch
+		"north":
+			euler.x = angle
+			scaled.z = user_scale * stretch
+		_:
+			euler.z = angle
+			scaled.x = user_scale * stretch
+	instance.rotation = euler
+	instance.scale = scaled
+	instance.rotate_object_local(Vector3.UP, yaw)
+
+
+func _decoration_y(entry: Dictionary, surface_y: float, ramp: Variant = null) -> float:
+	if _is_water_decoration(entry):
+		return surface_y + 0.002 + _decoration_lift(entry)
+	if _decoration_follows_ramp(entry, ramp):
+		return surface_y + 0.004 + _decoration_lift(entry)
+	if entry.get("layer", "prop") == "floor" and entry.get("pack", DEFAULT_DECORATION_PACK) != "nature_kit":
+		return surface_y - FLOOR_THICKNESS / 2.0 + _decoration_lift(entry)
+	if entry.get("layer", "prop") == "floor":
+		return surface_y - 0.002 + _decoration_lift(entry)
+	return surface_y + _decoration_lift(entry)
+
+
+func _decoration_lift(entry: Dictionary) -> float:
+	return float(entry.get("elevation", 0)) * ExplorationMapLayouts.HEIGHT_STEP
+
+
+func _make_water_mesh() -> MeshInstance3D:
+	var mesh_instance: MeshInstance3D = MeshInstance3D.new()
+	mesh_instance.name = "Water"
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2.ONE * ExplorationMapLayouts.TILE_SIZE
+	mesh_instance.mesh = plane
+	mesh_instance.material_override = _get_water_material()
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mesh_instance
+
+
+static func get_shared_water_material() -> ShaderMaterial:
+	if _water_material:
+		return _water_material
+	_water_material = ShaderMaterial.new()
+	_water_material.shader = load("res://data/shaders/water.gdshader")
+	_water_material.render_priority = -8
+	_water_material.set_shader_parameter("shallow_color", Color(0.2285, 0.763, 0.8473, 0.8196))
+	_water_material.set_shader_parameter("deep_color", Color(0.1383, 0.553, 0.7101, 0.8784))
+	_water_material.set_shader_parameter("wave_speed", 0.72)
+	_water_material.set_shader_parameter("wave_scale", 0.10)
+	return _water_material
+
+
+func _get_water_material() -> ShaderMaterial:
+	return get_shared_water_material()
 
 
 ## Resolves a decoration entry's [code]model[/code] + [code]pack[/code] fields into a full
@@ -668,6 +807,8 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 	var npc_data_by_cell: Dictionary = _build_npc_data_by_cell(map_data.get("npcs"))
 	var decoration_data_by_cell: Dictionary = _build_decoration_data_by_cell(map_data.get("decorations"))
 	var ramp_data_by_cell: Dictionary = _build_ramp_data_by_cell(map_data.get("ramps"))
+	var walkway_data_by_cell: Dictionary = _build_walkway_data_by_cell(map_data.get("walkways"))
+	var gap_cells: Dictionary = _build_gap_cells(map_data.get("gaps"))
 	var decorations_node: Node3D = Node3D.new()
 	decorations_node.name = "Decorations"
 	chunk.add_child(decorations_node)
@@ -688,36 +829,35 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 			var world_x: float = col * ExplorationMapLayouts.TILE_SIZE - half_width
 			var world_z: float = row * ExplorationMapLayouts.TILE_SIZE - half_depth
 			var ramp: Variant = ramp_data_by_cell.get(cell)
-			if level == ExplorationMapLayouts.EMPTY and not (ramp is Dictionary):
+			var walkway: Variant = walkway_data_by_cell.get(cell)
+			var is_gap: bool = level == ExplorationMapLayouts.EMPTY or gap_cells.has(cell)
+			if is_gap and not (ramp is Dictionary) and not (walkway is Dictionary):
 				if decoration_data_by_cell.has(cell):
-					_place_decorations_for_cell(decorations_node, decoration_data_by_cell[cell], Vector3(world_x, 0.0, world_z))
+					_place_cell_decorations(decorations_node, decoration_data_by_cell[cell], world_x, _cell_surface_y(level, null), world_z)
 				continue
-			var tile_y: float = _cell_surface_y(level, ramp)
+			var tile_y: float = _cell_surface_y(level, ramp, walkway)
 			var cell_root: Node3D = Node3D.new()
 			cell_root.position = Vector3(world_x, tile_y, world_z)
 			floors_node.add_child(cell_root)
 			var entries: Array = decoration_data_by_cell.get(cell, [])
 			var has_floor_override: bool = false
 			for entry: Dictionary in entries:
-				if entry.get("layer", "prop") == "floor":
+				if entry.get("layer", "prop") == "floor" and not _is_water_decoration(entry):
 					has_floor_override = true
 					break
-			if not has_floor_override:
-				if ramp is Dictionary:
-					cell_root.add_child(_make_ramp_floor_mesh(
-						int(ramp.get("from", 0)),
-						int(ramp.get("to", 0)),
-						str(ramp.get("dir", "east")),
-						tile_y
-					))
-				else:
-					cell_root.add_child(_make_floor_mesh(level))
-					cell_root.add_child(_make_textured_floor_overlay(cell_root.position))
+			if walkway is Dictionary:
+				cell_root.add_child(_make_walkway_mesh())
+			elif ramp is Dictionary:
+				cell_root.add_child(_make_ramp_floor_mesh(
+					int(ramp.get("from", 0)),
+					int(ramp.get("to", 0)),
+					str(ramp.get("dir", "east")),
+					tile_y
+				))
+			elif not has_floor_override:
+				cell_root.add_child(_make_floor_mesh(level))
 			if not entries.is_empty():
-				var floor_y: float = tile_y - FLOOR_THICKNESS / 2.0
-				for entry: Dictionary in entries:
-					var y: float = floor_y if entry.get("layer", "prop") == "floor" else tile_y
-					_place_decorations_for_cell(decorations_node, [entry], Vector3(world_x, y, world_z))
+				_place_cell_decorations(decorations_node, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp)
 			if mob_data_by_cell.has(cell):
 				var roster: Array = mob_data_by_cell[cell].get("roster", [])
 				if not roster.is_empty():
@@ -749,7 +889,7 @@ func _add_static_actor_sprite(parent: Node3D, tile_pos: Vector3, sprite_path: St
 	parent.add_child(sprite)
 
 
-func _get_neighbor_haze_material() -> StandardMaterial3D:
+static func get_shared_neighbor_haze_material() -> StandardMaterial3D:
 	if _neighbor_haze_material:
 		return _neighbor_haze_material
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
@@ -759,6 +899,10 @@ func _get_neighbor_haze_material() -> StandardMaterial3D:
 	mat.disable_receive_shadows = true
 	_neighbor_haze_material = mat
 	return mat
+
+
+func _get_neighbor_haze_material() -> StandardMaterial3D:
+	return get_shared_neighbor_haze_material()
 
 
 func _apply_neighbor_haze(node: Node) -> void:

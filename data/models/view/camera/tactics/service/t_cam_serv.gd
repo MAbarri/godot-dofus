@@ -32,7 +32,12 @@ func setup(camera: TacticsCamera, cam_node: Camera3D) -> void:
 	else:
 		res.base_fov = cam_node.fov
 		res.viewport_size = camera.get_viewport().size
-		_apply_orientation_zoom(cam_node)
+		var win_size: Vector2i = DisplayServer.window_get_size()
+		TacticsCameraResource.is_portrait = win_size.y > win_size.x
+		var fov: float = res.get_baseline_fov()
+		res.target_fov = fov
+		res.current_fov = fov
+		cam_node.fov = fov
 		camera.get_tree().root.size_changed.connect(func(): _apply_orientation_zoom(cam_node))
 
 
@@ -44,7 +49,7 @@ func _apply_orientation_zoom(cam_node: Camera3D) -> void:
 	if portrait == TacticsCameraResource.is_portrait:
 		return
 	TacticsCameraResource.is_portrait = portrait
-	var fov: float = res.base_fov if portrait else res.base_fov * TacticsCameraResource.LANDSCAPE_ZOOM_FACTOR
+	var fov: float = res.get_baseline_fov()
 	res.target_fov = fov
 	res.current_fov = fov
 	cam_node.fov = fov

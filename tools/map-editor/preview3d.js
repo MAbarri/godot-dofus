@@ -25,6 +25,9 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DECORATION_PACK_DIRS } from "/map-editor/decoration_packs.js";
+import { isWaterDecoration, makeWaterMesh, updateWater, WATER_Y_OFFSET } from "/map-editor/water-mesh.js";
+import { applyRampSurfacePose, decorationFollowsRamp, rampSurfacePose } from "/map-editor/ramp-align.js";
 
 // ---------------------------------------------------------------------------
 // Constants — stay in sync with AGENTS.md / ProceduralTacticsArena
@@ -33,6 +36,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 const TILE_SIZE   = 1.0;
 const HEIGHT_STEP = 0.5;
 const GAP_VALUE   = -1;
+const FLOOR_BASELINE = -0.1;
 
 const BASE_HEIGHT_COLORS = [
   new THREE.Color(0.30, 0.52, 0.46),
@@ -48,11 +52,6 @@ function tileColor(level) {
   return base.lerp(new THREE.Color(1, 1, 1), t);
 }
 
-// mirrors ProceduralTacticsArena.DECORATION_PACK_DIRS
-const PACK_DIRS = {
-  mini_arena: "assets/models/kenney_mini_arena",
-  nature_kit: "assets/models/kenney_nature_kit",
-};
 
 // ---------------------------------------------------------------------------
 // Module state
@@ -67,6 +66,7 @@ let _tileGroup      = null;
 let _decoGroup      = null;
 let _onStatus       = null;   // (msg: string) => void
 let _projectRoot    = null;   // FileSystemDirectoryHandle
+const _clock        = new THREE.Clock();
 
 // GLB cache:  cacheKey → Promise<THREE.Group>
 // Keyed by "pack/modelId".  Cleared when projectRoot changes.
@@ -124,6 +124,7 @@ export function init(canvas, onStatusChange) {
 
   (function loop() {
     requestAnimationFrame(loop);
+    updateWater(_clock.getElapsedTime());
     _controls.update();
     _renderer.render(_scene, _camera);
   })();
@@ -141,17 +142,23 @@ export function render(mapState) {
   _clearGroup(_tileGroup);
   _clearGroup(_decoGroup);
 
-  const { rows, cols, terrain, decorations, ramps } = mapState;
+  const { rows, cols, terrain, decorations, ramps, walkways, gaps } = mapState;
   const rampByCell = new Map();
   if (ramps) {
     ramps.forEach((r) => rampByCell.set(`${r.row},${r.col}`, r));
   }
+  const walkwayByCell = new Map();
+  (walkways || []).forEach((w) => walkwayByCell.set(`${w.row},${w.col}`, w));
+  const gapByCell = new Map();
+  (gaps || []).forEach((g) => gapByCell.set(`${g.row},${g.col}`, true));
 
   const matByLevel = new Map();
+  const walkwayMat = new THREE.MeshLambertMaterial({ color: 0xb88440, transparent: true, opacity: 0.55 });
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const v = terrain[row][col];
-      if (v === GAP_VALUE && !rampByCell.has(`${row},${col}`)) continue;
+      const markedGap = v === GAP_VALUE || gapByCell.has(`${row},${col}`);
+      if (markedGap && !rampByCell.has(`${row},${col}`) && !walkwayByCell.has(`${row},${col}`)) continue;
 
       const ramp = rampByCell.get(`${row},${col}`);
       if (ramp) {
@@ -168,15 +175,26 @@ export function render(mapState) {
         continue;
       }
 
+      const walkway = walkwayByCell.get(`${row},${col}`);
+      if (walkway) {
+        const top = (Number(walkway.height) || 0) * HEIGHT_STEP;
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE * 0.92, 0.05, TILE_SIZE * 0.92), walkwayMat);
+        deck.position.set(col, top + 0.03, row);
+        deck.receiveShadow = true;
+        _tileGroup.add(deck);
+        continue;
+      }
+
       if (!matByLevel.has(v)) {
         matByLevel.set(v, new THREE.MeshLambertMaterial({ color: tileColor(v) }));
       }
-      const boxH = Math.max(v * HEIGHT_STEP, HEIGHT_STEP);
+      const top = Math.max(0, v) * HEIGHT_STEP;
+      const boxH = Math.max(top - FLOOR_BASELINE, 0.08);
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(TILE_SIZE, boxH, TILE_SIZE),
         matByLevel.get(v)
       );
-      mesh.position.set(col, boxH / 2, row);
+      mesh.position.set(col, FLOOR_BASELINE + boxH / 2, row);
       mesh.receiveShadow = true;
       _tileGroup.add(mesh);
     }
@@ -184,47 +202,77 @@ export function render(mapState) {
 
   // ── Decorations ────────────────────────────────────────────────────────────
   if (decorations && decorations.length > 0) {
-    if (!_projectRoot) {
-      _setStatus("Load the project folder to see decoration models in 3D.");
-      return;
-    }
-
-    let total = decorations.length;
-    let done  = 0;
-    _setStatus(`Loading ${total} decoration model(s)...`);
-
-    decorations.forEach((entry) => {
-      const pack     = entry.pack || "mini_arena";
-      const packDir  = PACK_DIRS[pack] || PACK_DIRS.mini_arena;
-      const cacheKey = `${pack}/${entry.model}`;
-
-      _loadGlb(packDir, entry.model, cacheKey).then((template) => {
-        if (template) {
-          const clone = _deepClone(template);
-
-          const ramp   = ramps?.find((r) => r.row === entry.row && r.col === entry.col);
-          const tv     = terrain[entry.row]?.[entry.col] ?? 0;
-          const tileTop = ramp
-            ? ((ramp.from + ramp.to) * HEIGHT_STEP) / 2
-            : (tv === GAP_VALUE ? 0 : Math.max(tv * HEIGHT_STEP, HEIGHT_STEP));
-
-          clone.position.set(entry.col, tileTop, entry.row);
-          clone.rotation.y = THREE.MathUtils.degToRad(entry.rotation || 0);
-          clone.traverse((child) => {
-            if (child.isMesh) {
-              child.castShadow    = true;
-              child.receiveShadow = true;
-            }
-          });
-          _decoGroup.add(clone);
+    const glbEntries = [];
+    decorations.forEach((entry, index) => {
+      const ramp   = ramps?.find((r) => r.row === entry.row && r.col === entry.col);
+      const tv     = terrain[entry.row]?.[entry.col] ?? 0;
+      const tileTop = ramp
+        ? ((ramp.from + ramp.to) * HEIGHT_STEP) / 2
+        : (tv === GAP_VALUE ? 0 : tv * HEIGHT_STEP);
+      const lift = (Number(entry.elevation) || 0) * HEIGHT_STEP;
+      let floorBias = 0;
+      if (entry.layer === "floor" && !isWaterDecoration(entry)) {
+        let n = 0;
+        for (let i = 0; i < index; i++) {
+          const other = decorations[i];
+          if (other.row === entry.row && other.col === entry.col && other.layer === "floor" && !isWaterDecoration(other)) {
+            n += 1;
+          }
         }
-      }).catch((err) => {
-        console.warn("[preview3d] decoration load failed:", entry.model, err);
-      }).finally(() => {
-        done++;
-        if (done >= total) _setStatus("Ready.");
-      });
+        floorBias = 0.002 + n * 0.003;
+      }
+      if (isWaterDecoration(entry)) {
+        const mesh = makeWaterMesh();
+        mesh.position.set(entry.col, tileTop + WATER_Y_OFFSET + lift, entry.row);
+        applyRampSurfacePose(
+          mesh,
+          rampSurfacePose(decorationFollowsRamp(entry, ramp) ? ramp : null, entry.rotation || 0, 1),
+          true
+        );
+        _decoGroup.add(mesh);
+        return;
+      }
+      glbEntries.push({ entry, tileTop: tileTop + lift + floorBias, ramp });
     });
+
+    if (glbEntries.length === 0) {
+      _setStatus("Ready.");
+    } else if (!_projectRoot) {
+      _setStatus("Load the project folder to see decoration models in 3D.");
+    } else {
+      let total = glbEntries.length;
+      let done  = 0;
+      _setStatus(`Loading ${total} decoration model(s)...`);
+
+      glbEntries.forEach(({ entry, tileTop, ramp }) => {
+        const pack     = entry.pack || "mini_arena";
+        const packDir  = DECORATION_PACK_DIRS[pack] || DECORATION_PACK_DIRS.mini_arena;
+        const cacheKey = `${pack}/${entry.model}`;
+
+        _loadGlb(packDir, entry.model, cacheKey).then((template) => {
+          if (template) {
+            const clone = _deepClone(template);
+            clone.position.set(entry.col, tileTop, entry.row);
+            applyRampSurfacePose(
+              clone,
+              rampSurfacePose(decorationFollowsRamp(entry, ramp) ? ramp : null, entry.rotation || 0, Number(entry.scale) || 1)
+            );
+            clone.traverse((child) => {
+              if (child.isMesh) {
+                child.castShadow    = true;
+                child.receiveShadow = true;
+              }
+            });
+            _decoGroup.add(clone);
+          }
+        }).catch((err) => {
+          console.warn("[preview3d] decoration load failed:", entry.model, err);
+        }).finally(() => {
+          done++;
+          if (done >= total) _setStatus("Ready.");
+        });
+      });
+    }
   } else {
     _setStatus("Ready.");
   }
@@ -312,6 +360,11 @@ function _loadGlb(packDir, modelId, cacheKey) {
           glbBlobUrl,
           (gltf) => {
             URL.revokeObjectURL(glbBlobUrl);
+            if (packDir && packDir.includes("kenney_nature_kit")) {
+              gltf.scene.children.forEach((child) => {
+                child.position.y += 0.05;
+              });
+            }
             resolve(gltf.scene);
           },
           undefined,

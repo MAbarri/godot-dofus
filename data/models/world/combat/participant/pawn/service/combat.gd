@@ -70,10 +70,11 @@ func _apply_spell_effect(caster: TacticsPawn, target: TacticsPawn, spell: SpellR
 	match spell.effect_type:
 		SpellResource.EffectType.DAMAGE:
 			target.stats.apply_damage(spell.damage, target.res)
-			# Lifesteal: caster recovers HP proportional to damage dealt (capped by life_steal_amount)
+			CombatFloatText.show_damage(target, spell.damage)
 			if spell.life_steal_amount > 0:
 				var stolen: int = mini(spell.life_steal_amount, spell.damage)
 				caster.stats.apply_to_curr_health(stolen)
+				CombatFloatText.show_heal(caster, stolen)
 			if DebugLog.debug_enabled:
 				print_rich("[color=pink]%s cast '%s' on %s for %d dmg. AP left: %d[/color]" % [
 					caster, spell.spell_name, target, spell.damage,
@@ -81,12 +82,14 @@ func _apply_spell_effect(caster: TacticsPawn, target: TacticsPawn, spell: SpellR
 
 		SpellResource.EffectType.HEAL:
 			target.stats.apply_to_curr_health(spell.heal_amount)
+			CombatFloatText.show_heal(target, spell.heal_amount)
 			if DebugLog.debug_enabled:
 				print_rich("[color=cyan]%s cast '%s' on %s, healed %d HP.[/color]" % [
 					caster, spell.spell_name, target, spell.heal_amount])
 
 		SpellResource.EffectType.SHIELD:
 			target.res.shield_current += spell.shield_amount
+			CombatFloatText.show_shield(target, spell.shield_amount)
 			if DebugLog.debug_enabled:
 				print_rich("[color=yellow]%s cast '%s' on %s, added %d shield.[/color]" % [
 					caster, spell.spell_name, target, spell.shield_amount])

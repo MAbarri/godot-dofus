@@ -175,23 +175,36 @@ func _init_explorer() -> void:
 ## Handles camera panning and tile-click movement while idle
 ## [param delta: Time elapsed since the last frame
 func _handle_idle(delta: float) -> void:
-	ui_control.move_camera(delta) # Camera panning is always active
+	ui_control.move_camera(delta)
 	
-	# If the mouse is over a UI panel (e.g. InventoryPanel, HUDBar), suppress
-	# tile-hover highlight and click-to-move so clicks don't reach the 3D map.
 	if hud and hud.is_mouse_hovering_ui_elem():
 		arena.mark_hover_tile(null)
 		return
 	
+	arena.mark_hover_tile(_pick_tile_under_mouse())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if stage != STAGE_IDLE:
+		return
+	if not (event is InputEventMouseButton):
+		return
+	var mouse: InputEventMouseButton = event
+	if mouse.button_index != MOUSE_BUTTON_LEFT or not mouse.pressed:
+		return
+	if TacticsCameraResource.is_dragging or TacticsCameraResource.drag_just_ended:
+		return
+	if hud and hud.is_mouse_hovering_ui_elem():
+		return
 	var hovered: TacticsTile = _pick_tile_under_mouse()
-	arena.mark_hover_tile(hovered) # Visual feedback for the tile about to be clicked
-	
-	if hovered and TacticsCameraResource.accept_pressed():
-		var npc: ExplorationWanderer = _get_npc_on_tile(hovered)
-		if npc:
-			_open_npc_dialogue_data(npc.npc_data)
-			return
-		_try_move_to(hovered)
+	if hovered == null:
+		return
+	get_viewport().set_input_as_handled()
+	var npc: ExplorationWanderer = _get_npc_on_tile(hovered)
+	if npc:
+		_open_npc_dialogue_data(npc.npc_data)
+		return
+	_try_move_to(hovered)
 
 
 func _open_npc_dialogue_data(data: Dictionary) -> void:
@@ -219,6 +232,10 @@ func _handle_moving(delta: float) -> void:
 ## [param tile] The destination tile
 func _try_move_to(tile: TacticsTile) -> void:
 	var origin: TacticsTile = leader.get_tile()
+	if origin == null:
+		origin = _nearest_tile_to(leader.global_position)
+	if origin == null:
+		return
 	if tile == origin:
 		var mob: ExplorationWanderer = _get_mob_on_tile(tile)
 		if mob:
@@ -227,9 +244,10 @@ func _try_move_to(tile: TacticsTile) -> void:
 	
 	arena.reset_all_tile_markers()
 	arena.process_surrounding_tiles(origin, leader.stats.movement)
-	
 	if not tile.pf_root:
-		return # Unreachable -- not connected to the leader's tile
+		_link_tiles_by_grid(origin, leader.stats.movement)
+	if not tile.pf_root:
+		return
 	
 	# Exploration is free-roam (not turn-based): set mp_current to a large value so
 	# the per-tile MP decrement in movement.gd never stops the leader mid-path.
@@ -440,15 +458,151 @@ func _pick_tile_under_mouse() -> TacticsTile:
 	var cam: Camera3D = viewport.get_camera_3d()
 	if not cam:
 		return null
-	
 	var mouse_pos: Vector2 = viewport.get_mouse_position()
 	var from: Vector3 = cam.project_ray_origin(mouse_pos)
-	var to: Vector3 = from + cam.project_ray_normal(mouse_pos) * 10_000.0
-	
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, 1, [])
-	var result: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-	
-	return result.get("collider") as TacticsTile
+	var dir: Vector3 = cam.project_ray_normal(mouse_pos)
+	var hit: TacticsTile = _raycast_tile(from, dir)
+	if hit:
+		return hit
+	return _pick_tile_from_ray(from, dir)
+
+
+func _raycast_tile(from: Vector3, dir: Vector3) -> TacticsTile:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var exclude: Array[RID] = []
+	var to: Vector3 = from + dir * 10_000.0
+	for _i: int in range(12):
+		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, 1, exclude)
+		var result: Dictionary = space.intersect_ray(query)
+		if result.is_empty():
+			return null
+		var collider: Variant = result.get("collider")
+		if collider is TacticsTile:
+			return collider as TacticsTile
+		if collider is CollisionObject3D:
+			exclude.append((collider as CollisionObject3D).get_rid())
+		else:
+			return null
+	return null
+
+
+func _pick_tile_from_ray(from: Vector3, dir: Vector3) -> TacticsTile:
+	if not arena:
+		return null
+	var tiles_node: Node = arena.get_node_or_null("Tiles")
+	if tiles_node == null:
+		return null
+	var half: Vector3 = Vector3(0.5, 4.0, 0.5)
+	var best: TacticsTile = null
+	var best_t: float = INF
+	var nearest: TacticsTile = null
+	var nearest_d: float = INF
+	for child: Node in tiles_node.get_children():
+		var tile: TacticsTile = child as TacticsTile
+		if tile == null:
+			continue
+		var center: Vector3 = tile.global_position + Vector3(0.0, -3.8, 0.0)
+		var t: float = _ray_aabb_t(from, dir, center, half)
+		if t < best_t:
+			best_t = t
+			best = tile
+		var to_tile: Vector3 = tile.global_position - from
+		var along: float = to_tile.dot(dir)
+		if along < 0.0:
+			continue
+		var d: float = (from + dir * along).distance_to(tile.global_position)
+		if d < nearest_d:
+			nearest_d = d
+			nearest = tile
+	if best:
+		return best
+	return nearest
+
+
+func _ray_aabb_t(from: Vector3, dir: Vector3, center: Vector3, half: Vector3) -> float:
+	var tmin: float = 0.0
+	var tmax: float = 10000.0
+	for axis: int in range(3):
+		var d: float = dir[axis]
+		var delta: float = center[axis] - from[axis]
+		if absf(d) < 0.000001:
+			if absf(delta) > half[axis]:
+				return INF
+			continue
+		var t1: float = (delta - half[axis]) / d
+		var t2: float = (delta + half[axis]) / d
+		if t1 > t2:
+			var swap: float = t1
+			t1 = t2
+			t2 = swap
+		tmin = maxf(tmin, t1)
+		tmax = minf(tmax, t2)
+		if tmin > tmax:
+			return INF
+	if tmin >= 0.0:
+		return tmin
+	if tmax >= 0.0:
+		return 0.0
+	return INF
+
+
+func _world_to_cell(tile: TacticsTile) -> Vector2i:
+	var map_data: Variant = ExplorationMapLayouts.get_map_data(arena.map_coords)
+	if map_data == null:
+		return Vector2i.ZERO
+	var rows: int = int(map_data.get("rows", 0))
+	var cols: int = int(map_data.get("cols", 0))
+	var half_width: float = (cols - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+	var half_depth: float = (rows - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+	return Vector2i(
+		roundi((tile.global_position.z + half_depth) / ExplorationMapLayouts.TILE_SIZE),
+		roundi((tile.global_position.x + half_width) / ExplorationMapLayouts.TILE_SIZE)
+	)
+
+
+func _nearest_tile_to(world_pos: Vector3) -> TacticsTile:
+	var tiles_node: Node = arena.get_node_or_null("Tiles")
+	if tiles_node == null:
+		return null
+	var best: TacticsTile = null
+	var best_d: float = INF
+	for child: Node in tiles_node.get_children():
+		var tile: TacticsTile = child as TacticsTile
+		if tile == null:
+			continue
+		var d: float = tile.global_position.distance_squared_to(world_pos)
+		if d < best_d:
+			best_d = d
+			best = tile
+	return best
+
+
+func _link_tiles_by_grid(origin: TacticsTile, jump: float) -> void:
+	var tiles_node: Node = arena.get_node_or_null("Tiles")
+	if tiles_node == null:
+		return
+	var by_cell: Dictionary = {}
+	for child: Node in tiles_node.get_children():
+		var tile: TacticsTile = child as TacticsTile
+		if tile:
+			by_cell[_world_to_cell(tile)] = tile
+	var queue: Array[TacticsTile] = [origin]
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	while not queue.is_empty():
+		var curr: TacticsTile = queue.pop_front()
+		var cell: Vector2i = _world_to_cell(curr)
+		for offset: Vector2i in dirs:
+			var ncell: Vector2i = cell + offset
+			if not by_cell.has(ncell):
+				continue
+			var neighbor: TacticsTile = by_cell[ncell]
+			if neighbor.pf_root or neighbor == origin:
+				continue
+			if absf(neighbor.global_position.y - curr.global_position.y) > jump:
+				continue
+			neighbor.pf_root = curr
+			neighbor.pf_distance = curr.pf_distance + 1
+			queue.append(neighbor)
 
 
 func _spawn_neighbor_previews() -> void:

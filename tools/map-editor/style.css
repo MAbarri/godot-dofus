@@ -133,6 +133,12 @@ button.primary:hover {
   background: var(--accent-hover);
 }
 
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+}
+
 #app-main {
   flex: 1;
   display: flex;
@@ -227,6 +233,24 @@ button.primary:hover {
   background: linear-gradient(135deg, rgb(77, 133, 117) 45%, rgb(138, 186, 173) 45%);
 }
 
+.walkway-swatch {
+  background: linear-gradient(135deg, rgb(184, 132, 64) 50%, rgb(90, 169, 230) 50%);
+}
+
+.cell.walkway .walkway-glyph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f3d19a;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 1;
+}
+
 .cell.ramp .ramp-glyph {
   position: absolute;
   inset: 0;
@@ -258,6 +282,10 @@ button.primary:hover {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.brush-custom input {
+  width: 72px;
 }
 
 .brush-size {
@@ -341,7 +369,7 @@ button.primary:hover {
 }
 
 .cell.gap {
-  background: var(--gap-pattern);
+  background-image: var(--gap-pattern);
 }
 
 .cell.dimmed {
@@ -474,13 +502,24 @@ button.danger {
 .decoration-pack-toggle {
   width: 100%;
   margin-bottom: 4px;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .decoration-pack-toggle .mode-btn {
-  flex: 1;
+  flex: 1 1 30%;
+  min-width: 88px;
   font-size: 11px;
   padding: 6px 4px;
   text-align: center;
+  border-radius: 4px;
+  border-left: 1px solid var(--panel-border);
+}
+
+.decoration-pack-toggle .mode-btn:first-child,
+.decoration-pack-toggle .mode-btn:last-child {
+  border-radius: 4px;
+  border-left: 1px solid var(--panel-border);
 }
 
 .decoration-swatch-grid {
