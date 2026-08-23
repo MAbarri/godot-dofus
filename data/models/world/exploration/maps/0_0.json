@@ -968,6 +968,223 @@
     ]
   ],
   "mobs": [],
+  "npcs": [
+    {
+      "row": 6,
+      "col": 11,
+      "id": "npc_6_11",
+      "name": "Dockhand Piet",
+      "info": "Unloads what he is told. Stops talking if a watchman looks over.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_sailor_cpt.png",
+      "dialogue": [
+        "Those crates were for a feast. Nobody's come to claim them.",
+        "We were told to stack them and forget the labels.",
+        "...not here. Not with the watch this close."
+      ]
+    },
+    {
+      "row": 10,
+      "col": 11,
+      "id": "npc_10_11",
+      "name": "Joss",
+      "info": "Deckhand who expected a crowd and found a working dock.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_sailor_cpt.png",
+      "dialogue": [
+        "Victory's still on your boots. Nobody here clapped.",
+        "Banners are up. That's the part that bothers me.",
+        "East gate's open. That's all I know."
+      ]
+    },
+    {
+      "row": 7,
+      "col": 9,
+      "id": "npc_7_9",
+      "name": "Noll",
+      "info": "Watched the harbor mouth all morning.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_sailor_cpt.png",
+      "dialogue": [
+        "I looked for the king's colors on the water. Nothing flew.",
+        "Captain says keep loading. Captain's jaw is tight.",
+        "You want answers, you walk inland. We just tie knots."
+      ]
+    },
+    {
+      "row": 3,
+      "col": 9,
+      "id": "npc_3_9",
+      "name": "Calder",
+      "info": "Keeps his eyes on rope and his voice down.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_sailor_cpt.png",
+      "dialogue": [
+        "Don't ask me about the palace. I like having work.",
+        "They said mourning. Then they said order. Same empty dock.",
+        "Move along, Highness. Please."
+      ]
+    },
+    {
+      "row": 3,
+      "col": 12,
+      "id": "npc_3_12",
+      "name": "Wren",
+      "info": "Was promised extra pay for a feast day. Was not paid.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_sailor_cpt.png",
+      "dialogue": [
+        "Wine, cloth, extra lamps. All of it sitting.",
+        "Someone cancelled the horns. Didn't cancel the cargo.",
+        "If you hear a cheer, it won't start on this pier."
+      ]
+    },
+    {
+      "row": 12,
+      "col": 12,
+      "id": "npc_12_12",
+      "name": "Captain Harlan",
+      "info": "Master of the quay. Counted every ship except the one that should have met this one.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_sailor captain_cpt.png",
+      "dialogue": [
+        "You made the tide. Nobody made the quay.",
+        "No royal barge. No horns. Inland is quieter than it should be.",
+        "If you're looking for a welcome, it isn't on the water."
+      ]
+    },
+    {
+      "row": 13,
+      "col": 20,
+      "id": "npc_13_20",
+      "name": "Tomas",
+      "info": "Brings grain into the capital. Counts soldiers better than sheep.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_farmer_cpt.png",
+      "dialogue": [
+        "East road's got more soldiers than carts.",
+        "Tithe men came early this month. Didn't say whose name was on the writ.",
+        "I don't do politics. I do sacks."
+      ]
+    },
+    {
+      "row": 8,
+      "col": 21,
+      "id": "npc_8_21",
+      "name": "Mira",
+      "info": "Sells at the port market and collects what people will not say indoors.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_farmer_cpt.png",
+      "dialogue": [
+        "You're the prince. You shouldn't have to ask why it's quiet.",
+        "Some say mourning. Some say a new order. Both talk like they're being listened to.",
+        "Go up to the palace if you need it said plain. I won't."
+      ]
+    },
+    {
+      "row": 8,
+      "col": 18,
+      "id": "npc_8_18",
+      "name": "Hobb",
+      "info": "Came to sell for the feast. Stayed because leaving looked worse.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_farmer_cpt.png",
+      "dialogue": [
+        "They told us the tables were laid. Then they told us to go home.",
+        "I didn't. Felt like running would look like knowing something.",
+        "Ask at the manor. We're not supposed to."
+      ]
+    },
+    {
+      "row": 18,
+      "col": 24,
+      "id": "npc_18_24",
+      "name": "Watchman Keld",
+      "info": "Posted on the port road. Lets a crown through because he was told to.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+      "dialogue": [
+        "Keep moving. The quay isn't for lingering.",
+        "I don't answer questions about the palace. I point at the road.",
+        "Your colors will get you through. That's the order."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 21,
+      "col": 8,
+      "id": "npc_21_8",
+      "name": "Reed",
+      "info": "Used to carry letters up to the old name on the seal.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_traveller_cpt.png",
+      "dialogue": [
+        "Mail still goes. It doesn't go to the same desk.",
+        "I asked once. I don't ask now.",
+        "If you have a letter for the king... walk it yourself."
+      ]
+    },
+    {
+      "row": 4,
+      "col": 23,
+      "id": "npc_4_23",
+      "name": "Granny Sera",
+      "info": "Has watched crowns change without needing the official story.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_oldfarmer_cpt.png",
+      "dialogue": [
+        "When the harbor goes quiet, the hill is already decided.",
+        "I've seen this weather. It isn't weather.",
+        "Don't make me say more, boy. Go look with your own eyes."
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "row": 15,
+      "col": 24,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": 1.6
+    },
+    {
+      "row": 13,
+      "col": 19,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -1
+    },
+    {
+      "row": 5,
+      "col": 20,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 1
+    },
+    {
+      "row": 7,
+      "col": 16,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 1
+    },
+    {
+      "row": 8,
+      "col": 8,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.3
+    },
+    {
+      "row": 20,
+      "col": 9,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -1
+    },
+    {
+      "row": 20,
+      "col": 8,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -1
+    }
+  ],
   "combat_spawns": {
     "player": [],
     "enemy": []
@@ -10689,6 +10906,22 @@
       "rotation": 0,
       "layer": "floor",
       "pack": "nature_kit"
+    },
+    {
+      "row": 20,
+      "col": 9,
+      "model": "candle",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "graveyard"
+    },
+    {
+      "row": 20,
+      "col": 8,
+      "model": "candle-multiple",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "graveyard"
     }
   ],
   "ramps": [
@@ -10746,5 +10979,7 @@
       "col": 15,
       "height": 2.4
     }
-  ]
+  ],
+  "gaps": [],
+  "blocked_edges": []
 }

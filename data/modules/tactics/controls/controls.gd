@@ -5,6 +5,7 @@ extends Control
 ## Resource Interface: [TacticsControlsResource] -- Service: [TacticsControlsService]
 
 signal battle_results_closed
+signal npc_dialogue_finished(data: Dictionary)
 
 #region: --- Props ---
 ## Resource containing control-related data and settings
@@ -26,6 +27,7 @@ var _hotbar_pawn: TacticsPawn = null
 var _exploration_mode: bool = false
 ## Reference to the session-wide InventoryService (fetched from root Main at _ready)
 var _inv_service: InventoryService = null
+var _open_npc_data: Dictionary = {}
 
 ## Total spell grid slots — 8×2 landscape or 4×4 portrait, always 16
 const SPELL_GRID_COLS_LANDSCAPE: int = 8
@@ -408,6 +410,7 @@ func open_npc_dialogue(data: Dictionary) -> void:
 		return
 	if %InventoryPanel.visible:
 		%InventoryPanel.close()
+	_open_npc_data = data.duplicate(true)
 	%DialoguePanel.open(data)
 
 
@@ -432,13 +435,13 @@ func _on_battle_results_closed() -> void:
 
 
 func _on_dialogue_finished(reward_item_path: String) -> void:
-	if reward_item_path == "" or not _inv_service:
-		return
-	if not ResourceLoader.exists(reward_item_path):
-		return
-	var item: ItemResource = load(reward_item_path) as ItemResource
-	if item:
-		_inv_service.add_item(item, 1)
+	var data: Dictionary = _open_npc_data
+	_open_npc_data = {}
+	if reward_item_path != "" and _inv_service and ResourceLoader.exists(reward_item_path):
+		var item: ItemResource = load(reward_item_path) as ItemResource
+		if item:
+			_inv_service.add_item(item, 1)
+	npc_dialogue_finished.emit(data)
 
 ## Handles a consumable use request from the inventory panel or hotbar.
 func _player_wants_to_use_item(item: ItemResource) -> void:

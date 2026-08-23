@@ -9,11 +9,11 @@
 
 [resource]
 script = ExtResource("1_stats")
-override_name = "Red Motherfucker"
+override_name = "King Priest"
 expertise = ""
 strategy = 3
 level = 1
-sprite = "res://assets/textures/actor/mob/chr_pawn_skeleton_mage.png"
+sprite = "res://assets/textures/actor/mob/chr_pawn_kingpriest_animated.png"
 movement = 4
 jump = 2.0
 max_health = 10

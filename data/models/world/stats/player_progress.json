@@ -1,20 +1,20 @@
 {
 	"heroes": {
 		"archer": {
-			"level": 5,
-			"xp": 108
+			"level": 6,
+			"xp": 97
 		},
 		"chemist": {
-			"level": 5,
-			"xp": 108
+			"level": 6,
+			"xp": 97
 		},
 		"cleric": {
-			"level": 5,
-			"xp": 108
+			"level": 6,
+			"xp": 97
 		},
 		"knight": {
-			"level": 5,
-			"xp": 108
+			"level": 6,
+			"xp": 97
 		}
 	}
 }

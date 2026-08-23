@@ -968,9 +968,606 @@
     ]
   ],
   "mobs": [],
+  "npcs": [
+    {
+      "row": 10,
+      "col": 14,
+      "id": "npc_royalguard",
+      "name": "Guard Halden",
+      "info": "Stops people. Lets a crown prince through because the hall needs him inside.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+      "dialogue": [
+        "Halt. Then... pass, Your Highness.",
+        "Hands visible. That is for everyone else.",
+        "The doors are expecting you. I was told not to keep you."
+      ]
+    },
+    {
+      "row": 15,
+      "col": 5,
+      "id": "npc_15_5",
+      "name": "Guard Renn",
+      "info": "Hall watch. Answers to the new crown and still salutes the old one.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+      "dialogue": [
+        "The hall is occupied, Highness. You are still admitted.",
+        "We do not discuss who sits the chair. We stand it.",
+        "Speak with the First General. That is all I am allowed to say."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 13,
+      "col": 5,
+      "id": "npc_13_5",
+      "name": "Guard Tov",
+      "info": "Keeps the aisle clear. Does not keep the truth.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+      "dialogue": [
+        "Stay on the stones. Do not step the gaps.",
+        "Your war-band may enter. Steel down until you are spoken to.",
+        "I have no news. I have a post."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 13,
+      "col": 3,
+      "id": "npc_13_3",
+      "name": "Guard Ivar",
+      "info": "Near the dais. Voice low.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+      "dialogue": [
+        "You came farther than they expected, or exactly as far.",
+        "Do not ask me whose feast this was meant to be.",
+        "The General will receive you. That is the courtesy left."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 15,
+      "col": 3,
+      "id": "npc_15_3",
+      "name": "Guard Dace",
+      "info": "Royal colors. New patience.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+      "dialogue": [
+        "Keep walking, Highness. The hall does not like a crowd.",
+        "We were told to make room. We made room.",
+        "Whatever you came to claim, claim it from him."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 15,
+      "col": 1,
+      "id": "npc_15_1",
+      "name": "Guard Pell",
+      "info": "Back wall. Eyes on the prince, not the crown.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+      "dialogue": [
+        "I remember you leaving. I do not remember this quiet.",
+        "If I were you I would still go forward. If I were me I would still stand here.",
+        "No further questions."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 13,
+      "col": 1,
+      "id": "npc_13_1",
+      "name": "Guard Wynn",
+      "info": "Lets the ambush have its hallway.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+      "dialogue": [
+        "You are expected. That should worry you more than it comforts you.",
+        "I open doors. I do not explain them.",
+        "The First General is on the dais."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 14,
+      "col": 8,
+      "id": "npc_14_8",
+      "name": "First General",
+      "info": "Wears the king's crown as if it had always been his.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_general_animated.png",
+      "dialogue": [
+        "Prince Rhovan :: I came home for a feast. For my father. The city looks like it already buried someone.",
+        "First General :: The king took ill while you were at war. He died days ago. You have my condolences, prince.",
+        "Prince Rhovan :: Then why is that crown on your head.",
+        "First General :: You were not here to rule. The realm needed a king. Another was crowned.",
+        "Prince Rhovan :: The empty dock. The cancelled feast. The letters that stopped. This was prepared.",
+        "First General :: And now you are here. Draw, if you still think the Twin Crown is yours."
+      ],
+      "stationary": true,
+      "starts_combat": true,
+      "combat_roster": [
+        "general",
+        "skeleton_mage",
+        "skeleton_cpn",
+        "skeleton_cpn",
+        "kingsoldier",
+        "kingsoldier",
+        "kingsoldier",
+        "kingsoldier"
+      ]
+    },
+    {
+      "row": 9,
+      "col": 5,
+      "id": "npc_9_5",
+      "name": "Brother Niall",
+      "info": "Young priest. Knows a rite was used. Will not name it yet.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingpriest_animated.png",
+      "dialogue": [
+        "A blessing, Highness. For the living. For the recently... absent.",
+        "There was a rite. I stood where I was told to stand.",
+        "After today you may ask me again. Not before."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 20,
+      "col": 7,
+      "id": "npc_20_7",
+      "name": "Lord Evren",
+      "info": "Court that has already bent. Polite. Useless.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_noble1_cpt.png",
+      "dialogue": [
+        "The court has offered its loyalty, Highness. You understand how these things go.",
+        "We are so relieved you returned in time to... witness the succession.",
+        "Do speak with the First General. He is the one who can still change a room."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 19,
+      "col": 8,
+      "id": "npc_19_8",
+      "name": "Lady Isolde",
+      "info": "Smiles for whoever holds the chair.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_noblewoman_cpt.png",
+      "dialogue": [
+        "You look tired from the road. The seating has changed since you left.",
+        "I would not have the hall hear me say more.",
+        "Courage, prince. The palace has always rewarded those who arrive."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 10,
+      "col": 4,
+      "id": "npc_10_4",
+      "name": "Sir Bram",
+      "info": "House knight. Will not draw on the prince in this hall. The General's men will.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingguard_animated.png",
+      "dialogue": [
+        "I will not raise steel on you here, Highness. That is as far as my oath still reaches.",
+        "His men will. They are already standing where they were told.",
+        "If you mean to ask why the crown moved, ask him. Then survive it."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 10,
+      "col": 3,
+      "id": "npc_10_3",
+      "name": "Captain Voss",
+      "info": "Commands the General's hall guard.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingguard_animated.png",
+      "dialogue": [
+        "The First General holds this hall. You may speak. That is all.",
+        "Your escort stays on the marked stones.",
+        "Do not make me repeat a courtesy."
+      ],
+      "stationary": false
+    },
+    {
+      "row": 10,
+      "col": 2,
+      "id": "npc_10_2",
+      "name": "Guard Helvar",
+      "info": "The General's man. Cold.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingguard_animated.png",
+      "dialogue": [
+        "Eyes front.",
+        "The prince may pass. The prince may not wander.",
+        "Orders."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 18,
+      "col": 4,
+      "id": "npc_18_4",
+      "name": "Guard Kael",
+      "info": "South flank of the dais.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingguard_animated.png",
+      "dialogue": [
+        "Stand aside means stand aside, even for a crown.",
+        "You were looked for. You were found.",
+        "No chatter in the hall."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 18,
+      "col": 3,
+      "id": "npc_18_3",
+      "name": "Guard Roric",
+      "info": "Does not pretend this is a welcome.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingguard_animated.png",
+      "dialogue": [
+        "Keep your hands where I can count them.",
+        "The General is not a petitioner. You are.",
+        "Move."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 18,
+      "col": 2,
+      "id": "npc_18_2",
+      "name": "Guard Sten",
+      "info": "Last courtesy, then a wall.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingguard_animated.png",
+      "dialogue": [
+        "Highness.",
+        "That is the whole of it.",
+        "The dais is that way."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 16,
+      "col": 4,
+      "id": "npc_16_4",
+      "name": "Sergeant Holt",
+      "info": "King's soldier under a new voice.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingsoldier_animated.png",
+      "dialogue": [
+        "Formation holds. You are not the one who sets it today.",
+        "We marched for a king. We stand for whoever signs the writ.",
+        "Ask the dais."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 16,
+      "col": 3,
+      "id": "npc_16_3",
+      "name": "Pike",
+      "info": "Does not like questions.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingsoldier_animated.png",
+      "dialogue": [
+        "No.",
+        "Still no.",
+        "The General will talk. We won't."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 16,
+      "col": 2,
+      "id": "npc_16_2",
+      "name": "Corporal Dann",
+      "info": "Young enough to look ashamed. Not young enough to speak.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingsoldier_animated.png",
+      "dialogue": [
+        "I... you should go forward, Highness.",
+        "I have my place. It isn't beside you.",
+        "I'm sorry."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 12,
+      "col": 4,
+      "id": "npc_12_4",
+      "name": "Harl",
+      "info": "Spear down. Eyes elsewhere.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingsoldier_animated.png",
+      "dialogue": [
+        "The hall is closed to petitions. You are not a petition.",
+        "That is the only difference.",
+        "Keep moving."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 12,
+      "col": 3,
+      "id": "npc_12_3",
+      "name": "Edd",
+      "info": "Counts the prince's escort.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingsoldier_animated.png",
+      "dialogue": [
+        "Eight of you. Eight of us, if it comes to it. More, if it doesn't.",
+        "I didn't say that.",
+        "Dais."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 12,
+      "col": 2,
+      "id": "npc_12_2",
+      "name": "Jory",
+      "info": "Wants this over.",
+      "sprite": "res://assets/textures/actor/mob/chr_pawn_kingsoldier_animated.png",
+      "dialogue": [
+        "Don't make a speech. He hates speeches.",
+        "Go on.",
+        "Go on."
+      ],
+      "stationary": true
+    }
+  ],
+  "lights": [
+    {
+      "row": 15,
+      "col": 2,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.7
+    },
+    {
+      "row": 13,
+      "col": 2,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.7
+    },
+    {
+      "row": 13,
+      "col": 4,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.7
+    },
+    {
+      "row": 15,
+      "col": 4,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.7
+    },
+    {
+      "row": 13,
+      "col": 10,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.7
+    },
+    {
+      "row": 15,
+      "col": 10,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.7
+    },
+    {
+      "row": 16,
+      "col": 8,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 1
+    },
+    {
+      "row": 12,
+      "col": 8,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 1
+    },
+    {
+      "row": 7,
+      "col": 6,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 1
+    },
+    {
+      "row": 5,
+      "col": 5,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 1
+    },
+    {
+      "row": 9,
+      "col": 14,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 19,
+      "col": 14,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 17,
+      "col": 16,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 14,
+      "col": 16,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 11,
+      "col": 16,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 11,
+      "col": 22,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 14,
+      "col": 22,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 17,
+      "col": 22,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 16,
+      "col": 20,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 17,
+      "col": 18,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 21,
+      "col": 4,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.5
+    },
+    {
+      "row": 25,
+      "col": 4,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.5
+    },
+    {
+      "row": 25,
+      "col": 8,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.5
+    },
+    {
+      "row": 21,
+      "col": 8,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.5
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 12,
+        "col": 11
+      },
+      {
+        "row": 13,
+        "col": 11
+      },
+      {
+        "row": 14,
+        "col": 11
+      },
+      {
+        "row": 15,
+        "col": 11
+      },
+      {
+        "row": 12,
+        "col": 12
+      },
+      {
+        "row": 13,
+        "col": 12
+      },
+      {
+        "row": 14,
+        "col": 12
+      },
+      {
+        "row": 15,
+        "col": 12
+      }
+    ],
+    "enemy": [
+      {
+        "row": 14,
+        "col": 8
+      },
+      {
+        "row": 14,
+        "col": 7
+      },
+      {
+        "row": 13,
+        "col": 6
+      },
+      {
+        "row": 15,
+        "col": 6
+      },
+      {
+        "row": 12,
+        "col": 5
+      },
+      {
+        "row": 16,
+        "col": 5
+      },
+      {
+        "row": 10,
+        "col": 4
+      },
+      {
+        "row": 9,
+        "col": 5
+      }
+    ]
   },
   "decorations": [
     {
@@ -1687,54 +2284,6 @@
     },
     {
       "row": 10,
-      "col": 4,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 11,
-      "col": 4,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 10,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 11,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 10,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 11,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 10,
       "col": 1,
       "model": "ground_grass",
       "rotation": 90,
@@ -1799,30 +2348,6 @@
     },
     {
       "row": 12,
-      "col": 4,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 12,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 12,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 12,
       "col": 1,
       "model": "ground_grass",
       "rotation": 90,
@@ -1871,54 +2396,6 @@
     },
     {
       "row": 16,
-      "col": 4,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 16,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 17,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 16,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 17,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 16,
-      "col": 1,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 17,
       "col": 1,
       "model": "ground_grass",
       "rotation": 90,
@@ -1944,22 +2421,6 @@
     {
       "row": 18,
       "col": 8,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 18,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 18,
-      "col": 2,
       "model": "ground_grass",
       "rotation": 90,
       "layer": "floor",
@@ -6638,14 +7099,6 @@
       "pack": "nature_kit"
     },
     {
-      "row": 13,
-      "col": 10,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
       "row": 15,
       "col": 19,
       "model": "ground_grass",
@@ -7280,14 +7733,6 @@
     {
       "row": 15,
       "col": 9,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 15,
-      "col": 10,
       "model": "ground_grass",
       "rotation": 90,
       "layer": "floor",
@@ -7362,126 +7807,8 @@
       "scale": 2.75
     },
     {
-      "row": 17,
-      "col": 3,
-      "model": "Wonder_SecondAge_Level1",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "fantasy_rts",
-      "scale": 2
-    },
-    {
-      "row": 11,
-      "col": 3,
-      "model": "Wonder_SecondAge_Level1",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "fantasy_rts",
-      "scale": 2
-    },
-    {
-      "row": 17,
-      "col": 3,
-      "model": "trophy",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena",
-      "elevation": 3,
-      "scale": 1.5
-    },
-    {
-      "row": 11,
-      "col": 3,
-      "model": "trophy",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "mini_arena",
-      "elevation": 3,
-      "scale": 1.5
-    },
-    {
       "row": 13,
       "col": 0,
-      "model": "ground_grass",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 13,
-      "col": 1,
-      "model": "ground_grass",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 13,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 13,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 13,
-      "col": 4,
-      "model": "ground_grass",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 13,
-      "col": 5,
-      "model": "ground_grass",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 15,
-      "col": 5,
-      "model": "ground_grass",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 15,
-      "col": 4,
-      "model": "ground_grass",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 15,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 15,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 15,
-      "col": 1,
       "model": "ground_grass",
       "rotation": 180,
       "layer": "floor",
@@ -7696,42 +8023,10 @@
       "pack": "mini_arena"
     },
     {
-      "row": 15,
-      "col": 5,
-      "model": "statue",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 13,
-      "col": 5,
-      "model": "statue",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
       "row": 13,
       "col": 9,
       "model": "statue",
       "rotation": 180,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 13,
-      "col": 10,
-      "model": "statue",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "mini_arena"
-    },
-    {
-      "row": 15,
-      "col": 10,
-      "model": "statue",
-      "rotation": 0,
       "layer": "prop",
       "pack": "mini_arena"
     },
@@ -7742,150 +8037,6 @@
       "rotation": 0,
       "layer": "prop",
       "pack": "mini_arena"
-    },
-    {
-      "row": 13,
-      "col": 4,
-      "model": "pot_small",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 13,
-      "col": 3,
-      "model": "pot_small",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 13,
-      "col": 2,
-      "model": "pot_small",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 13,
-      "col": 1,
-      "model": "pot_small",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 15,
-      "col": 4,
-      "model": "pot_small",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 15,
-      "col": 3,
-      "model": "pot_small",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 15,
-      "col": 2,
-      "model": "pot_small",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 15,
-      "col": 1,
-      "model": "pot_small",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 13,
-      "col": 3,
-      "model": "tree_plateau_fall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 13,
-      "col": 4,
-      "model": "tree_plateau_fall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 15,
-      "col": 4,
-      "model": "tree_plateau_fall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 15,
-      "col": 3,
-      "model": "tree_plateau_fall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 15,
-      "col": 2,
-      "model": "tree_plateau_fall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 13,
-      "col": 2,
-      "model": "tree_plateau_fall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 13,
-      "col": 1,
-      "model": "tree_plateau_fall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 15,
-      "col": 1,
-      "model": "tree_plateau_fall",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
     },
     {
       "row": 26,
@@ -8242,24 +8393,6 @@
       "rotation": 90,
       "layer": "floor",
       "pack": "mini_arena"
-    },
-    {
-      "row": 18,
-      "col": 4,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 17,
-      "col": 4,
-      "model": "ground_grass",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit",
-      "scale": 1.25
     },
     {
       "row": 16,
@@ -11129,6 +11262,334 @@
       "rotation": 0,
       "layer": "floor",
       "pack": "mini_arena"
+    },
+    {
+      "row": 17,
+      "col": 1,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 17,
+      "col": 2,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 17,
+      "col": 3,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 17,
+      "col": 4,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 18,
+      "col": 4,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 18,
+      "col": 3,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 18,
+      "col": 2,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 18,
+      "col": 1,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 16,
+      "col": 1,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 16,
+      "col": 2,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 16,
+      "col": 3,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 16,
+      "col": 4,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 12,
+      "col": 4,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 11,
+      "col": 4,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 11,
+      "col": 3,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 11,
+      "col": 2,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 10,
+      "col": 2,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 10,
+      "col": 3,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 10,
+      "col": 4,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 12,
+      "col": 3,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 12,
+      "col": 2,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 4,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 2,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 13,
+      "col": 4,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 13,
+      "col": 2,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 4,
+      "model": "trophy",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 2,
+      "model": "trophy",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 2,
+      "model": "trophy",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 4,
+      "model": "trophy",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 10,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 10,
+      "model": "ground_grass",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 13,
+      "col": 10,
+      "model": "trophy",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 10,
+      "model": "trophy",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 15,
+      "col": 11,
+      "model": "statue",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 11,
+      "model": "statue",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 13,
+      "col": 5,
+      "model": "ground_grass",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 13,
+      "col": 3,
+      "model": "ground_grass",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 5,
+      "model": "ground_grass",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 3,
+      "model": "ground_grass",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 15,
+      "col": 1,
+      "model": "ground_grass",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 13,
+      "col": 1,
+      "model": "ground_grass",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
     }
   ],
   "ramps": [],
@@ -11201,70 +11662,6 @@
     {
       "row": 6,
       "col": 6
-    },
-    {
-      "row": 10,
-      "col": 2
-    },
-    {
-      "row": 10,
-      "col": 3
-    },
-    {
-      "row": 11,
-      "col": 3
-    },
-    {
-      "row": 12,
-      "col": 3
-    },
-    {
-      "row": 12,
-      "col": 2
-    },
-    {
-      "row": 11,
-      "col": 2
-    },
-    {
-      "row": 11,
-      "col": 4
-    },
-    {
-      "row": 16,
-      "col": 2
-    },
-    {
-      "row": 16,
-      "col": 3
-    },
-    {
-      "row": 16,
-      "col": 4
-    },
-    {
-      "row": 17,
-      "col": 4
-    },
-    {
-      "row": 18,
-      "col": 4
-    },
-    {
-      "row": 18,
-      "col": 3
-    },
-    {
-      "row": 18,
-      "col": 2
-    },
-    {
-      "row": 17,
-      "col": 2
-    },
-    {
-      "row": 17,
-      "col": 3
     },
     {
       "row": 16,
@@ -11826,5 +12223,6 @@
       "row": 22,
       "col": 22
     }
-  ]
+  ],
+  "blocked_edges": []
 }

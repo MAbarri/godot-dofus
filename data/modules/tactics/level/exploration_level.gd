@@ -212,7 +212,27 @@ func _open_npc_dialogue_data(data: Dictionary) -> void:
 		return
 	if data.is_empty():
 		return
+	_connect_hud_dialogue()
 	hud.open_npc_dialogue(data)
+
+
+func _connect_hud_dialogue() -> void:
+	if hud.npc_dialogue_finished.is_connected(_on_npc_dialogue_finished):
+		return
+	hud.npc_dialogue_finished.connect(_on_npc_dialogue_finished)
+
+
+func _on_npc_dialogue_finished(data: Dictionary) -> void:
+	if not bool(data.get("starts_combat", false)):
+		return
+	var roster: Array = []
+	var raw: Variant = data.get("combat_roster", [])
+	if raw is Array:
+		for enemy_id: Variant in raw:
+			roster.append(str(enemy_id))
+	if roster.is_empty():
+		return
+	mob_encountered.emit(roster)
 
 
 ## Handles camera panning and follow while the leader is walking
@@ -600,6 +620,8 @@ func _link_tiles_by_grid(origin: TacticsTile, jump: float) -> void:
 				continue
 			if absf(neighbor.global_position.y - curr.global_position.y) > jump:
 				continue
+			if curr.blocks_edge_to(neighbor):
+				continue
 			neighbor.pf_root = curr
 			neighbor.pf_distance = curr.pf_distance + 1
 			queue.append(neighbor)
@@ -617,14 +639,14 @@ func _spawn_neighbor_previews() -> void:
 	var root: Node3D = Node3D.new()
 	root.name = "NeighborMaps"
 	add_child(root)
-	for dx: int in range(-1, 2):
-		for dy: int in range(-1, 2):
-			if dx == 0 and dy == 0:
-				continue
-			var coords: Vector2i = origin + Vector2i(dx, dy)
-			if ExplorationMapLayouts.get_map_data(coords) == null:
-				continue
-			var chunk: Node3D = proc.create_visual_chunk(coords)
-			chunk.position = ExplorationMapLayouts.neighbor_origin_offset(origin, coords)
-			root.add_child(chunk)
+	for dir: Vector2i in [
+		Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1),
+	]:
+		var coords: Vector2i = origin + dir
+		if ExplorationMapLayouts.get_map_data(coords) == null:
+			continue
+		var chunk: Node3D = proc.create_visual_chunk(coords)
+		chunk.position = ExplorationMapLayouts.neighbor_origin_offset(origin, coords)
+		root.add_child(chunk)
 #endregion

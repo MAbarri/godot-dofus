@@ -47,10 +47,15 @@ tools' `index.html` files use absolute paths for their assets.
 
 ## Admin hub (`tools/admin/index.html`)
 
-Simple landing page with three cards:
+Landing page with five cards:
 - **🗺 Maps Editor** → `/map-editor/index.html`
+- **🧊 3D Maps Editor** → `/map-editor-3d/index.html` (see `16-map-editor-3d.md`)
 - **✨ Spells Editor** → `/spell-editor/index.html`
-- **🧙 Characters Editor** — disabled/greyed placeholder (not yet built)
+- **🧙 Characters Editor** → `/character-editor/index.html` (see `07-character-editor.md`)
+- **🗡️ Items Editor** → `/item-editor/index.html`
+
+All editors share the project-root `FileSystemDirectoryHandle` from
+`tools/shared/fs-store.js` (see "Shared project-root handle" below).
 
 ---
 
@@ -157,8 +162,8 @@ The spell editor provides an icon file picker (`accept="image/png"`) that:
 
 You must manually copy the PNG file into
 `assets/textures/ui/icons/spells/` in the Godot project for it to actually
-work in-game. That folder has a `.gdignore` file so Godot won't try to import
-the PNGs automatically.
+work in-game. Godot imports those PNGs normally (there is **no** `.gdignore`
+in that folder — one was mistakenly added once and removed).
 
 ### Deletion behavior
 "Remove from List" hides the spell from the current session but does NOT delete
@@ -177,7 +182,7 @@ is shown if the browser doesn't support it.
 Icons go in: `assets/textures/ui/icons/spells/`
 Godot `res://` path: `res://assets/textures/ui/icons/spells/<filename>.png`
 
-The folder has `.gdignore` so Godot does not auto-import these files.
+No `.gdignore` in that folder — Godot imports the PNGs normally.
 `SpellResource.icon` holds the full `res://` path string (same convention
 as `StatsResource.sprite`).
 
@@ -235,3 +240,27 @@ New tool — full details in `docs/features/07-character-editor.md`.
 ### serve.json routing
 
 Added `/character-editor` rewrite entry alongside existing map/spell entries.
+Current full routing list (see `tools/serve.json`): `/` → admin hub,
+`/spell-editor`, `/map-editor`, `/map-editor-3d`, `/character-editor`,
+`/item-editor`.
+
+---
+
+## Updates — session 3
+
+### Map editor additions (`tools/map-editor/`)
+
+- **`npc-look-picker.js`** — shared NPC sprite picker widget (also imported
+  by the 3D editor). Backed by `tools/map-editor/npc_sprites.json`.
+- **`light-presets.js`** — shared night-lantern light presets
+  (`LIGHT_PRESETS`, `LIGHT_LIFT_STEP`, `clampLightLift`, `makeLightEntry`)
+  for authoring map `lights[]` entries consumed by the day/night cycle.
+- **`rotate-map.js`** — shared map rotation helpers (`isSquareMap`,
+  `rotateMap`), used by both editors.
+
+### 3D Map Editor (`tools/map-editor-3d/`)
+
+New Three.js interactive editor — full details in
+`docs/features/16-map-editor-3d.md`. Imports the shared modules above from
+`/map-editor/*`; do not move those files without updating imports in both
+editors.

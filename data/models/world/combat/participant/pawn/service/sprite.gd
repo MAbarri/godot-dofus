@@ -17,6 +17,7 @@ var _was_running: bool = false
 
 
 func setup(stats: Stats, expertise: String) -> void:
+	shaded = true
 	var playback: AnimationNodeStateMachinePlayback = animation_tree["parameters/playback"]
 	if playback is AnimationNodeStateMachinePlayback:
 		animator = playback

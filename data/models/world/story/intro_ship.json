@@ -1,0 +1,34 @@
+{
+  "beats": [
+    {
+      "speaker": "King Guard",
+      "text": "To the Twin Crown — and to the prince who brought us home!",
+      "image": "res://assets/backgrounds/prelude-1.jpeg"
+    },
+    {
+      "speaker": "King Guard",
+      "text": "The king will have emptied the cellars for this. I can already smell the feast.",
+      "image": "res://assets/backgrounds/prelude-2.jpeg"
+    },
+    {
+      "speaker": "King Archer",
+      "text": "Horns at the gate. The whole capital on its feet. That's what they promised us.",
+      "image": "res://assets/backgrounds/prelude-2.jpeg"
+    },
+    {
+      "speaker": "Rhovan",
+      "text": "I have waited years to hear my father's voice again. Let them shout. I will take the quiet of home.",
+      "image": "res://assets/backgrounds/prelude-3.jpeg"
+    },
+    {
+      "speaker": "King Soldier",
+      "text": "Harbor lights. We made it. They'll be packed on the docks by now.",
+      "image": "res://assets/backgrounds/prelude-4.jpeg"
+    },
+    {
+      "speaker": "Rhovan",
+      "text": "Where is everyone?",
+      "image": "res://assets/backgrounds/prelude-4.jpeg"
+    }
+  ]
+}

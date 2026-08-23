@@ -7,6 +7,10 @@
 [ext_resource type="Texture2D" uid="uid://dt1f1sehob2gw" path="res://assets/textures/ui/kenney_fantasy_borders/panel.png" id="5_panel_tex"]
 [ext_resource type="Texture2D" uid="uid://bkcw13pyfknig" path="res://assets/textures/ui/backgrounds/maps-background.png" id="6_mapbg"]
 [ext_resource type="PackedScene" path="res://data/modules/ui/minimap/minimap.tscn" id="7_minimap"]
+[ext_resource type="PackedScene" path="res://data/modules/ui/story/prelude.tscn" id="8_prelude"]
+[ext_resource type="Script" path="res://data/modules/audio/exploration_music.gd" id="9_expl_music"]
+[ext_resource type="Script" path="res://data/modules/audio/sfx_player.gd" id="10_sfx"]
+[ext_resource type="Script" path="res://data/modules/world/day_night_cycle.gd" id="11_daynight"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_bg"]
 size = Vector2(80, 80)
@@ -18,7 +22,7 @@ albedo_texture = ExtResource("6_mapbg")
 
 [sub_resource type="Environment" id="Environment_bg"]
 background_mode = 1
-background_color = Color(0.08, 0.06, 0.04, 1)
+background_color = Color(0.76, 0.80, 0.86, 1)
 ambient_light_source = 0
 ambient_light_color = Color(0.8853, 0.5222, 0.3152, 1)
 ambient_light_energy = 0.55
@@ -31,7 +35,7 @@ fog_density = 0.006
 fog_height = -5.7
 fog_height_density = 0.3
 fog_sky_affect = 0.0
-glow_enabled = true
+glow_enabled = false
 glow_intensity = 1.2
 glow_bloom = 0.36
 glow_blend_mode = 0
@@ -87,6 +91,10 @@ anchor_bottom = 1.0
 
 [node name="Buttons" type="VBoxContainer" parent="UI/MapSelector" unique_id=1590605138]
 layout_mode = 2
+
+[node name="StartStory" type="Button" parent="UI/MapSelector/Buttons"]
+layout_mode = 2
+text = "Start Story"
 
 [node name="LoadMap0" type="Button" parent="UI/MapSelector/Buttons" unique_id=1578201196]
 layout_mode = 2
@@ -226,28 +234,54 @@ text = "▲"
 
 [node name="Minimap" parent="UI" instance=ExtResource("7_minimap")]
 
+[node name="PreludePanel" parent="UI" instance=ExtResource("8_prelude")]
+
 [node name="TacticsControls" parent="." unique_id=1702127447 instance=ExtResource("3_swndv")]
 
 [node name="World" type="Node3D" parent="." unique_id=1682936994]
 
-[node name="DebugOrientationBtn" type="Button" parent="UI" unique_id=1889213700]
+[node name="ExplorationMusic" type="Node" parent="."]
+script = ExtResource("9_expl_music")
+
+[node name="SfxPlayer" type="Node" parent="."]
+script = ExtResource("10_sfx")
+
+[node name="DayNightCycle" type="Node" parent="."]
+script = ExtResource("11_daynight")
+
+[node name="SkipTimeBtn" type="Button" parent="UI"]
+z_index = 20
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 0.0
+anchors_preset = 2
 anchor_top = 1.0
-anchor_right = 0.0
 anchor_bottom = 1.0
 offset_left = 8.0
-offset_top = -40.0
+offset_top = -224.0
 offset_right = 190.0
-offset_bottom = -8.0
-grow_horizontal = 1
+offset_bottom = -192.0
+grow_vertical = 0
+mouse_filter = 0
+text = "⏭ Skip Time"
+
+[node name="DebugOrientationBtn" type="Button" parent="UI" unique_id=1889213700]
+z_index = 20
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -188.0
+offset_right = 190.0
+offset_bottom = -156.0
 grow_vertical = 0
 mouse_filter = 0
 text = "⟳ Orientation [Ctrl+O]"
 
+[connection signal="pressed" from="UI/MapSelector/Buttons/StartStory" to="." method="_on_start_story_pressed"]
+[connection signal="finished" from="UI/PreludePanel" to="." method="_on_prelude_finished"]
 [connection signal="pressed" from="UI/MapSelector/Buttons/LoadMap0" to="." method="_on_load_map_0_pressed"]
 [connection signal="pressed" from="UI/MapSelector/Buttons/LoadExploration0" to="." method="_on_load_exploration_0_pressed"]
 [connection signal="pressed" from="UI/MapSelector/Buttons/LoadCombatTest0" to="." method="_on_load_combat_test_0_pressed"]
 [connection signal="pressed" from="UI/MapSelector/Buttons/ToggleOrientation" to="." method="_on_toggle_orientation_pressed"]
+[connection signal="pressed" from="UI/SkipTimeBtn" to="." method="_on_skip_time_pressed"]
 [connection signal="pressed" from="UI/DebugOrientationBtn" to="." method="_on_toggle_orientation_pressed"]

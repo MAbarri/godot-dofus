@@ -55,7 +55,7 @@ var _cam_explore: HSlider
 var _cam_landscape: HSlider
 var _status: Label
 
-const _OUTLINE_DEFAULT_WIDTH: float = 0.03
+const _OUTLINE_DEFAULT_WIDTH: float = 0.01;
 const _OUTLINE_DEFAULT_COLOR: Color = Color(0.0, 0.0, 0.0, 1.0)
 const _WATER_DEFAULT_SHALLOW: Color = Color(0.2285, 0.763, 0.8473, 0.8196)
 const _WATER_DEFAULT_DEEP: Color = Color(0.1383, 0.553, 0.7101, 0.8784)
@@ -76,7 +76,7 @@ func _ready() -> void:
 	_resolve_targets()
 	_snapshot_defaults()
 	_build()
-	set_process(true)
+	set_process(false)
 
 
 func _process(_delta: float) -> void:
@@ -96,6 +96,7 @@ func _process(_delta: float) -> void:
 
 func toggle() -> void:
 	visible = not visible
+	set_process(visible)
 	if visible:
 		_resolve_targets()
 		_sync_camera_controls()
@@ -577,7 +578,7 @@ func _build_grade(col: VBoxContainer) -> void:
 
 func _build_backdrop(col: VBoxContainer) -> void:
 	_section(col, "Backdrop")
-	var bg: Color = Color(0.08, 0.06, 0.04)
+	var bg: Color = Color(0.76, 0.80, 0.86)
 	var quad: Color = Color(0.5, 0.45, 0.38)
 	if _env:
 		bg = _env.background_color

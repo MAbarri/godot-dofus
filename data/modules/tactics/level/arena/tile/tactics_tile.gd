@@ -11,11 +11,26 @@ extends StaticBody3D
 var tile_raycast: Resource = load("res://data/modules/tactics/level/arena/tile/raycast/tile_raycasting.tscn")
 
 ## Whether the tile is reachable
-var reachable: bool = false
+var reachable: bool = false:
+	set(value):
+		if reachable == value:
+			return
+		reachable = value
+		_refresh_overlay()
 ## Whether the tile is attackable
-var attackable: bool = false
+var attackable: bool = false:
+	set(value):
+		if attackable == value:
+			return
+		attackable = value
+		_refresh_overlay()
 ## Whether the tile is being hovered over
-var hover: bool = false
+var hover: bool = false:
+	set(value):
+		if hover == value:
+			return
+		hover = value
+		_refresh_overlay()
 
 ## Pathfinding starting point.[br]Used by [TacticsArena]
 var pf_root: TacticsTile
@@ -35,36 +50,39 @@ var hover_attackable_mat: StandardMaterial3D = TacticsConfig.mat_color.hover_att
 #endregion
 
 #region: --- Processing ---
-func _process(_delta: float) -> void:
-	# Get child node named "Tile" and cast it to a MeshInstance3D.
-	# If the node doesn't exist, it will be null.
+func _ready() -> void:
+	set_process(false)
+	_refresh_overlay()
+
+
+func _refresh_overlay() -> void:
 	var tile: MeshInstance3D = get_node_or_null("Tile") as MeshInstance3D
 	if not tile:
-		return # If the "Tile" node wasn't found, the function exits early to avoid errors.
-	
-	# Set visibility of the tile to visible if attackable, reachable, or hover are true.
-	tile.visible = attackable or reachable or hover # Set visibility based on tile state
-	
-	match hover:
-		true: # If hover is true, decide which material to use based on the tile's state
-			if reachable:
-				tile.material_override = hover_reachable_mat
-			elif attackable:
-				tile.material_override = hover_attackable_mat
-			else:
-				tile.material_override = hover_mat
-		false: # If hover is false, this block decides between two materials
-			if reachable:
-				tile.material_override = reachable_mat
-			elif attackable:
-				tile.material_override = attackable_mat
+		return
+	tile.visible = attackable or reachable or hover
+	if hover:
+		if reachable:
+			tile.material_override = hover_reachable_mat
+		elif attackable:
+			tile.material_override = hover_attackable_mat
+		else:
+			tile.material_override = hover_mat
+	elif reachable:
+		tile.material_override = reachable_mat
+	elif attackable:
+		tile.material_override = attackable_mat
 #endregion
 
 #region: --- Methods ---
 # Getters
 ## Returns all 4 directly adjacent tiles
 func get_neighbors(height: float) -> Array:
-	return $RayCasting.get_all_neighbors(height)
+	var neighbors: Array = []
+	for n: Node3D in $RayCasting.get_all_neighbors(height):
+		var tile: TacticsTile = n as TacticsTile
+		if tile and not blocks_edge_to(tile):
+			neighbors.append(tile)
+	return neighbors
 
 
 ## Returns any collider directly (<=1m) above
@@ -89,7 +107,46 @@ func reset_markers() -> void:
 ## Initializes tile (disable hover, instantiate raycast & reset state)
 func configure_tile() -> void:
 	hover = false
-	var instance: Node = tile_raycast.instantiate() # Instantiate raycast
-	add_child(instance) # Add raycast as child
-	reset_markers() # Reset tile markers
+	var instance: Node = tile_raycast.instantiate()
+	add_child(instance)
+	reset_markers()
+	set_process(false)
+	_refresh_overlay()
+
+
+func blocks_edge_to(other: TacticsTile) -> bool:
+	if other == null:
+		return false
+	var dir: String = _compass_toward(other)
+	if _has_blocked_dir(dir):
+		return true
+	return other._has_blocked_dir(_opposite_dir(dir))
+
+
+func _has_blocked_dir(dir: String) -> bool:
+	var blocked: Variant = get_meta("blocked_edges", PackedStringArray())
+	if blocked is PackedStringArray:
+		return (blocked as PackedStringArray).has(dir)
+	if blocked is Array:
+		return dir in blocked
+	return false
+
+
+func _compass_toward(other: TacticsTile) -> String:
+	var d: Vector3 = other.global_position - global_position
+	if absf(d.x) >= absf(d.z):
+		return "east" if d.x >= 0.0 else "west"
+	return "south" if d.z >= 0.0 else "north"
+
+
+func _opposite_dir(dir: String) -> String:
+	match dir:
+		"north":
+			return "south"
+		"south":
+			return "north"
+		"east":
+			return "west"
+		_:
+			return "east"
 #endregion

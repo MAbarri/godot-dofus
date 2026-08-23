@@ -49,12 +49,18 @@ export function rotateMap(map, clockwise = true) {
   }
   map.terrain = next;
 
-  for (const list of [map.mobs, map.walkways, map.gaps, map.npcs]) {
+  for (const list of [map.mobs, map.walkways, map.gaps, map.npcs, map.lights]) {
     if (!Array.isArray(list)) continue;
     for (const entry of list) remapCell(entry, n, clockwise);
   }
   if (Array.isArray(map.ramps)) {
     for (const entry of map.ramps) {
+      remapCell(entry, n, clockwise);
+      remapDir(entry, clockwise);
+    }
+  }
+  if (Array.isArray(map.blocked_edges)) {
+    for (const entry of map.blocked_edges) {
       remapCell(entry, n, clockwise);
       remapDir(entry, clockwise);
     }

@@ -262,12 +262,20 @@ func _build_hero_tabs(outer: VBoxContainer) -> void:
 
 	for hero_id: String in _heroes:
 		var tab: Button = Button.new()
-		tab.text = hero_id.capitalize()
+		var display: String = hero_id.capitalize()
+		var sprite_path: String = "res://assets/textures/actor/character/chr_pawn_%s.png" % hero_id
+		var stats_path: String = HERO_STATS_DIR + hero_id + ".tres"
+		if ResourceLoader.exists(stats_path):
+			var stats_res: StatsResource = load(stats_path) as StatsResource
+			if stats_res:
+				display = stats_res.get_display_name()
+				if stats_res.sprite != "":
+					sprite_path = stats_res.sprite
+		tab.text = display
 		tab.toggle_mode = true
 		tab.button_pressed = (hero_id == _selected_hero_id)
 		tab.button_group = _hero_tab_group
 		tab.custom_minimum_size = Vector2(88, 28)
-		var sprite_path: String = "res://assets/textures/actor/character/chr_pawn_%s.png" % hero_id
 		if ResourceLoader.exists(sprite_path):
 			tab.icon = _make_portrait_texture(sprite_path)
 			tab.expand_icon = false
@@ -291,7 +299,13 @@ func _build_equipment_pane(main_row: BoxContainer) -> void:
 	main_row.add_child(pane)
 
 	var section_lbl: Label = Label.new()
-	section_lbl.text = "── Equipment: %s ──" % _selected_hero_id.capitalize()
+	var hero_label: String = _selected_hero_id.capitalize()
+	var selected_stats_path: String = HERO_STATS_DIR + _selected_hero_id + ".tres"
+	if ResourceLoader.exists(selected_stats_path):
+		var selected_stats: StatsResource = load(selected_stats_path) as StatsResource
+		if selected_stats:
+			hero_label = selected_stats.get_display_name()
+	section_lbl.text = "── Equipment: %s ──" % hero_label
 	section_lbl.add_theme_font_size_override("font_size", 13)
 	section_lbl.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	pane.add_child(section_lbl)

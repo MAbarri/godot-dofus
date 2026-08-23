@@ -8,11 +8,11 @@
 
 [resource]
 script = ExtResource("1_stats")
-override_name = "Oliver"
+override_name = "Rhovan"
 expertise = "Knight"
 strategy = 0
 level = 1
-sprite = "res://assets/textures/actor/character/chr_pawn_wizard_animated.png"
+sprite = "res://assets/textures/actor/character/chr_pawn_rhovan_animated.png"
 movement = 8
 jump = 4.0
 max_health = 500

@@ -17,6 +17,7 @@
   --player-spawn-color: #4f8ef7;
   --enemy-spawn-color: #f0555f;
   --mob-color: #c77dff;
+  --npc-color: #5a9be6;
   --decoration-color: #e0a94e;
 }
 
@@ -229,12 +230,36 @@ button:disabled {
   background: var(--mob-color);
 }
 
+.npc-swatch {
+  background: var(--npc-color);
+}
+
+.light-swatch {
+  background: radial-gradient(circle, #ffe08a 15%, #ff9e4d 75%);
+}
+
+.light-marker {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6c8 0%, #ff9e4d 70%);
+  box-shadow: 0 0 7px #ffb24a;
+  pointer-events: none;
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+}
+
 .ramp-swatch {
   background: linear-gradient(135deg, rgb(77, 133, 117) 45%, rgb(138, 186, 173) 45%);
 }
 
 .walkway-swatch {
   background: linear-gradient(135deg, rgb(184, 132, 64) 50%, rgb(90, 169, 230) 50%);
+}
+
+.blocked-edge-swatch {
+  background: #e05656;
 }
 
 .cell.walkway .walkway-glyph {
@@ -487,8 +512,164 @@ button.danger {
   margin-bottom: 6px;
 }
 
-#mob-done-btn {
+.npc-marker {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--npc-color);
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #10131a;
+  pointer-events: none;
+}
+
+.npc-tool-btn {
+  margin-bottom: 8px;
+}
+
+#npc-panel {
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+}
+
+#npc-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  margin-bottom: 8px;
+  color: var(--text-dim);
+}
+
+.npc-stationary-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.npc-stationary-label input {
+  width: auto;
+}
+
+.npc-look-picker {
+  position: relative;
+}
+
+.npc-look-picker input[type="search"] {
   width: 100%;
+}
+
+.npc-sprite-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 30;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 2px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.npc-sprite-group {
+  padding: 6px 8px 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.npc-sprite-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.npc-sprite-option:hover,
+.npc-sprite-option.selected {
+  background: rgba(90, 169, 230, 0.22);
+}
+
+.npc-sprite-empty {
+  padding: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.npc-sprite-preview {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: var(--bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  margin-top: 4px;
+}
+
+#npc-panel input,
+#npc-panel textarea,
+#npc-panel select {
+  background: var(--panel-bg);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  font-size: 12px;
+  padding: 4px 6px;
+  font-family: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#npc-dialogue-list {
+  margin: 0 0 8px 0;
+  padding: 0 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+#npc-dialogue-list li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+#npc-dialogue-list textarea {
+  flex: 1;
+  min-height: 44px;
+  resize: vertical;
+}
+
+#npc-dialogue-list button {
+  padding: 2px 6px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+#npc-add-line-btn,
+#npc-done-btn {
+  width: 100%;
+  margin-bottom: 6px;
 }
 
 .decoration-category-label {
@@ -552,8 +733,14 @@ button.danger {
 
 .rotation-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 8px;
+}
+
+.elevation-buttons button {
+  flex: 1 0 12%;
+  min-width: 2.4em;
 }
 
 .rotation-buttons button {

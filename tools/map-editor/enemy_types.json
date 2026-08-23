@@ -1,23 +1,37 @@
 [
   {
-    "id": "skeleton_mage",
-    "label": "Red Motherfucker",
-    "resource_path": "res://data/models/world/stats/mob/skeleton_mage.tres",
-    "sprite": "res://assets/textures/actor/mob/chr_pawn_skeleton_mage.png",
-    "icon": "../../assets/textures/actor/mob/chr_pawn_skeleton_mage.png"
+    "id": "kingsoldier",
+    "label": "King Soldier",
+    "resource_path": "res://data/models/world/stats/mob/kingsoldier.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_kingsoldier_animated.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_kingsoldier_animated.png"
   },
   {
     "id": "skeleton",
-    "label": "Skeleton Ass Bitch",
+    "label": "King Archer",
     "resource_path": "res://data/models/world/stats/mob/skeleton.tres",
-    "sprite": "res://assets/textures/actor/mob/chr_pawn_skeleton.png",
-    "icon": "../../assets/textures/actor/mob/chr_pawn_skeleton.png"
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_kingarcher_animated.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_kingarcher_animated.png"
+  },
+  {
+    "id": "skeleton_mage",
+    "label": "King Priest",
+    "resource_path": "res://data/models/world/stats/mob/skeleton_mage.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_kingpriest_animated.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_kingpriest_animated.png"
   },
   {
     "id": "skeleton_cpn",
-    "label": "Skarf Wearing Bitch",
+    "label": "King Guard",
     "resource_path": "res://data/models/world/stats/mob/skeleton_cpn.tres",
-    "sprite": "res://assets/textures/actor/mob/chr_pawn_skeleton_cpt.png",
-    "icon": "../../assets/textures/actor/mob/chr_pawn_skeleton_cpt.png"
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_kingguard_animated.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_kingguard_animated.png"
+  },
+  {
+    "id": "general",
+    "label": "General",
+    "resource_path": "res://data/models/world/stats/mob/general.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_general_animated.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_general_animated.png"
   }
 ]

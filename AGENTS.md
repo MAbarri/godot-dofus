@@ -3,6 +3,8 @@
 
 This file is the entry point for any AI coding agent working on this project.
 Read it first. Then read `docs/README.md` for the full current-state picture.
+If the work is story, maps, NPCs, or player progression, also read
+`docs/storyline/`.
 
 ---
 
@@ -149,9 +151,40 @@ level, never recreated between mode changes. The `HUDBar` is **always visible**.
   which returns the virtual canvas size). Guard with `is_node_ready()`.
 - Spell grid: always 16 slots — 8×2 landscape, 4×4 portrait (same total).
 
+### Audio — static singletons, no autoloads
+There are **no autoloads** in `project.godot`. Audio uses node-based
+singletons instead:
+- `SfxPlayer.instance` (static) — call `SfxPlayer.play_ui_click()` /
+  `play_footstep()` from anywhere. Every `BaseButton` is auto-hooked to a
+  click sound via `node_added`; don't add manual click sounds to buttons.
+- Music buses are soft-resolved ("Music"/"SFX" if they exist, else Master).
+- `ExplorationMusic.start()/stop()` is wired by `main.gd` on exploration
+  enter/leave — the prelude cutscene uses its own music player.
+
+### NPC dialogue → combat trigger
+Clicking an NPC in exploration opens the dialogue via
+`controls.gd::open_npc_dialogue(data)`; on finish it emits
+`npc_dialogue_finished(data)` → `exploration_level.gd` checks
+`starts_combat` + non-empty `combat_roster` (mob ids) and emits
+`mob_encountered(roster)` → combat loads on the same map.
+NPC schema lives in map JSON `npcs[]` (see `map_layouts.gd` header).
+Dialogue pages support `"Speaker :: text"` per-page speaker overrides.
+
+### Progression (XP/levels/loot)
+- `ProgressService` (injected, lives at `main.progress_service`) persists
+  hero levels/xp to `player_progress.json`. `add_xp()` saves to disk on
+  every call. XP curve: `20 × (level+1)^1.5`, cap level 99.
+- Enemy `StatsResource.xp_reward` pools into shared XP granted to **every**
+  hero on victory; `roll_loot()` does independent percent rolls per entry of
+  `loot_items`/`loot_chances`, results go into the party bag via
+  `InventoryService.add_item()`.
+- Aggregation happens in `combat_level.gd::collect_battle_results()`,
+  displayed by `battle_results_panel.gd`.
+
 ### Browser tools — shared project-root handle
-All three browser tools (Map / Spell / Character editors) share a single
-`FileSystemDirectoryHandle` stored in IndexedDB via `tools/shared/fs-store.js`.
+All browser tools (Map / 3D Map / Spell / Character / Item editors) share a
+single `FileSystemDirectoryHandle` stored in IndexedDB via
+`tools/shared/fs-store.js`.
 - First use: user clicks "Load …" → `showDirectoryPicker()` → pick the **repo
   root** folder (the one containing `data/`, `tools/`, `assets/`, `project.godot`).
 - Subsequent uses: `getOrPickReadyDir(subPath)` silently reuses the stored
@@ -176,10 +209,18 @@ data/
         spell_res.gd                           — SpellResource class (TargetType/EffectType enums)
         *.tres                                 — spell files (3+ per class × 7 classes)
       stats/
-        stats_res.gd                           — StatsResource (mp_max, ap_max, spells array)
+        stats_res.gd                           — StatsResource (mp_max, ap_max, spells array,
+                                                  xp_reward, loot_items/loot_chances + roll_loot())
         hero/*.tres  mob/*.tres                — per-class stats
         player_roster.json                     — editable player team manifest (read by main.gd)
-      exploration/maps/{x}_{y}.json            — map terrain+mobs+spawns+decorations
+        player_progress.json                   — persisted hero levels/xp — LIVE DATA, don't reset
+        service/progress_serv.gd               — ProgressService: load/save progress, xp_to_next()
+                                                  curve (20 × (level+1)^1.5), add_xp() saves on every call
+      story/
+        intro_ship.json                        — prelude beat sheet ({beats: [{speaker,text,image}]})
+      exploration/maps/{x}_{y}.json            — map terrain+mobs+npcs+spawns+decorations+ramps+
+                                                  walkways+gaps+blocked_edges+lights
+                                                  (authoritative schema: map_layouts.gd header)
       items/
         item_res.gd                            — ItemResource class (ItemType/EquipSlot/EffectType enums)
         party_inventory_res.gd                 — PartyInventoryResource (runtime party_bag + equipment dicts)
@@ -253,6 +294,24 @@ assets/
   textures/ui/icons/spells/                    — spell icon PNGs (no .gdignore — Godot imports normally)
   textures/ui/kenney_fantasy_borders/          — fantasy border PNGs + StyleBoxTexture .tres files
   textures/ui/backgrounds/maps-background.png  — parchment fantasy map image used as 3D background quad
+  backgrounds/prelude-{1..4}.jpeg              — prelude cutscene backgrounds
+  soundtracks/                                 — music (capital-{1,2,3}.mp3 playlist, road-to-capital.mp3 prelude)
+  sfx/ui/click{1..5}.ogg, sfx/footsteps/*.ogg  — SFX sets (see docs/features/13-audio-system.md)
+data/
+  modules/
+    audio/
+      exploration_music.gd                     — ExplorationMusic: 3-track crossfade playlist,
+                                                  start()/stop() wired by main.gd on exploration enter/leave
+      sfx_player.gd                            — SfxPlayer STATIC SINGLETON (SfxPlayer.instance):
+                                                  8-player round-robin pool, auto-hooks every BaseButton
+                                                  pressed → click sound (meta "sfx_click_hooked" guard)
+    world/day_night_cycle.gd                   — DayNightCycle node: sun/moon rotation, sky/fog/ambient
+                                                  gradients, "night_tile_light" group lanterns, water
+                                                  night_amount; pauses while LightingTuner is open;
+                                                  skip_forward(0.125) = Skip Time button
+    ui/story/prelude_panel.gd (+prelude.tscn)  — intro cutscene player (beats JSON, typewriter 38cps,
+                                                  loading screen min 0.7s, Continue/Skip, own music player);
+                                                  emits finished → main.gd loads exploration 0_0
 data/
   shaders/outline.gdshader                     — inverted-hull outline shader (backface expansion, unshaded
                                                   black, outline_width=0.03); applied as next_pass on all
@@ -261,8 +320,12 @@ data/
 tools/
   serve.json                                   — serve routing config (/ → /admin/)
   shared/fs-store.js                           — IndexedDB project-root handle (shared by all tools)
-  admin/index.html                             — hub page (Maps / Spells / Characters / Items editors)
-  map-editor/                                  — terrain/mob/decoration browser editor
+  admin/index.html                             — hub page (Maps / 3D Maps / Spells / Characters / Items editors)
+  map-editor/                                  — terrain/mob/decoration browser editor; also hosts shared
+                                                  helpers imported by map-editor-3d: decoration_packs.js,
+                                                  rotate-map.js, npc-look-picker.js (+npc_sprites.json),
+                                                  light-presets.js
+  map-editor-3d/                               — Three.js interactive 3D editor (docs/features/16-*.md)
   spell-editor/                                — spell CRUD editor (auto-loads via fs-store)
   character-editor/                            — character/stats CRUD, spell assignment, player roster,
                                                   inventory equipment + party bag panels
@@ -295,9 +358,12 @@ to signal pass/fail. Always clean up disposable test map files (use coords like
   are keyboard/mouse/gamepad only for now.
 - **Line-of-sight** — `SpellResource.requires_line_of_sight` field exists but
   the check always passes (stubbed). No occlusion system implemented.
-- **Persistent mob defeat** — mobs respawn every exploration reload. No save system.
+- **Persistent mob defeat** — mobs respawn every exploration reload.
+  Hero levels/XP persist via `ProgressService` (`player_progress.json`), but
+  there is no full save system (no world state, no party state).
 - **Party/save system** — player roster is editable via the Characters Editor
-  (`player_roster.json`) but there is no full save/load system yet.
+  (`player_roster.json`) and XP/levels persist, but there is no full
+  save/load system yet.
 - **Surrender button logic** — button exists in the HUD (Actions section) and
   is wired to `_player_wants_to_surrender()` stub. No logic implemented.
 - **Exploration HUD content** — Actions section shows "Btn1/Btn2/Btn3" placeholders
@@ -307,7 +373,10 @@ to signal pass/fail. Always clean up disposable test map files (use coords like
 - **AI item use** — opponent AI does not use consumables; item use is player-only.
 - **No slot-icon art** — the Inventory panel's equipment silhouette uses text-label
   placeholders for empty slots; no humanoid-silhouette/slot-icon art sourced yet.
-- **Loot/drops** — no system for mobs to drop items on defeat.
+- **Story Act-1 scripted beats** — designed in `docs/storyline/` but NOT coded:
+  palace-fight scripted loss ("Domi Reversi" allegiance flip), forced-defeat
+  routing to the graveyard map, companion recruitment (Lysara/Varek/Brug —
+  sprites exist). Implemented story flow: see `docs/features/14-story-pipeline.md`.
 - **Crafting** — not implemented.
 - **SSAO / SSIL / SSR / SDFGI** — **permanently excluded**. These are Forward+ only
   features; this project uses the Forward Mobile renderer and they are silently
@@ -318,3 +387,4 @@ to signal pass/fail. Always clean up disposable test map files (use coords like
 ## Full feature documentation
 
 See `docs/README.md` and the numbered files in `docs/features/`.
+Story and progression: `docs/storyline/`.

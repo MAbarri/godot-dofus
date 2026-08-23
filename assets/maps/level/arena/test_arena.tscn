@@ -2833,8 +2833,8 @@ light_specular = 0.95
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true
 directional_shadow_mode = 0
-directional_shadow_max_distance = 41.0
-shadow_blur = 1.75
+directional_shadow_max_distance = 24.0
+shadow_blur = 0.5
 
 [node name="Tiles" type="Node3D" parent="."]
 visible = false

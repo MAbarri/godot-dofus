@@ -1,0 +1,331 @@
+[
+  {
+    "id": "farmer",
+    "label": "Farmer",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_farmer_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_farmer_cpt.png"
+  },
+  {
+    "id": "kid1",
+    "label": "Kid",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_kid1_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_kid1_cpt.png"
+  },
+  {
+    "id": "knight",
+    "label": "Knight",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_knight_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_knight_cpt.png"
+  },
+  {
+    "id": "mailman",
+    "label": "Mailman",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_mailman_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_mailman_cpt.png"
+  },
+  {
+    "id": "noble1",
+    "label": "Noble",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_noble1_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_noble1_cpt.png"
+  },
+  {
+    "id": "noblewoman",
+    "label": "Noblewoman",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_noblewoman_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_noblewoman_cpt.png"
+  },
+  {
+    "id": "oldfarmer",
+    "label": "Old Farmer",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_oldfarmer_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_oldfarmer_cpt.png"
+  },
+  {
+    "id": "oldguy",
+    "label": "Old Man",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_oldguy_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_oldguy_cpt.png"
+  },
+  {
+    "id": "oldguy2",
+    "label": "Village Elder",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_oldguy2_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_oldguy2_cpt.png"
+  },
+  {
+    "id": "oldguy3",
+    "label": "Old Fisherman",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_oldguy3_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_oldguy3_cpt.png"
+  },
+  {
+    "id": "oldlady",
+    "label": "Old Lady",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_oldlady_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_oldlady_cpt.png"
+  },
+  {
+    "id": "oldtraveller",
+    "label": "Old Traveller",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_oldtraveller_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_oldtraveller_cpt.png"
+  },
+  {
+    "id": "priest",
+    "label": "Priest",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_priest_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_priest_cpt.png"
+  },
+  {
+    "id": "priestyoung",
+    "label": "Young Priest",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_priestyoung_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_priestyoung_cpt.png"
+  },
+  {
+    "id": "royalguard",
+    "label": "Royal Guard",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_royalguard_cpt.png"
+  },
+  {
+    "id": "sailor_captain",
+    "label": "Sailor Captain",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_sailor captain_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_sailor captain_cpt.png"
+  },
+  {
+    "id": "sailor",
+    "label": "Sailor",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_sailor_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_sailor_cpt.png"
+  },
+  {
+    "id": "traveller",
+    "label": "Traveller",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_traveller_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_traveller_cpt.png"
+  },
+  {
+    "id": "villager1",
+    "label": "Villager",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_villager1_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_villager1_cpt.png"
+  },
+  {
+    "id": "graveyardman",
+    "label": "Graveyard Man",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_graveyardman_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_graveyardman_cpt.png"
+  },
+  {
+    "id": "graveyardpriest",
+    "label": "Graveyard Priest",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_graveyardpriest_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_graveyardpriest_cpt.png"
+  },
+  {
+    "id": "graveyardstranger",
+    "label": "Graveyard Stranger",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_graveyardstranger_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_graveyardstranger_cpt.png"
+  },
+  {
+    "id": "graveyardwoman",
+    "label": "Graveyard Woman",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_graveyardwoman_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_graveyardwoman_cpt.png"
+  },
+  {
+    "id": "trader_general",
+    "label": "Trader",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_trader_general_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_trader_general_cpt.png"
+  },
+  {
+    "id": "trader_potions",
+    "label": "Potion Trader",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_trader_potions_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_trader_potions_cpt.png"
+  },
+  {
+    "id": "trader_wears",
+    "label": "Clothes Trader",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_trader_wears_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_trader_wears_cpt.png"
+  },
+  {
+    "id": "witch",
+    "label": "Witch",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_witch_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_witch_cpt.png"
+  },
+  {
+    "id": "wizard",
+    "label": "Wizard",
+    "group": "People",
+    "sprite": "res://assets/textures/actor/npc/npc_pawn_wizard_cpt.png",
+    "icon": "../../assets/textures/actor/npc/npc_pawn_wizard_cpt.png"
+  },
+  {
+    "id": "sheep1",
+    "label": "Sheep",
+    "group": "Animals",
+    "sprite": "res://assets/textures/actor/animals/sheep1.png",
+    "icon": "../../assets/textures/actor/animals/sheep1.png"
+  },
+  {
+    "id": "sheep2",
+    "label": "Sheep (dark)",
+    "group": "Animals",
+    "sprite": "res://assets/textures/actor/animals/sheep2.png",
+    "icon": "../../assets/textures/actor/animals/sheep2.png"
+  },
+  {
+    "id": "babysheep1",
+    "label": "Lamb",
+    "group": "Animals",
+    "sprite": "res://assets/textures/actor/animals/babysheep1.png",
+    "icon": "../../assets/textures/actor/animals/babysheep1.png"
+  },
+  {
+    "id": "goldsheep",
+    "label": "Golden Sheep",
+    "group": "Animals",
+    "sprite": "res://assets/textures/actor/animals/goldsheep.png",
+    "icon": "../../assets/textures/actor/animals/goldsheep.png"
+  },
+  {
+    "id": "horse1",
+    "label": "Horse",
+    "group": "Animals",
+    "sprite": "res://assets/textures/actor/animals/horse1.png",
+    "icon": "../../assets/textures/actor/animals/horse1.png"
+  },
+  {
+    "id": "horse2",
+    "label": "Horse (brown)",
+    "group": "Animals",
+    "sprite": "res://assets/textures/actor/animals/horse2.png",
+    "icon": "../../assets/textures/actor/animals/horse2.png"
+  },
+  {
+    "id": "horse3",
+    "label": "Horse (dark)",
+    "group": "Animals",
+    "sprite": "res://assets/textures/actor/animals/horse3.png",
+    "icon": "../../assets/textures/actor/animals/horse3.png"
+  },
+  {
+    "id": "rhovan",
+    "label": "Rhovan",
+    "group": "Characters",
+    "sprite": "res://assets/textures/actor/character/chr_pawn_rhovan_animated.png",
+    "icon": "../../assets/textures/actor/character/chr_pawn_rhovan_animated.png"
+  },
+  {
+    "id": "lysara",
+    "label": "Lysara",
+    "group": "Characters",
+    "sprite": "res://assets/textures/actor/character/chr_pawn_lysara_animated.png",
+    "icon": "../../assets/textures/actor/character/chr_pawn_lysara_animated.png"
+  },
+  {
+    "id": "varek",
+    "label": "Varek",
+    "group": "Characters",
+    "sprite": "res://assets/textures/actor/character/chr_pawn_varek_animated.png",
+    "icon": "../../assets/textures/actor/character/chr_pawn_varek_animated.png"
+  },
+  {
+    "id": "brug",
+    "label": "Brug",
+    "group": "Characters",
+    "sprite": "res://assets/textures/actor/character/chr_pawn_brug_animated.png",
+    "icon": "../../assets/textures/actor/character/chr_pawn_brug_animated.png"
+  },
+  {
+    "id": "knight",
+    "label": "Knight",
+    "group": "Characters",
+    "sprite": "res://assets/textures/actor/character/chr_pawn_knight.png",
+    "icon": "../../assets/textures/actor/character/chr_pawn_knight.png"
+  },
+  {
+    "id": "archer",
+    "label": "Archer",
+    "group": "Characters",
+    "sprite": "res://assets/textures/actor/character/chr_pawn_archer.png",
+    "icon": "../../assets/textures/actor/character/chr_pawn_archer.png"
+  },
+  {
+    "id": "chemist",
+    "label": "Chemist",
+    "group": "Characters",
+    "sprite": "res://assets/textures/actor/character/chr_pawn_chemist.png",
+    "icon": "../../assets/textures/actor/character/chr_pawn_chemist.png"
+  },
+  {
+    "id": "mage",
+    "label": "Mage",
+    "group": "Characters",
+    "sprite": "res://assets/textures/actor/character/chr_pawn_mage.png",
+    "icon": "../../assets/textures/actor/character/chr_pawn_mage.png"
+  },
+  {
+    "id": "wizard",
+    "label": "Wizard",
+    "group": "Characters",
+    "sprite": "res://assets/textures/actor/character/chr_pawn_wizard_animated.png",
+    "icon": "../../assets/textures/actor/character/chr_pawn_wizard_animated.png"
+  },
+  {
+    "id": "skeleton",
+    "label": "Skeleton",
+    "group": "Mobs",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_skeleton.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_skeleton.png"
+  },
+  {
+    "id": "skeleton_cpt",
+    "label": "Skeleton Captain",
+    "group": "Mobs",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_skeleton_cpt.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_skeleton_cpt.png"
+  },
+  {
+    "id": "skeleton_mage",
+    "label": "Skeleton Mage",
+    "group": "Mobs",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_skeleton_mage.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_skeleton_mage.png"
+  }
+]

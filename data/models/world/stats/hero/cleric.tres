@@ -7,11 +7,11 @@
 
 [resource]
 script = ExtResource("1_k2p1h")
-override_name = ""
+override_name = "Lysara"
 expertise = "Cleric"
 strategy = 4
 level = 1
-sprite = "res://assets/textures/actor/character/chr_pawn_mage.png"
+sprite = "res://assets/textures/actor/character/chr_pawn_lysara_animated.png"
 movement = 4
 jump = 2.0
 max_health = 35

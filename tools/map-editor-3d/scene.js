@@ -84,9 +84,34 @@ const _walkwayMat = new THREE.MeshLambertMaterial({
   transparent: true,
   opacity: 0.55,
 });
+const _walkwayGhostMat = new THREE.MeshBasicMaterial({
+  color: 0xe8b45a,
+  transparent: true,
+  opacity: 0.5,
+  depthWrite: false,
+});
+const _blockedEdgeMat = new THREE.MeshLambertMaterial({
+  color: 0xe05656,
+  transparent: true,
+  opacity: 0.85,
+});
+const _blockedEdgeGhostMat = new THREE.MeshBasicMaterial({
+  color: 0xff6b6b,
+  transparent: true,
+  opacity: 0.7,
+  depthWrite: false,
+});
 const _mobMat = new THREE.MeshLambertMaterial({ color: 0xc77dff });
+const _npcMat = new THREE.MeshLambertMaterial({ color: 0x5a9be6 });
 const _playerSpawnMat = new THREE.MeshLambertMaterial({ color: 0x4f8ef7 });
 const _enemySpawnMat = new THREE.MeshLambertMaterial({ color: 0xf0555f });
+const _lightMat = new THREE.MeshBasicMaterial({
+  color: 0xffc266,
+  side: THREE.DoubleSide,
+  transparent: true,
+  opacity: 0.92,
+  depthWrite: false,
+});
 
 export function init(canvas, onStatusChange) {
   _canvas = canvas;
@@ -191,7 +216,59 @@ export function pickCell(clientX, clientY) {
   const hits = _raycaster.intersectObjects(_pickGroup.children, false);
   if (!hits.length) return null;
   const data = hits[0].object.userData;
-  return { row: data.row, col: data.col };
+  const point = hits[0].point;
+  return { row: data.row, col: data.col, x: point.x, z: point.z };
+}
+
+export function pickEdge(clientX, clientY) {
+  if (!_camera || !_canvas || !_pickGroup || !_tileGroup || !_mapState) return null;
+  const rect = _canvas.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  _pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  _pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  _raycaster.setFromCamera(_pointer, _camera);
+  const hits = _raycaster.intersectObjects(_pickGroup.children.concat(_tileGroup.children), false);
+  if (!hits.length) return null;
+  const rows = _mapState.rows;
+  const cols = _mapState.cols;
+  let best = null;
+  let bestScore = Infinity;
+  for (const hit of hits) {
+    const data = hit.object.userData || {};
+    if (data.ghostGeo) continue;
+    let row = data.row;
+    let col = data.col;
+    if (!Number.isInteger(row) || !Number.isInteger(col)) {
+      col = Math.round(hit.point.x);
+      row = Math.round(hit.point.z);
+    }
+    if (row < 0 || col < 0 || row >= rows || col >= cols) continue;
+    if (data.dir === "north" || data.dir === "south" || data.dir === "east" || data.dir === "west") {
+      const score = hit.distance * 0.002;
+      if (score < bestScore) {
+        bestScore = score;
+        best = { row, col, dir: data.dir, x: hit.point.x, z: hit.point.z };
+      }
+      continue;
+    }
+    const dx = hit.point.x - col;
+    const dz = hit.point.z - row;
+    const sides = [
+      { dir: "east", dist: Math.abs(0.5 - dx), interior: col + 1 < cols },
+      { dir: "west", dist: Math.abs(0.5 + dx), interior: col - 1 >= 0 },
+      { dir: "south", dist: Math.abs(0.5 - dz), interior: row + 1 < rows },
+      { dir: "north", dist: Math.abs(0.5 + dz), interior: row - 1 >= 0 },
+    ];
+    const pool = sides.filter((s) => s.interior);
+    if (!pool.length) continue;
+    pool.sort((a, b) => a.dist - b.dist);
+    const score = pool[0].dist + hit.distance * 0.002;
+    if (score < bestScore) {
+      bestScore = score;
+      best = { row, col, dir: pool[0].dir, x: hit.point.x, z: hit.point.z };
+    }
+  }
+  return best;
 }
 
 export function setToolPreview(preview) {
@@ -224,13 +301,31 @@ export function setToolPreview(preview) {
   }
 
   if (preview.kind === "walkway") {
-    const y = surfaceY(preview.height || 0);
+    const height = Number(preview.height) || 0;
+    const top = surfaceY(height);
+    const boxH = Math.max(top - FLOOR_BASELINE, 0.12);
     preview.cells.forEach((cell) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE * 0.96, 0.06, TILE_SIZE * 0.96), _walkwayMat);
-      mesh.userData.ghostGeo = true;
-      mesh.position.set(cell.col, y + 0.04, cell.row);
-      mesh.renderOrder = 3;
-      _hoverGroup.add(mesh);
+      const column = new THREE.Mesh(
+        new THREE.BoxGeometry(TILE_SIZE * 0.88, boxH, TILE_SIZE * 0.88),
+        _walkwayGhostMat
+      );
+      column.userData.ghostGeo = true;
+      column.position.set(cell.col, FLOOR_BASELINE + boxH / 2, cell.row);
+      column.renderOrder = 3;
+      _hoverGroup.add(column);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE * 0.96, 0.08, TILE_SIZE * 0.96), _walkwayGhostMat);
+      deck.userData.ghostGeo = true;
+      deck.position.set(cell.col, top + 0.06, cell.row);
+      deck.renderOrder = 4;
+      _hoverGroup.add(deck);
+    });
+    return;
+  }
+
+  if (preview.kind === "blocked-edge") {
+    preview.cells.forEach((cell) => {
+      if (!cell.dir) return;
+      _addEdgeWall(_hoverGroup, cell.row, cell.col, cell.dir, cell.y ?? 0, _blockedEdgeGhostMat, true);
     });
     return;
   }
@@ -399,6 +494,7 @@ function _renderTiles(mapState) {
         }
         const mesh = new THREE.Mesh(_makeRampGeometry(ramp.from, ramp.to, ramp.dir), matByLevel.get(`r${avg}`));
         mesh.position.set(col, 0, row);
+        mesh.userData = { row, col };
         mesh.receiveShadow = true;
         mesh.castShadow = true;
         _tileGroup.add(mesh);
@@ -407,12 +503,14 @@ function _renderTiles(mapState) {
         const gap = new THREE.Mesh(new THREE.PlaneGeometry(TILE_SIZE * 0.96, TILE_SIZE * 0.96), _gapMat);
         gap.rotation.x = -Math.PI / 2;
         gap.position.set(col, 0.01, row);
+        gap.userData = { row, col };
         _tileGroup.add(gap);
         const walkway = walkwayByCell.get(`${row},${col}`);
         if (walkway) {
           topY = surfaceY(Number(walkway.height) || 0);
           const deck = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE * 0.92, 0.05, TILE_SIZE * 0.92), _walkwayMat);
           deck.position.set(col, topY + 0.03, row);
+          deck.userData = { row, col };
           deck.receiveShadow = true;
           _tileGroup.add(deck);
         } else {
@@ -426,6 +524,7 @@ function _renderTiles(mapState) {
         const boxH = Math.max(top - FLOOR_BASELINE, 0.08);
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE, boxH, TILE_SIZE), matByLevel.get(v));
         mesh.position.set(col, FLOOR_BASELINE + boxH / 2, row);
+        mesh.userData = { row, col };
         mesh.receiveShadow = true;
         mesh.castShadow = true;
         _tileGroup.add(mesh);
@@ -439,11 +538,60 @@ function _renderTiles(mapState) {
       _pickGroup.add(pick);
     }
   }
+
+  (mapState.blocked_edges || []).forEach((edge) => {
+    if (!edge || typeof edge.dir !== "string") return;
+    const y = _cellTop(mapState, edge.row, edge.col);
+    _addEdgeWall(_tileGroup, edge.row, edge.col, edge.dir, y, _blockedEdgeMat, false);
+    const n = _neighborCell(edge.row, edge.col, edge.dir);
+    if (!n) return;
+    const y2 = _cellTop(mapState, n.row, n.col);
+    const opp = { north: "south", south: "north", east: "west", west: "east" }[edge.dir];
+    _addEdgeWall(_tileGroup, n.row, n.col, opp, y2, _blockedEdgeMat, false);
+  });
+}
+
+function _neighborCell(row, col, dir) {
+  if (dir === "east") return { row, col: col + 1 };
+  if (dir === "west") return { row, col: col - 1 };
+  if (dir === "south") return { row: row + 1, col };
+  if (dir === "north") return { row: row - 1, col };
+  return null;
+}
+
+function _addEdgeWall(group, row, col, dir, y, mat, ghost) {
+  const half = TILE_SIZE * 0.5;
+  const thick = 0.09;
+  const wallH = 0.62;
+  let x = col;
+  let z = row;
+  let sx = TILE_SIZE * 0.94;
+  let sz = thick;
+  if (dir === "east") {
+    x = col + half - thick * 0.5;
+    sx = thick;
+    sz = TILE_SIZE * 0.94;
+  } else if (dir === "west") {
+    x = col - half + thick * 0.5;
+    sx = thick;
+    sz = TILE_SIZE * 0.94;
+  } else if (dir === "south") {
+    z = row + half - thick * 0.5;
+  } else if (dir === "north") {
+    z = row - half + thick * 0.5;
+  } else {
+    return;
+  }
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, wallH, sz), mat);
+  mesh.userData = { row, col, dir, ghostGeo: ghost };
+  mesh.position.set(x, y + wallH * 0.5 + 0.02, z);
+  mesh.renderOrder = ghost ? 5 : 1;
+  group.add(mesh);
 }
 
 function _renderMarkers(mapState) {
   _clearGroup(_markerGroup, true);
-  const { terrain, ramps, mobs, combat_spawns } = mapState;
+  const { terrain, ramps, mobs, npcs, combat_spawns, lights } = mapState;
   const rampByCell = new Map();
   (ramps || []).forEach((r) => rampByCell.set(`${r.row},${r.col}`, r));
 
@@ -454,6 +602,12 @@ function _renderMarkers(mapState) {
   (mobs || []).forEach((mob) => {
     const mesh = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.55, 8), _mobMat);
     mesh.position.set(mob.col, yAt(mob.row, mob.col) + 0.45, mob.row);
+    _markerGroup.add(mesh);
+  });
+
+  (npcs || []).forEach((npc) => {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.55, 10), _npcMat);
+    mesh.position.set(npc.col, yAt(npc.row, npc.col) + 0.45, npc.row);
     _markerGroup.add(mesh);
   });
 
@@ -468,6 +622,18 @@ function _renderMarkers(mapState) {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), _enemySpawnMat);
     mesh.position.set(s.col, yAt(s.row, s.col) + 0.28, s.row);
     mesh.userData.slot = i;
+    _markerGroup.add(mesh);
+  });
+
+  (lights || []).forEach((light) => {
+    const color = new THREE.Color(light.color || "#ff9e4d");
+    const mat = _lightMat.clone();
+    mat.color.copy(color);
+    const mesh = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    const lift = 1.15 + (Number(light.elevation) || 0);
+    mesh.position.set(light.col, yAt(light.row, light.col) + lift, light.row);
+    mesh.renderOrder = 6;
     _markerGroup.add(mesh);
   });
 }
@@ -575,7 +741,8 @@ function _cellRamp(row, col, entry) {
 }
 
 function _decorationLift(entry) {
-  return (Number(entry?.elevation) || 0) * HEIGHT_STEP;
+  const n = Number(entry?.elevation);
+  return (Number.isFinite(n) ? n : 0) * HEIGHT_STEP;
 }
 
 function _floorBias(entry, cell) {
@@ -597,15 +764,12 @@ function _previewY(cell, decoration, extra = 0) {
 }
 
 function _cellTop(mapState, row, col) {
+  const walkway = (mapState.walkways || []).find((w) => w.row === row && w.col === col);
+  if (walkway) return surfaceY(Number(walkway.height) || 0);
   const ramp = (mapState.ramps || []).find((r) => r.row === row && r.col === col);
   if (ramp) return rampSurfaceY(ramp);
   const v = mapState.terrain[row]?.[col];
-  if (v === GAP_VALUE) {
-    const walkway = (mapState.walkways || []).find((w) => w.row === row && w.col === col);
-    if (walkway) return surfaceY(Number(walkway.height) || 0);
-    return 0;
-  }
-  if (v === undefined) return 0;
+  if (v === GAP_VALUE || v === undefined) return 0;
   return surfaceY(v);
 }
 

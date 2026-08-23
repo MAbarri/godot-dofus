@@ -44,7 +44,7 @@ static func tiles_into_staticbodies(tiles_obj: Node3D) -> void:
 		
 		_static_body.configure_tile()
 		_replace_with_box_collision(_static_body)
-		_static_body.set_process(true)
+		_static_body.set_process(false)
 		
 		tiles_obj.add_child(_static_body)
 

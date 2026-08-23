@@ -62,6 +62,13 @@ const FLOOR_COLORS: Array[Color] = [
 	Color(0.65, 0.80, 0.75),
 ]
 
+static var _outline_material: ShaderMaterial = null
+static var _neighbor_haze_material: StandardMaterial3D = null
+static var _neighbor_sprite_frost_shader: Shader = null
+static var _water_material: ShaderMaterial = null
+static var _floor_materials: Dictionary = {}
+static var _walkway_material: StandardMaterial3D = null
+
 
 func _ready() -> void:
 	_generate_tiles() # Build this map's tiles before the parent sets up the arena service
@@ -111,6 +118,7 @@ func _generate_tiles() -> void:
 	var ramp_data_by_cell: Dictionary = _build_ramp_data_by_cell(map_data.get("ramps"))
 	var walkway_data_by_cell: Dictionary = _build_walkway_data_by_cell(map_data.get("walkways"))
 	var gap_cells: Dictionary = _build_gap_cells(map_data.get("gaps"))
+	var blocked_by_cell: Dictionary = _build_blocked_edges_by_cell(map_data.get("blocked_edges"))
 	
 	var tiles_node: Node3D = $Tiles
 	var decorations_node: Node3D = Node3D.new()
@@ -140,6 +148,7 @@ func _generate_tiles() -> void:
 			
 			var mesh_instance: MeshInstance3D = MeshInstance3D.new()
 			mesh_instance.name = "Tile_%d_%d" % [row, col]
+			mesh_instance.visible = false
 			
 			if ramp is Dictionary:
 				mesh_instance.mesh = _make_ramp_plane_mesh(ramp)
@@ -155,6 +164,9 @@ func _generate_tiles() -> void:
 				mesh_instance.mesh = plane
 			
 			mesh_instance.position = Vector3(world_x, surface_y, world_z)
+			mesh_instance.set_meta("map_cell", cell)
+			if blocked_by_cell.has(cell):
+				mesh_instance.set_meta("blocked_edges", blocked_by_cell[cell])
 			
 			if row == rows / 2 and col == cols / 2:
 				mesh_instance.add_to_group("spawn_default")
@@ -183,6 +195,7 @@ func _generate_tiles() -> void:
 				_place_cell_decorations(decorations_node, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp)
 			
 			tiles_node.add_child(mesh_instance)
+	_place_tile_lights(self, map_data, half_width, half_depth, ramp_data_by_cell, walkway_data_by_cell, grid)
 	_ensure_spawn_default(tiles_node)
 
 
@@ -258,6 +271,76 @@ func _build_npc_data_by_cell(npcs: Variant) -> Dictionary:
 	return result
 
 
+func _place_tile_lights(parent: Node3D, map_data: Variant, half_w: float, half_d: float, ramp_data_by_cell: Dictionary, walkway_data_by_cell: Dictionary, grid: Array) -> void:
+	if map_data == null or not (map_data is Dictionary):
+		return
+	var lights: Variant = (map_data as Dictionary).get("lights", [])
+	if lights == null or not (lights is Array) or (lights as Array).is_empty():
+		return
+	var rows: int = grid.size()
+	if rows == 0:
+		return
+	var cols: int = (grid[0] as Array).size()
+	var root: Node3D = Node3D.new()
+	root.name = "TileLights"
+	parent.add_child(root)
+	for entry_v: Variant in lights:
+		if not (entry_v is Dictionary):
+			continue
+		var entry: Dictionary = entry_v
+		var row: int = int(entry.get("row", -1))
+		var col: int = int(entry.get("col", -1))
+		if row < 0 or col < 0 or row >= rows or col >= cols:
+			continue
+		var cell: Vector2i = Vector2i(row, col)
+		var level: int = int(grid[row][col])
+		var surface_y: float = _cell_surface_y(level, ramp_data_by_cell.get(cell), walkway_data_by_cell.get(cell))
+		var y: float = surface_y + 1.15 + float(entry.get("elevation", 0.0))
+		var world_x: float = float(col) * ExplorationMapLayouts.TILE_SIZE - half_w
+		var world_z: float = float(row) * ExplorationMapLayouts.TILE_SIZE - half_d
+		root.add_child(_make_tile_light(entry, Vector3(world_x, y, world_z)))
+
+
+func _make_tile_light(entry: Dictionary, pos: Vector3) -> OmniLight3D:
+	var light: OmniLight3D = OmniLight3D.new()
+	var color: Color = _parse_light_color(entry.get("color", "#ff9e4d"))
+	var energy: float = float(entry.get("energy", 3.0))
+	light.light_color = color
+	light.light_energy = 0.0
+	light.set_meta("base_energy", energy)
+	light.omni_range = maxf(float(entry.get("range", 7.0)), 0.5)
+	light.omni_attenuation = 1.4
+	light.shadow_enabled = false
+	light.light_specular = 0.35
+	light.position = pos
+	light.visible = false
+	light.add_to_group(DayNightCycle.TILE_LIGHT_GROUP, true)
+	var ball: MeshInstance3D = MeshInstance3D.new()
+	var sphere: SphereMesh = SphereMesh.new()
+	sphere.radius = 0.08
+	sphere.height = 0.16
+	ball.mesh = sphere
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 2.4
+	ball.material_override = mat
+	ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	light.add_child(ball)
+	return light
+
+
+func _parse_light_color(value: Variant) -> Color:
+	if value is String:
+		return Color.from_string(str(value), Color(1.0, 0.62, 0.32))
+	if value is Array and (value as Array).size() >= 3:
+		var arr: Array = value
+		return Color(float(arr[0]), float(arr[1]), float(arr[2]))
+	return Color(1.0, 0.62, 0.32)
+
+
 ## Builds a lookup of grid cell -> list of decoration entries, from a map's
 ## [code]decorations[/code] data (parsed JSON: an array of [code]{"row": r, "col": c,
 ## "model": "wall", "rotation": 0, "layer": "prop", "pack": "mini_arena"}[/code] entries).[br]
@@ -325,6 +408,24 @@ func _build_gap_cells(gaps: Variant) -> Dictionary:
 		if cell.x < 0 or cell.y < 0:
 			continue
 		result[cell] = true
+	return result
+
+
+func _build_blocked_edges_by_cell(edges: Variant) -> Dictionary:
+	var result: Dictionary = {}
+	if edges == null or not (edges is Array):
+		return result
+	for entry: Dictionary in edges:
+		var cell: Vector2i = Vector2i(int(entry.get("row", -1)), int(entry.get("col", -1)))
+		var dir: String = str(entry.get("dir", ""))
+		if cell.x < 0 or cell.y < 0:
+			continue
+		if dir != "north" and dir != "south" and dir != "east" and dir != "west":
+			continue
+		var dirs: PackedStringArray = result.get(cell, PackedStringArray())
+		if not dirs.has(dir):
+			dirs.append(dir)
+		result[cell] = dirs
 	return result
 
 
@@ -466,7 +567,6 @@ func _make_floor_mesh(level: int) -> MeshInstance3D:
 	# For level N: N*0.5 - FLOOR_BASELINE
 	var tile_surface_y: float = level * ExplorationMapLayouts.HEIGHT_STEP
 	var col_height: float = tile_surface_y - FLOOR_BASELINE
-	
 	var box: BoxMesh = BoxMesh.new()
 	box.size = Vector3(
 		ExplorationMapLayouts.TILE_SIZE * 1.01,
@@ -474,15 +574,21 @@ func _make_floor_mesh(level: int) -> MeshInstance3D:
 		ExplorationMapLayouts.TILE_SIZE * 1.01,
 	)
 	floor_instance.mesh = box
-	# Centre the column between the tile surface and the baseline
 	floor_instance.position = Vector3(0, -col_height / 2.0, 0)
-	
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = FLOOR_COLORS[clampi(level, 0, FLOOR_COLORS.size() - 1)]
-	material.roughness = 0.9
-	floor_instance.material_override = material
-	
+	floor_instance.material_override = _shared_floor_material(level)
 	return floor_instance
+
+
+func _shared_floor_material(level: int) -> StandardMaterial3D:
+	var key: int = clampi(level, 0, FLOOR_COLORS.size() - 1)
+	var material: StandardMaterial3D = _floor_materials.get(key) as StandardMaterial3D
+	if material:
+		return material
+	material = StandardMaterial3D.new()
+	material.albedo_color = FLOOR_COLORS[key]
+	material.roughness = 0.9
+	_floor_materials[key] = material
+	return material
 
 
 func _make_walkway_mesh() -> MeshInstance3D:
@@ -491,11 +597,12 @@ func _make_walkway_mesh() -> MeshInstance3D:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2.ONE * ExplorationMapLayouts.TILE_SIZE * 0.92
 	mesh_instance.mesh = plane
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = Color(0.72, 0.55, 0.32, 0.55)
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.roughness = 0.9
-	mesh_instance.material_override = material
+	if _walkway_material == null:
+		_walkway_material = StandardMaterial3D.new()
+		_walkway_material.albedo_color = Color(0.72, 0.55, 0.32, 0.55)
+		_walkway_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_walkway_material.roughness = 0.9
+	mesh_instance.material_override = _walkway_material
 	mesh_instance.position = Vector3(0.0, 0.002, 0.0)
 	return mesh_instance
 
@@ -558,26 +665,12 @@ func _get_or_make_wanderers_root() -> Node3D:
 	return root
 
 
-## Instantiates one grid-snapped decoration model per entry in [param entries], parented
-## under [param parent_node] (the arena's dedicated "Decorations" node -- see
-## [method _generate_tiles]), at the given world position. Rotation is grid-snapped
-## (degrees around Y only); there is no free scale -- every decoration is placed at its
-## model's native size (see [member DECORATION_PACK_DIRS] for why that's fine even for
-## non-grid-uniform packs like "nature_kit").
-## [param parent_node] The "Decorations" [Node3D] to add the instantiated model(s) under
-## [param entries] One or more decoration entries (each: model/rotation/layer/pack) sharing [param world_position]
-## [param world_position] The exact world position to place each entry's model at
-static var _outline_material: ShaderMaterial = null
-static var _neighbor_haze_material: StandardMaterial3D = null
-static var _water_material: ShaderMaterial = null
-
-
 static func get_shared_outline_material() -> ShaderMaterial:
 	if _outline_material:
 		return _outline_material
 	_outline_material = ShaderMaterial.new()
 	_outline_material.shader = load("res://data/shaders/outline.gdshader")
-	_outline_material.set_shader_parameter("outline_width", 0.03)
+	_outline_material.set_shader_parameter("outline_width", 0.01)
 	_outline_material.set_shader_parameter("outline_color", Color(0.0, 0.0, 0.0, 1.0))
 	_outline_material.set_shader_parameter("outline_enabled", 1.0)
 	return _outline_material
@@ -609,7 +702,16 @@ func _apply_outline(node: Node) -> void:
 		_apply_outline(child)
 
 
-func _place_decorations_for_cell(parent_node: Node3D, entries: Array, world_position: Vector3, ramp: Variant = null) -> void:
+## Instantiates one grid-snapped decoration model per entry in [param entries], parented
+## under [param parent_node] (the arena's dedicated "Decorations" node -- see
+## [method _generate_tiles]), at the given world position. Rotation is grid-snapped
+## (degrees around Y only); there is no free scale -- every decoration is placed at its
+## model's native size (see [member DECORATION_PACK_DIRS] for why that's fine even for
+## non-grid-uniform packs like "nature_kit").
+## [param parent_node] The "Decorations" [Node3D] to add the instantiated model(s) under
+## [param entries] One or more decoration entries (each: model/rotation/layer/pack) sharing [param world_position]
+## [param world_position] The exact world position to place each entry's model at
+func _place_decorations_for_cell(parent_node: Node3D, entries: Array, world_position: Vector3, ramp: Variant = null, apply_outline: bool = true) -> void:
 	for entry: Dictionary in entries:
 		var instance: Node3D
 		if _is_water_decoration(entry):
@@ -635,7 +737,7 @@ func _place_decorations_for_cell(parent_node: Node3D, entries: Array, world_posi
 			instance.scale = Vector3.ONE * user_scale
 
 		parent_node.add_child(instance)
-		if not _is_water_decoration(entry):
+		if apply_outline and not _is_water_decoration(entry):
 			_apply_outline(instance)
 
 
@@ -643,11 +745,11 @@ func _is_water_decoration(entry: Dictionary) -> bool:
 	return str(entry.get("model", "")) == "water"
 
 
-func _place_cell_decorations(parent_node: Node3D, entries: Array, world_x: float, surface_y: float, world_z: float, ramp: Variant = null) -> void:
+func _place_cell_decorations(parent_node: Node3D, entries: Array, world_x: float, surface_y: float, world_z: float, ramp: Variant = null, apply_outline: bool = true) -> void:
 	for i: int in range(entries.size()):
 		var entry: Dictionary = entries[i]
 		var y: float = _decoration_y(entry, surface_y, ramp) + _floor_stack_lift(entry, entries, i)
-		_place_decorations_for_cell(parent_node, [entry], Vector3(world_x, y, world_z), ramp)
+		_place_decorations_for_cell(parent_node, [entry], Vector3(world_x, y, world_z), ramp, apply_outline)
 
 
 func _floor_stack_lift(entry: Dictionary, cell_entries: Array, index: int) -> float:
@@ -833,7 +935,7 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 			var is_gap: bool = level == ExplorationMapLayouts.EMPTY or gap_cells.has(cell)
 			if is_gap and not (ramp is Dictionary) and not (walkway is Dictionary):
 				if decoration_data_by_cell.has(cell):
-					_place_cell_decorations(decorations_node, decoration_data_by_cell[cell], world_x, _cell_surface_y(level, null), world_z)
+					_place_cell_decorations(decorations_node, decoration_data_by_cell[cell], world_x, _cell_surface_y(level, null), world_z, null, false)
 				continue
 			var tile_y: float = _cell_surface_y(level, ramp, walkway)
 			var cell_root: Node3D = Node3D.new()
@@ -857,7 +959,7 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 			elif not has_floor_override:
 				cell_root.add_child(_make_floor_mesh(level))
 			if not entries.is_empty():
-				_place_cell_decorations(decorations_node, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp)
+				_place_cell_decorations(decorations_node, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp, false)
 			if mob_data_by_cell.has(cell):
 				var roster: Array = mob_data_by_cell[cell].get("roster", [])
 				if not roster.is_empty():
@@ -882,10 +984,18 @@ func _add_static_actor_sprite(parent: Node3D, tile_pos: Vector3, sprite_path: St
 	var sprite: Sprite3D = Sprite3D.new()
 	sprite.texture = load(sprite_path)
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+	sprite.shaded = false
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	var tex: Texture2D = sprite.texture
+	var cell: int = 128
+	if tex and tex.get_height() >= 2:
+		cell = tex.get_height() / 2
 	sprite.vframes = 2
+	sprite.hframes = 1
+	if tex:
+		sprite.hframes = maxi(1, int(tex.get_width() / cell))
 	sprite.frame = 0
-	sprite.position = tile_pos + Vector3(0.0, 0.602, 0.0)
+	sprite.position = tile_pos + Vector3(0.0, 0.5, 0.0)
 	parent.add_child(sprite)
 
 
@@ -907,10 +1017,24 @@ func _get_neighbor_haze_material() -> StandardMaterial3D:
 
 func _apply_neighbor_haze(node: Node) -> void:
 	if node is Sprite3D:
-		(node as Sprite3D).modulate = Color(0.55, 0.62, 0.78)
+		_frost_neighbor_sprite(node as Sprite3D)
 	elif node is GeometryInstance3D:
 		var geom: GeometryInstance3D = node as GeometryInstance3D
 		geom.material_overlay = _get_neighbor_haze_material()
 		geom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for child: Node in node.get_children():
 		_apply_neighbor_haze(child)
+
+
+func _frost_neighbor_sprite(sprite: Sprite3D) -> void:
+	sprite.modulate = Color(0.55, 0.62, 0.78)
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if sprite.texture == null:
+		return
+	if _neighbor_sprite_frost_shader == null:
+		_neighbor_sprite_frost_shader = load("res://data/shaders/neighbor_sprite_frost.gdshader")
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = _neighbor_sprite_frost_shader
+	mat.set_shader_parameter("sprite_tex", sprite.texture)
+	mat.set_shader_parameter("frost_color", Color(0.46, 0.54, 0.72, 0.4))
+	sprite.material_override = mat

@@ -71,7 +71,7 @@
       <button id="walkway-tool-btn" class="tool-btn" data-tool="walkway">
         <span class="swatch walkway-swatch"></span> Walkable <kbd>B</kbd>
       </button>
-      <p class="hint">Paint Walkable on water/gap cells to make a bridge tile. Terrain stays a gap so water shows underneath. Stand height is in meters from the water/gap (the pawn stand height — match the bridge deck). Right-click removes the walkway only.</p>
+      <p class="hint">Paint Walkable on water/gap cells to make a bridge tile. Terrain stays a gap so water shows underneath. Stand height uses the same lift as decorations: <kbd>↑</kbd>/<kbd>↓</kbd> (0.5m steps). Hover shows a ghost at that height. Right-click removes the walkway only.</p>
       <div class="brush-custom">
         <label>Stand height (m)
           <input type="number" id="walkway-height-input" min="0" max="99" step="0.01" value="0">
@@ -89,7 +89,12 @@
           <button data-size="5">5</button>
         </div>
       </div>
-      <p class="hint">Paints an N×N square (height, gap, walkable, raise/lower, and decorations). Ramps and mobs stay 1 cell.</p>
+      <p class="hint">Paints an N×N square (height, gap, walkable, raise/lower, and decorations). Ramps, blocked edges, mobs, and NPCs stay 1 cell.</p>
+
+      <button id="blocked-edge-tool-btn" class="tool-btn" data-tool="blocked-edge">
+        <span class="swatch blocked-edge-swatch"></span> Block edge <kbd>X</kbd>
+      </button>
+      <p class="hint">Left-click a shared side between two tiles to block it. Right-click removes. The map’s outer rim cannot be blocked. Clicking the same seam from the neighbor keeps the wall.</p>
 
       <button id="raise-tool-btn" class="tool-btn" data-tool="raise">
         <span class="swatch" style="background:#7cbef0"></span> Raise +1 <kbd>+</kbd>
@@ -147,11 +152,77 @@
 
       <hr>
 
+      <h2>NPCs</h2>
+      <button id="npc-tool-btn" class="tool-btn npc-tool-btn" data-tool="npc">
+        <span class="swatch npc-swatch"></span> Place / Edit NPC <kbd>N</kbd>
+      </button>
+      <p class="hint">
+        Select this tool, then click a tile to place an NPC (or edit one already
+        there). Clicking them in exploration opens their conversation.
+      </p>
+
+      <div id="npc-panel" hidden>
+        <p class="mob-panel-title">NPC at (<span id="npc-panel-coords"></span>)</p>
+        <label>Name
+          <input type="text" id="npc-name-input" maxlength="48" placeholder="Innkeeper">
+        </label>
+        <label>Info
+          <textarea id="npc-info-input" rows="2" placeholder="Who they are, shown under their name"></textarea>
+        </label>
+        <label>Look
+          <div class="npc-look-picker">
+            <input type="search" id="npc-sprite-search" placeholder="Search looks…" autocomplete="off">
+            <div id="npc-sprite-menu" class="npc-sprite-menu" hidden></div>
+          </div>
+          <img id="npc-sprite-preview" class="npc-sprite-preview" alt="" hidden>
+        </label>
+        <label class="npc-stationary-label">
+          <input type="checkbox" id="npc-stationary-input"> Stay in place
+        </label>
+        <p class="hint">People, characters, mobs, and animals. Type to search. Conversation — one page per line.</p>
+        <ol id="npc-dialogue-list"></ol>
+        <button id="npc-add-line-btn" type="button">Add line</button>
+        <button id="npc-remove-btn" class="danger">Remove This NPC</button>
+        <button id="npc-done-btn">Done</button>
+      </div>
+
+      <hr>
+
+      <h2>Lights</h2>
+      <button id="light-tool-btn" class="tool-btn light-tool-btn" data-tool="light">
+        <span class="swatch light-swatch"></span> Place Light <kbd>L</kbd>
+      </button>
+      <p class="hint">
+        Night-only tile lights. Left-click places one per tile. Right-click removes.
+        Lift in 0.10m steps with <kbd>↑</kbd>/<kbd>↓</kbd> (negative is allowed).
+      </p>
+      <div class="rotation-buttons" id="light-preset-buttons">
+        <button data-preset="torch" class="active">Torch</button>
+        <button data-preset="lantern">Lantern</button>
+        <button data-preset="cool">Cool</button>
+      </div>
+      <p class="hint">Lift <strong id="light-elevation-label">+0.0m</strong></p>
+      <div class="rotation-buttons elevation-buttons" id="light-elevation-buttons">
+        <button data-elevation="-1">-1</button>
+        <button data-elevation="-0.5">-0.5</button>
+        <button data-elevation="-0.2">-0.2</button>
+        <button data-elevation="-0.1">-0.1</button>
+        <button data-elevation="0" class="active">0</button>
+        <button data-elevation="0.1">+0.1</button>
+        <button data-elevation="0.2">+0.2</button>
+        <button data-elevation="0.5">+0.5</button>
+        <button data-elevation="1">+1</button>
+        <button data-elevation="1.5">+1.5</button>
+        <button data-elevation="2">+2</button>
+      </div>
+
+      <hr>
+
       <h2>Decorations</h2>
       <p class="hint">
         Click a decoration below, then paint tiles just like the terrain brush
         (click-and-drag). Floors and props both stack (any number per tile). Use lift
-        (<kbd>↑</kbd>/<kbd>↓</kbd>) to place a floor higher; painting again on the same
+        (<kbd>↑</kbd>/<kbd>↓</kbd>) to place a floor higher or lower; painting again on the same
         tile adds another layer. Right-click, or the Eraser tool, removes all decorations
         on a tile. Rotation applies to whatever you paint next.
       </p>
@@ -175,7 +246,13 @@
         <button data-rotation="270">270°</button>
       </div>
       <p class="hint">Lift <strong id="decoration-elevation-label">+0.0m</strong> <kbd>↑</kbd>/<kbd>↓</kbd></p>
-      <div class="rotation-buttons" id="decoration-elevation-buttons">
+      <div class="rotation-buttons elevation-buttons" id="decoration-elevation-buttons">
+        <button data-elevation="-8">-4</button>
+        <button data-elevation="-6">-3</button>
+        <button data-elevation="-4">-2</button>
+        <button data-elevation="-3">-1.5</button>
+        <button data-elevation="-2">-1</button>
+        <button data-elevation="-1">-0.5</button>
         <button data-elevation="0" class="active">0</button>
         <button data-elevation="1">+0.5</button>
         <button data-elevation="2">+1</button>
@@ -217,9 +294,10 @@
         · brush <strong id="brush-size-label">1×1</strong>
       </p>
       <p class="hint">
-        Tools: <kbd>0</kbd>–<kbd>4</kbd> height · <kbd>G</kbd> gap · <kbd>+</kbd>/<kbd>-</kbd> raise/lower ·
+        Tools: <kbd>0</kbd>–<kbd>4</kbd> height · <kbd>G</kbd> gap · <kbd>B</kbd> walkable · <kbd>X</kbd> block edge ·
+        <kbd>+</kbd>/<kbd>-</kbd> raise/lower ·
         <kbd>R</kbd> ramp · <kbd>M</kbd> mob · <kbd>D</kbd> deco eraser · <kbd>[</kbd>/<kbd>]</kbd> brush size ·
-        <kbd>←</kbd>/<kbd>→</kbd> rotate · <kbd>↑</kbd>/<kbd>↓</kbd> lift decoration
+        <kbd>←</kbd>/<kbd>→</kbd> rotate · <kbd>↑</kbd>/<kbd>↓</kbd> lift deco / walkable
       </p>
     </div>
 
@@ -248,7 +326,7 @@
 
   <section id="viewport-wrapper">
     <canvas id="editor3d-canvas"></canvas>
-    <div id="viewport-hint">Hover preview · Left-click paint · ←/→ rotate · ↑/↓ lift deco · A/E orbit 90° · Alt/middle orbit · Right-drag pan</div>
+    <div id="viewport-hint">Hover preview · Left-click paint · ←/→ rotate · ↑/↓ lift deco or walkable · A/E orbit 90° · Alt/middle orbit · Right-drag pan</div>
   </section>
 </main>
 

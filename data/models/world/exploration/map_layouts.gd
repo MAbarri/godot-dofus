@@ -36,7 +36,20 @@ extends RefCounted
 ## so water/pits show underneath; a TacticsTile is still generated for pathfinding.[br]
 ## Optional [code]gaps[/code] array: [code]{ "row", "col" }[/code] makes a cell unwalkable
 ## without changing its terrain height, so decorations keep their elevation.
-## Terrain [code]-1[/code] is still a gap (legacy water/pits).[br][br]
+## Terrain [code]-1[/code] is still a gap (legacy water/pits).[br]
+## Optional [code]blocked_edges[/code] array: [code]{ "row", "col", "dir" }[/code] where
+## [code]dir[/code] is [code]north/south/east/west[/code]. Blocks movement across that
+## side of the cell (and the matching side of the neighbor). The rest of the tile stays
+## walkable.[br]
+## Optional [code]npcs[/code] array: [code]{ "row", "col", "id", "name", "info",
+## "sprite", "dialogue": ["page 1", ...], "stationary": false, "starts_combat": false,
+## "combat_roster": ["general", ...] }[/code]. Clicking the NPC in exploration
+## opens their conversation. [code]stationary[/code] keeps them on their tile instead of wandering.
+## Dialogue pages may use [code]"Speaker :: line"[/code] to change the title per page.
+## [code]starts_combat[/code] plus [code]combat_roster[/code] starts a fight on this map after the last page.[br]
+## Optional [code]lights[/code] array: [code]{ "row", "col", "elevation": 0.0, "color": "#ff9e4d",
+## "energy": 3.0, "range": 7.0 }[/code]. Omni lights on the tile that only turn on at night.
+## [code]elevation[/code] is extra height in meters and may be negative.[br][br]
 ## Row 0 is the map's NORTH edge, the last row is the SOUTH edge.[br]
 ## Column 0 is the map's WEST edge, the last column is the EAST edge.[br][br]
 ## Used by: [ProceduralTacticsArena]

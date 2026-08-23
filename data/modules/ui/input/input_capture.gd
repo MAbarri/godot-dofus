@@ -9,7 +9,9 @@ var debug_ray_mesh: MeshInstance3D
 
 func _ready() -> void:
 	serv = InputCaptureService.new(res)
-	debug_ray_mesh = serv.setup_debug_ray(self)
+	set_process(DebugLog.visual_debug)
+	if DebugLog.visual_debug:
+		debug_ray_mesh = serv.setup_debug_ray(self)
 
 
 func _input(event: InputEvent) -> void:
@@ -21,8 +23,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	# Continuous ray casting for debugging
-	project_mouse_position(1, false)  # Adjust collision mask as needed
+	if not DebugLog.visual_debug:
+		set_process(false)
+		return
+	project_mouse_position(1, false)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -50,15 +50,25 @@ func _setup_common(tile: TacticsTile, sprite_path: String) -> void:
 	_sprite.name = "Sprite"
 	_sprite.texture = load(sprite_path)
 	_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_sprite.shaded = true
 	_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+	var tex: Texture2D = _sprite.texture
+	var cell: int = 128
+	if tex and tex.get_height() >= 2:
+		cell = tex.get_height() / 2
 	_sprite.vframes = 2
+	_sprite.hframes = 1
+	if tex:
+		_sprite.hframes = maxi(1, int(tex.get_width() / cell))
 	_sprite.frame = 0
-	_sprite.position = Vector3(0, 0.602, 0)
+	_sprite.position = Vector3(0, 0.5, 0)
 	add_child(_sprite)
 
 
 func _process(delta: float) -> void:
 	_update_sprite()
+	if _is_stationary():
+		return
 	if _moving:
 		return
 	if _is_player_busy():
@@ -140,7 +150,7 @@ func _update_sprite() -> void:
 	if scalar < -0.306:
 		_sprite.frame = 0
 	elif scalar > 0.306:
-		_sprite.frame = TacticsPawnResource.ANIMATION_FRAMES
+		_sprite.frame = _sprite.hframes
 
 
 func _on_arrived() -> void:
@@ -149,6 +159,10 @@ func _on_arrived() -> void:
 	_dest_tile = null
 	_moving = false
 	_wait_left = _rng.randf_range(WAIT_MIN, WAIT_MAX)
+
+
+func _is_stationary() -> bool:
+	return kind == Kind.NPC and bool(npc_data.get("stationary", false))
 
 
 func _get_arena() -> ProceduralTacticsArena:

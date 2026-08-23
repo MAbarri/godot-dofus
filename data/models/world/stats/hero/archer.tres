@@ -7,11 +7,11 @@
 
 [resource]
 script = ExtResource("1_ednwr")
-override_name = ""
+override_name = "Varek"
 expertise = "Archer"
 strategy = 3
 level = 1
-sprite = "res://assets/textures/actor/character/chr_pawn_archer.png"
+sprite = "res://assets/textures/actor/character/chr_pawn_varek_animated.png"
 movement = 5
 jump = 3.0
 max_health = 35

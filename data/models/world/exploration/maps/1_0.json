@@ -775,39 +775,7 @@
       2
     ],
     [
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2
-    ],
-    [
-      2,
+      0,
       2,
       2,
       2,
@@ -839,39 +807,7 @@
       2
     ],
     [
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2
-    ],
-    [
-      2,
+      0,
       2,
       2,
       2,
@@ -903,9 +839,9 @@
       2
     ],
     [
-      2,
-      2,
-      2,
+      0,
+      0,
+      0,
       2,
       2,
       2,
@@ -935,6 +871,10 @@
       2
     ],
     [
+      0,
+      0,
+      0,
+      0,
       2,
       2,
       2,
@@ -943,6 +883,66 @@
       2,
       2,
       2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       2,
       2,
       2,
@@ -968,6 +968,304 @@
     ]
   ],
   "mobs": [],
+  "npcs": [
+    {
+      "row": 12,
+      "col": 8,
+      "id": "npc_oldfarmer",
+      "name": "Old Bren",
+      "info": "Supplies the palace kitchens from a plot just inside the walls.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_oldfarmer_cpt.png",
+      "dialogue": [
+        "Crops don't care who sits the chair. Collectors do.",
+        "They took three sacks and called it a tithe. Didn't show the old seal.",
+        "If you're heading up the hill, ask at the manor. We don't speak in the street."
+      ]
+    },
+    {
+      "row": 8,
+      "col": 12,
+      "id": "npc_oldguy",
+      "name": "Wendell",
+      "info": "Sits by the inner road and measures the city by who still walks it.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_oldguy_cpt.png",
+      "dialogue": [
+        "Shops are open. Eyes are not.",
+        "I used to greet every banner. I don't greet these.",
+        "Have you eaten? Eat before the palace. People come back quieter."
+      ]
+    },
+    {
+      "row": 16,
+      "col": 12,
+      "id": "npc_oldguy2",
+      "name": "Elder Cal",
+      "info": "Speaks for the hamlet inside the walls when anyone dares ask.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_oldguy2_cpt.png",
+      "dialogue": [
+        "We keep our heads down and our shutters half-latched.",
+        "Patrols wear royal colors. They don't wear royal patience.",
+        "News from the hill? We get it late, and only the safe kind."
+      ]
+    },
+    {
+      "row": 20,
+      "col": 8,
+      "id": "npc_oldguy3",
+      "name": "Old Finn",
+      "info": "Fishes the inner canal and pretends not to watch the gates.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_oldguy3_cpt.png",
+      "dialogue": [
+        "Fish aren't biting. The patrols are.",
+        "Don't drink from the green ditch. Don't ask who fouled it.",
+        "I remember cheering for a prince. Today we nod and keep walking."
+      ]
+    },
+    {
+      "row": 12,
+      "col": 20,
+      "id": "npc_traveller",
+      "name": "Lena",
+      "info": "Passing through with more rumours than coin, and the sense not to finish them.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_traveller_cpt.png",
+      "dialogue": [
+        "East is the palace. West is the water you already left.",
+        "If you see a royal guard, nod. If they let you pass, that is the news.",
+        "I'm not lost. I'm taking the long way around a short answer."
+      ]
+    },
+    {
+      "row": 20,
+      "col": 20,
+      "id": "npc_oldtraveller",
+      "name": "Master Corin",
+      "info": "Has walked every street between the quay and the manor doors.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_oldtraveller_cpt.png",
+      "dialogue": [
+        "Maps lie. People lie more when the hill goes quiet.",
+        "The manor ahead likes visitors who bow. It likes princes who arrive.",
+        "I've got one last errand up there. I may turn around."
+      ]
+    },
+    {
+      "row": 15,
+      "col": 28,
+      "id": "npc_15_28",
+      "name": "Guard Oren",
+      "info": "Posted at the palace road. Lets a crown through because that is the order.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+      "dialogue": [
+        "The manor is open to you, Highness. That is the order.",
+        "Don't linger. People talk. Then they stop talking.",
+        "Keep your escort tight. The hill likes a clean arrival."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 13,
+      "col": 28,
+      "id": "npc_13_28",
+      "name": "Guard Syle",
+      "info": "Watches the east gate and pretends not to watch the prince.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_royalguard_cpt.png",
+      "dialogue": [
+        "Pass. We were told not to keep you.",
+        "If anyone asks, you were never delayed.",
+        "The doors ahead are expecting you."
+      ],
+      "stationary": true
+    },
+    {
+      "row": 5,
+      "col": 25,
+      "id": "npc_5_25",
+      "name": "Lord Maren",
+      "info": "A city lord who has already practiced a new bow.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_noble1_cpt.png",
+      "dialogue": [
+        "Your Highness. The streets are... quieter than a victory deserves.",
+        "Ask at the manor. We are not meant to speak for the hill.",
+        "I wish you a fair welcome. Truly."
+      ],
+      "stationary": false
+    },
+    {
+      "row": 4,
+      "col": 23,
+      "id": "npc_4_23",
+      "name": "Lord Cassel",
+      "info": "Counts banners, not truths.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_noble1_cpt.png",
+      "dialogue": [
+        "The colors are still the king's. That should comfort you.",
+        "I have an appointment I cannot miss. Forgive me.",
+        "The palace will explain. Palaces always do."
+      ],
+      "stationary": false
+    },
+    {
+      "row": 6,
+      "col": 24,
+      "id": "npc_6_24",
+      "name": "Lady Vessa",
+      "info": "Smiles like a locked door.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_noblewoman_cpt.png",
+      "dialogue": [
+        "We are so glad you returned. The city needed to see you walk it.",
+        "There was to be a feast. Then there wasn't. These things happen.",
+        "Do not take the silence personally, Highness. Take it inland."
+      ],
+      "stationary": false
+    },
+    {
+      "row": 24,
+      "col": 20,
+      "id": "npc_24_20",
+      "name": "Father Alden",
+      "info": "Speaks a blessing, then a closed mouth.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_priest_cpt.png",
+      "dialogue": [
+        "Peace on your road, Prince Rhovan. Peace on the house you left.",
+        "We speak of the king carefully now. In the past tense, some of us.",
+        "I will not say more in the street. Go up the hill. Look with your own eyes."
+      ],
+      "stationary": false
+    }
+  ],
+  "lights": [
+    {
+      "row": 16,
+      "col": 4,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 20,
+      "col": 4,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.6
+    },
+    {
+      "row": 20,
+      "col": 10,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6
+    },
+    {
+      "row": 16,
+      "col": 9,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6
+    },
+    {
+      "row": 20,
+      "col": 16,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": 0.8
+    },
+    {
+      "row": 26,
+      "col": 20,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6
+    },
+    {
+      "row": 21,
+      "col": 26,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6
+    },
+    {
+      "row": 11,
+      "col": 16,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.4
+    },
+    {
+      "row": 13,
+      "col": 20,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.4
+    },
+    {
+      "row": 13,
+      "col": 13,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.4
+    },
+    {
+      "row": 7,
+      "col": 17,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.4
+    },
+    {
+      "row": 14,
+      "col": 16,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.4
+    },
+    {
+      "row": 9,
+      "col": 8,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.4
+    },
+    {
+      "row": 7,
+      "col": 11,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.4
+    },
+    {
+      "row": 4,
+      "col": 19,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.4
+    },
+    {
+      "row": 3,
+      "col": 25,
+      "color": "#ffd89a",
+      "energy": 2.4,
+      "range": 6,
+      "elevation": -0.4
+    },
+    {
+      "row": 13,
+      "col": 24,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": 1
+    }
+  ],
   "combat_spawns": {
     "player": [],
     "enemy": []
@@ -1071,14 +1369,6 @@
     },
     {
       "row": 24,
-      "col": 0,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 24,
       "col": 1,
       "model": "ground_grass",
       "rotation": 0,
@@ -1135,14 +1425,6 @@
     },
     {
       "row": 25,
-      "col": 0,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 25,
       "col": 1,
       "model": "ground_grass",
       "rotation": 0,
@@ -1191,30 +1473,6 @@
     },
     {
       "row": 26,
-      "col": 0,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 26,
-      "col": 1,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 26,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 26,
       "col": 3,
       "model": "ground_grass",
       "rotation": 0,
@@ -1255,47 +1513,7 @@
     },
     {
       "row": 27,
-      "col": 0,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 27,
-      "col": 1,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 27,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 27,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 27,
       "col": 4,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 27,
-      "col": 5,
       "model": "ground_grass",
       "rotation": 0,
       "layer": "floor",
@@ -1304,46 +1522,6 @@
     {
       "row": 27,
       "col": 6,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 28,
-      "col": 0,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 28,
-      "col": 1,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 28,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 28,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 28,
-      "col": 4,
       "model": "ground_grass",
       "rotation": 0,
       "layer": "floor",
@@ -1368,70 +1546,6 @@
     {
       "row": 28,
       "col": 8,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 29,
-      "col": 0,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 29,
-      "col": 1,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 29,
-      "col": 2,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 29,
-      "col": 3,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 29,
-      "col": 4,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 29,
-      "col": 5,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 29,
-      "col": 6,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 29,
-      "col": 7,
       "model": "ground_grass",
       "rotation": 0,
       "layer": "floor",
@@ -8104,14 +8218,6 @@
     {
       "row": 28,
       "col": 6,
-      "model": "ground_grass",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 28,
-      "col": 5,
       "model": "ground_grass",
       "rotation": 0,
       "layer": "floor",
@@ -8895,15 +9001,6 @@
       "scale": 2
     },
     {
-      "row": 27,
-      "col": 5,
-      "model": "tree_pineRoundA",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 2
-    },
-    {
       "row": 13,
       "col": 2,
       "model": "tree_fat",
@@ -8924,24 +9021,6 @@
     {
       "row": 10,
       "col": 1,
-      "model": "tree_detailed",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 28,
-      "col": 3,
-      "model": "tree_detailed",
-      "rotation": 90,
-      "layer": "prop",
-      "pack": "nature_kit",
-      "scale": 1.25
-    },
-    {
-      "row": 27,
-      "col": 3,
       "model": "tree_detailed",
       "rotation": 90,
       "layer": "prop",
@@ -10365,6 +10444,394 @@
       "layer": "prop",
       "pack": "fantasy_rts",
       "scale": 1.75
+    },
+    {
+      "row": 27,
+      "col": 5,
+      "model": "ground_grass",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 0,
+      "model": "cliff_top_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 0,
+      "model": "cliff_top_rock",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 0,
+      "model": "cliff_top_rock",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 26,
+      "col": 1,
+      "model": "cliff_top_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 26,
+      "col": 2,
+      "model": "cliff_top_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 26,
+      "col": 2,
+      "model": "cliff_top_rock",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 27,
+      "col": 3,
+      "model": "cliff_top_rock",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 28,
+      "col": 5,
+      "model": "cliff_top_rock",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 29,
+      "col": 7,
+      "model": "cliff_top_rock",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 29,
+      "col": 7,
+      "model": "cliff_top_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 29,
+      "col": 6,
+      "model": "cliff_top_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 28,
+      "col": 5,
+      "model": "cliff_top_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 28,
+      "col": 4,
+      "model": "cliff_top_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 27,
+      "col": 3,
+      "model": "cliff_top_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 26,
+      "col": 0,
+      "model": "cliff_cornerTop_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 27,
+      "col": 2,
+      "model": "cliff_cornerTop_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 28,
+      "col": 3,
+      "model": "cliff_cornerTop_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 29,
+      "col": 5,
+      "model": "cliff_cornerTop_rock",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 0,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 25,
+      "col": 0,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 0,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 0,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 0,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 0,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 1,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 1,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 1,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 1,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 26,
+      "col": 2,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 2,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 2,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 2,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 27,
+      "col": 3,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 3,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 3,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 4,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 4,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 28,
+      "col": 5,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 5,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 6,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 29,
+      "col": 7,
+      "model": "water",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "mini_arena"
+    },
+    {
+      "row": 22,
+      "col": 2,
+      "model": "tree_pineSmallD",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 23,
+      "col": 1,
+      "model": "tree_pineRoundD",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 23,
+      "col": 2,
+      "model": "tree_pineRoundD",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.5
+    },
+    {
+      "row": 24,
+      "col": 2,
+      "model": "tree_pineGroundA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.5
+    },
+    {
+      "row": 26,
+      "col": 3,
+      "model": "tree_pineGroundA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.5
+    },
+    {
+      "row": 27,
+      "col": 5,
+      "model": "tree_pineGroundA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.5
     }
   ],
   "ramps": [],
@@ -10985,6 +11452,99 @@
     {
       "row": 13,
       "col": 11
+    },
+    {
+      "row": 24,
+      "col": 0
+    },
+    {
+      "row": 25,
+      "col": 0
+    },
+    {
+      "row": 26,
+      "col": 0
+    },
+    {
+      "row": 27,
+      "col": 0
+    },
+    {
+      "row": 28,
+      "col": 0
+    },
+    {
+      "row": 29,
+      "col": 0
+    },
+    {
+      "row": 27,
+      "col": 1
+    },
+    {
+      "row": 28,
+      "col": 1
+    },
+    {
+      "row": 29,
+      "col": 1
+    },
+    {
+      "row": 26,
+      "col": 2
+    },
+    {
+      "row": 27,
+      "col": 2
+    },
+    {
+      "row": 28,
+      "col": 2
+    },
+    {
+      "row": 29,
+      "col": 2
+    },
+    {
+      "row": 26,
+      "col": 1
+    },
+    {
+      "row": 27,
+      "col": 3
+    },
+    {
+      "row": 28,
+      "col": 3
+    },
+    {
+      "row": 29,
+      "col": 3
+    },
+    {
+      "row": 28,
+      "col": 4
+    },
+    {
+      "row": 28,
+      "col": 5
+    },
+    {
+      "row": 29,
+      "col": 6
+    },
+    {
+      "row": 29,
+      "col": 7
+    },
+    {
+      "row": 29,
+      "col": 5
+    },
+    {
+      "row": 29,
+      "col": 4
     }
-  ]
+  ],
+  "blocked_edges": []
 }

@@ -3,6 +3,9 @@
 This is the master documentation index. Read `AGENTS.md` at the repo root
 first for the quick-start orientation guide.
 
+Story, party, and progression live in [storyline/](storyline/README.md)
+(separate from the technical feature docs below).
+
 ---
 
 ## Current system state (as of last documentation pass)
@@ -43,18 +46,27 @@ first for the quick-start orientation guide.
 | Nature_kit prop rotation/scale randomization (seeded) | ✅ | `procedural_arena.gd::_place_decorations_for_cell()` |
 | Textured floor overlay (floor.glb/floor-detail.glb) | ✅ | `procedural_arena.gd::_make_textured_floor_overlay()` |
 | Inverted-hull outline shader on all decorations | ✅ | `data/shaders/outline.gdshader`, `procedural_arena.gd::_apply_outline()` |
+| Story start flow (Start Story → prelude cutscene → exploration 0_0) | ✅ | `main.gd`, `prelude_panel.gd`, `intro_ship.json` — `docs/features/14-story-pipeline.md` |
+| NPC dialogue with per-page speakers + portraits, dialogue-triggered combat (`starts_combat`/`combat_roster`) | ✅ | `dialogue_panel.gd`, `controls.gd`, `exploration_level.gd` |
+| Audio system (3-track music crossfade playlist, SFX singleton, auto-button click sounds) | ✅ | `data/modules/audio/` — `docs/features/13-audio-system.md` |
+| Day/night cycle (sun/moon, sky/fog gradients, night lanterns, water dimming) | ✅ | `data/modules/world/day_night_cycle.gd` — `docs/features/12-day-night-cycle.md` |
+| Progression: persistent hero XP/levels (`player_progress.json`) + battle XP grants | ✅ | `progress_serv.gd`, `combat_level.gd` — `docs/features/15-progression-xp-loot.md` |
+| Loot drops (`loot_items`/`loot_chances` independent rolls into party bag) | ✅ | `stats_res.gd::roll_loot()`, `combat_level.gd::collect_battle_results()` |
+| Night lantern lights authored per map (`lights[]` JSON) | ✅ | `map_layouts.gd` schema, `day_night_cycle.gd` |
+| 3D map editor (Three.js interactive viewport editor) | ✅ | `tools/map-editor-3d/` — `docs/features/16-map-editor-3d.md` |
 
 ### What does NOT exist yet
 
 - **Touch input** — no `InputEventScreenTouch/Drag`. Camera pan/zoom use mouse/keyboard/gamepad only.
 - **Line-of-sight** — `SpellResource.requires_line_of_sight` is stubbed (check always passes).
-- **Persistent mob defeat** — mobs respawn every exploration reload. No save system.
-- **Party/save system** — player roster is now editable via the Characters Editor
-  (`player_roster.json`), but there is no full save/load system yet.
+- **Persistent mob defeat** — mobs respawn every exploration reload. Only hero levels/XP
+  persist (`player_progress.json`); no world/party save system.
 - **Surrender button logic** — button exists in HUD, wired to a stub. No logic implemented.
 - **Exploration HUD content** — Actions section shows "Btn1/Btn2/Btn3" placeholders.
   CharacterInfo and SpellTable are empty during exploration. Content TBD.
 - **Shield/AP/MP bars** — text labels only. No ProgressBar for shield or AP/MP (only HP has a bar).
+- **Story Act-1 scripted beats** — Domi Reversi allegiance flip, forced-defeat routing to
+  graveyard, companion recruitment: designed in `docs/storyline/`, not coded yet.
 - **SSAO / SSIL / SSR / SDFGI** — permanently excluded (Forward+ only; Mobile renderer silently ignores them).
 
 ---
@@ -92,6 +104,15 @@ Attack AP cost: 7 per cast. All spells at `data/models/world/spells/`.
   "decorations": [
     { "row": 3, "col": 4, "model": "wall", "rotation": 0, "layer": "prop", "pack": "mini_arena" },
     { "row": 5, "col": 5, "model": "tree_default", "rotation": 0, "layer": "prop", "pack": "nature_kit" }
+  ],
+  "ramps": [ { "row": 5, "col": 3, "dir": "east", "from": 0, "to": 2 } ],
+  "npcs": [
+    { "row": 4, "col": 4, "id": "npc_4_4", "name": "Innkeeper", "info": "...",
+      "sprite": "res://...", "dialogue": ["page 1", "Speaker :: page 2"],
+      "stationary": false, "starts_combat": false, "combat_roster": [] }
+  ],
+  "lights": [
+    { "row": 2, "col": 7, "elevation": 0.0, "color": "#ff9e4d", "energy": 3.0, "range": 7.0 }
   ]
 }
 ```
@@ -99,6 +120,12 @@ Attack AP cost: 7 per cast. All spells at `data/models/world/spells/`.
 Terrain values: `-1` = gap, `0` = ground, `≥1` = height step (0.5m each).
 Decoration `layer`: `"floor"` replaces tile surface; `"prop"` stacks on top (unlimited).
 Decoration `pack`: `"mini_arena"` (default) or `"nature_kit"`.
+Optional arrays also supported: `walkways[]` (walkable gap cells),
+`gaps[]` (unwalkable without terrain change), `blocked_edges[]`
+(per-edge movement blocks). NPC `starts_combat` + `combat_roster` start a
+fight after the dialogue's last page. Lights only turn on at night
+(see `12-day-night-cycle.md`).
+**Authoritative schema**: header comment of `map_layouts.gd`.
 Files live at `res://data/models/world/exploration/maps/{x}_{y}.json`.
 
 ---
@@ -172,6 +199,11 @@ Mode switching: `main.gd` calls `controls.set_hud_mode(is_exploration)` on every
 | [09-hud-restructure.md](features/09-hud-restructure.md) | Always-visible HUDBar, 3-section layout, portrait/landscape adaptive scaling, set_hud_mode() |
 | [10-visual-improvements.md](features/10-visual-improvements.md) | Directional shadows, nature_kit prop randomization, glow/color adjustment/fog, textured floor overlay, inverted-hull outline shader |
 | [11-inventory-system.md](features/11-inventory-system.md) | Inventory system, ItemResource, equipment/consumables, InventoryService, item editor, one-shot use guard |
+| [12-day-night-cycle.md](features/12-day-night-cycle.md) | Sun/moon rotation, sky/fog/ambient gradients, night lanterns (`lights[]` JSON), water dimming, Skip Time button |
+| [13-audio-system.md](features/13-audio-system.md) | ExplorationMusic playlist crossfade, SfxPlayer static singleton, auto-button click sounds, Music/SFX bus fallback |
+| [14-story-pipeline.md](features/14-story-pipeline.md) | Start Story → prelude cutscene (beats JSON), NPC dialogue schema + per-page speakers, dialogue-triggered combat, Act-1 gaps |
+| [15-progression-xp-loot.md](features/15-progression-xp-loot.md) | ProgressService persistence, XP curve, xp_reward pooling, loot rolls, battle results aggregation |
+| [16-map-editor-3d.md](features/16-map-editor-3d.md) | Three.js interactive 3D map editor, shared helper modules with tools/map-editor |
 
 ---
 

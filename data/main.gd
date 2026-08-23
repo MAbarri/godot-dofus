@@ -18,12 +18,15 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 
 ## Reference to the World node
 @onready var world: Node3D = $World
-## Reference to the demo map button
+@onready var start_story_btn: Button = $UI/MapSelector/Buttons/StartStory
 @onready var demo_map: Button = $UI/MapSelector/Buttons/LoadMap0
 ## Reference to the exploration demo map button
 @onready var demo_exploration_map: Button = $UI/MapSelector/Buttons/LoadExploration0
 ## Reference to the orientation-toggle debug button
 @onready var toggle_orientation_btn: Button = $UI/MapSelector/Buttons/ToggleOrientation
+@onready var skip_time_btn: Button = $UI/SkipTimeBtn
+@onready var debug_orientation_btn: Button = $UI/DebugOrientationBtn
+@onready var day_night_cycle: DayNightCycle = $DayNightCycle
 ## Reference to the top-left map-coordinate label (exploration mode only)
 @onready var map_coords_label: Label = $UI/MapCoordsLabel
 ## Reference to the center-screen victory/defeat feedback label
@@ -36,6 +39,8 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 ## Reference to the persistent TacticsControls HUD node
 @onready var tactics_controls: TacticsControls = $TacticsControls
 @onready var background_quad: MeshInstance3D = $BackgroundQuad
+@onready var prelude: PreludePanel = $UI/PreludePanel
+@onready var exploration_music: ExplorationMusic = $ExplorationMusic
 #endregion
 
 #region: --- Processing ---
@@ -43,9 +48,15 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 func _ready() -> void:
 	inventory_service.load_or_default()
 	progress_service.load_or_default()
-	demo_map.grab_focus() # Set focus on the demo map button
+	start_story_btn.grab_focus()
 	compass.t_pivot = tactics_camera.t_pivot
 	minimap.t_pivot = tactics_camera.t_pivot
+	var hud: Control = tactics_controls.get_node_or_null("HUDBar") as Control
+	if hud:
+		hud.resized.connect(_reposition_debug_buttons)
+	get_tree().root.size_changed.connect(_reposition_debug_buttons)
+	tactics_controls.visibility_changed.connect(_reposition_debug_buttons)
+	call_deferred("_reposition_debug_buttons")
 
 ## Handles global debug shortcuts (F9 = toggle orientation)
 func _unhandled_input(event: InputEvent) -> void:
@@ -54,6 +65,21 @@ func _unhandled_input(event: InputEvent) -> void:
 #endregion
 
 #region: --- Signals ---
+func _on_start_story_pressed() -> void:
+	$UI/MapSelector.visible = false
+	_set_parchment_background(false)
+	tactics_controls.visible = false
+	map_coords_label.visible = false
+	compass.visible = false
+	minimap.visible = false
+	prelude.play()
+
+
+func _on_prelude_finished() -> void:
+	load_exploration_map(Vector2i.ZERO)
+	tactics_controls.visible = true
+
+
 ## Called when the Load Map 0 button is pressed
 func _on_load_map_0_pressed() -> void:
 	load_level("test") # Load the test level
@@ -135,9 +161,10 @@ func load_level(level_name: String) -> void:
 	unload_exploration() # Levels & exploration maps are mutually exclusive
 	unload_level() # Unload the current level
 	var level_path: String = "res://assets/maps/level/%s_level.tscn" % level_name # Construct the level path
-	level_instance = load(level_path).instantiate() # Load and instantiate the new level
 	world.add_child(level_instance) # Add the new level to the World node
 	$UI/MapSelector.visible = false # Hide the map selector UI
+	_set_parchment_background(false)
+	exploration_music.stop()
 
 ## Loads a procedurally-generated combat map at the given coordinates, using the same
 ## terrain JSON as exploration (see [ExplorationMapLayouts]) and the map's
@@ -164,8 +191,10 @@ func load_combat_map(coords: Vector2i, player_roster: Array[StatsResource], enem
 	level_instance = instance
 	world.add_child(level_instance) # Add the new level to the World node
 	$UI/MapSelector.visible = false # Hide the map selector UI
+	_set_parchment_background(false)
 	tactics_controls.curr_pawn = null
 	tactics_controls.set_hud_mode(false) # Switch HUD to combat mode
+	exploration_music.stop()
 
 ## Unloads the current exploration map instance
 func unload_exploration() -> void:
@@ -175,8 +204,7 @@ func unload_exploration() -> void:
 	map_coords_label.visible = false
 	compass.visible = false
 	minimap.visible = false
-	if background_quad:
-		background_quad.visible = true
+	_set_parchment_background($UI/MapSelector.visible)
 
 ## Loads the exploration map at the given coordinates -- clears existing level/exploration map in the process.[br]
 ## Does nothing (and logs a debug message) if no map file exists at those coordinates.[br][br]
@@ -214,8 +242,8 @@ func load_exploration_map(coords: Vector2i, entry_direction: String = "", edge_f
 	minimap.visible = true
 	minimap.refresh(coords)
 	tactics_controls.set_hud_mode(true)
-	if background_quad:
-		background_quad.visible = false
+	_set_parchment_background(false)
+	exploration_music.start()
 
 
 ## Returns the player team used everywhere combat can be triggered.[br]
@@ -256,9 +284,32 @@ func _default_test_player_roster() -> Array[StatsResource]:
 	return roster
 
 
-## Called when the "Toggle Orientation" debug button is pressed
+func _set_parchment_background(enabled: bool) -> void:
+	if background_quad:
+		background_quad.visible = enabled
+
+
 func _on_toggle_orientation_pressed() -> void:
 	_toggle_orientation()
+
+
+func _on_skip_time_pressed() -> void:
+	day_night_cycle.skip_forward()
+
+
+func _reposition_debug_buttons() -> void:
+	var hud_h: float = 0.0
+	if tactics_controls.visible:
+		var hud: Control = tactics_controls.get_node_or_null("HUDBar") as Control
+		if hud:
+			hud_h = hud.size.y
+	const GAP := 8.0
+	const BTN_H := 32.0
+	const STACK := 4.0
+	debug_orientation_btn.offset_bottom = -(hud_h + GAP)
+	debug_orientation_btn.offset_top = debug_orientation_btn.offset_bottom - BTN_H
+	skip_time_btn.offset_bottom = debug_orientation_btn.offset_top - STACK
+	skip_time_btn.offset_top = skip_time_btn.offset_bottom - BTN_H
 
 
 ## Swaps the window width and height, simulating a device rotation.[br]

@@ -258,8 +258,10 @@ func _make_portrait(sprite_path: String) -> TextureRect:
 		if tex:
 			var atlas: AtlasTexture = AtlasTexture.new()
 			atlas.atlas = tex
-			var h: float = tex.get_height() / 2.0 if tex.get_height() > tex.get_width() else float(tex.get_height())
-			atlas.region = Rect2(0, 0, tex.get_width(), h)
+			var cell: float = float(tex.get_height()) / 2.0
+			if cell <= 0.0:
+				cell = float(tex.get_width())
+			atlas.region = Rect2(0, 0, cell, cell)
 			rect.texture = atlas
 	return rect
 

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="StatsResource" format=3 uid="uid://bii6kd0qwmj4n"]
+
+[ext_resource type="Script" uid="uid://bstao6cuv2kdv" path="res://data/models/world/stats/stats_res.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://data/models/world/spells/skeleton_cpn_slash.tres" id="spell_1"]
+[ext_resource type="Resource" path="res://data/models/world/spells/skeleton_cpn_cleave.tres" id="spell_2"]
+[ext_resource type="Resource" path="res://data/models/world/spells/skeleton_cpn_shield_wall.tres" id="spell_3"]
+[ext_resource type="Resource" path="res://data/models/world/items/leather_armor.tres" id="drop_1"]
+[ext_resource type="Resource" path="res://data/models/world/items/health_potion.tres" id="drop_2"]
+
+[resource]
+script = ExtResource("1_stats")
+override_name = "King Soldier"
+expertise = ""
+strategy = 0
+level = 1
+sprite = "res://assets/textures/actor/mob/chr_pawn_kingsoldier_animated.png"
+movement = 3
+jump = 1.0
+max_health = 20
+attack_range = 1
+attack_power = 20
+mp_max = 4
+ap_max = 14
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3")]
+loot_items = [ExtResource("drop_1"), ExtResource("drop_2")]
+loot_chances = Array[float]([35.0, 40.0])
+xp_reward = 22

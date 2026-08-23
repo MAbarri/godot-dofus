@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwdgot2sxuynn"
-path="res://.godot/imported/chr_pawn_wizard_animated-old.png-832f80f71d31179df8ee4a58334285cb.ctex"
+uid="uid://delnwlc3fmshd"
+path="res://.godot/imported/npc_pawn_trader_potions_cpt.png-6e02609dab88bcae7e8225983bd5390a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/actor/character/chr_pawn_wizard_animated-old.png"
-dest_files=["res://.godot/imported/chr_pawn_wizard_animated-old.png-832f80f71d31179df8ee4a58334285cb.ctex"]
+source_file="res://assets/textures/actor/npc/npc_pawn_trader_potions_cpt.png"
+dest_files=["res://.godot/imported/npc_pawn_trader_potions_cpt.png-6e02609dab88bcae7e8225983bd5390a.ctex"]
 
 [params]
 

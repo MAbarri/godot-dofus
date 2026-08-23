@@ -59,6 +59,7 @@ func perform_movement(pawn: TacticsPawn, delta: float) -> void:
 	pawn.set_velocity(_p_velocity * _curr_speed)
 	pawn.set_up_direction(Vector3.UP)
 	pawn.move_and_slide()
+	SfxPlayer.play_footstep()
 
 
 ## Calculates the velocity vector for the pawn's movement
