@@ -154,8 +154,15 @@ const el = {
   fMovement:       document.getElementById("f-movement"),
   fMpMax:          document.getElementById("f-mp-max"),
   fApMax:          document.getElementById("f-ap-max"),
-  fAttackRange:    document.getElementById("f-attack-range"),
-  fAttackPower:    document.getElementById("f-attack-power"),
+  fVitality:       document.getElementById("f-vitality"),
+  fStrength:       document.getElementById("f-strength"),
+  fAgility:        document.getElementById("f-agility"),
+  fIntelligence:   document.getElementById("f-intelligence"),
+  fWisdom:         document.getElementById("f-wisdom"),
+  fCritRate:       document.getElementById("f-crit-rate"),
+  fCritDamage:     document.getElementById("f-crit-damage"),
+  fCastRange:      document.getElementById("f-cast-range"),
+  fPower:          document.getElementById("f-power"),
   fXpReward:       document.getElementById("f-xp-reward"),
   // Spell assignment
   spellSlots:      document.getElementById("spell-slots"),
@@ -242,7 +249,7 @@ el.typeBtns.forEach(btn => {
 // Mark modified on any form field change
 [el.fOverrideName, el.fExpertise, el.fType, el.fStrategy, el.fLevel,
  el.fSpritePath, el.fMaxHealth, el.fMovement, el.fMpMax, el.fApMax,
- el.fAttackRange, el.fAttackPower, el.fXpReward].forEach(f => {
+ el.fVitality, el.fStrength, el.fAgility, el.fIntelligence, el.fWisdom, el.fCritRate, el.fCritDamage, el.fXpReward].forEach(f => {
   f.addEventListener("change", markModified);
 });
 el.fOverrideName.addEventListener("input", () => {
@@ -501,12 +508,18 @@ function parseCharTres(text, filename, type) {
     sprite:        parseTresValue(text, "sprite")         ?? "",
     _spritePreviewUrl: "",
     movement:      parseInt(parseTresValue(text, "movement")     ?? "3"),
-    jump:          parseFloat(parseTresValue(text, "jump")       ?? "1.5"),
     max_health:    parseInt(parseTresValue(text, "max_health")   ?? "30"),
     mp_max:        parseInt(parseTresValue(text, "mp_max")       ?? "6"),
     ap_max:        parseInt(parseTresValue(text, "ap_max")       ?? "15"),
-    attack_range:  parseInt(parseTresValue(text, "attack_range") ?? "1"),
-    attack_power:  parseInt(parseTresValue(text, "attack_power") ?? "10"),
+    vitality:      parseInt(parseTresValue(text, "vitality")     ?? "0"),
+    strength:      parseInt(parseTresValue(text, "strength")     ?? "0"),
+    agility:       parseInt(parseTresValue(text, "agility")      ?? "0"),
+    intelligence:  parseInt(parseTresValue(text, "intelligence") ?? "0"),
+    wisdom:        parseInt(parseTresValue(text, "wisdom")       ?? "0"),
+    crit_rate:     parseFloat(parseTresValue(text, "crit_rate")  ?? "10"),
+    crit_damage:   parseFloat(parseTresValue(text, "crit_damage")?? "50"),
+    cast_range:    parseInt(parseTresValue(text, "cast_range")   ?? "0"),
+    power:         parseInt(parseTresValue(text, "power")        ?? "0"),
     xp_reward:     parseInt(parseTresValue(text, "xp_reward")    ?? "0"),
     spells:        parseSpellsArray(text),
     loot_drops:    parseLootDrops(text),
@@ -551,7 +564,6 @@ function serializeCharTres(char) {
   const loadSteps   = 2 + spellEntries.length + dropEntries.length;
   const charUidAttr = char.uid ? ` uid="${char.uid}"` : "";
 
-  const jump = Math.floor(char.movement / 2.0);
 
   let out = `[gd_resource type="Resource" script_class="StatsResource" load_steps=${loadSteps} format=3${charUidAttr}]\n\n`;
   out += `[ext_resource type="Script"${uidAttr} path="${STATS_SCRIPT_PATH}" id="${scriptRefId}"]\n`;
@@ -571,10 +583,16 @@ function serializeCharTres(char) {
   out += `level = ${char.level}\n`;
   out += `sprite = "${char.sprite}"\n`;
   out += `movement = ${char.movement}\n`;
-  out += `jump = ${jump}.0\n`;
   out += `max_health = ${char.max_health}\n`;
-  out += `attack_range = ${char.attack_range}\n`;
-  out += `attack_power = ${char.attack_power}\n`;
+  out += `vitality = ${char.vitality ?? 0}\n`;
+  out += `strength = ${char.strength ?? 0}\n`;
+  out += `agility = ${char.agility ?? 0}\n`;
+  out += `intelligence = ${char.intelligence ?? 0}\n`;
+  out += `wisdom = ${char.wisdom ?? 0}\n`;
+  out += `crit_rate = ${Number(char.crit_rate ?? 10)}\n`;
+  out += `crit_damage = ${Number(char.crit_damage ?? 50)}\n`;
+  out += `cast_range = ${char.cast_range ?? 0}\n`;
+  out += `power = ${char.power ?? 0}\n`;
   out += `mp_max = ${char.mp_max}\n`;
   out += `ap_max = ${char.ap_max}\n`;
 
@@ -698,8 +716,15 @@ function populateForm(char) {
   el.fMovement.value     = char.movement;
   el.fMpMax.value        = char.mp_max;
   el.fApMax.value        = char.ap_max;
-  el.fAttackRange.value  = char.attack_range;
-  el.fAttackPower.value  = char.attack_power;
+  el.fVitality.value     = char.vitality ?? 0;
+  el.fStrength.value     = char.strength ?? 0;
+  el.fAgility.value      = char.agility ?? 0;
+  el.fIntelligence.value = char.intelligence ?? 0;
+  el.fWisdom.value       = char.wisdom ?? 0;
+  el.fCritRate.value     = char.crit_rate ?? 10;
+  el.fCritDamage.value   = char.crit_damage ?? 50;
+  el.fCastRange.value    = char.cast_range ?? 0;
+  el.fPower.value        = char.power ?? 0;
   el.fXpReward.value     = char.xp_reward ?? 0;
   updateTypeBadge(char.type);
   refreshSpritePreview(char._spritePreviewUrl || char.sprite);
@@ -723,8 +748,15 @@ function readForm() {
     movement:      parseInt(el.fMovement.value) || 3,
     mp_max:        parseInt(el.fMpMax.value) || 6,
     ap_max:        parseInt(el.fApMax.value) || 15,
-    attack_range:  parseInt(el.fAttackRange.value) || 1,
-    attack_power:  parseInt(el.fAttackPower.value) || 10,
+    vitality:      parseInt(el.fVitality.value) || 0,
+    strength:      parseInt(el.fStrength.value) || 0,
+    agility:       parseInt(el.fAgility.value) || 0,
+    intelligence:  parseInt(el.fIntelligence.value) || 0,
+    wisdom:        parseInt(el.fWisdom.value) || 0,
+    crit_rate:     parseFloat(el.fCritRate.value) || 10,
+    crit_damage:   parseFloat(el.fCritDamage.value) || 50,
+    cast_range:    parseInt(el.fCastRange.value) || 0,
+    power:         parseInt(el.fPower.value) || 0,
     xp_reward:     parseInt(el.fXpReward.value) || 0,
     // spells read from rendered slot list
     spells:        readSpellSlots(),
@@ -889,8 +921,8 @@ function readSpellSlots() {
 
 function addSpellSlot() {
   if (!activeChar || !el.spellSelect.value) return;
-  if (activeChar.spells.length >= 6) {
-    setStatus("Maximum 6 spells per character.", true);
+  if (activeChar.spells.length >= 20) {
+    setStatus("Maximum 20 spells per character.", true);
     return;
   }
   const filename = el.spellSelect.value;
@@ -1180,12 +1212,18 @@ function createNewChar() {
     sprite:        "",
     _spritePreviewUrl: "",
     movement:      3,
-    jump:          1.5,
     max_health:    30,
     mp_max:        6,
     ap_max:        15,
-    attack_range:  1,
-    attack_power:  10,
+    vitality:      0,
+    strength:      0,
+    agility:       0,
+    intelligence:  0,
+    wisdom:        0,
+    crit_rate:     10,
+    crit_damage:   50,
+    cast_range:    0,
+    power:         0,
     xp_reward:     0,
     spells:        [],
     loot_drops:    [],

@@ -8311,38 +8311,6 @@
       "pack": "nature_kit"
     },
     {
-      "row": 26,
-      "col": 6,
-      "model": "ground_riverBend",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 25,
-      "col": 6,
-      "model": "ground_riverBend",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 25,
-      "col": 7,
-      "model": "ground_riverBend",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 24,
-      "col": 7,
-      "model": "ground_riverBend",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
       "row": 24,
       "col": 10,
       "model": "ground_riverBend",
@@ -8353,102 +8321,6 @@
     {
       "row": 23,
       "col": 10,
-      "model": "ground_riverBend",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 23,
-      "col": 13,
-      "model": "ground_riverBend",
-      "rotation": 270,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 24,
-      "col": 20,
-      "model": "ground_riverBend",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 23,
-      "col": 21,
-      "model": "ground_riverBend",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 22,
-      "col": 22,
-      "model": "ground_riverBend",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 22,
-      "col": 21,
-      "model": "ground_riverBend",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 23,
-      "col": 20,
-      "model": "ground_riverBend",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 18,
-      "col": 22,
-      "model": "ground_riverBend",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 18,
-      "col": 23,
-      "model": "ground_riverBend",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 7,
-      "col": 24,
-      "model": "ground_riverBend",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 5,
-      "col": 25,
-      "model": "ground_riverBend",
-      "rotation": 180,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 5,
-      "col": 24,
-      "model": "ground_riverBend",
-      "rotation": 0,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 7,
-      "col": 23,
       "model": "ground_riverBend",
       "rotation": 0,
       "layer": "floor",
@@ -8873,14 +8745,6 @@
       "pack": "nature_kit"
     },
     {
-      "row": 24,
-      "col": 13,
-      "model": "ground_pathBend",
-      "rotation": 90,
-      "layer": "floor",
-      "pack": "nature_kit"
-    },
-    {
       "row": 17,
       "col": 18,
       "model": "ground_grass",
@@ -9112,22 +8976,6 @@
       "row": 25,
       "col": 18,
       "model": "fence_planks",
-      "rotation": 0,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 24,
-      "col": 13,
-      "model": "fence_bend",
-      "rotation": 180,
-      "layer": "prop",
-      "pack": "nature_kit"
-    },
-    {
-      "row": 23,
-      "col": 13,
-      "model": "fence_bend",
       "rotation": 0,
       "layer": "prop",
       "pack": "nature_kit"
@@ -10922,6 +10770,142 @@
       "rotation": 0,
       "layer": "prop",
       "pack": "graveyard"
+    },
+    {
+      "row": 26,
+      "col": 6,
+      "model": "ground_pathBend",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 7,
+      "model": "ground_pathBend",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 7,
+      "model": "ground_pathBend",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 25,
+      "col": 6,
+      "model": "ground_pathBend",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 23,
+      "col": 13,
+      "model": "ground_pathBend",
+      "rotation": 270,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 13,
+      "model": "ground_pathBend",
+      "rotation": 90,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 24,
+      "col": 20,
+      "model": "ground_pathBend",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 23,
+      "col": 21,
+      "model": "ground_pathBend",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 22,
+      "col": 22,
+      "model": "ground_pathBend",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 18,
+      "col": 23,
+      "model": "ground_pathBend",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 5,
+      "col": 25,
+      "model": "ground_pathBend",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 7,
+      "col": 24,
+      "model": "ground_pathBend",
+      "rotation": 180,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 23,
+      "col": 20,
+      "model": "ground_pathBend",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 22,
+      "col": 21,
+      "model": "ground_pathBend",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 18,
+      "col": 22,
+      "model": "ground_pathBend",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 7,
+      "col": 23,
+      "model": "ground_pathBend",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 5,
+      "col": 24,
+      "model": "ground_pathBend",
+      "rotation": 0,
+      "layer": "floor",
+      "pack": "nature_kit"
     }
   ],
   "ramps": [
@@ -10972,14 +10956,23 @@
     {
       "row": 24,
       "col": 16,
-      "height": 2.4
+      "height": 2.2
     },
     {
       "row": 24,
       "col": 15,
-      "height": 2.4
+      "height": 2.2
     }
   ],
-  "gaps": [],
+  "gaps": [
+    {
+      "row": 24,
+      "col": 16
+    },
+    {
+      "row": 24,
+      "col": 15
+    }
+  ],
   "blocked_edges": []
 }

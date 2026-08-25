@@ -53,6 +53,8 @@ var target_fov: float = 50.0
 var base_fov: float = 0.0
 ## Multiplier applied to base_fov in landscape mode (0.5 = 50% more zoomed in)
 @export_range(0.3, 1.0) var landscape_zoom_factor: float = 0.5
+## Extra FOV multiplier in combat (1 = orientation baseline, higher = more zoomed out)
+@export_range(1.0, 2.5) var combat_zoom_factor: float = 1.2
 ## Extra FOV multiplier while exploring (1 = same as combat, higher = more zoomed out)
 @export_range(1.0, 2.5) var exploration_zoom_factor: float = 1.7
 ## Tracks last known orientation so resize events that don't flip orientation
@@ -179,5 +181,7 @@ func get_baseline_fov() -> float:
 		fov *= landscape_zoom_factor
 	if is_exploration:
 		fov *= exploration_zoom_factor
+	else:
+		fov *= combat_zoom_factor
 	return clampf(fov, min_zoom, max_zoom)
 #endregion

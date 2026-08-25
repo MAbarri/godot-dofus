@@ -90,10 +90,15 @@ func select_pawn_to_attack(ctrl: TacticsControls) -> void:
 	if participant.attackable_pawn:
 		# Hover override: show hovered target's stats while aiming
 		controls.update_stats_preview(participant.attackable_pawn)
+	if action is SpellResource:
+		var origin: TacticsTile = tile if tile and tile.attackable else null
+		arena.mark_aoe_preview(origin, participant.curr_pawn, action as SpellResource)
+	else:
+		arena.mark_aoe_preview(null, null, null)
 	
 	if TacticsCameraResource.accept_pressed() and tile and tile.attackable:
-		# Faction check at click-time
 		if _is_valid_spell_target(action, participant.curr_pawn, participant.attackable_pawn, tile):
+			participant.selected_tile = tile
 			t_cam.target = participant.attackable_pawn if participant.attackable_pawn else participant.curr_pawn
 			participant.stage = 7
 
@@ -103,6 +108,8 @@ func select_pawn_to_attack(ctrl: TacticsControls) -> void:
 func _is_valid_spell_target(action: Resource, caster: TacticsPawn, target: TacticsPawn, _tile: TacticsTile) -> bool:
 	if not action:
 		return false
+	if action is SpellResource and (action as SpellResource).allows_empty_origin() and target == null:
+		return true
 	match action.target_type:
 		SpellResource.TargetType.SELF_ONLY:
 			return target == caster

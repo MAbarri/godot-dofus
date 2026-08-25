@@ -1,9 +1,26 @@
-[gd_resource type="Resource" script_class="StatsResource" load_steps=5 format=3 uid="uid://1fetqfwxu88y"]
+[gd_resource type="Resource" script_class="StatsResource" load_steps=22 format=3 uid="uid://1fetqfwxu88y"]
 
 [ext_resource type="Script" path="res://data/models/world/stats/stats_res.gd" id="1_ednwr"]
 [ext_resource type="Resource" path="res://data/models/world/spells/archer_shot.tres" id="spell_1"]
 [ext_resource type="Resource" path="res://data/models/world/spells/archer_power_shot.tres" id="spell_2"]
 [ext_resource type="Resource" path="res://data/models/world/spells/archer_brace.tres" id="spell_3"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_pinning_shot.tres" id="spell_4"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_hunters_mark.tres" id="spell_5"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_disengage.tres" id="spell_6"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_field_dressing.tres" id="spell_7"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_grappling_arrow.tres" id="spell_8"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_shadow_step.tres" id="spell_9"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_adrenaline.tres" id="spell_10"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_venom_arrow.tres" id="spell_11"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_concussive_arrow.tres" id="spell_12"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_riposte_stance.tres" id="spell_13"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_focused_volley.tres" id="spell_14"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_shattering_shot.tres" id="spell_15"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_windburst.tres" id="spell_16"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_rallying_signal.tres" id="spell_17"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_piercing_line.tres" id="spell_18"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_crippling_shot.tres" id="spell_19"]
+[ext_resource type="Resource" path="res://data/models/world/spells/archer_covering_fire.tres" id="spell_20"]
 
 [resource]
 script = ExtResource("1_ednwr")
@@ -13,11 +30,17 @@ strategy = 3
 level = 1
 sprite = "res://assets/textures/actor/character/chr_pawn_varek_animated.png"
 movement = 5
-jump = 3.0
 max_health = 35
-attack_range = 6
-attack_power = 10
+vitality = 8
+strength = 8
+agility = 14
+intelligence = 5
+wisdom = 7
+crit_rate = 10.0
+crit_damage = 50.0
+cast_range = 2
+power = 0
 mp_max = 6
 ap_max = 15
-spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3")]
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3"), ExtResource("spell_4"), ExtResource("spell_5"), ExtResource("spell_6"), ExtResource("spell_7"), ExtResource("spell_8"), ExtResource("spell_9"), ExtResource("spell_10"), ExtResource("spell_11"), ExtResource("spell_12"), ExtResource("spell_13"), ExtResource("spell_14"), ExtResource("spell_15"), ExtResource("spell_16"), ExtResource("spell_17"), ExtResource("spell_18"), ExtResource("spell_19"), ExtResource("spell_20")]
 

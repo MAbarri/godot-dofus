@@ -502,7 +502,7 @@ function updateEffectBlocks() {
 
 // ── Stat modifier rows ────────────────────────────────────────────────────────
 
-const STAT_KEYS = ["attack_power","max_health","mp_max","ap_max","movement","attack_range"];
+const STAT_KEYS = ["vitality","strength","agility","intelligence","wisdom","max_health","mp_max","ap_max","movement","range","power"];
 
 function renderStatMods(mods) {
   el.statModsList.innerHTML = "";
@@ -511,7 +511,7 @@ function renderStatMods(mods) {
   }
 }
 
-function addStatModRow(key = "attack_power", val = 0) {
+function addStatModRow(key = "strength", val = 0) {
   const row = document.createElement("div");
   row.className = "stat-mod-row";
 

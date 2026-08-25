@@ -13,6 +13,7 @@ static var color: Dictionary = {
 	"blue_bolt": "0aa9ffBF", # Semi-transparent blue bolt color
 	"rosso_corsa": "d10000BF", # Semi-transparent rosso corsa (racing red) color
 	"coral_red": "ff4242BF", # Semi-transparent coral red color
+	"amber": "ffbf40BF",
 }
 
 ## Dictionary of materials used for different states in the tactics system.
@@ -22,6 +23,7 @@ static var mat_color: Dictionary = {
 	"reachable_hover": create_material(str(color.blue_bolt)),
 	"attackable": create_material(str(color.rosso_corsa)),
 	"hover_attackable": create_material(str(color.coral_red)),
+	"aoe_preview": create_material(str(color.amber)),
 }
 
 ## Dictionary of pawn-related configuration values.
@@ -29,6 +31,7 @@ static var pawn: Dictionary = {
 	"base_walk_speed": 8, ## Base speed for pawn movement on the board
 	"animation_frames": 1, ## Number of frames for pawn animations
 	"min_height_to_jump": 1, ## The tile height from which we use JUMP pawn animation
+	"max_climb_height": 4.0, ## Max vertical difference (metres) for adjacent-tile climb
 	"gravity_strength": 6, ## Force of gravity used in jump & fall physics
 	"min_time_for_attack": 1, ## Minimum time required for an attack action
 }
@@ -40,8 +43,8 @@ static var view: Dictionary = {
 
 ## Array of UI element names used to filter out UI elements when parsing the mouse cursor position.
 static var ui_elem: Array[String] = [
-	"%HUDBar", "%Hints", "%InventoryPanel", "%DialoguePanel", "%BattleResultsPanel",
-	"%LightingTuner", "%DebugLightingBtn",
+	"%HUDBar", "%Hints", "%InventoryPanel", "%StatsPanel", "%SpellsPanel", "%DialoguePanel", "%BattleResultsPanel",
+	"%LightingTuner",
 ]
 #endregion
 

@@ -57,28 +57,28 @@ func attack_pawn(delta: float, is_player: bool) -> void:
 		_finish_cast(is_player)
 		return
 
-	# ── Spell path (original behaviour, unchanged) ──────────────────────────
+	# ── Spell path ──────────────────────────────────────────────────────────
 	var spell: SpellResource = res.selected_spell
-	
-	# No target or no spell: forfeit AP to avoid infinite loops
-	if not res.attackable_pawn or not spell:
+
+	if not spell or (not res.attackable_pawn and not res.selected_tile):
 		if spell:
 			res.curr_pawn.res.spend_spell(spell)
 		res.attackable_pawn = null
 		res.selected_spell = null
+		res.selected_tile = null
 		_finish_cast(is_player)
 		return
-	
-	# Drive the animation gate each frame until it returns true
+
+	res.curr_pawn.res.spell_origin_tile = res.selected_tile
 	if not res.curr_pawn.cast_spell_on_pawn(res.attackable_pawn, spell, delta):
 		return
-	
-	# Cast resolved
+
 	controls.set_actions_menu_visibility(false, res.attackable_pawn)
 	camera.target = res.curr_pawn
 	res.attackable_pawn = null
 	res.selected_spell = null
-	
+	res.selected_tile = null
+
 	_finish_cast(is_player)
 
 

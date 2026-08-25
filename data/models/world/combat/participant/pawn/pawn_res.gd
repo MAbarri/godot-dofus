@@ -44,6 +44,9 @@ var spell_casts: Dictionary = {}
 ## Guards the per-frame animation gate in TacticsPawnCombatService so the spell
 ## effect and AP spend fire exactly once per cast, not once per frame.
 var has_applied_spell_effect: bool = false
+var statuses: Array[Dictionary] = []
+var is_reflecting: bool = false
+var spell_origin_tile: TacticsTile = null
 
 ## Whether the pawn is currently jumping
 var is_jumping: bool = false
@@ -70,6 +73,8 @@ func reset_turn(stats: Stats) -> void:
 	turn_ended = false
 	shield_current = 0
 	spell_casts.clear()
+	is_reflecting = false
+	spell_origin_tile = null
 
 
 ## Explicitly ends the pawn's turn (triggered by the "End Turn" button).

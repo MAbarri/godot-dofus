@@ -25,3 +25,4 @@ func _ready() -> void:
 		stats.apply_equipment(main.inventory_service)
 	if main and main.get("progress_service") is ProgressService:
 		stats.apply_progress(main.progress_service)
+	stats.curr_health = stats.max_health

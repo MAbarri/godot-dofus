@@ -42,6 +42,7 @@ var selected_spell: SpellResource = null
 ## Uses the same targeting stages (DISPLAY_TARGETS → SELECT_ATTACK_TARGET → ATTACK)
 ## as spells; the stage-machine reads [member selected_item] when [member selected_spell] is null.
 var selected_item: ItemResource = null
+var selected_tile: TacticsTile = null
 ## The node containing the target pawns
 var targets: Node = null
 
@@ -57,6 +58,7 @@ func reset_combat_state() -> void:
 	attackable_pawn = null
 	selected_spell = null
 	selected_item = null
+	selected_tile = null
 	targets = null
 	turn_just_started = true
 

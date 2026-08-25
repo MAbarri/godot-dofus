@@ -81,8 +81,8 @@ func display_attackable_targets() -> void:
 		return
 	
 	# BFS up to max_range, then mark tiles within [min_range, max_range] as attackable
-	arena.process_surrounding_tiles(p.get_tile(), float(action.max_range))
-	arena.mark_spell_targets(p.get_tile(), action)
+	arena.process_surrounding_tiles(p.get_tile(), float(SpellResolver.action_max_range(action, p)))
+	arena.mark_spell_targets(p.get_tile(), action, p)
 	res.stage = res.STAGE_SELECT_ATTACK_TARGET
 
 

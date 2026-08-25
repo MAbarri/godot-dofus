@@ -57,8 +57,8 @@ enum EffectType {
 ## Which slot this equipment occupies on the hero
 @export var equip_slot: EquipSlot = EquipSlot.HELMET
 ## Flat stat bonuses applied while this item is equipped.
-## Keys must match field names on [StatsResource] (e.g. "attack_power", "max_health").
-## Example: { "attack_power": 5, "max_health": 20 }
+## Keys must match field names on [StatsResource] (e.g. "strength", "max_health").
+## Example: { "strength": 5, "max_health": 20 }
 @export var stat_modifiers: Dictionary = {}
 ## Optional spell granted to the hero while this item is equipped.
 ## Appended to [member StatsResource.spells] at pawn-spawn time so it appears
@@ -81,6 +81,7 @@ enum EffectType {
 
 ## Base damage dealt (used when effect_type == DAMAGE)
 @export_range(0, 999) var damage: int = 0
+@export var damage_type: SpellResource.DamageType = SpellResource.DamageType.PHYSICAL
 ## HP restored on target (used when effect_type == HEAL)
 @export_range(0, 999) var heal_amount: int = 0
 ## Shield points added to target (used when effect_type == SHIELD)

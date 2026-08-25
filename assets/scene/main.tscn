@@ -249,6 +249,20 @@ script = ExtResource("10_sfx")
 [node name="DayNightCycle" type="Node" parent="."]
 script = ExtResource("11_daynight")
 
+[node name="DebugLightingBtn" type="Button" parent="UI"]
+z_index = 20
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -260.0
+offset_right = 190.0
+offset_bottom = -228.0
+grow_vertical = 0
+mouse_filter = 0
+text = "☀ Lighting"
+
 [node name="SkipTimeBtn" type="Button" parent="UI"]
 z_index = 20
 layout_mode = 1

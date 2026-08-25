@@ -10,11 +10,13 @@
 		"cleric": {
 			"0": "res://data/models/world/items/iron_sword.tres",
 			"2": "res://data/models/world/items/leather_armor.tres"
+		},
+		"knight": {
+			"2": "res://data/models/world/items/leather_armor.tres"
 		}
 	},
 	"party_bag": {
 		"res://data/models/world/items/health_potion.tres": 5,
-		"res://data/models/world/items/leather_armor.tres": 1,
-		"res://data/models/world/items/npc_item.tres": 2
+		"res://data/models/world/items/npc_item.tres": 1
 	}
 }

@@ -92,6 +92,15 @@ func collect_battle_results(player_won: bool, inv: InventoryService, progress: P
 	rng.randomize()
 
 	var xp_pool: int = 0
+	var wisdom_sum: int = 0
+	var wisdom_n: int = 0
+	for child: Node in player.get_children():
+		var hero: TacticsPawn = child as TacticsPawn
+		if hero and hero.is_alive():
+			wisdom_sum += hero.stats.wisdom
+			wisdom_n += 1
+	var drop_mult: float = CombatFormula.drop_multiplier(int(wisdom_sum / wisdom_n) if wisdom_n > 0 else 0)
+
 	var enemies: Array = []
 	for child: Node in opponent.get_children():
 		var pawn: TacticsPawn = child as TacticsPawn
@@ -103,7 +112,7 @@ func collect_battle_results(player_won: bool, inv: InventoryService, progress: P
 			var stats_res: StatsResource = pawn.expertise_node.starting_stats if pawn.expertise_node else null
 			if stats_res:
 				xp_pool += maxi(0, stats_res.xp_reward)
-				for item: ItemResource in stats_res.roll_loot(rng):
+				for item: ItemResource in stats_res.roll_loot(rng, drop_mult):
 					var added: bool = false
 					if inv:
 						added = inv.add_item(item, 1)
@@ -125,7 +134,8 @@ func collect_battle_results(player_won: bool, inv: InventoryService, progress: P
 		if hero_id == "" and pawn.expertise_node and pawn.expertise_node.starting_stats:
 			hero_id = pawn.expertise_node.starting_stats.resource_path.get_file().get_basename()
 		if player_won and progress:
-			var grant: Dictionary = progress.add_xp(hero_id, xp_pool)
+			var granted_xp: int = roundi(float(xp_pool) * CombatFormula.xp_multiplier(pawn.stats.wisdom))
+			var grant: Dictionary = progress.add_xp(hero_id, granted_xp)
 			entry["xp_gained"] = int(grant.get("xp_gained", 0))
 			entry["level_before"] = int(grant.get("level_before", 0))
 			entry["level_after"] = int(grant.get("level_after", 0))

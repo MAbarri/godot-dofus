@@ -12,6 +12,7 @@ max_range = 3
 requires_line_of_sight = false
 target_type = 0
 effect_type = 0
+damage_type = 3
 damage = 12
 life_steal_amount = 0
 heal_amount = 0

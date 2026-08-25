@@ -15,6 +15,8 @@ extends PanelContainer
 ## Emitted when the panel requests the player to use a consumable item (combat only).
 ## [param item]     The [ItemResource] to use.
 signal item_use_requested(item: ItemResource)
+signal hero_selected(hero_id: String)
+signal hotbar_changed(hero_id: String)
 
 ## Emitted after any equip/unequip change so [TacticsControls] can push the
 ## change onto a live, already-spawned pawn (stat recompute + hotbar refresh).
@@ -37,11 +39,14 @@ const BAG_TOTAL_CELLS: int = 30
 
 ## Panel margin from the screen edges (left/top/right). Smaller in portrait so
 ## the panel content fills more of the narrower screen.
-const MARGIN_LANDSCAPE: float = 48.0
-const MARGIN_PORTRAIT: float  = 12.0
-## Extra gap kept between the panel's bottom edge and the top of the HUDBar,
-## so the panel never overlaps the bottom action bar.
-const GAP_ABOVE_HUD: float = 12.0
+const MARGIN_LANDSCAPE: float = 72.0
+const MARGIN_PORTRAIT: float  = 28.0
+const TOP_MARGIN_LANDSCAPE: float = 20.0
+const TOP_MARGIN_PORTRAIT: float = 16.0
+const GAP_ABOVE_HUD: float = 20.0
+const MAX_WIDTH: float = 720.0
+const MAX_HEIGHT_LANDSCAPE: float = 456.0
+const MAX_HEIGHT_PORTRAIT: float = 536.0
 
 ## Anatomical layout of the 7 equip slots inside the silhouette [Control].
 ## Positions are top-left corners of each [SLOT_SIZE] button.
@@ -65,7 +70,7 @@ const SLOT_LABELS: Dictionary = {
 }
 
 var _inv_service: InventoryService = null
-var _progress_service: ProgressService = null
+var _hotbar_service: HotbarService = null
 var _is_combat: bool = false
 var _selected_hero_id: String = ""
 var _heroes: Array[String] = []
@@ -76,11 +81,6 @@ var _is_portrait: bool = false
 
 ## Rebuilt every [method _rebuild] — Control node the silhouette slot buttons live in.
 var _silhouette: Control = null
-## Rebuilt every [method _rebuild] — Label showing the active hero's live-computed stats.
-var _stats_label: Label = null
-var _xp_level_label: Label = null
-var _xp_bar: ProgressBar = null
-var _xp_text: Label = null
 ## Rebuilt every [method _rebuild] — Label showing bag fullness ("Party Bag (n/30)").
 var _bag_header: Label = null
 ## Rebuilt every [method _rebuild] — GridContainer holding the 30 bag cells.
@@ -92,8 +92,18 @@ var _detail_overlay: Control = null
 
 
 func _ready() -> void:
+	_apply_dark_panel()
 	_reposition()
 	get_tree().root.size_changed.connect(_on_viewport_resized)
+
+
+func _apply_dark_panel() -> void:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = Color(0.14, 0.15, 0.20, 0.82)
+	box.set_corner_radius_all(8)
+	box.set_border_width_all(1)
+	box.border_color = Color(0.18, 0.16, 0.12, 0.9)
+	add_theme_stylebox_override("panel", box)
 
 
 func _on_viewport_resized() -> void:
@@ -109,46 +119,54 @@ func _on_viewport_resized() -> void:
 ## margins in portrait so the content fills more of the narrower screen.
 func _reposition() -> void:
 	clip_contents = true
-	var win_size: Vector2i = DisplayServer.window_get_size()
-	_is_portrait = win_size.y > win_size.x
-
-	var bar_h: float = TacticsControls.HUD_HEIGHT_LANDSCAPE
-	if _is_portrait:
-		bar_h = floor(win_size.y * TacticsControls.HUD_HEIGHT_PORTRAIT_RATIO)
-
-	var avail_h: float = maxf(1.0, float(win_size.y) - bar_h - GAP_ABOVE_HUD)
-	var center_y: float = (avail_h * 0.5) / float(win_size.y)
+	var view_size: Vector2 = get_viewport_rect().size
+	_is_portrait = view_size.y > view_size.x
+	var bar_h: float = _hud_height(view_size)
+	var top_m: float = TOP_MARGIN_PORTRAIT if _is_portrait else TOP_MARGIN_LANDSCAPE
 	var margin: float = MARGIN_PORTRAIT if _is_portrait else MARGIN_LANDSCAPE
-	var card_w: float = minf(920.0, float(win_size.x) - margin * 2.0)
-	var card_h: float = minf(avail_h - 16.0, 640.0 if _is_portrait else 400.0)
-
+	var avail_h: float = maxf(1.0, view_size.y - bar_h - GAP_ABOVE_HUD - top_m)
+	var max_h: float = MAX_HEIGHT_PORTRAIT if _is_portrait else MAX_HEIGHT_LANDSCAPE
+	var card_w: float = minf(MAX_WIDTH, view_size.x - margin * 2.0)
+	var card_h: float = minf(avail_h, max_h)
 	anchor_left = 0.5
 	anchor_right = 0.5
-	anchor_top = center_y
-	anchor_bottom = center_y
+	anchor_top = 0.0
+	anchor_bottom = 0.0
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	grow_vertical = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_END
 	offset_left = -card_w * 0.5
 	offset_right = card_w * 0.5
-	offset_top = -card_h * 0.5
-	offset_bottom = card_h * 0.5
+	offset_top = top_m
+	offset_bottom = top_m + card_h
+
+
+func _hud_height(view_size: Vector2) -> float:
+	var hud: Node = get_parent().get_node_or_null("%HUDBar") if get_parent() else null
+	if hud is Control and (hud as Control).size.y > 1.0:
+		return (hud as Control).size.y
+	if _is_portrait:
+		return floor(view_size.y * TacticsControls.HUD_HEIGHT_PORTRAIT_RATIO)
+	return TacticsControls.HUD_HEIGHT_LANDSCAPE
 
 
 ## Shows the panel and rebuilds its contents from the current inventory state.
 ## [param default_hero_id] Hero to select initially (e.g. the currently selected
 ## combat pawn's expertise, lowercase). Falls back to the first roster hero.
-func open(inv_service: InventoryService, is_combat: bool, default_hero_id: String = "") -> void:
+func open(
+		inv_service: InventoryService,
+		hotbar_service: HotbarService,
+		is_combat: bool,
+		default_hero_id: String = ""
+	) -> void:
 	_inv_service = inv_service
-	_progress_service = null
-	var main: Node = get_tree().root.get_child(0) if get_tree() else null
-	if main and main.get("progress_service") is ProgressService:
-		_progress_service = main.progress_service
+	_hotbar_service = hotbar_service
 	_is_combat = is_combat
 	_heroes = _load_roster()
 	if default_hero_id != "" and _heroes.has(default_hero_id):
 		_selected_hero_id = default_hero_id
 	elif not _heroes.has(_selected_hero_id):
 		_selected_hero_id = _heroes[0] if not _heroes.is_empty() else ""
+	_prepare_hotbar()
 	_reposition()
 	_rebuild()
 	visible = true
@@ -158,6 +176,11 @@ func open(inv_service: InventoryService, is_combat: bool, default_hero_id: Strin
 func close() -> void:
 	_close_detail()
 	visible = false
+
+
+func refresh() -> void:
+	if visible:
+		_rebuild()
 
 
 # ── Roster ───────────────────────────────────────────────────────────────────
@@ -178,22 +201,6 @@ func _load_roster() -> Array[String]:
 	return ids
 
 
-## Builds a temporary, off-tree [Stats] snapshot for [param hero_id]: base stats
-## from [code]hero/{hero_id}.tres[/code] layered with current equipment. Used both
-## for the read-out in this panel and doesn't touch any live spawned pawn.
-## Caller must call [code].free()[/code] on the result when done.
-func _compute_preview_stats(hero_id: String) -> Stats:
-	var preview: Stats = Stats.new()
-	var base_path: String = HERO_STATS_DIR + hero_id + ".tres"
-	if ResourceLoader.exists(base_path):
-		var base_stats: StatsResource = load(base_path) as StatsResource
-		if base_stats:
-			preview.import_stats(base_stats)
-	if _inv_service:
-		preview.apply_equipment(_inv_service)
-	return preview
-
-
 # ── Build ────────────────────────────────────────────────────────────────────
 
 func _rebuild() -> void:
@@ -205,7 +212,7 @@ func _rebuild() -> void:
 	pad.add_theme_constant_override("margin_left", 12)
 	pad.add_theme_constant_override("margin_right", 12)
 	pad.add_theme_constant_override("margin_top", 8)
-	pad.add_theme_constant_override("margin_bottom", 8)
+	pad.add_theme_constant_override("margin_bottom", 20)
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pad.size_flags_vertical   = Control.SIZE_EXPAND_FILL
 	add_child(pad)
@@ -226,8 +233,6 @@ func _rebuild() -> void:
 
 	_build_hero_tabs(outer)
 
-	# Landscape: equipment + bag side-by-side. Portrait: stacked so each pane
-	# gets the full screen width instead of being squeezed horizontally.
 	var main_row: BoxContainer = VBoxContainer.new() if _is_portrait else HBoxContainer.new()
 	main_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_row.size_flags_vertical   = Control.SIZE_EXPAND_FILL
@@ -285,10 +290,30 @@ func _build_hero_tabs(outer: VBoxContainer) -> void:
 
 func _on_hero_tab_pressed(hero_id: String) -> void:
 	_selected_hero_id = hero_id
+	_prepare_hotbar()
+	hero_selected.emit(hero_id)
 	_rebuild()
 
 
-# ── Equipment pane (silhouette + stats) ──────────────────────────────────────
+func _prepare_hotbar() -> void:
+	if _hotbar_service == null or _inv_service == null or _selected_hero_id == "":
+		return
+	var spells: Array = []
+	var stats_path: String = HERO_STATS_DIR + _selected_hero_id + ".tres"
+	if ResourceLoader.exists(stats_path):
+		var stats_res: StatsResource = load(stats_path) as StatsResource
+		if stats_res:
+			spells = stats_res.spells.duplicate()
+	if _inv_service.inventory.equipment.has(_selected_hero_id):
+		var equipped: Dictionary = _inv_service.inventory.equipment[_selected_hero_id]
+		for item: ItemResource in equipped.values():
+			if item and item.granted_spell and not spells.has(item.granted_spell):
+				spells.append(item.granted_spell)
+	_hotbar_service.ensure_default(
+		_selected_hero_id, spells, _inv_service.get_available_consumables())
+
+
+# ── Equipment pane (silhouette) ──────────────────────────────────────────────
 
 func _build_equipment_pane(main_row: BoxContainer) -> void:
 	var pane: VBoxContainer = VBoxContainer.new()
@@ -321,47 +346,6 @@ func _build_equipment_pane(main_row: BoxContainer) -> void:
 	_silhouette.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	body_row.add_child(_silhouette)
 	_build_silhouette_slots()
-
-	var stats_col: VBoxContainer = VBoxContainer.new()
-	stats_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stats_col.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-	stats_col.add_theme_constant_override("separation", 6)
-	body_row.add_child(stats_col)
-
-	var stats_title: Label = Label.new()
-	stats_title.text = "Stats"
-	stats_title.add_theme_font_size_override("font_size", 13)
-	stats_title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
-	stats_col.add_child(stats_title)
-
-	_stats_label = Label.new()
-	_stats_label.add_theme_font_size_override("font_size", 12)
-	stats_col.add_child(_stats_label)
-
-	_xp_level_label = Label.new()
-	_xp_level_label.add_theme_font_size_override("font_size", 13)
-	_xp_level_label.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
-	stats_col.add_child(_xp_level_label)
-
-	var xp_row: HBoxContainer = HBoxContainer.new()
-	xp_row.add_theme_constant_override("separation", 8)
-	stats_col.add_child(xp_row)
-
-	_xp_bar = ProgressBar.new()
-	_xp_bar.custom_minimum_size = Vector2(80, 12)
-	_xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_xp_bar.show_percentage = false
-	_xp_bar.add_theme_stylebox_override("fill", _make_flat_style(Color(0.85, 0.68, 0.18, 1)))
-	_xp_bar.add_theme_stylebox_override("background", _make_flat_style(Color(0.15, 0.15, 0.15, 1)))
-	_xp_bar.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	xp_row.add_child(_xp_bar)
-
-	_xp_text = Label.new()
-	_xp_text.add_theme_font_size_override("font_size", 11)
-	_xp_text.add_theme_color_override("font_color", Color(0.88, 0.88, 0.88, 1))
-	xp_row.add_child(_xp_text)
-
-	_refresh_stats_label()
 
 
 func _build_silhouette_slots() -> void:
@@ -397,47 +381,6 @@ func _on_slot_pressed(slot: int) -> void:
 	if _inv_service.unequip(_selected_hero_id, slot):
 		equipment_changed.emit(_selected_hero_id)
 		_rebuild()
-
-
-func _refresh_stats_label() -> void:
-	var preview: Stats = _compute_preview_stats(_selected_hero_id)
-	var lines: Array[String] = [
-		"HP:        %d" % preview.max_health,
-		"Attack:    %d" % preview.attack_power,
-		"Atk Range: %d" % preview.attack_range,
-		"Movement:  %d" % preview.movement,
-		"MP:        %d" % preview.mp_max,
-		"AP:        %d" % preview.ap_max,
-		"Spells:    %d" % preview.spells.size(),
-	]
-	_stats_label.text = "\n".join(lines)
-	preview.free()
-	_refresh_xp_bar()
-
-
-func _refresh_xp_bar() -> void:
-	var level: int = 0
-	var xp: int = 0
-	if _progress_service:
-		level = _progress_service.get_level(_selected_hero_id)
-		xp = _progress_service.get_xp(_selected_hero_id)
-	var needed: int = ProgressService.xp_to_next(level)
-	_xp_level_label.text = "Level %d" % level
-	if needed <= 0:
-		_xp_bar.max_value = 1
-		_xp_bar.value = 1
-		_xp_text.text = "MAX"
-	else:
-		_xp_bar.max_value = needed
-		_xp_bar.value = xp
-		_xp_text.text = "%d / %d XP" % [xp, needed]
-
-
-func _make_flat_style(color: Color) -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(3)
-	return style
 
 
 # ── Bag pane ─────────────────────────────────────────────────────────────────
@@ -483,10 +426,19 @@ func _build_bag_cells() -> void:
 			var item: ItemResource = items[i]
 			var qty: int = _inv_service.get_quantity(item)
 			_apply_item_visual(btn, item)
+			var assigned_slot: int = -1
+			if item.item_type == ItemResource.ItemType.CONSUMABLE and _hotbar_service:
+				assigned_slot = _hotbar_service.find_slot(
+					_selected_hero_id, "item", item.resource_path)
 			if qty > 1:
 				btn.text = "×%d" % qty
 				btn.add_theme_font_size_override("font_size", 10)
 			btn.tooltip_text = _describe_item(item)
+			if assigned_slot >= 0:
+				btn.text += "\n#%d" % (assigned_slot + 1)
+				btn.tooltip_text += "\nHotbar slot %d" % (assigned_slot + 1)
+			elif item.item_type == ItemResource.ItemType.CONSUMABLE:
+				btn.tooltip_text += "\nAssign to next empty hotbar slot"
 			btn.pressed.connect(_on_bag_item_pressed.bind(item))
 		else:
 			btn.disabled = true
@@ -496,6 +448,11 @@ func _build_bag_cells() -> void:
 
 
 func _on_bag_item_pressed(item: ItemResource) -> void:
+	if item.item_type == ItemResource.ItemType.CONSUMABLE and _hotbar_service:
+		if _hotbar_service.toggle_entry(_selected_hero_id, "item", item.resource_path):
+			hotbar_changed.emit(_selected_hero_id)
+			_rebuild()
+		return
 	_open_item_detail(item)
 
 
@@ -683,10 +640,16 @@ func _pretty_stat_name(stat_key: String) -> String:
 	match stat_key:
 		"max_health":
 			return "HP"
-		"attack_power":
-			return "Attack"
-		"attack_range":
-			return "Atk Range"
+		"vitality":
+			return "Vitality"
+		"strength":
+			return "Strength"
+		"agility":
+			return "Agility"
+		"intelligence":
+			return "Intelligence"
+		"wisdom":
+			return "Wisdom"
 		"movement":
 			return "Movement"
 		"mp_max":

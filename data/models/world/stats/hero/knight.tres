@@ -1,10 +1,26 @@
-[gd_resource type="Resource" script_class="StatsResource" load_steps=6 format=3 uid="uid://14x26y1535he"]
+[gd_resource type="Resource" script_class="StatsResource" load_steps=22 format=3 uid="uid://14x26y1535he"]
 
 [ext_resource type="Script" uid="uid://bstao6cuv2kdv" path="res://data/models/world/stats/stats_res.gd" id="1_stats"]
 [ext_resource type="Resource" path="res://data/models/world/spells/knight_slash.tres" id="spell_1"]
 [ext_resource type="Resource" path="res://data/models/world/spells/knight_cleave.tres" id="spell_2"]
 [ext_resource type="Resource" path="res://data/models/world/spells/knight_shield_wall.tres" id="spell_3"]
-[ext_resource type="Resource" path="res://data/models/world/spells/thunder_bolt.tres" id="spell_4"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_shield_bash.tres" id="spell_4"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_intercept.tres" id="spell_5"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_battle_cry.tres" id="spell_6"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_second_wind.tres" id="spell_7"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_chain_hook.tres" id="spell_8"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_commanders_order.tres" id="spell_9"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_marching_orders.tres" id="spell_10"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_hamstring.tres" id="spell_11"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_serrated_strike.tres" id="spell_12"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_concussive_blow.tres" id="spell_13"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_iron_retribution.tres" id="spell_14"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_demoralize.tres" id="spell_15"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_keen_edge.tres" id="spell_16"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_dulling_blow.tres" id="spell_17"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_executioners_focus.tres" id="spell_18"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_break_resolve.tres" id="spell_19"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_rallying_exchange.tres" id="spell_20"]
 
 [resource]
 script = ExtResource("1_stats")
@@ -14,10 +30,16 @@ strategy = 0
 level = 1
 sprite = "res://assets/textures/actor/character/chr_pawn_rhovan_animated.png"
 movement = 8
-jump = 4.0
 max_health = 500
-attack_range = 1
-attack_power = 20
+vitality = 12
+strength = 14
+agility = 6
+intelligence = 4
+wisdom = 6
+crit_rate = 10.0
+crit_damage = 50.0
+cast_range = 0
+power = 0
 mp_max = 8
 ap_max = 22
-spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3"), ExtResource("spell_4")]
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3"), ExtResource("spell_4"), ExtResource("spell_5"), ExtResource("spell_6"), ExtResource("spell_7"), ExtResource("spell_8"), ExtResource("spell_9"), ExtResource("spell_10"), ExtResource("spell_11"), ExtResource("spell_12"), ExtResource("spell_13"), ExtResource("spell_14"), ExtResource("spell_15"), ExtResource("spell_16"), ExtResource("spell_17"), ExtResource("spell_18"), ExtResource("spell_19"), ExtResource("spell_20")]

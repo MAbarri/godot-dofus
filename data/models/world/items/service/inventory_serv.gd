@@ -193,23 +193,33 @@ func apply_equipment_to_stats(hero_id: String, stats: Stats) -> void:
 			var delta: int = int(item.stat_modifiers[stat_key])
 			match stat_key:
 				"max_health":
-					stats.max_health += delta
-					stats.curr_health = stats.max_health  # re-sync after boost
-				"attack_power":
-					stats.attack_power += delta
-				"attack_range":
-					stats.attack_range += delta
+					stats.base_max_health += delta
+				"vitality":
+					stats.vitality += delta
+				"strength":
+					stats.strength += delta
+				"agility":
+					stats.agility += delta
+				"intelligence":
+					stats.intelligence += delta
+				"wisdom":
+					stats.wisdom += delta
 				"mp_max":
 					stats.mp_max += delta
 				"ap_max":
 					stats.ap_max += delta
 				"movement":
 					stats.movement += delta
+				"range", "cast_range":
+					stats.cast_range += delta
+				"power":
+					stats.power += delta
 				_:
 					push_warning("InventoryService: unknown stat_modifier key '%s' on item '%s'" % [stat_key, item.item_name])
 		# Append granted spell (if any, and not already in the list)
 		if item.granted_spell and not stats.spells.has(item.granted_spell):
 			stats.spells.append(item.granted_spell)
+	stats._recalculate_derived()
 
 
 # ── Consumable bag helpers ───────────────────────────────────────────────────
@@ -320,10 +330,14 @@ func use_consumable(caster_pawn: TacticsPawn, target_pawn: TacticsPawn, item: It
 	caster_pawn.res.has_applied_spell_effect = true
 	match item.effect_type:
 		ItemResource.EffectType.DAMAGE:
-			target_pawn.stats.apply_damage(item.damage, target_pawn.res)
-			CombatFloatText.show_damage(target_pawn, item.damage)
+			var resolved: Dictionary = CombatFormula.resolve_damage(
+				caster_pawn.stats, target_pawn.stats, item.damage, item.damage_type)
+			var amount: int = int(resolved.get("amount", 0))
+			var crit: bool = bool(resolved.get("crit", false))
+			target_pawn.stats.apply_damage(amount, target_pawn.res)
+			CombatFloatText.show_damage(target_pawn, amount, crit, item.damage_type)
 			if DebugLog.debug_enabled:
-				print("[Item] '%s' dealt %d damage to %s" % [item.item_name, item.damage, target_pawn.stats.override_name])
+				print("[Item] '%s' dealt %d damage to %s" % [item.item_name, amount, target_pawn.stats.override_name])
 		ItemResource.EffectType.HEAL:
 			target_pawn.stats.apply_to_curr_health(item.heal_amount)
 			CombatFloatText.show_heal(target_pawn, item.heal_amount)

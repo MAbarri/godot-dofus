@@ -22,6 +22,7 @@ extends TacticsArena
 ## (see [code]combat_level_template.tscn[/code]) -- a fight only shows its own participants,
 ## not the other mobs still roaming the same map's terrain.
 @export var show_mob_markers: bool = true
+@export var show_combat_grid: bool = false
 var wanderers: Array[ExplorationWanderer] = []
 
 ## Folders containing the grid-aligned decoration models a map's [code]decorations[/code]
@@ -68,6 +69,7 @@ static var _neighbor_sprite_frost_shader: Shader = null
 static var _water_material: ShaderMaterial = null
 static var _floor_materials: Dictionary = {}
 static var _walkway_material: StandardMaterial3D = null
+static var _combat_grid_material: ShaderMaterial = null
 
 
 func _ready() -> void:
@@ -82,6 +84,7 @@ func _ready() -> void:
 func configure_tiles() -> void:
 	super.configure_tiles()
 	_attach_floor_meshes()
+	_attach_combat_grid()
 	_attach_mob_markers()
 	_attach_npc_markers()
 	_add_arena_ground_plane()
@@ -475,11 +478,17 @@ func _ramp_top_corners(from_h: int, to_h: int, dir: String, mid_y: float) -> Pac
 
 
 func _add_mesh_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	st.set_uv(Vector2(0.0, 0.0))
 	st.add_vertex(a)
+	st.set_uv(Vector2(1.0, 0.0))
 	st.add_vertex(b)
+	st.set_uv(Vector2(1.0, 1.0))
 	st.add_vertex(c)
+	st.set_uv(Vector2(0.0, 0.0))
 	st.add_vertex(a)
+	st.set_uv(Vector2(1.0, 1.0))
 	st.add_vertex(c)
+	st.set_uv(Vector2(0.0, 1.0))
 	st.add_vertex(d)
 
 
@@ -546,6 +555,34 @@ func _attach_floor_meshes() -> void:
 			continue
 		var level: int = roundi(tile.position.y / ExplorationMapLayouts.HEIGHT_STEP)
 		tile.add_child(_make_floor_mesh(level))
+
+
+func _attach_combat_grid() -> void:
+	if not show_combat_grid:
+		return
+	var mat: ShaderMaterial = _shared_combat_grid_material()
+	for tile: TacticsTile in $Tiles.get_children():
+		var src: MeshInstance3D = tile.get_node_or_null("Tile") as MeshInstance3D
+		if src == null or src.mesh == null:
+			continue
+		var grid: MeshInstance3D = MeshInstance3D.new()
+		grid.name = "CombatGrid"
+		grid.mesh = src.mesh
+		grid.material_override = mat
+		grid.position = Vector3(0.0, 0.006, 0.0)
+		grid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		tile.add_child(grid)
+
+
+func _shared_combat_grid_material() -> ShaderMaterial:
+	if _combat_grid_material:
+		return _combat_grid_material
+	_combat_grid_material = ShaderMaterial.new()
+	_combat_grid_material.shader = load("res://data/shaders/combat_grid.gdshader")
+	_combat_grid_material.render_priority = 2
+	_combat_grid_material.set_shader_parameter("line_color", Color(0.07, 0.06, 0.05, 0.72))
+	_combat_grid_material.set_shader_parameter("line_width", 0.02)
+	return _combat_grid_material
 
 
 ## Builds the always-visible ground block for a tile, colored by its height level.[br]

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SpellResource" load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://cp26xmvmk3vuh" path="res://data/models/world/spells/spell_res.gd" id="1_spell"]
+[ext_resource type="Script" uid="uid://bp3sw41yqpi6t" path="res://data/models/world/spells/spell_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Resource_damage"]
+script = ExtResource("2_effect")
+kind = 0
+amount = 14
+damage_type = 2
+life_steal = 8
+
+[sub_resource type="Resource" id="Resource_ap"]
+script = ExtResource("2_effect")
+kind = 6
+amount = 3
+steal = true
+
+[resource]
+script = ExtResource("1_spell")
+spell_name = "Drain Flask"
+icon = "res://assets/textures/ui/icons/spells/Life Drain.png"
+ap_cost = 10
+min_range = 1
+max_range = 4
+target_type = 0
+uses_caster_range = true
+effects = Array[SpellEffect]([SubResource("Resource_damage"), SubResource("Resource_ap")])
+vfx_delivery = 1
+caster_vfx = "res://assets/textures/vfx/cast_magic.png"
+impact_vfx = "res://assets/textures/vfx/impact_burst.png"
+projectile_vfx = "res://assets/textures/vfx/proj_arrow.png"

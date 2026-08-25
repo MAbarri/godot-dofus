@@ -22,12 +22,12 @@ func _initialize() -> void:
 	var knight_stats: StatsResource = load("res://data/models/world/stats/hero/knight.tres")
 	var stats := Stats.new()
 	stats.import_stats(knight_stats)
-	var base_atk := stats.attack_power
-	var base_hp  := stats.max_health
+	var base_str := stats.strength
 	svc.apply_equipment_to_stats("knight", stats)
-	assert(stats.attack_power == base_atk + 8,  "attack_power +8")
-	assert(stats.max_health   == base_hp  + 20, "max_health +20")
-	print("OK  stat modifiers  attack_power +8  max_health +20")
+	assert(stats.strength == base_str + 8, "strength +8")
+	var expected_hp := CombatFormula.max_health_from(knight_stats.max_health + 20, stats.vitality)
+	assert(stats.max_health == expected_hp, "max_health from vitality + armor")
+	print("OK  stat modifiers  strength +8  max_health ", stats.max_health)
 
 	# Consume + save/reload
 	svc.consume(potion)

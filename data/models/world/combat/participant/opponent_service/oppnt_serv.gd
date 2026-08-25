@@ -94,37 +94,47 @@ func choose_pawn_to_attack() -> void:
 	var best_dmg_spell: SpellResource = null
 	var best_dmg_target: TacticsPawn = null
 	for spell: SpellResource in pawn.stats.spells:
-		if spell.effect_type != SpellResource.EffectType.DAMAGE:
+		if not spell.has_kind(SpellEffect.Kind.DAMAGE):
 			continue
 		if not pawn.res.can_cast_spell(spell):
 			continue
 		arena.reset_all_tile_markers()
-		arena.process_surrounding_tiles(pawn.get_tile(), float(spell.max_range))
+		arena.process_surrounding_tiles(pawn.get_tile(), float(SpellResolver.action_max_range(spell, pawn)))
 		arena.mark_spell_targets(pawn.get_tile(), spell, pawn)
 		var target: TacticsPawn = arena.get_best_spell_target(spell, pawn, enemies)
 		if target:
 			# Prefer spell with highest damage
-			if not best_dmg_spell or spell.damage > best_dmg_spell.damage:
+			if not best_dmg_spell or spell.primary_power() > best_dmg_spell.primary_power():
 				best_dmg_spell = spell
 				best_dmg_target = target
 	
-	if best_dmg_spell and best_dmg_target:
-		# Re-mark tiles for the chosen spell so STAGE_MOVE_PAWN has a consistent state
+	if best_dmg_spell:
 		arena.reset_all_tile_markers()
-		arena.process_surrounding_tiles(pawn.get_tile(), float(best_dmg_spell.max_range))
+		arena.process_surrounding_tiles(pawn.get_tile(), float(SpellResolver.action_max_range(best_dmg_spell, pawn)))
 		arena.mark_spell_targets(pawn.get_tile(), best_dmg_spell, pawn)
 		res.selected_spell = best_dmg_spell
-		res.attackable_pawn = best_dmg_target
-		camera.target = best_dmg_target
-		controls.set_actions_menu_visibility(true, best_dmg_target)
-		res.stage = res.STAGE_MOVE_PAWN
-		return
+		if best_dmg_spell.allows_empty_origin():
+			var origin: TacticsTile = arena.get_best_spell_origin(best_dmg_spell, pawn, enemies)
+			if origin:
+				res.selected_tile = origin
+				res.attackable_pawn = origin.get_tile_occupier() as TacticsPawn
+				camera.target = res.attackable_pawn if res.attackable_pawn else origin
+				controls.set_actions_menu_visibility(true, res.attackable_pawn)
+				res.stage = res.STAGE_MOVE_PAWN
+				return
+		if best_dmg_target:
+			res.selected_tile = best_dmg_target.get_tile()
+			res.attackable_pawn = best_dmg_target
+			camera.target = best_dmg_target
+			controls.set_actions_menu_visibility(true, best_dmg_target)
+			res.stage = res.STAGE_MOVE_PAWN
+			return
 	
 	# --- Step 2: Fall back to heal/shield if no attack was possible ---
 	var best_support_spell: SpellResource = null
 	var best_support_target: TacticsPawn = null
 	for spell: SpellResource in pawn.stats.spells:
-		if spell.effect_type == SpellResource.EffectType.DAMAGE:
+		if spell.has_kind(SpellEffect.Kind.DAMAGE):
 			continue
 		if not pawn.res.can_cast_spell(spell):
 			continue
@@ -139,7 +149,7 @@ func choose_pawn_to_attack() -> void:
 			_:
 				candidates = enemies
 		arena.reset_all_tile_markers()
-		arena.process_surrounding_tiles(pawn.get_tile(), float(spell.max_range))
+		arena.process_surrounding_tiles(pawn.get_tile(), float(SpellResolver.action_max_range(spell, pawn)))
 		arena.mark_spell_targets(pawn.get_tile(), spell, pawn)
 		var target: TacticsPawn = arena.get_best_spell_target(spell, pawn, candidates)
 		if target:
@@ -149,9 +159,10 @@ func choose_pawn_to_attack() -> void:
 	
 	if best_support_spell and best_support_target:
 		arena.reset_all_tile_markers()
-		arena.process_surrounding_tiles(pawn.get_tile(), float(best_support_spell.max_range))
+		arena.process_surrounding_tiles(pawn.get_tile(), float(SpellResolver.action_max_range(best_support_spell, pawn)))
 		arena.mark_spell_targets(pawn.get_tile(), best_support_spell, pawn)
 		res.selected_spell = best_support_spell
+		res.selected_tile = best_support_target.get_tile()
 		res.attackable_pawn = best_support_target
 		camera.target = best_support_target
 		res.stage = res.STAGE_MOVE_PAWN

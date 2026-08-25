@@ -37,6 +37,11 @@ const ICON_BASE_PATH = "res://assets/textures/ui/icons/spells/";
 const TARGET_LABELS = ["Enemies Only", "Self Only", "Self + Team", "Everyone"];
 const EFFECT_LABELS = ["Damage", "Heal", "Shield"];
 const EFFECT_CLASSES = ["damage", "heal", "shield"];
+const EFFECT_SCRIPT_UID = "uid://bp3sw41yqpi6t";
+const EFFECT_SCRIPT_PATH = "res://data/models/world/spells/spell_effect.gd";
+const KIND_LABELS = ["Damage","Heal","Shield","Push","Pull","Swap","AP","MP","Range Buff","Range Debuff","Poison","Stun","Reflect","Power Buff","Power Debuff","Crit Rate Buff","Crit Rate Debuff","Crit Damage Buff","Crit Damage Debuff"];
+const SHAPE_LABELS = ["Single","Box","Line","Cross","Circle","Cone","Ring","Custom"];
+const DAMAGE_TYPE_LABELS = ["Physical","Earth","Water","Fire","Air"];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // State
@@ -101,9 +106,16 @@ const el = {
   fMinRange:      document.getElementById("f-min-range"),
   fMaxRange:      document.getElementById("f-max-range"),
   fLos:           document.getElementById("f-los"),
+  fUsesCasterRange: document.getElementById("f-uses-caster-range"),
+  fShape:         document.getElementById("f-shape"),
+  fShapeSize:     document.getElementById("f-shape-size"),
+  fShapeSize2:    document.getElementById("f-shape-size2"),
+  effectsList:    document.getElementById("effects-list"),
+  addEffectBtn:   document.getElementById("add-effect-btn"),
   fTargetType:    document.getElementById("f-target-type"),
   fEffectType:    document.getElementById("f-effect-type"),
   fDamage:        document.getElementById("f-damage"),
+  fDamageType:    document.getElementById("f-damage-type"),
   fLifesteal:     document.getElementById("f-lifesteal"),
   fHeal:          document.getElementById("f-heal"),
   fShield:        document.getElementById("f-shield"),
@@ -143,6 +155,16 @@ el.spellForm.addEventListener("submit", saveSpell);
 el.revertBtn.addEventListener("click", revertForm);
 el.deleteBtn.addEventListener("click", deleteSpell);
 el.fEffectType.addEventListener("change", updateEffectBlocks);
+el.addEffectBtn.addEventListener("click", () => {
+  if (!activeSpell) return;
+  activeSpell.effects = readEffectsFromDom();
+  activeSpell.effects.push(emptyEffect());
+  renderEffects(activeSpell.effects);
+  markModified();
+});
+[el.fUsesCasterRange, el.fShape, el.fShapeSize, el.fShapeSize2].forEach(f => {
+  f.addEventListener("change", markModified);
+});
 el.fIconFile.addEventListener("change", handleIconFilePicked);
 el.fName.addEventListener("input", () => {
   el.formSpellName.textContent = el.fName.value || "Spell Name";
@@ -262,6 +284,7 @@ function parseTres(text) {
     requires_line_of_sight:get("requires_line_of_sight",false),
     target_type:           get("target_type",           0),
     effect_type:           get("effect_type",           0),
+    damage_type:           get("damage_type",           0),
     damage:                get("damage",                0),
     life_steal_amount:     get("life_steal_amount",     0),
     heal_amount:           get("heal_amount",           0),
@@ -272,6 +295,11 @@ function parseTres(text) {
     impact_vfx:            get("impact_vfx",            ""),
     projectile_vfx:        get("projectile_vfx",        ""),
     projectile_speed:      get("projectile_speed",      8),
+    uses_caster_range:     get("uses_caster_range",     false),
+    shape:                 get("shape",                 0),
+    shape_size:            get("shape_size",            0),
+    shape_size2:           get("shape_size2",           0),
+    effects:               parseEffects(text),
   };
 }
 
@@ -280,34 +308,137 @@ function parseTres(text) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Serializes a SpellEntry back to valid Godot .tres text. */
+function emptyEffect() {
+  return { kind: 0, amount: 0, damage_type: 0, life_steal: 0, duration: 1, steal: false, collision_damage: 1 };
+}
+
+function parseEffects(text) {
+  const effects = [];
+  const re = /\[sub_resource type="Resource" id="([^"]+)"\]([\s\S]*?)(?=\n\[|$)/g;
+  let m;
+  const subs = {};
+  while ((m = re.exec(text))) {
+    const body = m[2];
+    const get = (key, fb) => {
+      const mm = body.match(new RegExp("^" + key + "\\s*=\\s*(.+)$", "m"));
+      if (!mm) return fb;
+      const v = mm[1].trim();
+      if (v === "true") return true;
+      if (v === "false") return false;
+      const n = Number(v);
+      return Number.isNaN(n) ? fb : n;
+    };
+    subs[m[1]] = {
+      kind: get("kind", 0),
+      amount: get("amount", 0),
+      damage_type: get("damage_type", 0),
+      life_steal: get("life_steal", 0),
+      duration: get("duration", 1),
+      steal: get("steal", false),
+      collision_damage: get("collision_damage", 1),
+    };
+  }
+  const arr = text.match(/effects\s*=\s*Array\[SpellEffect\]\(\[([^\]]*)\]\)/);
+  if (!arr) return effects;
+  for (const id of arr[1].matchAll(/SubResource\("([^"]+)"\)/g)) {
+    if (subs[id[1]]) effects.push(subs[id[1]]);
+  }
+  return effects;
+}
+
 function serializeTres(spell) {
   const b = (v) => v ? "true" : "false";
   const s = (v) => `"${v}"`;
-  return `[gd_resource type="Resource" script_class="SpellResource" load_steps=2 format=3]
+  const effects = Array.isArray(spell.effects) ? spell.effects : [];
+  const loadSteps = effects.length ? 3 + effects.length : 2;
+  let out = `[gd_resource type="Resource" script_class="SpellResource" load_steps=${loadSteps} format=3]\n\n`;
+  out += `[ext_resource type="Script" uid="${SPELL_SCRIPT_UID}" path="${SPELL_SCRIPT_PATH}" id="1_spell"]\n`;
+  if (effects.length) {
+    out += `[ext_resource type="Script" uid="${EFFECT_SCRIPT_UID}" path="${EFFECT_SCRIPT_PATH}" id="2_effect"]\n`;
+  }
+  out += `\n`;
+  effects.forEach((e, i) => {
+    out += `[sub_resource type="Resource" id="Resource_${i}"]\n`;
+    out += `script = ExtResource("2_effect")\n`;
+    out += `kind = ${e.kind | 0}\n`;
+    out += `amount = ${e.amount | 0}\n`;
+    out += `damage_type = ${e.damage_type | 0}\n`;
+    out += `life_steal = ${e.life_steal | 0}\n`;
+    out += `duration = ${e.duration | 0 || 1}\n`;
+    out += `steal = ${b(!!e.steal)}\n`;
+    out += `collision_damage = ${e.collision_damage | 0 || 1}\n\n`;
+  });
+  out += `[resource]\n`;
+  out += `script = ExtResource("1_spell")\n`;
+  out += `spell_name = ${s(spell.spell_name)}\n`;
+  out += `icon = ${s(spell.icon)}\n`;
+  out += `ap_cost = ${spell.ap_cost}\n`;
+  out += `min_range = ${spell.min_range}\n`;
+  out += `max_range = ${spell.max_range}\n`;
+  out += `requires_line_of_sight = ${b(spell.requires_line_of_sight)}\n`;
+  out += `target_type = ${spell.target_type}\n`;
+  out += `effect_type = ${spell.effect_type}\n`;
+  out += `damage_type = ${spell.damage_type ?? 0}\n`;
+  out += `damage = ${spell.damage}\n`;
+  out += `life_steal_amount = ${spell.life_steal_amount}\n`;
+  out += `heal_amount = ${spell.heal_amount}\n`;
+  out += `shield_amount = ${spell.shield_amount}\n`;
+  out += `max_casts_per_turn = ${spell.max_casts_per_turn}\n`;
+  out += `uses_caster_range = ${b(!!spell.uses_caster_range)}\n`;
+  out += `shape = ${spell.shape ?? 0}\n`;
+  out += `shape_size = ${spell.shape_size ?? 0}\n`;
+  out += `shape_size2 = ${spell.shape_size2 ?? 0}\n`;
+  if (effects.length) {
+    const refs = effects.map((_, i) => `SubResource("Resource_${i}")`).join(", ");
+    out += `effects = Array[SpellEffect]([${refs}])\n`;
+  }
+  out += `vfx_delivery = ${spell.vfx_delivery ?? 0}\n`;
+  out += `caster_vfx = ${s(spell.caster_vfx || "")}\n`;
+  out += `impact_vfx = ${s(spell.impact_vfx || "")}\n`;
+  out += `projectile_vfx = ${s(spell.projectile_vfx || "")}\n`;
+  out += `projectile_speed = ${spell.projectile_speed ?? 8}\n`;
+  return out;
+}
 
-[ext_resource type="Script" uid="${SPELL_SCRIPT_UID}" path="${SPELL_SCRIPT_PATH}" id="1_spell"]
+function renderEffects(effects) {
+  const list = el.effectsList;
+  list.innerHTML = "";
+  (effects || []).forEach((e, i) => {
+    const row = document.createElement("div");
+    row.className = "effect-row";
+    row.innerHTML = `
+      <div><label>Kind</label><select data-k="kind">${KIND_LABELS.map((l, n) => `<option value="${n}" ${n===e.kind?"selected":""}>${l}</option>`).join("")}</select></div>
+      <div><label>Amount</label><input data-k="amount" type="number" value="${e.amount||0}"></div>
+      <div><label>Damage Type</label><select data-k="damage_type">${DAMAGE_TYPE_LABELS.map((l, n) => `<option value="${n}" ${n===(e.damage_type||0)?"selected":""}>${l}</option>`).join("")}</select></div>
+      <div><label>Duration</label><input data-k="duration" type="number" min="1" value="${e.duration||1}"></div>
+      <div><label>Lifesteal</label><input data-k="life_steal" type="number" value="${e.life_steal||0}"></div>
+      <div class="chk"><input data-k="steal" type="checkbox" ${e.steal?"checked":""}><label>Steal</label></div>
+      <div><label>Collision</label><input data-k="collision_damage" type="number" value="${e.collision_damage||1}"></div>
+      <button type="button" class="btn btn-danger" data-remove="${i}">✕</button>`;
+    row.querySelectorAll("[data-k]").forEach(inp => {
+      inp.addEventListener("change", () => { markModified(); });
+    });
+    row.querySelector("[data-remove]").addEventListener("click", () => {
+      const next = readEffectsFromDom();
+      next.splice(i, 1);
+      if (activeSpell) activeSpell.effects = next;
+      renderEffects(next);
+      markModified();
+    });
+    list.appendChild(row);
+  });
+}
 
-[resource]
-script = ExtResource("1_spell")
-spell_name = ${s(spell.spell_name)}
-icon = ${s(spell.icon)}
-ap_cost = ${spell.ap_cost}
-min_range = ${spell.min_range}
-max_range = ${spell.max_range}
-requires_line_of_sight = ${b(spell.requires_line_of_sight)}
-target_type = ${spell.target_type}
-effect_type = ${spell.effect_type}
-damage = ${spell.damage}
-life_steal_amount = ${spell.life_steal_amount}
-heal_amount = ${spell.heal_amount}
-shield_amount = ${spell.shield_amount}
-max_casts_per_turn = ${spell.max_casts_per_turn}
-vfx_delivery = ${spell.vfx_delivery ?? 0}
-caster_vfx = ${s(spell.caster_vfx || "")}
-impact_vfx = ${s(spell.impact_vfx || "")}
-projectile_vfx = ${s(spell.projectile_vfx || "")}
-projectile_speed = ${spell.projectile_speed ?? 8}
-`;
+function readEffectsFromDom() {
+  return [...el.effectsList.querySelectorAll(".effect-row")].map(row => ({
+    kind: parseInt(row.querySelector('[data-k="kind"]').value) || 0,
+    amount: parseInt(row.querySelector('[data-k="amount"]').value) || 0,
+    damage_type: parseInt(row.querySelector('[data-k="damage_type"]').value) || 0,
+    life_steal: parseInt(row.querySelector('[data-k="life_steal"]').value) || 0,
+    duration: parseInt(row.querySelector('[data-k="duration"]').value) || 1,
+    steal: row.querySelector('[data-k="steal"]').checked,
+    collision_damage: parseInt(row.querySelector('[data-k="collision_damage"]').value) || 1,
+  }));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -397,8 +528,14 @@ function populateForm(spell) {
   el.fMinRange.value    = spell.min_range;
   el.fMaxRange.value    = spell.max_range;
   el.fLos.checked       = spell.requires_line_of_sight;
+  el.fUsesCasterRange.checked = !!spell.uses_caster_range;
+  el.fShape.value       = spell.shape ?? 0;
+  el.fShapeSize.value   = spell.shape_size ?? 0;
+  el.fShapeSize2.value  = spell.shape_size2 ?? 0;
+  renderEffects(spell.effects || []);
   el.fTargetType.value  = spell.target_type;
   el.fEffectType.value  = spell.effect_type;
+  el.fDamageType.value  = spell.damage_type ?? 0;
   el.fDamage.value      = spell.damage;
   el.fLifesteal.value   = spell.life_steal_amount;
   el.fHeal.value        = spell.heal_amount;
@@ -421,8 +558,14 @@ function readForm() {
     min_range:              parseInt(el.fMinRange.value) || 0,
     max_range:              parseInt(el.fMaxRange.value) || 1,
     requires_line_of_sight: el.fLos.checked,
+    uses_caster_range:      el.fUsesCasterRange.checked,
+    shape:                  parseInt(el.fShape.value) || 0,
+    shape_size:             parseInt(el.fShapeSize.value) || 0,
+    shape_size2:            parseInt(el.fShapeSize2.value) || 0,
+    effects:                readEffectsFromDom(),
     target_type:            parseInt(el.fTargetType.value),
     effect_type:            parseInt(el.fEffectType.value),
+    damage_type:            parseInt(el.fDamageType.value) || 0,
     damage:                 parseInt(el.fDamage.value) || 0,
     life_steal_amount:      parseInt(el.fLifesteal.value) || 0,
     heal_amount:            parseInt(el.fHeal.value) || 0,
@@ -553,8 +696,14 @@ function createNewSpell() {
     min_range:             1,
     max_range:             1,
     requires_line_of_sight:false,
+    uses_caster_range:     false,
+    shape:                 0,
+    shape_size:            0,
+    shape_size2:           0,
+    effects:               [],
     target_type:           0,
     effect_type:           0,
+    damage_type:           0,
     damage:                0,
     life_steal_amount:     0,
     heal_amount:           0,

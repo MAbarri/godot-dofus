@@ -18,9 +18,9 @@ func _initialize() -> void:
 		print("OK  ", item.item_name, "  type=", ItemResource.ItemType.keys()[item.item_type])
 	# Check sword's stat modifier and granted spell
 	var sword: ItemResource = load("res://data/models/world/items/iron_sword.tres")
-	assert(sword.stat_modifiers.get("attack_power") == 8, "sword attack_power modifier")
+	assert(sword.stat_modifiers.get("strength") == 8, "sword strength modifier")
 	assert(sword.granted_spell != null, "sword has granted_spell")
-	print("OK  Iron Sword  stat_modifier attack_power=", sword.stat_modifiers["attack_power"], "  granted=", sword.granted_spell.spell_name)
+	print("OK  Iron Sword  stat_modifier strength=", sword.stat_modifiers["strength"], "  granted=", sword.granted_spell.spell_name)
 	var npc_item: ItemResource = load("res://data/models/world/items/npc_item.tres")
 	assert(npc_item.effect_type == ItemResource.EffectType.RESTORE, "npc item restore effect")
 	assert(npc_item.mp_amount == 10, "npc item +10 MP")

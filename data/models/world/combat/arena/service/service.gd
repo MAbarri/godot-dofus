@@ -23,6 +23,7 @@ func setup(arena: TacticsArena) -> void:
 		res.connect("called_reset_all_tile_markers", arena.reset_all_tile_markers)
 		res.connect("called_get_pathfinding_tilestack", arena.get_pathfinding_tilestack)
 		res.connect("called_mark_hover_tile", arena.mark_hover_tile)
+		res.connect("called_mark_aoe_preview", arena.mark_aoe_preview)
 
 
 ## Reset markers for all tiles in the arena
@@ -92,7 +93,7 @@ func get_nearest_target_adjacent_tile(pawn: TacticsPawn, target_pawns: Array) ->
 	
 	for _p: TacticsPawn in target_pawns:
 		if _p.stats.curr_health <= 0: continue
-		for _n: TacticsTile in _p.get_tile().get_neighbors(pawn.stats.jump):
+		for _n: TacticsTile in _p.get_tile().get_neighbors(float(TacticsConfig.pawn["max_climb_height"])):
 			if not _nearest_target or _n.pf_distance < _nearest_target.pf_distance:
 				if _n.pf_distance > 0 and not _n.is_taken():
 					_nearest_target = _n
@@ -127,9 +128,27 @@ func get_weakest_attackable_pawn(pawn_arr: Array) -> TacticsPawn:
 func mark_hover_tile(arena: TacticsArena, tile: TacticsTile) -> void:
 	for _t: TacticsTile in arena.get_node("Tiles").get_children():
 		_t.hover = false
+		_t.aoe_preview = false
 	
 	if tile:
 		tile.hover = true
+
+
+func mark_aoe_preview(arena: TacticsArena, origin: TacticsTile, caster: TacticsPawn, spell: SpellResource) -> void:
+	for _t: TacticsTile in arena.get_node("Tiles").get_children():
+		_t.aoe_preview = false
+	if origin == null or caster == null or spell == null:
+		return
+	if spell.shape == SpellShape.Type.SINGLE:
+		return
+	if not origin.attackable:
+		return
+	var tile_by_cell: Dictionary = {}
+	for _t: TacticsTile in arena.get_node("Tiles").get_children():
+		tile_by_cell[SpellResolver.cell_of(_t)] = _t
+	for cell: Vector2i in SpellResolver.affected_cells(caster, origin, spell):
+		if tile_by_cell.has(cell):
+			(tile_by_cell[cell] as TacticsTile).aoe_preview = true
 
 
 ## Mark reachable tiles within a certain distance from a root tile
@@ -171,7 +190,7 @@ func mark_attackable_tiles(arena: TacticsArena, root: TacticsTile, distance: flo
 ## [param caster_pawn] Used for faction checks (null = skip faction check)
 func mark_spell_targets(arena: TacticsArena, caster_tile: TacticsTile, action: Resource, caster_pawn: TacticsPawn = null) -> void:
 	var min_r: float = float(action.min_range)
-	var max_r: float = float(action.max_range)
+	var max_r: float = float(SpellResolver.action_max_range(action, caster_pawn) if caster_pawn else action.max_range)
 	
 	for _t: TacticsTile in arena.get_node("Tiles").get_children():
 		# Self-only spells: only the caster's own tile
@@ -214,14 +233,30 @@ func get_best_spell_target(spell: SpellResource, caster: TacticsPawn, candidate_
 		if best == null:
 			best = p
 			continue
-		match spell.effect_type:
-			SpellResource.EffectType.DAMAGE:
-				if p.stats.curr_health < best.stats.curr_health:
-					best = p
-			SpellResource.EffectType.HEAL, SpellResource.EffectType.SHIELD:
-				# Prefer the target with the lowest HP (most hurt)
-				var p_ratio: float = float(p.stats.curr_health) / float(p.stats.max_health)
-				var best_ratio: float = float(best.stats.curr_health) / float(best.stats.max_health)
-				if p_ratio < best_ratio:
-					best = p
+		if spell.has_kind(SpellEffect.Kind.DAMAGE) or spell.has_kind(SpellEffect.Kind.POISON):
+			if p.stats.curr_health < best.stats.curr_health:
+				best = p
+		elif spell.has_kind(SpellEffect.Kind.HEAL) or spell.has_kind(SpellEffect.Kind.SHIELD):
+			var p_ratio: float = float(p.stats.curr_health) / float(p.stats.max_health)
+			var best_ratio: float = float(best.stats.curr_health) / float(best.stats.max_health)
+			if p_ratio < best_ratio:
+				best = p
+	return best
+
+
+func get_best_spell_origin(
+		arena: TacticsArena,
+		spell: SpellResource,
+		caster: TacticsPawn,
+		candidates: Array
+	) -> TacticsTile:
+	var best: TacticsTile = null
+	var best_score: int = 0
+	for _t: TacticsTile in arena.get_node("Tiles").get_children():
+		if not _t.attackable:
+			continue
+		var score: int = SpellResolver.count_affected(caster, _t, spell, candidates)
+		if score > best_score:
+			best_score = score
+			best = _t
 	return best

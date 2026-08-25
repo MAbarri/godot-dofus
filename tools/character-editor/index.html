@@ -128,7 +128,7 @@
         </div>
         <div class="field">
           <label for="f-level">Level</label>
-          <input id="f-level" type="number" min="1" max="99" value="1" />
+          <input id="f-level" type="number" min="1" max="100" value="1" />
         </div>
       </div>
     </div>
@@ -214,19 +214,55 @@
 
       <div class="field-row">
         <div class="field">
-          <label for="f-attack-range">Attack Range (tiles)</label>
-          <input id="f-attack-range" type="number" min="1" max="20" value="1" />
+          <label for="f-vitality">Vitality</label>
+          <input id="f-vitality" type="number" min="0" max="999" value="0" />
         </div>
         <div class="field">
-          <label for="f-attack-power">Attack Power</label>
-          <input id="f-attack-power" type="number" min="0" max="999" value="10" />
+          <label for="f-strength">Strength</label>
+          <input id="f-strength" type="number" min="0" max="999" value="0" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-agility">Agility</label>
+          <input id="f-agility" type="number" min="0" max="999" value="0" />
+        </div>
+        <div class="field">
+          <label for="f-intelligence">Intelligence</label>
+          <input id="f-intelligence" type="number" min="0" max="999" value="0" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-wisdom">Wisdom</label>
+          <input id="f-wisdom" type="number" min="0" max="999" value="0" />
+        </div>
+        <div class="field">
+          <label for="f-crit-rate">Crit Rate %</label>
+          <input id="f-crit-rate" type="number" min="0" max="100" step="0.1" value="10" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-crit-damage">Crit Damage %</label>
+          <input id="f-crit-damage" type="number" min="0" max="500" step="0.1" value="50" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-cast-range">Range</label>
+          <input id="f-cast-range" type="number" min="0" max="20" value="0" />
+        </div>
+        <div class="field">
+          <label for="f-power">Power %</label>
+          <input id="f-power" type="number" min="-90" max="999" value="0" />
         </div>
       </div>
     </div>
 
     <!-- ── Spells ── -->
     <div class="form-section">
-      <div class="form-section-title">Spells <span class="hint">(hotbar order — up to 6)</span></div>
+      <div class="form-section-title">Spells <span class="hint">(known spell order — up to 20)</span></div>
 
       <ul id="spell-slots">
         <!-- Populated by JS -->

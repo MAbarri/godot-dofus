@@ -1,9 +1,26 @@
-[gd_resource type="Resource" script_class="StatsResource" load_steps=5 format=3 uid="uid://decaxywkgyj1r"]
+[gd_resource type="Resource" script_class="StatsResource" load_steps=22 format=3 uid="uid://decaxywkgyj1r"]
 
 [ext_resource type="Script" path="res://data/models/world/stats/stats_res.gd" id="1_gb38y"]
 [ext_resource type="Resource" path="res://data/models/world/spells/chemist_throw.tres" id="spell_1"]
 [ext_resource type="Resource" path="res://data/models/world/spells/chemist_volatile_mix.tres" id="spell_2"]
 [ext_resource type="Resource" path="res://data/models/world/spells/chemist_tonic.tres" id="spell_3"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_poison_flask.tres" id="spell_4"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_drain_flask.tres" id="spell_5"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_lead_mix.tres" id="spell_6"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_fortifying_serum.tres" id="spell_7"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_blast_flask.tres" id="spell_8"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_vacuum_flask.tres" id="spell_9"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_transposition_tonic.tres" id="spell_10"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_catalyst.tres" id="spell_11"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_fleetfoot_serum.tres" id="spell_12"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_sleeping_gas.tres" id="spell_13"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_corrosive_flask.tres" id="spell_14"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_precision_serum.tres" id="spell_15"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_blinding_powder.tres" id="spell_16"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_overcharge_serum.tres" id="spell_17"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_brittle_compound.tres" id="spell_18"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_regeneration_draft.tres" id="spell_19"]
+[ext_resource type="Resource" path="res://data/models/world/spells/chemist_mirror_solution.tres" id="spell_20"]
 
 [resource]
 script = ExtResource("1_gb38y")
@@ -13,11 +30,17 @@ strategy = 1
 level = 1
 sprite = "res://assets/textures/actor/character/chr_pawn_brug_animated.png"
 movement = 4
-jump = 2.0
 max_health = 30
-attack_range = 3
-attack_power = 12
+vitality = 7
+strength = 5
+agility = 8
+intelligence = 14
+wisdom = 8
+crit_rate = 10.0
+crit_damage = 50.0
+cast_range = 1
+power = 0
 mp_max = 5
 ap_max = 12
-spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3")]
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3"), ExtResource("spell_4"), ExtResource("spell_5"), ExtResource("spell_6"), ExtResource("spell_7"), ExtResource("spell_8"), ExtResource("spell_9"), ExtResource("spell_10"), ExtResource("spell_11"), ExtResource("spell_12"), ExtResource("spell_13"), ExtResource("spell_14"), ExtResource("spell_15"), ExtResource("spell_16"), ExtResource("spell_17"), ExtResource("spell_18"), ExtResource("spell_19"), ExtResource("spell_20")]
 

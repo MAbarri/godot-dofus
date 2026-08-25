@@ -62,6 +62,10 @@ func mark_hover_tile(tile: TacticsTile) -> void:
 	serv.mark_hover_tile(self, tile)
 
 
+func mark_aoe_preview(origin: TacticsTile, caster: TacticsPawn, spell: SpellResource) -> void:
+	serv.mark_aoe_preview(self, origin, caster, spell)
+
+
 ## Marks tiles reachable within a certain distance from a root tile
 ## [param root] The starting tile
 ## [param distance] The maximum distance to consider
@@ -91,3 +95,7 @@ func mark_spell_targets(caster_tile: TacticsTile, action: Resource, caster_pawn:
 ## Used by the AI to pick targets without a human clicking.
 func get_best_spell_target(spell: SpellResource, caster: TacticsPawn, candidate_pawns: Array) -> TacticsPawn:
 	return serv.get_best_spell_target(spell, caster, candidate_pawns)
+
+
+func get_best_spell_origin(spell: SpellResource, caster: TacticsPawn, candidates: Array) -> TacticsTile:
+	return serv.get_best_spell_origin(self, spell, caster, candidates)

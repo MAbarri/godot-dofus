@@ -51,6 +51,7 @@ var _water_speed: HSlider
 var _water_scale: HSlider
 var _haze_color: ColorPickerButton
 var _cam_fov: HSlider
+var _cam_combat: HSlider
 var _cam_explore: HSlider
 var _cam_landscape: HSlider
 var _status: Label
@@ -62,6 +63,7 @@ const _WATER_DEFAULT_DEEP: Color = Color(0.1383, 0.553, 0.7101, 0.8784)
 const _WATER_DEFAULT_SPEED: float = 0.72
 const _WATER_DEFAULT_SCALE: float = 0.10
 const _HAZE_DEFAULT_COLOR: Color = Color(0.46, 0.54, 0.72, 0.4)
+const _CAM_DEFAULT_COMBAT: float = 1.2
 const _CAM_DEFAULT_EXPLORE: float = 1.7
 const _CAM_DEFAULT_LANDSCAPE: float = 0.5
 
@@ -415,6 +417,7 @@ func _snapshot_camera(cam: TacticsCamera) -> void:
 		return
 	_cam_defaults = {
 		"base_fov": cam.res.base_fov,
+		"combat_zoom_factor": cam.res.combat_zoom_factor,
 		"exploration_zoom_factor": cam.res.exploration_zoom_factor,
 		"landscape_zoom_factor": cam.res.landscape_zoom_factor,
 	}
@@ -423,15 +426,18 @@ func _snapshot_camera(cam: TacticsCamera) -> void:
 func _build_camera(col: VBoxContainer) -> void:
 	_section(col, "Camera")
 	var fov: float = 51.0
+	var combat: float = _CAM_DEFAULT_COMBAT
 	var explore: float = _CAM_DEFAULT_EXPLORE
 	var landscape: float = _CAM_DEFAULT_LANDSCAPE
 	var cam: TacticsCamera = _t_cam()
 	if cam and cam.res:
 		_snapshot_camera(cam)
 		fov = cam.res.current_fov if cam.res.current_fov > 0.0 else cam.cam_node.fov
+		combat = cam.res.combat_zoom_factor
 		explore = cam.res.exploration_zoom_factor
 		landscape = cam.res.landscape_zoom_factor
 	_cam_fov = _slider(col, "FOV", 18.0, 97.0, 0.5, fov, func(v: float) -> void: _apply_camera_fov(v))
+	_cam_combat = _slider(col, "Combat FOV ×", 1.0, 2.5, 0.05, combat, func(_v: float) -> void: _apply_camera_factors())
 	_cam_explore = _slider(col, "Explore FOV ×", 1.0, 2.5, 0.05, explore, func(_v: float) -> void: _apply_camera_factors())
 	_cam_landscape = _slider(col, "Landscape FOV ×", 0.3, 1.0, 0.05, landscape, func(_v: float) -> void: _apply_camera_factors())
 
@@ -448,11 +454,12 @@ func _apply_camera_fov(v: float) -> void:
 
 
 func _apply_camera_factors() -> void:
-	if _syncing or _cam_explore == null:
+	if _syncing or _cam_combat == null:
 		return
 	var cam: TacticsCamera = _t_cam()
 	if cam == null or cam.res == null:
 		return
+	cam.res.combat_zoom_factor = _cam_combat.value
 	cam.res.exploration_zoom_factor = _cam_explore.value
 	cam.res.landscape_zoom_factor = _cam_landscape.value
 	var fov: float = cam.res.get_baseline_fov()
@@ -474,6 +481,7 @@ func _sync_camera_controls() -> void:
 	var was_syncing: bool = _syncing
 	_syncing = true
 	_cam_fov.value = cam.res.current_fov if cam.res.current_fov > 0.0 else cam.cam_node.fov
+	_cam_combat.value = cam.res.combat_zoom_factor
 	_cam_explore.value = cam.res.exploration_zoom_factor
 	_cam_landscape.value = cam.res.landscape_zoom_factor
 	_syncing = was_syncing
@@ -720,8 +728,10 @@ func _reset_camera() -> void:
 	var cam: TacticsCamera = _t_cam()
 	if cam == null or cam.res == null:
 		return
+	var combat: float = float(_cam_defaults.get("combat_zoom_factor", _CAM_DEFAULT_COMBAT))
 	var explore: float = float(_cam_defaults.get("exploration_zoom_factor", _CAM_DEFAULT_EXPLORE))
 	var landscape: float = float(_cam_defaults.get("landscape_zoom_factor", _CAM_DEFAULT_LANDSCAPE))
+	cam.res.combat_zoom_factor = combat
 	cam.res.exploration_zoom_factor = explore
 	cam.res.landscape_zoom_factor = landscape
 	if _cam_defaults.has("base_fov") and float(_cam_defaults["base_fov"]) > 0.0:
@@ -755,7 +765,7 @@ func _dump() -> void:
 	lines.append("HAZE  tint=%s" % ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color)
 	var cam: TacticsCamera = _t_cam()
 	if cam and cam.res:
-		lines.append("CAMERA  fov=%.1f  base=%.1f  explore=%.2f  landscape=%.2f" % [cam.res.current_fov, cam.res.base_fov, cam.res.exploration_zoom_factor, cam.res.landscape_zoom_factor])
+		lines.append("CAMERA  fov=%.1f  base=%.1f  combat=%.2f  explore=%.2f  landscape=%.2f" % [cam.res.current_fov, cam.res.base_fov, cam.res.combat_zoom_factor, cam.res.exploration_zoom_factor, cam.res.landscape_zoom_factor])
 	var text: String = "\n".join(lines)
 	DisplayServer.clipboard_set(text)
 	print(text)

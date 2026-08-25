@@ -10,6 +10,7 @@ signal called_get_pathfinding_tilestack(tile: TacticsTile)
 ## Emitted when a tile needs to be marked as hovered
 ## [param tile] The tile to be marked as hovered
 signal called_mark_hover_tile(tile: TacticsTile)
+signal called_mark_aoe_preview(origin: TacticsTile, caster: TacticsPawn, spell: SpellResource)
 
 ## Stores the current pathfinding tiles stack
 var path_tiles_stack: Array = []
@@ -32,3 +33,7 @@ func get_pathfinding_tilestack(tile: TacticsTile) -> Array:
 ## [param tile] The tile to be marked as hovered
 func mark_hover_tile(tile: TacticsTile) -> void:
 	called_mark_hover_tile.emit(tile)
+
+
+func mark_aoe_preview(origin: TacticsTile, caster: TacticsPawn, spell: SpellResource) -> void:
+	called_mark_aoe_preview.emit(origin, caster, spell)

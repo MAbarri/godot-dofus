@@ -1,9 +1,26 @@
-[gd_resource type="Resource" script_class="StatsResource" load_steps=5 format=3 uid="uid://dbrv0l6ndqgv3"]
+[gd_resource type="Resource" script_class="StatsResource" load_steps=22 format=3 uid="uid://dbrv0l6ndqgv3"]
 
 [ext_resource type="Script" path="res://data/models/world/stats/stats_res.gd" id="1_k2p1h"]
 [ext_resource type="Resource" path="res://data/models/world/spells/cleric_strike.tres" id="spell_1"]
 [ext_resource type="Resource" path="res://data/models/world/spells/cleric_smite.tres" id="spell_2"]
 [ext_resource type="Resource" path="res://data/models/world/spells/cleric_heal.tres" id="spell_3"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_binding_light.tres" id="spell_4"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_blessing.tres" id="spell_5"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_divine_favor.tres" id="spell_6"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_aegis_of_faith.tres" id="spell_7"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_repelling_light.tres" id="spell_8"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_guardian_exchange.tres" id="spell_9"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_pilgrims_grace.tres" id="spell_10"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_dim_sight.tres" id="spell_11"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_withering_light.tres" id="spell_12"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_sacred_mirror.tres" id="spell_13"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_benediction.tres" id="spell_14"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_condemn.tres" id="spell_15"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_judgment_seal.tres" id="spell_16"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_exaltation.tres" id="spell_17"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_humbling_light.tres" id="spell_18"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_sanctuary.tres" id="spell_19"]
+[ext_resource type="Resource" path="res://data/models/world/spells/cleric_holy_advance.tres" id="spell_20"]
 
 [resource]
 script = ExtResource("1_k2p1h")
@@ -13,11 +30,17 @@ strategy = 4
 level = 1
 sprite = "res://assets/textures/actor/character/chr_pawn_lysara_animated.png"
 movement = 4
-jump = 2.0
 max_health = 35
-attack_range = 3
-attack_power = 12
+vitality = 8
+strength = 5
+agility = 7
+intelligence = 8
+wisdom = 14
+crit_rate = 10.0
+crit_damage = 50.0
+cast_range = 1
+power = 0
 mp_max = 5
 ap_max = 12
-spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3")]
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3"), ExtResource("spell_4"), ExtResource("spell_5"), ExtResource("spell_6"), ExtResource("spell_7"), ExtResource("spell_8"), ExtResource("spell_9"), ExtResource("spell_10"), ExtResource("spell_11"), ExtResource("spell_12"), ExtResource("spell_13"), ExtResource("spell_14"), ExtResource("spell_15"), ExtResource("spell_16"), ExtResource("spell_17"), ExtResource("spell_18"), ExtResource("spell_19"), ExtResource("spell_20")]
 

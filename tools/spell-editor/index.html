@@ -91,6 +91,35 @@
           <span style="color:var(--muted);font-size:0.75rem">(stubbed — always passes currently)</span>
         </label>
       </div>
+      <div class="checkbox-field">
+        <input id="f-uses-caster-range" type="checkbox" />
+        <label for="f-uses-caster-range">Uses caster range
+          <span style="color:var(--muted);font-size:0.75rem">(adds the caster's Range stat to max range)</span>
+        </label>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-shape">Area Shape</label>
+          <select id="f-shape">
+            <option value="0">Single</option>
+            <option value="1">Box</option>
+            <option value="2">Line</option>
+            <option value="3">Cross</option>
+            <option value="4">Circle</option>
+            <option value="5">Cone</option>
+            <option value="6">Ring</option>
+            <option value="7">Custom</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-shape-size">Shape Size</label>
+          <input id="f-shape-size" type="number" min="0" max="20" value="0" />
+        </div>
+        <div class="field">
+          <label for="f-shape-size2">Shape Size 2</label>
+          <input id="f-shape-size2" type="number" min="0" max="20" value="0" />
+        </div>
+      </div>
     </div>
 
     <!-- ── Targeting ── -->
@@ -117,9 +146,16 @@
       </div>
     </div>
 
+    <!-- ── Composed effects ── -->
+    <div class="form-section">
+      <div class="form-section-title">Effects <span style="color:var(--muted);font-size:0.75rem;font-weight:normal">(applied in order; empty list uses Effect Type below)</span></div>
+      <div id="effects-list"></div>
+      <button type="button" class="btn btn-secondary" id="add-effect-btn">＋ Add Effect</button>
+    </div>
+
     <!-- ── Effect fields ── -->
     <div class="form-section">
-      <div class="form-section-title">Effect Parameters</div>
+      <div class="form-section-title">Legacy Fallback <span style="color:var(--muted);font-size:0.75rem;font-weight:normal">(used only if the effects list is empty)</span></div>
 
       <!-- Damage block -->
       <div class="effect-block" id="block-damage">
@@ -127,6 +163,16 @@
           <div class="field">
             <label for="f-damage">Damage</label>
             <input id="f-damage" type="number" min="0" max="999" value="0" />
+          </div>
+          <div class="field">
+            <label for="f-damage-type">Damage Type</label>
+            <select id="f-damage-type">
+              <option value="0">Physical</option>
+              <option value="1">Earth</option>
+              <option value="2">Water</option>
+              <option value="3">Fire</option>
+              <option value="4">Air</option>
+            </select>
           </div>
           <div class="field">
             <label for="f-lifesteal">Life Steal Amount</label>

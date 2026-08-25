@@ -93,6 +93,12 @@ func can_act() -> bool:
 ## Resets the pawn's turn, restoring full MP and AP pools.
 func reset_turn() -> void:
 	res.reset_turn(stats)
+	var tick: Dictionary = SpellResolver.tick_statuses(stats, res)
+	var dot: int = int(tick.get("dot", 0))
+	if dot > 0:
+		CombatFloatText.show_damage(self, dot, false, SpellResource.DamageType.PHYSICAL)
+	if bool(tick.get("skipped", false)):
+		res.turn_ended = true
 
 
 ## Re-derives this pawn's stats from its base [StatsResource] + current equipment.

@@ -179,6 +179,7 @@ const el = {
   combatTools: document.getElementById("combat-tools"),
   playerSpawnToolBtn: document.getElementById("player-spawn-tool-btn"),
   enemySpawnToolBtn: document.getElementById("enemy-spawn-tool-btn"),
+  clearAllSpawnsBtn: document.getElementById("clear-all-spawns-btn"),
   playerSpawnCount: document.getElementById("player-spawn-count"),
   enemySpawnCount: document.getElementById("enemy-spawn-count"),
   mobToolBtn: document.getElementById("mob-tool-btn"),
@@ -306,6 +307,7 @@ function buildToolbar() {
 
   el.playerSpawnToolBtn.addEventListener("click", () => setTool({ type: "player-spawn" }));
   el.enemySpawnToolBtn.addEventListener("click", () => setTool({ type: "enemy-spawn" }));
+  el.clearAllSpawnsBtn.addEventListener("click", clearAllSpawns);
   el.mobToolBtn.addEventListener("click", () => setTool({ type: "mob" }));
   el.npcToolBtn.addEventListener("click", () => setTool({ type: "npc" }));
   el.lightToolBtn.addEventListener("click", () => setTool({ type: "light" }));
@@ -884,6 +886,18 @@ function toggleSpawn(side, row, col) {
 function updateSpawnCountLabels() {
   el.playerSpawnCount.textContent = String(state.combat_spawns.player.length);
   el.enemySpawnCount.textContent = String(state.combat_spawns.enemy.length);
+}
+
+function clearAllSpawns() {
+  const count = state.combat_spawns.player.length + state.combat_spawns.enemy.length;
+  if (count === 0) {
+    setStatus("No spawn tiles to clear.");
+    return;
+  }
+  state.combat_spawns = { player: [], enemy: [] };
+  updateSpawnCountLabels();
+  renderScene();
+  setStatus("Cleared all combat spawn tiles.");
 }
 
 // ---------------------------------------------------------------------------

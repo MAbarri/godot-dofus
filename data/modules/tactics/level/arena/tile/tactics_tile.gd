@@ -31,6 +31,12 @@ var hover: bool = false:
 			return
 		hover = value
 		_refresh_overlay()
+var aoe_preview: bool = false:
+	set(value):
+		if aoe_preview == value:
+			return
+		aoe_preview = value
+		_refresh_overlay()
 
 ## Pathfinding starting point.[br]Used by [TacticsArena]
 var pf_root: TacticsTile
@@ -47,6 +53,7 @@ var hover_reachable_mat: StandardMaterial3D = TacticsConfig.mat_color.reachable_
 var attackable_mat: StandardMaterial3D = TacticsConfig.mat_color.attackable
 ## Material for hover and attackable state
 var hover_attackable_mat: StandardMaterial3D = TacticsConfig.mat_color.hover_attackable
+var aoe_preview_mat: StandardMaterial3D = TacticsConfig.mat_color.aoe_preview
 #endregion
 
 #region: --- Processing ---
@@ -59,7 +66,7 @@ func _refresh_overlay() -> void:
 	var tile: MeshInstance3D = get_node_or_null("Tile") as MeshInstance3D
 	if not tile:
 		return
-	tile.visible = attackable or reachable or hover
+	tile.visible = attackable or reachable or hover or aoe_preview
 	if hover:
 		if reachable:
 			tile.material_override = hover_reachable_mat
@@ -67,6 +74,8 @@ func _refresh_overlay() -> void:
 			tile.material_override = hover_attackable_mat
 		else:
 			tile.material_override = hover_mat
+	elif aoe_preview:
+		tile.material_override = aoe_preview_mat
 	elif reachable:
 		tile.material_override = reachable_mat
 	elif attackable:
@@ -102,6 +111,7 @@ func reset_markers() -> void:
 	pf_distance = 0
 	reachable = false
 	attackable = false
+	aoe_preview = false
 
 
 ## Initializes tile (disable hover, instantiate raycast & reset state)

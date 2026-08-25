@@ -23,6 +23,14 @@ enum EffectType {
 	SHIELD,  ## Adds a damage-absorbing shield to the target
 }
 
+enum DamageType {
+	PHYSICAL,
+	EARTH,
+	WATER,
+	FIRE,
+	AIR,
+}
+
 enum VfxDelivery {
 	INSTANT,
 	PROJECTILE,
@@ -46,6 +54,8 @@ enum VfxDelivery {
 @export var target_type: TargetType = TargetType.ENEMIES_ONLY
 ## What this spell does on impact
 @export var effect_type: EffectType = EffectType.DAMAGE
+## Element used by damage calculation (ignored for heal/shield)
+@export var damage_type: DamageType = DamageType.PHYSICAL
 
 # --- Damage effect fields (used when effect_type == DAMAGE) ---
 ## Base damage dealt to the target
@@ -69,6 +79,13 @@ enum VfxDelivery {
 ## alongside AP and MP.
 @export_range(1, 10) var max_casts_per_turn: int = 1
 
+@export var uses_caster_range: bool = false
+@export var shape: SpellShape.Type = SpellShape.Type.SINGLE
+@export_range(0, 20) var shape_size: int = 0
+@export_range(0, 20) var shape_size2: int = 0
+@export var custom_cells: Array[Vector2i] = []
+@export var effects: Array[SpellEffect] = []
+
 @export var vfx_delivery: VfxDelivery = VfxDelivery.INSTANT
 @export_file("*.png") var caster_vfx: String = ""
 @export_file("*.png") var impact_vfx: String = ""
@@ -78,3 +95,46 @@ enum VfxDelivery {
 
 func has_vfx() -> bool:
 	return not caster_vfx.is_empty() or not impact_vfx.is_empty() or not projectile_vfx.is_empty()
+
+
+func get_effective_max_range(caster_range: int) -> int:
+	if not uses_caster_range:
+		return max_range
+	return maxi(min_range, max_range + caster_range)
+
+
+func allows_empty_origin() -> bool:
+	return shape != SpellShape.Type.SINGLE
+
+
+func has_kind(kind: SpellEffect.Kind) -> bool:
+	for effect: SpellEffect in get_effects():
+		if effect.kind == kind:
+			return true
+	return false
+
+
+func get_effects() -> Array[SpellEffect]:
+	if not effects.is_empty():
+		return effects
+	var fallback: SpellEffect = SpellEffect.new()
+	match effect_type:
+		EffectType.HEAL:
+			fallback.kind = SpellEffect.Kind.HEAL
+			fallback.amount = heal_amount
+		EffectType.SHIELD:
+			fallback.kind = SpellEffect.Kind.SHIELD
+			fallback.amount = shield_amount
+		_:
+			fallback.kind = SpellEffect.Kind.DAMAGE
+			fallback.amount = damage
+			fallback.damage_type = damage_type
+			fallback.life_steal = life_steal_amount
+	return [fallback]
+
+
+func primary_power() -> int:
+	for effect: SpellEffect in get_effects():
+		if effect.amount != 0:
+			return effect.amount
+	return 0

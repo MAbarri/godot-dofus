@@ -1064,6 +1064,76 @@
     "icon": "icons/decorations/nature_kit/ground_grass.png"
   },
   {
+    "id": "ground_grass_tufts",
+    "label": "Ground Grass Tufts",
+    "category": "floor",
+    "pack": "nature_kit",
+    "icon": "icons/decorations/nature_kit/ground_grass_tufts.png"
+  },
+  {
+    "id": "ground_grass_rocky",
+    "label": "Ground Grass Rocky",
+    "category": "floor",
+    "pack": "nature_kit",
+    "icon": "icons/decorations/nature_kit/ground_grass_rocky.png"
+  },
+  {
+    "id": "ground_grass_rock_blend",
+    "label": "Ground Grass Rock Blend",
+    "category": "floor",
+    "pack": "nature_kit",
+    "icon": "icons/decorations/nature_kit/ground_grass_rock_blend.png"
+  },
+  {
+    "id": "ground_grass_rock_blend_flat",
+    "label": "Ground Grass Rock Blend Flat",
+    "category": "floor",
+    "pack": "nature_kit",
+    "icon": "icons/decorations/nature_kit/ground_grass_rock_blend_flat.png"
+  },
+  {
+    "id": "ground_grass_rock_corner",
+    "label": "Ground Grass Rock Corner",
+    "category": "floor",
+    "pack": "nature_kit",
+    "icon": "icons/decorations/nature_kit/ground_grass_rock_corner.png"
+  },
+  {
+    "id": "ground_grass_rock_corner_flat",
+    "label": "Ground Grass Rock Corner Flat",
+    "category": "floor",
+    "pack": "nature_kit",
+    "icon": "icons/decorations/nature_kit/ground_grass_rock_corner_flat.png"
+  },
+  {
+    "id": "lamp_post",
+    "label": "Lamp Post",
+    "category": "prop",
+    "pack": "nature_kit",
+    "icon": "icons/decorations/nature_kit/lamp_post.png"
+  },
+  {
+    "id": "lamp_post_wood",
+    "label": "Lamp Post Wood",
+    "category": "prop",
+    "pack": "nature_kit",
+    "icon": "icons/decorations/nature_kit/lamp_post_wood.png"
+  },
+  {
+    "id": "plant_bush_fireflies",
+    "label": "Plant Bush Fireflies",
+    "category": "prop",
+    "pack": "nature_kit",
+    "icon": "icons/decorations/nature_kit/plant_bush_fireflies.png"
+  },
+  {
+    "id": "ground_rocky",
+    "label": "Ground Rocky",
+    "category": "floor",
+    "pack": "nature_kit",
+    "icon": "icons/decorations/nature_kit/ground_rocky.png"
+  },
+  {
     "id": "ground_pathBend",
     "label": "Ground Path Bend",
     "category": "floor",

@@ -16,6 +16,7 @@ camera_boundary_radius = 13.0
 unique_name_in_owner = true
 map_coords = Vector2i(0, 0)
 show_mob_markers = false
+show_combat_grid = true
 
 [node name="TacticsParticipant" type="Node3D" parent="."]
 script = ExtResource("4_ptcpt")

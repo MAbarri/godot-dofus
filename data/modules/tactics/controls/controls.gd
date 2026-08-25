@@ -27,12 +27,17 @@ var _hotbar_pawn: TacticsPawn = null
 var _exploration_mode: bool = false
 ## Reference to the session-wide InventoryService (fetched from root Main at _ready)
 var _inv_service: InventoryService = null
+var _hotbar_service: HotbarService = null
+var _exploration_hero_id: String = ""
 var _open_npc_data: Dictionary = {}
 
 ## Total spell grid slots — 8×2 landscape or 4×4 portrait, always 16
 const SPELL_GRID_COLS_LANDSCAPE: int = 8
 const SPELL_GRID_COLS_PORTRAIT: int  = 4
 const SPELL_GRID_SLOTS: int = 16
+const HOTBAR_SLOT_SIZE: Vector2 = Vector2(72, 72)
+const ROSTER_PATH: String = "res://data/models/world/stats/player_roster.json"
+const HERO_STATS_DIR: String = "res://data/models/world/stats/hero/"
 
 ## HUDBar height as a fraction of the viewport's shorter dimension (landscape)
 const HUD_HEIGHT_LANDSCAPE: float = 148.0
@@ -59,20 +64,28 @@ func _ready() -> void:
 	# Connect static action buttons
 	%Cancel.pressed.connect(_player_wants_to_cancel)
 	%EndTurn.pressed.connect(_player_wants_to_end_turn)
-	%Surrender.pressed.connect(_player_wants_to_surrender)
+	%Surrender.pressed.connect(_player_wants_to_open_stats)
 	%Inventory.pressed.connect(_player_wants_to_open_inventory)
 
 	# Connect inventory panel signals
 	%InventoryPanel.item_use_requested.connect(_player_wants_to_use_item)
 	%InventoryPanel.equipment_changed.connect(_on_inventory_equipment_changed)
+	%InventoryPanel.hero_selected.connect(_on_hotbar_hero_selected)
+	%InventoryPanel.hotbar_changed.connect(_on_hotbar_changed)
+	%SpellsPanel.hero_selected.connect(_on_hotbar_hero_selected)
+	%SpellsPanel.hotbar_changed.connect(_on_hotbar_changed)
+	%SpellsPanel.closed.connect(_on_spells_panel_closed)
+	%StatsPanel.stats_changed.connect(_on_inventory_equipment_changed)
 	%DialoguePanel.dialogue_finished.connect(_on_dialogue_finished)
 	%BattleResultsPanel.closed.connect(_on_battle_results_closed)
-	%DebugLightingBtn.pressed.connect(_on_toggle_lighting_pressed)
 
 	# Resolve the session-wide InventoryService from the root scene node
 	var main: Node = get_tree().get_root().get_child(0)
 	if main and main.get("inventory_service") is InventoryService:
 		_inv_service = main.inventory_service
+	if main and main.get("hotbar_service") is HotbarService:
+		_hotbar_service = main.hotbar_service
+	_exploration_hero_id = _first_roster_hero()
 
 	# Connect the legacy Debug_next_turn action via controls.actions if it still exists
 	# (kept for backward-compatibility with any hotkey that may call it)
@@ -82,6 +95,7 @@ func _ready() -> void:
 
 	# Initialise to exploration mode (nothing loaded yet)
 	set_hud_mode(true)
+	call_deferred("_rebuild_exploration_hotbar")
 	# Apply correct bar height for current window size
 	_update_hud_height()
 	# Also listen for viewport resize via signal (more reliable than NOTIFICATION on Control)
@@ -152,11 +166,13 @@ func set_hud_mode(is_exploration: bool) -> void:
 		TacticsCamera.serv.zoom.restore_baseline_zoom()
 	if is_exploration:
 		_hotbar_pawn = null
-		_populate_empty_spell_grid()
+		_rebuild_exploration_hotbar()
 		stats_panel.clear_pawn()
 		_set_action_buttons_combat(false)
 		_set_action_button_labels_exploration()
 	else:
+		if %SpellsPanel.visible:
+			%SpellsPanel.close()
 		_populate_empty_spell_grid()
 		_set_action_buttons_combat(false)
 		_set_action_button_labels_combat()
@@ -241,98 +257,160 @@ func update_stats_preview(pawn: Variant = null) -> void:
 #endregion
 
 #region: --- Spell grid ---
-## Builds exactly SPELL_GRID_SLOTS buttons: spells first, then consumable items,
-## then empty placeholders to fill any remaining slots.
 func _rebuild_spell_hotbar(pawn: TacticsPawn) -> void:
-	_clear_spell_hotbar()
+	var hero_id: String = pawn.expertise.to_lower()
 	var spells: Array = pawn.stats.spells
-	var consumables: Array[ItemResource] = _inv_service.get_available_consumables() if _inv_service else []
-	var slot: int = 0
-
-	# Real spell buttons
-	for i: int in range(spells.size()):
-		if slot >= SPELL_GRID_SLOTS:
-			break
-		var btn: Button = Button.new()
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		btn.mouse_filter = Control.MOUSE_FILTER_STOP
-		var spell: SpellResource = spells[i]
-		if spell.icon != "" and ResourceLoader.exists(spell.icon):
-			btn.icon = load(spell.icon)
-		btn.text     = spell.spell_name
-		btn.disabled = not pawn.can_cast_spell(spell)
-		btn.pressed.connect(_player_wants_to_cast.bind(spell))
-		spell_hotbar.add_child(btn)
-		slot += 1
-
-	# Consumable item buttons (after spells, up to remaining slots)
-	for item: ItemResource in consumables:
-		if slot >= SPELL_GRID_SLOTS:
-			break
-		var qty: int = _inv_service.get_quantity(item)
-		var btn: Button = Button.new()
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		btn.mouse_filter = Control.MOUSE_FILTER_STOP
-		if item.icon != "" and ResourceLoader.exists(item.icon):
-			btn.icon = load(item.icon)
-		btn.text     = "%s ×%d" % [item.item_name, qty]
-		btn.disabled = (qty <= 0 or (pawn.res.ap_current < item.ap_cost))
-		btn.pressed.connect(_player_wants_to_use_item.bind(item))
-		spell_hotbar.add_child(btn)
-		slot += 1
-
-	# Empty placeholder slots
-	while slot < SPELL_GRID_SLOTS:
-		var btn: Button = Button.new()
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-		btn.text         = ""
-		btn.disabled     = true
-		btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		spell_hotbar.add_child(btn)
-		slot += 1
+	_prepare_hotbar(hero_id, spells)
+	_rebuild_hotbar(hero_id, pawn)
 
 
-## Refreshes disabled states of spell slots and qty/disabled of consumable slots.
-## Rebuilds if a stack was depleted (consumable button count no longer matches).
 func _refresh_spell_hotbar_states(pawn: TacticsPawn) -> void:
-	var btns: Array = spell_hotbar.get_children()
-	var spells: Array = pawn.stats.spells
-	var consumables: Array[ItemResource] = _inv_service.get_available_consumables() if _inv_service else []
-	var offset: int = spells.size()
-	var current_consumable_btns: int = 0
-	for i: int in range(offset, btns.size()):
-		if btns[i].mouse_filter == Control.MOUSE_FILTER_IGNORE:
-			break
-		current_consumable_btns += 1
-	if current_consumable_btns != consumables.size():
-		_rebuild_spell_hotbar(pawn)
+	for child: Node in spell_hotbar.get_children():
+		if not child is Button:
+			continue
+		var btn: Button = child as Button
+		var entry_type: String = str(btn.get_meta("entry_type", ""))
+		var resource_path: String = str(btn.get_meta("resource_path", ""))
+		if entry_type == "spell" and ResourceLoader.exists(resource_path):
+			var spell: SpellResource = load(resource_path) as SpellResource
+			btn.disabled = not (%SpellsPanel.visible or (spell and pawn.can_cast_spell(spell)))
+		elif entry_type == "item" and ResourceLoader.exists(resource_path):
+			var item: ItemResource = load(resource_path) as ItemResource
+			var qty: int = _inv_service.get_quantity(item) if _inv_service and item else 0
+			if item:
+				if bool(btn.get_meta("has_icon", false)):
+					btn.text = ""
+				else:
+					btn.text = "%s ×%d" % [item.item_name, qty]
+				btn.tooltip_text = "%s ×%d" % [item.item_name, qty]
+				btn.disabled = not (%InventoryPanel.visible or (qty > 0 and pawn.res.ap_current >= item.ap_cost))
+
+
+func _rebuild_exploration_hotbar() -> void:
+	if not _exploration_mode or _hotbar_service == null or _inv_service == null:
 		return
-	for i: int in range(mini(btns.size(), spells.size())):
-		btns[i].disabled = not pawn.can_cast_spell(spells[i])
-	for j: int in range(consumables.size()):
-		var idx: int = offset + j
-		if idx >= btns.size():
-			break
-		var item: ItemResource = consumables[j]
-		var qty: int = _inv_service.get_quantity(item)
-		btns[idx].text = "%s ×%d" % [item.item_name, qty]
-		btns[idx].disabled = (qty <= 0 or pawn.res.ap_current < item.ap_cost)
+	if _exploration_hero_id == "":
+		_exploration_hero_id = _first_roster_hero()
+	var spells: Array[SpellResource] = _available_spells_for_hero(_exploration_hero_id)
+	_prepare_hotbar(_exploration_hero_id, spells)
+	_rebuild_hotbar(_exploration_hero_id, null)
+
+
+func _prepare_hotbar(hero_id: String, spells: Array) -> void:
+	if _hotbar_service == null or hero_id == "":
+		return
+	var consumables: Array[ItemResource] = _inv_service.get_available_consumables() if _inv_service else []
+	_hotbar_service.ensure_default(hero_id, spells, consumables)
+	var paths: Array[String] = []
+	for spell: SpellResource in spells:
+		if spell and spell.resource_path != "":
+			paths.append(spell.resource_path)
+	_hotbar_service.remove_unavailable_spells(hero_id, paths)
+
+
+func _rebuild_hotbar(hero_id: String, pawn: TacticsPawn) -> void:
+	if _hotbar_service == null:
+		_populate_empty_spell_grid()
+		return
+	_clear_spell_hotbar()
+	var slots: Array = _hotbar_service.get_slots(hero_id)
+	for slot: int in range(SPELL_GRID_SLOTS):
+		var entry: Dictionary = slots[slot]
+		var entry_type: String = str(entry.get("type", ""))
+		var resource_path: String = str(entry.get("path", ""))
+		var btn: Button = _make_hotbar_button()
+		btn.set_meta("entry_type", entry_type)
+		btn.set_meta("resource_path", resource_path)
+		if entry_type == "" or not ResourceLoader.exists(resource_path):
+			btn.disabled = true
+			btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		elif entry_type == "spell":
+			var spell: SpellResource = load(resource_path) as SpellResource
+			if spell:
+				_apply_spell_button(btn, spell, pawn)
+				btn.pressed.connect(_on_hotbar_slot_pressed.bind(hero_id, slot, entry_type, spell, pawn))
+		elif entry_type == "item":
+			var item: ItemResource = load(resource_path) as ItemResource
+			if item:
+				_apply_item_button(btn, item, pawn)
+				btn.pressed.connect(_on_hotbar_slot_pressed.bind(hero_id, slot, entry_type, item, pawn))
+		spell_hotbar.add_child(btn)
+
+
+func _make_hotbar_button() -> Button:
+	var btn: Button = Button.new()
+	btn.custom_minimum_size = HOTBAR_SLOT_SIZE
+	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.expand_icon = true
+	btn.clip_text = true
+	return btn
+
+
+func _apply_spell_button(btn: Button, spell: SpellResource, pawn: TacticsPawn) -> void:
+	if spell.icon != "" and ResourceLoader.exists(spell.icon):
+		btn.icon = load(spell.icon)
+	else:
+		btn.text = spell.spell_name
+	btn.tooltip_text = spell.spell_name
+	btn.disabled = false if pawn == null else not pawn.can_cast_spell(spell)
+
+
+func _apply_item_button(btn: Button, item: ItemResource, pawn: TacticsPawn) -> void:
+	var qty: int = _inv_service.get_quantity(item) if _inv_service else 0
+	if item.icon != "" and ResourceLoader.exists(item.icon):
+		btn.icon = load(item.icon)
+		btn.set_meta("has_icon", true)
+	else:
+		btn.text = "%s ×%d" % [item.item_name, qty]
+		btn.set_meta("has_icon", false)
+	btn.tooltip_text = "%s ×%d" % [item.item_name, qty]
+	btn.disabled = false if pawn == null else (qty <= 0 or pawn.res.ap_current < item.ap_cost)
+
+
+func _on_hotbar_slot_pressed(
+		hero_id: String,
+		slot: int,
+		entry_type: String,
+		resource: Resource,
+		pawn: TacticsPawn
+	) -> void:
+	if %SpellsPanel.visible:
+		if entry_type == "spell" and _hotbar_service.unassign_slot(hero_id, slot, "spell"):
+			%SpellsPanel.refresh()
+			_rebuild_current_hotbar()
+		return
+	if %InventoryPanel.visible:
+		if entry_type == "item" and _hotbar_service.unassign_slot(hero_id, slot, "item"):
+			%InventoryPanel.refresh()
+			_rebuild_current_hotbar()
+		return
+	if _exploration_mode or pawn == null or pawn != participant.curr_pawn:
+		return
+	if entry_type == "spell" and resource is SpellResource:
+		_player_wants_to_cast(resource as SpellResource)
+	elif entry_type == "item" and resource is ItemResource:
+		_player_wants_to_use_item(resource as ItemResource)
+
+
+func _rebuild_current_hotbar() -> void:
+	if _exploration_mode:
+		_rebuild_exploration_hotbar()
+	elif is_instance_valid(participant.curr_pawn):
+		_hotbar_pawn = participant.curr_pawn
+		_rebuild_spell_hotbar(participant.curr_pawn)
 
 
 ## Fills all SPELL_GRID_SLOTS with empty disabled placeholder buttons.
 func _populate_empty_spell_grid() -> void:
 	_clear_spell_hotbar()
 	for i: int in range(SPELL_GRID_SLOTS):
-		var btn: Button = Button.new()
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-		btn.text         = ""
-		btn.disabled     = true
+		var btn: Button = _make_hotbar_button()
+		btn.disabled = true
 		btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		spell_hotbar.add_child(btn)
 
@@ -341,16 +419,48 @@ func _populate_empty_spell_grid() -> void:
 func _clear_spell_hotbar() -> void:
 	for child: Node in spell_hotbar.get_children():
 		child.queue_free()
+
+
+func _available_spells_for_hero(hero_id: String) -> Array[SpellResource]:
+	var spells: Array[SpellResource] = []
+	var stats_path: String = HERO_STATS_DIR + hero_id + ".tres"
+	if ResourceLoader.exists(stats_path):
+		var stats_res: StatsResource = load(stats_path) as StatsResource
+		if stats_res:
+			for spell: SpellResource in stats_res.spells:
+				if spell and not spells.has(spell):
+					spells.append(spell)
+	if _inv_service and _inv_service.inventory.equipment.has(hero_id):
+		var equipped: Dictionary = _inv_service.inventory.equipment[hero_id]
+		for item: ItemResource in equipped.values():
+			if item and item.granted_spell and not spells.has(item.granted_spell):
+				spells.append(item.granted_spell)
+	return spells
+
+
+func _first_roster_hero() -> String:
+	if FileAccess.file_exists(ROSTER_PATH):
+		var file: FileAccess = FileAccess.open(ROSTER_PATH, FileAccess.READ)
+		if file:
+			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			file.close()
+			if parsed is Dictionary and parsed.has("heroes") and parsed["heroes"] is Array:
+				var heroes: Array = parsed["heroes"]
+				if not heroes.is_empty():
+					return str(heroes[0])
+	return "knight"
 #endregion
 
 #region: --- Action buttons ---
 ## Enables/disables the combat action buttons (Cancel, EndTurn).
-## Surrender is always disabled (no logic yet).
-## Inventory is always enabled when an InventoryService is available.
+## Stats and Inventory stay available whenever an InventoryService is loaded.
 func _set_action_buttons_combat(enabled: bool) -> void:
 	%Cancel.disabled  = not enabled
-	%EndTurn.disabled = not enabled
-	%Surrender.disabled = true
+	if _exploration_mode:
+		%EndTurn.disabled = _inv_service == null
+	else:
+		%EndTurn.disabled = not enabled
+	%Surrender.disabled = _inv_service == null
 	%Inventory.disabled = _inv_service == null
 
 
@@ -358,15 +468,15 @@ func _set_action_buttons_combat(enabled: bool) -> void:
 func _set_action_button_labels_combat() -> void:
 	%Cancel.text   = "Cancel"
 	%EndTurn.text  = "End Turn"
-	%Surrender.text = "Surrender"
+	%Surrender.text = "Stats"
 	%Inventory.text = "Inventory"
 
 
-## Sets action button labels for exploration mode (placeholder).
+## Sets action button labels for exploration mode.
 func _set_action_button_labels_exploration() -> void:
 	%Cancel.text    = "Btn1"
-	%EndTurn.text   = "Btn2"
-	%Surrender.text = "Btn3"
+	%EndTurn.text   = "Spells"
+	%Surrender.text = "Stats"
 	%Inventory.text = "Inventory"
 #endregion
 
@@ -374,7 +484,7 @@ func _set_action_button_labels_exploration() -> void:
 func _player_wants_to_cast(spell: SpellResource) -> void:
 	serv.player_wants_to_cast(spell)
 
-func _on_toggle_lighting_pressed() -> void:
+func toggle_lighting_tuner() -> void:
 	%LightingTuner.toggle()
 
 
@@ -382,6 +492,9 @@ func _player_wants_to_cancel() -> void:
 	serv.player_wants_to_cancel()
 
 func _player_wants_to_end_turn() -> void:
+	if _exploration_mode:
+		_player_wants_to_open_spells()
+		return
 	serv.player_wants_to_end_turn()
 
 func _player_wants_to_skip_turn() -> void:
@@ -390,19 +503,51 @@ func _player_wants_to_skip_turn() -> void:
 func _player_wants_to_attack() -> void:
 	serv.player_wants_to_attack()
 
-## Stub — no logic yet. Surrender button visual only.
-func _player_wants_to_surrender() -> void:
-	pass
+func _player_wants_to_open_stats() -> void:
+	if %StatsPanel.visible:
+		%StatsPanel.close()
+		return
+	if %InventoryPanel.visible:
+		%InventoryPanel.close()
+	if %SpellsPanel.visible:
+		%SpellsPanel.close()
+	var default_hero: String = ""
+	if participant.curr_pawn:
+		default_hero = participant.curr_pawn.expertise.to_lower()
+	%StatsPanel.open(_inv_service, default_hero)
+
+
+func _player_wants_to_open_spells() -> void:
+	if %SpellsPanel.visible:
+		%SpellsPanel.close()
+		return
+	if %InventoryPanel.visible:
+		%InventoryPanel.close()
+	if %StatsPanel.visible:
+		%StatsPanel.close()
+	var default_hero: String = ""
+	if participant.curr_pawn:
+		default_hero = participant.curr_pawn.expertise.to_lower()
+	elif _exploration_mode:
+		default_hero = _exploration_hero_id
+	%SpellsPanel.open(_inv_service, _hotbar_service, default_hero)
+
 
 ## Opens or closes the inventory popup panel.
 func _player_wants_to_open_inventory() -> void:
 	if %InventoryPanel.visible:
 		%InventoryPanel.close()
-	else:
-		var default_hero: String = ""
-		if participant.curr_pawn:
-			default_hero = participant.curr_pawn.expertise.to_lower()
-		%InventoryPanel.open(_inv_service, not _exploration_mode, default_hero)
+		return
+	if %StatsPanel.visible:
+		%StatsPanel.close()
+	if %SpellsPanel.visible:
+		%SpellsPanel.close()
+	var default_hero: String = ""
+	if participant.curr_pawn:
+		default_hero = participant.curr_pawn.expertise.to_lower()
+	elif _exploration_mode:
+		default_hero = _exploration_hero_id
+	%InventoryPanel.open(_inv_service, _hotbar_service, not _exploration_mode, default_hero)
 
 
 func open_npc_dialogue(data: Dictionary) -> void:
@@ -410,6 +555,10 @@ func open_npc_dialogue(data: Dictionary) -> void:
 		return
 	if %InventoryPanel.visible:
 		%InventoryPanel.close()
+	if %StatsPanel.visible:
+		%StatsPanel.close()
+	if %SpellsPanel.visible:
+		%SpellsPanel.close()
 	_open_npc_data = data.duplicate(true)
 	%DialoguePanel.open(data)
 
@@ -421,6 +570,10 @@ func is_dialogue_open() -> bool:
 func open_battle_results(summary: Dictionary) -> void:
 	if %InventoryPanel.visible:
 		%InventoryPanel.close()
+	if %StatsPanel.visible:
+		%StatsPanel.close()
+	if %SpellsPanel.visible:
+		%SpellsPanel.close()
 	if %DialoguePanel.visible:
 		%DialoguePanel.close()
 	%BattleResultsPanel.open(summary)
@@ -447,17 +600,44 @@ func _on_dialogue_finished(reward_item_path: String) -> void:
 func _player_wants_to_use_item(item: ItemResource) -> void:
 	serv.player_wants_to_use_item(item, _inv_service)
 
+
+func _on_hotbar_hero_selected(hero_id: String) -> void:
+	if not _exploration_mode:
+		return
+	_exploration_hero_id = hero_id
+	_rebuild_exploration_hotbar()
+
+
+func _on_hotbar_changed(hero_id: String) -> void:
+	if _exploration_mode:
+		_exploration_hero_id = hero_id
+	_rebuild_current_hotbar()
+
+
+func _on_spells_panel_closed() -> void:
+	if not _exploration_mode:
+		return
+	_exploration_hero_id = _first_roster_hero()
+	_rebuild_exploration_hotbar()
+
+
 ## Handles an equip/unequip change made from the inventory panel.
 ## Pushes the change onto a live, already-spawned pawn (if any) so combat
 ## stats and the spell hotbar reflect it immediately, without waiting for
 ## the next spawn.
 func _on_inventory_equipment_changed(hero_id: String) -> void:
+	if %SpellsPanel.visible:
+		%SpellsPanel.refresh()
 	var pawn: TacticsPawn = _find_live_pawn(hero_id)
 	if not pawn:
+		_prepare_hotbar(hero_id, _available_spells_for_hero(hero_id))
+		if _exploration_mode and hero_id == _exploration_hero_id:
+			_rebuild_exploration_hotbar()
 		return
 	pawn.recompute_stats(_inv_service)
+	_prepare_hotbar(hero_id, pawn.stats.spells)
 	if pawn == participant.curr_pawn:
-		_hotbar_pawn = null  # force a full hotbar rebuild next frame (spells may have changed)
+		_hotbar_pawn = null
 		stats_panel.update_for_pawn(pawn)
 
 ## Searches the whole scene tree for a live player-side [TacticsPawn] whose

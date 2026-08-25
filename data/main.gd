@@ -10,6 +10,7 @@ var level_instance: TacticsLevel
 ## autoload alias once a save system exists).
 var inventory_service: InventoryService = InventoryService.new()
 var progress_service: ProgressService = ProgressService.new()
+var hotbar_service: HotbarService = HotbarService.new()
 
 ## The current instance of the ExplorationLevel
 var exploration_instance: ExplorationLevel
@@ -26,6 +27,7 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 @onready var toggle_orientation_btn: Button = $UI/MapSelector/Buttons/ToggleOrientation
 @onready var skip_time_btn: Button = $UI/SkipTimeBtn
 @onready var debug_orientation_btn: Button = $UI/DebugOrientationBtn
+@onready var debug_lighting_btn: Button = $UI/DebugLightingBtn
 @onready var day_night_cycle: DayNightCycle = $DayNightCycle
 ## Reference to the top-left map-coordinate label (exploration mode only)
 @onready var map_coords_label: Label = $UI/MapCoordsLabel
@@ -48,6 +50,7 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 func _ready() -> void:
 	inventory_service.load_or_default()
 	progress_service.load_or_default()
+	hotbar_service.load_or_default()
 	start_story_btn.grab_focus()
 	compass.t_pivot = tactics_camera.t_pivot
 	minimap.t_pivot = tactics_camera.t_pivot
@@ -56,6 +59,7 @@ func _ready() -> void:
 		hud.resized.connect(_reposition_debug_buttons)
 	get_tree().root.size_changed.connect(_reposition_debug_buttons)
 	tactics_controls.visibility_changed.connect(_reposition_debug_buttons)
+	debug_lighting_btn.pressed.connect(_on_debug_lighting_pressed)
 	call_deferred("_reposition_debug_buttons")
 
 ## Handles global debug shortcuts (F9 = toggle orientation)
@@ -297,6 +301,10 @@ func _on_skip_time_pressed() -> void:
 	day_night_cycle.skip_forward()
 
 
+func _on_debug_lighting_pressed() -> void:
+	tactics_controls.toggle_lighting_tuner()
+
+
 func _reposition_debug_buttons() -> void:
 	var hud_h: float = 0.0
 	if tactics_controls.visible:
@@ -310,6 +318,8 @@ func _reposition_debug_buttons() -> void:
 	debug_orientation_btn.offset_top = debug_orientation_btn.offset_bottom - BTN_H
 	skip_time_btn.offset_bottom = debug_orientation_btn.offset_top - STACK
 	skip_time_btn.offset_top = skip_time_btn.offset_bottom - BTN_H
+	debug_lighting_btn.offset_bottom = skip_time_btn.offset_top - STACK
+	debug_lighting_btn.offset_top = debug_lighting_btn.offset_bottom - BTN_H
 
 
 ## Swaps the window width and height, simulating a device rotation.[br]
