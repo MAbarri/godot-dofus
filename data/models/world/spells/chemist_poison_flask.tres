@@ -13,14 +13,10 @@ duration = 3
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Poison Flask"
-icon = "res://assets/textures/ui/icons/spells/Throw.png"
+icon = "res://assets/textures/ui/icons/spells/chemist_poison_flask.png"
 ap_cost = 8
 min_range = 1
 max_range = 4
 target_type = 0
 uses_caster_range = true
 effects = Array[SpellEffect]([SubResource("Resource_poison")])
-vfx_delivery = 1
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"
-projectile_vfx = "res://assets/textures/vfx/proj_arrow.png"

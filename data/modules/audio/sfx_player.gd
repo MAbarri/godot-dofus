@@ -20,15 +20,18 @@ const FOOTSTEPS: Array[String] = [
 	"res://assets/sfx/footsteps/footstep08.ogg",
 	"res://assets/sfx/footsteps/footstep09.ogg",
 ]
+const SLASH_SFX: String = "res://assets/sfx/combat/sword_slash.wav"
 const POOL_SIZE: int = 8
 const STEP_GAP_MSEC: int = 280
 const UI_VOLUME_DB: float = -8.0
 const STEP_VOLUME_DB: float = -6.0
+const SLASH_VOLUME_DB: float = -4.0
 
 static var instance: SfxPlayer
 
 var _ui_streams: Array[AudioStream] = []
 var _step_streams: Array[AudioStream] = []
+var _slash_stream: AudioStream = null
 var _pool: Array[AudioStreamPlayer] = []
 var _pool_i: int = 0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -42,6 +45,8 @@ func _ready() -> void:
 	_rng.randomize()
 	_ui_streams = _load_streams(UI_CLICKS)
 	_step_streams = _load_streams(FOOTSTEPS)
+	var slash_loaded: Array[AudioStream] = _load_streams([SLASH_SFX])
+	_slash_stream = slash_loaded[0] if not slash_loaded.is_empty() else null
 	var bus: String = _resolve_bus("SFX")
 	while _pool.size() < POOL_SIZE:
 		var player: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -67,6 +72,11 @@ static func play_footstep() -> void:
 		instance._play_footstep()
 
 
+static func play_slash() -> void:
+	if instance:
+		instance._play_stream(instance._slash_stream, SLASH_VOLUME_DB, 0.97, 1.03)
+
+
 func _play_footstep() -> void:
 	var now: int = Time.get_ticks_msec()
 	if now - _last_step_msec < STEP_GAP_MSEC:
@@ -87,10 +97,16 @@ func _play_from(streams: Array[AudioStream], volume_db: float, pitch_min: float,
 		_last_click_i = idx
 	else:
 		_last_step_i = idx
+	_play_stream(streams[idx], volume_db, pitch_min, pitch_max)
+
+
+func _play_stream(stream: AudioStream, volume_db: float, pitch_min: float, pitch_max: float) -> void:
+	if stream == null or _pool.is_empty():
+		return
 	var player: AudioStreamPlayer = _pool[_pool_i]
 	_pool_i = (_pool_i + 1) % _pool.size()
 	player.stop()
-	player.stream = streams[idx]
+	player.stream = stream
 	player.volume_db = volume_db
 	player.pitch_scale = _rng.randf_range(pitch_min, pitch_max)
 	player.play()

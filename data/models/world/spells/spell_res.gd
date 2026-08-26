@@ -31,11 +31,6 @@ enum DamageType {
 	AIR,
 }
 
-enum VfxDelivery {
-	INSTANT,
-	PROJECTILE,
-}
-
 ## Display name shown on the hotbar button
 @export var spell_name: String = "Unnamed Spell"
 ## Icon shown on the hotbar button  (res:// path to a .png)
@@ -86,16 +81,6 @@ enum VfxDelivery {
 @export var custom_cells: Array[Vector2i] = []
 @export var effects: Array[SpellEffect] = []
 
-@export var vfx_delivery: VfxDelivery = VfxDelivery.INSTANT
-@export_file("*.png") var caster_vfx: String = ""
-@export_file("*.png") var impact_vfx: String = ""
-@export_file("*.png") var projectile_vfx: String = ""
-@export_range(1.0, 40.0) var projectile_speed: float = 8.0
-
-
-func has_vfx() -> bool:
-	return not caster_vfx.is_empty() or not impact_vfx.is_empty() or not projectile_vfx.is_empty()
-
 
 func get_effective_max_range(caster_range: int) -> int:
 	if not uses_caster_range:
@@ -138,3 +123,63 @@ func primary_power() -> int:
 		if effect.amount != 0:
 			return effect.amount
 	return 0
+
+
+func describe_effects() -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for effect: SpellEffect in get_effects():
+		parts.append(_describe_effect(effect))
+	return " + ".join(parts) if not parts.is_empty() else "—"
+
+
+func _describe_effect(effect: SpellEffect) -> String:
+	var label: String = _kind_label(effect.kind)
+	if effect.amount != 0:
+		label += " %d" % effect.amount
+	if effect.duration > 1:
+		label += " %dt" % effect.duration
+	if effect.life_steal > 0:
+		label += " steal %d" % effect.life_steal
+	return label
+
+
+func _kind_label(kind: SpellEffect.Kind) -> String:
+	match kind:
+		SpellEffect.Kind.HEAL:
+			return "Heal"
+		SpellEffect.Kind.SHIELD:
+			return "Shield"
+		SpellEffect.Kind.PUSH:
+			return "Push"
+		SpellEffect.Kind.PULL:
+			return "Pull"
+		SpellEffect.Kind.SWAP:
+			return "Swap"
+		SpellEffect.Kind.AP:
+			return "AP"
+		SpellEffect.Kind.MP:
+			return "MP"
+		SpellEffect.Kind.RANGE_BUFF:
+			return "Range+"
+		SpellEffect.Kind.RANGE_DEBUFF:
+			return "Range-"
+		SpellEffect.Kind.POWER_BUFF:
+			return "Power+"
+		SpellEffect.Kind.POWER_DEBUFF:
+			return "Power-"
+		SpellEffect.Kind.CRIT_RATE_BUFF:
+			return "CritRate+"
+		SpellEffect.Kind.CRIT_RATE_DEBUFF:
+			return "CritRate-"
+		SpellEffect.Kind.CRIT_DAMAGE_BUFF:
+			return "CritDmg+"
+		SpellEffect.Kind.CRIT_DAMAGE_DEBUFF:
+			return "CritDmg-"
+		SpellEffect.Kind.POISON:
+			return "Poison"
+		SpellEffect.Kind.STUN:
+			return "Stun"
+		SpellEffect.Kind.REFLECT:
+			return "Reflect"
+		_:
+			return "Damage"

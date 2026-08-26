@@ -39,9 +39,10 @@ func process(pawn: TacticsPawn, delta: float) -> void:
 	movement.move_along_path(pawn, delta)
 	animation.start_animator(pawn)
 	var body: TacticsPawnSprite = pawn.get_node("Character") as TacticsPawnSprite
-	body.advance_frames(delta, pawn.res.is_moving)
 	body.rotate_sprite(pawn.global_basis)
+	body.advance_frames(delta, pawn.res.is_moving)
 	ui.tint_when_unable_to_act(pawn)
+	body.tick_hit_react(delta)
 
 
 ## Hides a pawn and disables its collision once its health reaches 0, so it disappears

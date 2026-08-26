@@ -11,6 +11,14 @@ var base_max_health: int
 var max_health: int
 var curr_health: int
 var sprite: String
+var idle_sprite: String
+var walk_sprite: String
+var back_idle_sprite: String
+var back_walk_sprite: String
+var idle_frames: int
+var idle_fps: float
+var walk_frames: int
+var walk_fps: float
 var mp_max: int
 var ap_max: int
 var spells: Array[SpellResource] = []
@@ -39,6 +47,14 @@ func import_stats(stats: StatsResource) -> void:
 	movement = stats.movement
 	base_max_health = stats.max_health
 	sprite = stats.sprite
+	idle_sprite = stats.idle_sprite
+	walk_sprite = stats.walk_sprite
+	back_idle_sprite = stats.back_idle_sprite
+	back_walk_sprite = stats.back_walk_sprite
+	idle_frames = stats.idle_frames
+	idle_fps = stats.idle_fps
+	walk_frames = stats.walk_frames
+	walk_fps = stats.walk_fps
 	mp_max = stats.mp_max
 	ap_max = stats.ap_max
 	spells = stats.spells.duplicate()

@@ -9,7 +9,7 @@
 				"vitality": 0,
 				"wisdom": 0
 			},
-			"xp": 17
+			"xp": 137
 		},
 		"chemist": {
 			"level": 7,
@@ -20,7 +20,7 @@
 				"vitality": 0,
 				"wisdom": 0
 			},
-			"xp": 18
+			"xp": 139
 		},
 		"cleric": {
 			"level": 7,
@@ -31,7 +31,7 @@
 				"vitality": 0,
 				"wisdom": 0
 			},
-			"xp": 25
+			"xp": 153
 		},
 		"knight": {
 			"level": 7,
@@ -42,7 +42,7 @@
 				"vitality": 9,
 				"wisdom": 9
 			},
-			"xp": 26
+			"xp": 155
 		}
 	}
 }

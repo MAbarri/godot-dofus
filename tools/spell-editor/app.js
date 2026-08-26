@@ -21,9 +21,6 @@
  *   heal_amount = <int>
  *   shield_amount = <int>
  *   max_casts_per_turn = <int>
- *   vfx_delivery = <0-1>
- *   caster_vfx / impact_vfx / projectile_vfx = "<res:// path>"
- *   projectile_speed = <float>
  */
 
 import { getReadyDir, getOrPickReadyDir, clearProjectRoot, resPathToBlobUrl } from "../shared/fs-store.js";
@@ -67,11 +64,6 @@ let dirHandle = null;
  *   heal_amount: number,
  *   shield_amount: number,
  *   max_casts_per_turn: number,
- *   vfx_delivery: number,
- *   caster_vfx: string,
- *   impact_vfx: string,
- *   projectile_vfx: string,
- *   projectile_speed: number,
  *   isNew: boolean,
  *   isModified: boolean,
  *   isDeleted: boolean,
@@ -119,11 +111,6 @@ const el = {
   fLifesteal:     document.getElementById("f-lifesteal"),
   fHeal:          document.getElementById("f-heal"),
   fShield:        document.getElementById("f-shield"),
-  fVfxDelivery:   document.getElementById("f-vfx-delivery"),
-  fCasterVfx:     document.getElementById("f-caster-vfx"),
-  fImpactVfx:     document.getElementById("f-impact-vfx"),
-  fProjectileVfx: document.getElementById("f-projectile-vfx"),
-  fProjectileSpeed: document.getElementById("f-projectile-speed"),
   fIconPath:      document.getElementById("f-icon-path"),
   fIconFile:      document.getElementById("f-icon-file"),
   iconPreviewBox: document.getElementById("icon-preview-box"),
@@ -173,8 +160,7 @@ el.fName.addEventListener("input", () => {
 // Mark modified on any field change
 [el.fApCost, el.fMaxCasts, el.fMinRange, el.fMaxRange, el.fLos,
  el.fTargetType, el.fEffectType, el.fDamage, el.fLifesteal,
- el.fHeal, el.fShield, el.fIconPath,
- el.fVfxDelivery, el.fCasterVfx, el.fImpactVfx, el.fProjectileVfx, el.fProjectileSpeed].forEach(f => {
+ el.fHeal, el.fShield, el.fIconPath].forEach(f => {
   f.addEventListener("change", markModified);
 });
 
@@ -290,11 +276,6 @@ function parseTres(text) {
     heal_amount:           get("heal_amount",           0),
     shield_amount:         get("shield_amount",         0),
     max_casts_per_turn:    get("max_casts_per_turn",    1),
-    vfx_delivery:          get("vfx_delivery",          0),
-    caster_vfx:            get("caster_vfx",            ""),
-    impact_vfx:            get("impact_vfx",            ""),
-    projectile_vfx:        get("projectile_vfx",        ""),
-    projectile_speed:      get("projectile_speed",      8),
     uses_caster_range:     get("uses_caster_range",     false),
     shape:                 get("shape",                 0),
     shape_size:            get("shape_size",            0),
@@ -392,11 +373,6 @@ function serializeTres(spell) {
     const refs = effects.map((_, i) => `SubResource("Resource_${i}")`).join(", ");
     out += `effects = Array[SpellEffect]([${refs}])\n`;
   }
-  out += `vfx_delivery = ${spell.vfx_delivery ?? 0}\n`;
-  out += `caster_vfx = ${s(spell.caster_vfx || "")}\n`;
-  out += `impact_vfx = ${s(spell.impact_vfx || "")}\n`;
-  out += `projectile_vfx = ${s(spell.projectile_vfx || "")}\n`;
-  out += `projectile_speed = ${spell.projectile_speed ?? 8}\n`;
   return out;
 }
 
@@ -541,11 +517,6 @@ function populateForm(spell) {
   el.fHeal.value        = spell.heal_amount;
   el.fShield.value      = spell.shield_amount;
   el.fIconPath.value    = spell.icon;
-  el.fVfxDelivery.value = spell.vfx_delivery ?? 0;
-  el.fCasterVfx.value   = spell.caster_vfx || "";
-  el.fImpactVfx.value   = spell.impact_vfx || "";
-  el.fProjectileVfx.value = spell.projectile_vfx || "";
-  el.fProjectileSpeed.value = spell.projectile_speed ?? 8;
   updateEffectBlocks();
   refreshIconPreview(spell._previewUrl || spell.icon);
 }
@@ -571,11 +542,6 @@ function readForm() {
     heal_amount:            parseInt(el.fHeal.value) || 0,
     shield_amount:          parseInt(el.fShield.value) || 0,
     max_casts_per_turn:     parseInt(el.fMaxCasts.value) || 1,
-    vfx_delivery:           parseInt(el.fVfxDelivery.value) || 0,
-    caster_vfx:             el.fCasterVfx.value.trim(),
-    impact_vfx:             el.fImpactVfx.value.trim(),
-    projectile_vfx:         el.fProjectileVfx.value.trim(),
-    projectile_speed:       parseFloat(el.fProjectileSpeed.value) || 8,
   };
 }
 
@@ -709,11 +675,6 @@ function createNewSpell() {
     heal_amount:           0,
     shield_amount:         0,
     max_casts_per_turn:    1,
-    vfx_delivery:          0,
-    caster_vfx:            "",
-    impact_vfx:            "",
-    projectile_vfx:        "",
-    projectile_speed:      8,
     isNew:                 true,
     isModified:            false,
     isDeleted:             false,

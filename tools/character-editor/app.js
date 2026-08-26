@@ -148,6 +148,14 @@ const el = {
   // Sprite
   fSpritePath:     document.getElementById("f-sprite-path"),
   fSpriteFile:     document.getElementById("f-sprite-file"),
+  fIdleSpritePath: document.getElementById("f-idle-sprite-path"),
+  fWalkSpritePath: document.getElementById("f-walk-sprite-path"),
+  fBackIdleSpritePath: document.getElementById("f-back-idle-sprite-path"),
+  fBackWalkSpritePath: document.getElementById("f-back-walk-sprite-path"),
+  fIdleFrames:     document.getElementById("f-idle-frames"),
+  fIdleFps:        document.getElementById("f-idle-fps"),
+  fWalkFrames:     document.getElementById("f-walk-frames"),
+  fWalkFps:        document.getElementById("f-walk-fps"),
   spritePreview:   document.getElementById("sprite-preview-box"),
   // Base stats
   fMaxHealth:      document.getElementById("f-max-health"),
@@ -248,7 +256,9 @@ el.typeBtns.forEach(btn => {
 
 // Mark modified on any form field change
 [el.fOverrideName, el.fExpertise, el.fType, el.fStrategy, el.fLevel,
- el.fSpritePath, el.fMaxHealth, el.fMovement, el.fMpMax, el.fApMax,
+ el.fSpritePath, el.fIdleSpritePath, el.fWalkSpritePath, el.fBackIdleSpritePath, el.fBackWalkSpritePath,
+ el.fIdleFrames, el.fIdleFps, el.fWalkFrames, el.fWalkFps,
+ el.fMaxHealth, el.fMovement, el.fMpMax, el.fApMax,
  el.fVitality, el.fStrength, el.fAgility, el.fIntelligence, el.fWisdom, el.fCritRate, el.fCritDamage, el.fXpReward].forEach(f => {
   f.addEventListener("change", markModified);
 });
@@ -506,6 +516,14 @@ function parseCharTres(text, filename, type) {
     strategy:      parseInt(parseTresValue(text, "strategy") ?? "0"),
     level:         parseInt(parseTresValue(text, "level")    ?? "1"),
     sprite:        parseTresValue(text, "sprite")         ?? "",
+    idle_sprite:   parseTresValue(text, "idle_sprite")    ?? "",
+    walk_sprite:   parseTresValue(text, "walk_sprite")    ?? "",
+    back_idle_sprite: parseTresValue(text, "back_idle_sprite") ?? "",
+    back_walk_sprite: parseTresValue(text, "back_walk_sprite") ?? "",
+    idle_frames:   parseInt(parseTresValue(text, "idle_frames") ?? "0"),
+    idle_fps:      parseFloat(parseTresValue(text, "idle_fps") ?? "8"),
+    walk_frames:   parseInt(parseTresValue(text, "walk_frames") ?? "0"),
+    walk_fps:      parseFloat(parseTresValue(text, "walk_fps") ?? "10"),
     _spritePreviewUrl: "",
     movement:      parseInt(parseTresValue(text, "movement")     ?? "3"),
     max_health:    parseInt(parseTresValue(text, "max_health")   ?? "30"),
@@ -582,6 +600,14 @@ function serializeCharTres(char) {
   out += `strategy = ${char.strategy}\n`;
   out += `level = ${char.level}\n`;
   out += `sprite = "${char.sprite}"\n`;
+  out += `idle_sprite = "${char.idle_sprite ?? ""}"\n`;
+  out += `walk_sprite = "${char.walk_sprite ?? ""}"\n`;
+  out += `back_idle_sprite = "${char.back_idle_sprite ?? ""}"\n`;
+  out += `back_walk_sprite = "${char.back_walk_sprite ?? ""}"\n`;
+  out += `idle_frames = ${char.idle_frames ?? 0}\n`;
+  out += `idle_fps = ${Number(char.idle_fps ?? 8)}\n`;
+  out += `walk_frames = ${char.walk_frames ?? 0}\n`;
+  out += `walk_fps = ${Number(char.walk_fps ?? 10)}\n`;
   out += `movement = ${char.movement}\n`;
   out += `max_health = ${char.max_health}\n`;
   out += `vitality = ${char.vitality ?? 0}\n`;
@@ -712,6 +738,14 @@ function populateForm(char) {
   el.fStrategy.value     = char.strategy;
   el.fLevel.value        = char.level;
   el.fSpritePath.value   = char.sprite;
+  el.fIdleSpritePath.value = char.idle_sprite ?? "";
+  el.fWalkSpritePath.value = char.walk_sprite ?? "";
+  el.fBackIdleSpritePath.value = char.back_idle_sprite ?? "";
+  el.fBackWalkSpritePath.value = char.back_walk_sprite ?? "";
+  el.fIdleFrames.value   = char.idle_frames ?? 0;
+  el.fIdleFps.value      = char.idle_fps ?? 8;
+  el.fWalkFrames.value   = char.walk_frames ?? 0;
+  el.fWalkFps.value      = char.walk_fps ?? 10;
   el.fMaxHealth.value    = char.max_health;
   el.fMovement.value     = char.movement;
   el.fMpMax.value        = char.mp_max;
@@ -744,6 +778,14 @@ function readForm() {
     strategy:      parseInt(el.fStrategy.value) || 0,
     level:         parseInt(el.fLevel.value) || 1,
     sprite:        el.fSpritePath.value.trim(),
+    idle_sprite:   el.fIdleSpritePath.value.trim(),
+    walk_sprite:   el.fWalkSpritePath.value.trim(),
+    back_idle_sprite: el.fBackIdleSpritePath.value.trim(),
+    back_walk_sprite: el.fBackWalkSpritePath.value.trim(),
+    idle_frames:   parseInt(el.fIdleFrames.value) || 0,
+    idle_fps:      parseFloat(el.fIdleFps.value) || 8,
+    walk_frames:   parseInt(el.fWalkFrames.value) || 0,
+    walk_fps:      parseFloat(el.fWalkFps.value) || 10,
     max_health:    parseInt(el.fMaxHealth.value) || 30,
     movement:      parseInt(el.fMovement.value) || 3,
     mp_max:        parseInt(el.fMpMax.value) || 6,
@@ -1210,6 +1252,14 @@ function createNewChar() {
     strategy:      0,
     level:         1,
     sprite:        "",
+    idle_sprite:   "",
+    walk_sprite:   "",
+    back_idle_sprite: "",
+    back_walk_sprite: "",
+    idle_frames:   0,
+    idle_fps:      8,
+    walk_frames:   0,
+    walk_fps:      10,
     _spritePreviewUrl: "",
     movement:      3,
     max_health:    30,

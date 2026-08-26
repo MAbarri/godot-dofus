@@ -24,12 +24,10 @@ duration = 2
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Hunter's Mark"
-icon = "res://assets/textures/ui/icons/spells/Power Shot.png"
+icon = "res://assets/textures/ui/icons/spells/archer_hunters_mark.png"
 ap_cost = 8
 min_range = 1
 max_range = 6
 target_type = 0
 uses_caster_range = true
 effects = Array[SpellEffect]([SubResource("Resource_range"), SubResource("Resource_power"), SubResource("Resource_crit")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"

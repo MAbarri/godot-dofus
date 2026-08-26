@@ -23,7 +23,7 @@ duration = 2
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Brace"
-icon = "res://assets/textures/ui/icons/spells/Brace.png"
+icon = "res://assets/textures/ui/icons/spells/archer_brace.png"
 ap_cost = 10
 min_range = 0
 max_range = 1
@@ -37,8 +37,3 @@ heal_amount = 0
 shield_amount = 15
 max_casts_per_turn = 1
 effects = Array[SpellEffect]([SubResource("Resource_shield"), SubResource("Resource_crit_rate"), SubResource("Resource_crit_damage")])
-vfx_delivery = 0
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_heal.png"
-projectile_vfx = ""
-projectile_speed = 8.0

@@ -35,7 +35,12 @@ var _open_npc_data: Dictionary = {}
 const SPELL_GRID_COLS_LANDSCAPE: int = 8
 const SPELL_GRID_COLS_PORTRAIT: int  = 4
 const SPELL_GRID_SLOTS: int = 16
+## Square size of each hotbar slot (button). Raise this to make icons bigger;
+## landscape 8×2 must still fit inside [constant HUD_HEIGHT_LANDSCAPE].
 const HOTBAR_SLOT_SIZE: Vector2 = Vector2(72, 72)
+## Max drawn width of the spell/item icon inside a slot. 0 = fill the slot
+## (minus the button stylebox padding). Theme default is 40 and looks tiny.
+const HOTBAR_ICON_MAX_WIDTH: int = 0
 const ROSTER_PATH: String = "res://data/models/world/stats/player_roster.json"
 const HERO_STATS_DIR: String = "res://data/models/world/stats/hero/"
 
@@ -347,6 +352,7 @@ func _make_hotbar_button() -> Button:
 	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.expand_icon = true
+	btn.add_theme_constant_override("icon_max_width", HOTBAR_ICON_MAX_WIDTH)
 	btn.clip_text = true
 	return btn
 
@@ -356,7 +362,7 @@ func _apply_spell_button(btn: Button, spell: SpellResource, pawn: TacticsPawn) -
 		btn.icon = load(spell.icon)
 	else:
 		btn.text = spell.spell_name
-	btn.tooltip_text = spell.spell_name
+	btn.tooltip_text = "%s\n%s\nAP %d" % [spell.spell_name, spell.describe_effects(), spell.ap_cost]
 	btn.disabled = false if pawn == null else not pawn.can_cast_spell(spell)
 
 
@@ -455,10 +461,11 @@ func _first_roster_hero() -> String:
 ## Enables/disables the combat action buttons (Cancel, EndTurn).
 ## Stats and Inventory stay available whenever an InventoryService is loaded.
 func _set_action_buttons_combat(enabled: bool) -> void:
-	%Cancel.disabled  = not enabled
 	if _exploration_mode:
+		%Cancel.disabled = true
 		%EndTurn.disabled = _inv_service == null
 	else:
+		%Cancel.disabled = _inv_service == null
 		%EndTurn.disabled = not enabled
 	%Surrender.disabled = _inv_service == null
 	%Inventory.disabled = _inv_service == null
@@ -466,7 +473,7 @@ func _set_action_buttons_combat(enabled: bool) -> void:
 
 ## Sets action button labels for combat mode.
 func _set_action_button_labels_combat() -> void:
-	%Cancel.text   = "Cancel"
+	%Cancel.text   = "Spells"
 	%EndTurn.text  = "End Turn"
 	%Surrender.text = "Stats"
 	%Inventory.text = "Inventory"
@@ -489,7 +496,9 @@ func toggle_lighting_tuner() -> void:
 
 
 func _player_wants_to_cancel() -> void:
-	serv.player_wants_to_cancel()
+	if _exploration_mode:
+		return
+	_player_wants_to_open_spells()
 
 func _player_wants_to_end_turn() -> void:
 	if _exploration_mode:

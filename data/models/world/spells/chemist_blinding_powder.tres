@@ -12,7 +12,7 @@ duration = 2
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Blinding Powder"
-icon = "res://assets/textures/ui/icons/spells/Throw.png"
+icon = "res://assets/textures/ui/icons/spells/chemist_blinding_powder.png"
 ap_cost = 7
 min_range = 1
 max_range = 4
@@ -22,5 +22,3 @@ shape = 5
 shape_size = 2
 shape_size2 = 1
 effects = Array[SpellEffect]([SubResource("Resource_effect_1")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"

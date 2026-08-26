@@ -17,12 +17,10 @@ duration = 3
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Venom Arrow"
-icon = "res://assets/textures/ui/icons/spells/Shot.png"
+icon = "res://assets/textures/ui/icons/spells/archer_venom_arrow.png"
 ap_cost = 8
 min_range = 2
 max_range = 6
 target_type = 0
 uses_caster_range = true
 effects = Array[SpellEffect]([SubResource("Resource_effect_1"), SubResource("Resource_effect_2")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"

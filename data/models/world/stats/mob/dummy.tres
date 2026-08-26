@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StatsResource" format=3]
+
+[ext_resource type="Script" uid="uid://bstao6cuv2kdv" path="res://data/models/world/stats/stats_res.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+override_name = "Dummy"
+expertise = "Dummy"
+strategy = 0
+level = 1
+sprite = "res://assets/textures/actor/mob/chr_pawn_general_animated.png"
+idle_sprite = ""
+idle_frames = 0
+idle_fps = 8.0
+movement = 0
+max_health = 4000
+vitality = 0
+strength = 0
+agility = 0
+intelligence = 0
+wisdom = 0
+crit_rate = 0.0
+crit_damage = 0.0
+cast_range = 0
+power = 0
+mp_max = 0
+ap_max = 15
+spells = []
+xp_reward = 0

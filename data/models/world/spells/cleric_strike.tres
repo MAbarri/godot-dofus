@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Strike"
-icon = "res://assets/textures/ui/icons/spells/Strike.png"
+icon = "res://assets/textures/ui/icons/spells/cleric_strike.png"
 ap_cost = 7
 min_range = 1
 max_range = 3
@@ -18,8 +18,3 @@ life_steal_amount = 0
 heal_amount = 0
 shield_amount = 0
 max_casts_per_turn = 2
-vfx_delivery = 0
-caster_vfx = "res://assets/textures/vfx/cast_melee.png"
-impact_vfx = "res://assets/textures/vfx/impact_slash.png"
-projectile_vfx = ""
-projectile_speed = 8.0

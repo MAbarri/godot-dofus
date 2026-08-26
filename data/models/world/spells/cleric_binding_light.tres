@@ -12,12 +12,10 @@ collision_damage = 1
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Binding Light"
-icon = "res://assets/textures/ui/icons/spells/Smite.png"
+icon = "res://assets/textures/ui/icons/spells/cleric_binding_light.png"
 ap_cost = 8
 min_range = 2
 max_range = 4
 target_type = 0
 uses_caster_range = true
 effects = Array[SpellEffect]([SubResource("Resource_pull")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"

@@ -48,7 +48,8 @@ func _setup_common(tile: TacticsTile, sprite_path: String) -> void:
 	_wait_left = _rng.randf_range(WAIT_MIN, WAIT_MAX)
 	_sprite = Sprite3D.new()
 	_sprite.name = "Sprite"
-	_sprite.texture = load(sprite_path)
+	if sprite_path != "" and ResourceLoader.exists(sprite_path):
+		_sprite.texture = load(sprite_path)
 	_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_sprite.shaded = true
 	_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS

@@ -11,6 +11,14 @@ extends Resource
 @export var level: int = 1
 @export var xp_reward: int = 0
 @export_file("*.png") var sprite: String = "res://assets/textures/actor/"
+@export_file("*.png") var idle_sprite: String = ""
+@export_file("*.png") var walk_sprite: String = ""
+@export_file("*.png") var back_idle_sprite: String = ""
+@export_file("*.png") var back_walk_sprite: String = ""
+@export_range(0, 60) var idle_frames: int = 0
+@export_range(1.0, 30.0) var idle_fps: float = 8.0
+@export_range(0, 60) var walk_frames: int = 0
+@export_range(1.0, 30.0) var walk_fps: float = 10.0
 
 #region Base Stats
 @export_category("Base")

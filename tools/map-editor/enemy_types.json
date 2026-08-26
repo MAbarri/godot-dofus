@@ -33,5 +33,12 @@
     "resource_path": "res://data/models/world/stats/mob/general.tres",
     "sprite": "res://assets/textures/actor/mob/chr_pawn_general_animated.png",
     "icon": "../../assets/textures/actor/mob/chr_pawn_general_animated.png"
+  },
+  {
+    "id": "dummy",
+    "label": "Dummy",
+    "resource_path": "res://data/models/world/stats/mob/dummy.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_general_animated.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_general_animated.png"
   }
 ]

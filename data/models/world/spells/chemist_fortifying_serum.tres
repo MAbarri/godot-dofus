@@ -17,12 +17,10 @@ duration = 2
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Fortifying Serum"
-icon = "res://assets/textures/ui/icons/spells/Tonic.png"
+icon = "res://assets/textures/ui/icons/spells/chemist_fortifying_serum.png"
 ap_cost = 8
 min_range = 0
 max_range = 3
 target_type = 2
 uses_caster_range = true
 effects = Array[SpellEffect]([SubResource("Resource_effect_1"), SubResource("Resource_effect_2")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"

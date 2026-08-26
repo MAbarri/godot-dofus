@@ -15,11 +15,9 @@ kind = 11
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Concussive Blow"
-icon = "res://assets/textures/ui/icons/spells/Shield Wall.png"
+icon = "res://assets/textures/ui/icons/spells/knight_concussive_blow.png"
 ap_cost = 11
 min_range = 1
 max_range = 1
 target_type = 0
 effects = Array[SpellEffect]([SubResource("Resource_effect_1"), SubResource("Resource_effect_2")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"

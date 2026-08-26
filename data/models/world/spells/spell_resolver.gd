@@ -131,17 +131,23 @@ static func _apply_effect(
 			return
 		SpellEffect.Kind.PUSH, SpellEffect.Kind.PULL:
 			var movers: Array[TacticsPawn] = _pawns_in_cells(affected, tile_by_cell)
+			if movers.is_empty() and primary:
+				movers.append(primary)
 			for pawn: TacticsPawn in movers:
+				if pawn == caster:
+					continue
 				if not _faction_ok(caster, pawn, spell):
 					continue
-				var dir: Vector2i = facing
+				var dir: Vector2i
 				if effect.kind == SpellEffect.Kind.PULL:
-					dir = -facing
-				if dir == Vector2i.ZERO:
-					dir = SpellShape.cardinal_from(cell_of(caster.get_tile()), cell_of(pawn.get_tile()))
-					if effect.kind == SpellEffect.Kind.PULL:
-						dir = -dir
+					dir = SpellShape.cardinal_from(cell_of(pawn.get_tile()), cell_of(caster.get_tile()))
+				else:
+					dir = facing
+					if dir == Vector2i.ZERO:
+						dir = SpellShape.cardinal_from(cell_of(caster.get_tile()), cell_of(pawn.get_tile()))
 				_forced_move(caster, pawn, dir, effect.amount, effect.collision_damage, tile_by_cell)
+				var move_label: String = "Push" if effect.kind == SpellEffect.Kind.PUSH else "Pull"
+				CombatFloatText.show_status(pawn, move_label, CombatFloatText.COLOR_UTILITY)
 			return
 		_:
 			pass
@@ -170,20 +176,28 @@ static func _apply_to_pawn(caster: TacticsPawn, target: TacticsPawn, effect: Spe
 			_shift_points(caster, target, false, effect.amount, effect.steal)
 		SpellEffect.Kind.RANGE_BUFF:
 			_add_status(target, {"kind": "range", "range_delta": effect.amount, "turns_left": maxi(1, effect.duration)})
+			_float_signed(target, effect.amount, "Range", true)
 		SpellEffect.Kind.RANGE_DEBUFF:
 			_add_status(target, {"kind": "range", "range_delta": -effect.amount, "turns_left": maxi(1, effect.duration)})
+			_float_signed(target, effect.amount, "Range", false)
 		SpellEffect.Kind.POWER_BUFF:
 			_add_status(target, {"kind": "power", "power_delta": effect.amount, "turns_left": maxi(1, effect.duration)})
+			_float_signed(target, effect.amount, "Power", true)
 		SpellEffect.Kind.POWER_DEBUFF:
 			_add_status(target, {"kind": "power", "power_delta": -effect.amount, "turns_left": maxi(1, effect.duration)})
+			_float_signed(target, effect.amount, "Power", false)
 		SpellEffect.Kind.CRIT_RATE_BUFF:
 			_add_status(target, {"kind": "crit_rate", "crit_rate_delta": effect.amount, "turns_left": maxi(1, effect.duration)})
+			_float_signed(target, effect.amount, "Crit", true)
 		SpellEffect.Kind.CRIT_RATE_DEBUFF:
 			_add_status(target, {"kind": "crit_rate", "crit_rate_delta": -effect.amount, "turns_left": maxi(1, effect.duration)})
+			_float_signed(target, effect.amount, "Crit", false)
 		SpellEffect.Kind.CRIT_DAMAGE_BUFF:
 			_add_status(target, {"kind": "crit_damage", "crit_damage_delta": effect.amount, "turns_left": maxi(1, effect.duration)})
+			_float_signed(target, effect.amount, "CritDmg", true)
 		SpellEffect.Kind.CRIT_DAMAGE_DEBUFF:
 			_add_status(target, {"kind": "crit_damage", "crit_damage_delta": -effect.amount, "turns_left": maxi(1, effect.duration)})
+			_float_signed(target, effect.amount, "CritDmg", false)
 		SpellEffect.Kind.POISON:
 			var snap: Dictionary = _stats_snapshot(caster.stats)
 			snap["power"] = effective_power(caster.stats, caster.res)
@@ -193,10 +207,13 @@ static func _apply_to_pawn(caster: TacticsPawn, target: TacticsPawn, effect: Spe
 			snap["damage_type"] = effect.damage_type
 			snap["turns_left"] = maxi(1, effect.duration)
 			_add_status(target, snap)
+			CombatFloatText.show_status(target, "Poison %d" % effect.amount, CombatFloatText.COLOR_POISON)
 		SpellEffect.Kind.STUN:
 			_add_status(target, {"kind": "stun", "turns_left": maxi(1, effect.duration)})
+			CombatFloatText.show_status(target, "Stun", CombatFloatText.COLOR_DEBUFF)
 		SpellEffect.Kind.REFLECT:
 			_add_status(target, {"kind": "reflect", "amount": effect.amount, "turns_left": maxi(1, effect.duration)})
+			CombatFloatText.show_status(target, "Reflect %d%%" % effect.amount, CombatFloatText.COLOR_SHIELD)
 
 
 static func _deal_spell_damage(
@@ -248,11 +265,18 @@ static func _try_reflect(caster: TacticsPawn, target: TacticsPawn, incoming: int
 
 
 static func _shift_points(caster: TacticsPawn, target: TacticsPawn, is_ap: bool, amount: int, steal: bool) -> void:
+	var stat: String = "AP" if is_ap else "MP"
 	if steal:
 		var taken: int = _add_point(target, is_ap, -absi(amount))
-		_add_point(caster, is_ap, absi(taken))
+		var gained: int = _add_point(caster, is_ap, absi(taken))
+		if taken != 0:
+			_float_signed(target, absi(taken), stat, false)
+		if gained != 0:
+			_float_signed(caster, absi(gained), stat, true)
 	else:
-		_add_point(target, is_ap, amount)
+		var changed: int = _add_point(target, is_ap, amount)
+		if changed != 0:
+			_float_signed(target, absi(changed), stat, changed > 0)
 
 
 static func _add_point(pawn: TacticsPawn, is_ap: bool, delta: int) -> int:
@@ -275,25 +299,32 @@ static func _forced_move(
 	) -> void:
 	if distance <= 0 or dir == Vector2i.ZERO:
 		return
-	var start: Vector2i = cell_of(target.get_tile())
+	var start_tile: TacticsTile = target.get_tile()
+	var start: Vector2i = cell_of(start_tile)
 	var walked: int = 0
 	var last_cell: Vector2i = start
+	var hit_gap: bool = false
+	var hit_body: TacticsPawn = null
 	for _i: int in range(distance):
 		var next_cell: Vector2i = last_cell + dir
 		if not tile_by_cell.has(next_cell):
+			hit_gap = true
 			break
 		var next_tile: TacticsTile = tile_by_cell[next_cell] as TacticsTile
 		var occupier: TacticsPawn = next_tile.get_tile_occupier() as TacticsPawn
 		if occupier != null and occupier != target:
+			hit_body = occupier
 			break
 		last_cell = next_cell
 		walked += 1
-	var leftover: int = SpellShape.leftover_after_push(distance, walked)
 	if last_cell != start and tile_by_cell.has(last_cell):
 		var dest: TacticsTile = tile_by_cell[last_cell] as TacticsTile
-		target.global_position.x = dest.global_position.x
-		target.global_position.z = dest.global_position.z
-		target.center()
+		target.global_position = Vector3(dest.global_position.x, target.global_position.y, dest.global_position.z)
+		target.velocity = Vector3.ZERO
+		_refresh_tile_ray(target)
+	var leftover: int = 0
+	if hit_gap or (hit_body != null and hit_body != caster):
+		leftover = SpellShape.leftover_after_push(distance, walked)
 	if leftover > 0:
 		var dmg: int = SpellShape.collision_damage(leftover, per_tile, caster.stats.strength)
 		if dmg > 0:
@@ -302,12 +333,34 @@ static func _forced_move(
 
 
 static func _swap_pawns(a: TacticsPawn, b: TacticsPawn) -> void:
-	var pa: Vector3 = a.global_position
-	var pb: Vector3 = b.global_position
-	a.global_position = pb
-	b.global_position = pa
-	a.center()
-	b.center()
+	var tile_a: TacticsTile = a.get_tile()
+	var tile_b: TacticsTile = b.get_tile()
+	if tile_a == null or tile_b == null:
+		return
+	var ya: float = a.global_position.y
+	var yb: float = b.global_position.y
+	a.global_position = Vector3(tile_b.global_position.x, ya, tile_b.global_position.z)
+	b.global_position = Vector3(tile_a.global_position.x, yb, tile_a.global_position.z)
+	a.velocity = Vector3.ZERO
+	b.velocity = Vector3.ZERO
+	_refresh_tile_ray(a)
+	_refresh_tile_ray(b)
+	CombatFloatText.show_status(a, "Swap", CombatFloatText.COLOR_UTILITY)
+	CombatFloatText.show_status(b, "Swap", CombatFloatText.COLOR_UTILITY)
+
+
+static func _refresh_tile_ray(pawn: TacticsPawn) -> void:
+	var ray: RayCast3D = pawn.get_node_or_null("Tile") as RayCast3D
+	if ray:
+		ray.force_raycast_update()
+
+
+static func _float_signed(pawn: TacticsPawn, amount: int, stat: String, is_buff: bool) -> void:
+	if amount <= 0:
+		return
+	var sign_text: String = "+" if is_buff else "-"
+	var color: Color = CombatFloatText.COLOR_BUFF if is_buff else CombatFloatText.COLOR_DEBUFF
+	CombatFloatText.show_status(pawn, "%s%d %s" % [sign_text, amount, stat], color)
 
 
 static func _index_tiles(tiles_root: Node) -> Dictionary:

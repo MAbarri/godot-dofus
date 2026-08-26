@@ -11,12 +11,10 @@ amount = 4
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Divine Favor"
-icon = "res://assets/textures/ui/icons/spells/Heal.png"
+icon = "res://assets/textures/ui/icons/spells/cleric_divine_favor.png"
 ap_cost = 6
 min_range = 0
 max_range = 3
 target_type = 2
 uses_caster_range = true
 effects = Array[SpellEffect]([SubResource("Resource_ap")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_heal.png"

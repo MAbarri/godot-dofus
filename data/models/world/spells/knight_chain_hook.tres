@@ -16,11 +16,9 @@ amount = 2
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Chain Hook"
-icon = "res://assets/textures/ui/icons/spells/Slash.png"
+icon = "res://assets/textures/ui/icons/spells/knight_chain_hook.png"
 ap_cost = 9
 min_range = 1
 max_range = 3
 target_type = 0
 effects = Array[SpellEffect]([SubResource("Resource_effect_1"), SubResource("Resource_effect_2")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"

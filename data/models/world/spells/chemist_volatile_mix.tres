@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Volatile Mix"
-icon = "res://assets/textures/ui/icons/spells/Volatile Mix.png"
+icon = "res://assets/textures/ui/icons/spells/chemist_volatile_mix.png"
 ap_cost = 11
 min_range = 1
 max_range = 3
@@ -21,8 +21,3 @@ max_casts_per_turn = 1
 uses_caster_range = true
 shape = 1
 shape_size = 1
-vfx_delivery = 1
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"
-projectile_vfx = "res://assets/textures/vfx/proj_arrow.png"
-projectile_speed = 8.0

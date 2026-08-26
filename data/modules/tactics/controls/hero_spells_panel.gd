@@ -358,54 +358,7 @@ func _make_cell(text_value: String, header: bool) -> Label:
 
 
 func _effect_name(spell: SpellResource) -> String:
-	var names: PackedStringArray = PackedStringArray()
-	for effect: SpellEffect in spell.get_effects():
-		var label: String = _kind_name(effect.kind)
-		if not names.has(label):
-			names.append(label)
-	return " + ".join(names) if not names.is_empty() else "—"
-
-
-func _kind_name(kind: SpellEffect.Kind) -> String:
-	match kind:
-		SpellEffect.Kind.HEAL:
-			return "Heal"
-		SpellEffect.Kind.SHIELD:
-			return "Shield"
-		SpellEffect.Kind.PUSH:
-			return "Push"
-		SpellEffect.Kind.PULL:
-			return "Pull"
-		SpellEffect.Kind.SWAP:
-			return "Swap"
-		SpellEffect.Kind.AP:
-			return "AP"
-		SpellEffect.Kind.MP:
-			return "MP"
-		SpellEffect.Kind.RANGE_BUFF:
-			return "Range+"
-		SpellEffect.Kind.RANGE_DEBUFF:
-			return "Range-"
-		SpellEffect.Kind.POWER_BUFF:
-			return "Power+"
-		SpellEffect.Kind.POWER_DEBUFF:
-			return "Power-"
-		SpellEffect.Kind.CRIT_RATE_BUFF:
-			return "CritRate+"
-		SpellEffect.Kind.CRIT_RATE_DEBUFF:
-			return "CritRate-"
-		SpellEffect.Kind.CRIT_DAMAGE_BUFF:
-			return "CritDmg+"
-		SpellEffect.Kind.CRIT_DAMAGE_DEBUFF:
-			return "CritDmg-"
-		SpellEffect.Kind.POISON:
-			return "Poison"
-		SpellEffect.Kind.STUN:
-			return "Stun"
-		SpellEffect.Kind.REFLECT:
-			return "Reflect"
-		_:
-			return "Damage"
+	return spell.describe_effects()
 
 
 func _element_name(spell: SpellResource) -> String:

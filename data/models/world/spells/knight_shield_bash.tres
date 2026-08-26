@@ -17,11 +17,9 @@ collision_damage = 2
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Shield Bash"
-icon = "res://assets/textures/ui/icons/spells/Shield Wall.png"
+icon = "res://assets/textures/ui/icons/spells/knight_shield_bash.png"
 ap_cost = 10
 min_range = 1
 max_range = 1
 target_type = 0
 effects = Array[SpellEffect]([SubResource("Resource_damage"), SubResource("Resource_push")])
-caster_vfx = "res://assets/textures/vfx/cast_melee.png"
-impact_vfx = "res://assets/textures/vfx/impact_slash.png"

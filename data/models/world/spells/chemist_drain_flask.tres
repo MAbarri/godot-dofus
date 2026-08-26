@@ -19,14 +19,10 @@ steal = true
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Drain Flask"
-icon = "res://assets/textures/ui/icons/spells/Life Drain.png"
+icon = "res://assets/textures/ui/icons/spells/chemist_drain_flask.png"
 ap_cost = 10
 min_range = 1
 max_range = 4
 target_type = 0
 uses_caster_range = true
 effects = Array[SpellEffect]([SubResource("Resource_damage"), SubResource("Resource_ap")])
-vfx_delivery = 1
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"
-projectile_vfx = "res://assets/textures/vfx/proj_arrow.png"

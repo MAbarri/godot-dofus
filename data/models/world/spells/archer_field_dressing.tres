@@ -11,11 +11,9 @@ amount = 14
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Field Dressing"
-icon = "res://assets/textures/ui/icons/spells/Brace.png"
+icon = "res://assets/textures/ui/icons/spells/archer_field_dressing.png"
 ap_cost = 6
 min_range = 0
 max_range = 1
 target_type = 1
 effects = Array[SpellEffect]([SubResource("Resource_effect_1")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"

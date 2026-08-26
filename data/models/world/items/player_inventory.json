@@ -17,6 +17,7 @@
 	},
 	"party_bag": {
 		"res://data/models/world/items/health_potion.tres": 5,
+		"res://data/models/world/items/iron_sword.tres": 1,
 		"res://data/models/world/items/npc_item.tres": 1
 	}
 }

@@ -64,10 +64,18 @@ func _select_hovered_tile(ctrl: TacticsControls) -> TacticsTile:
 func select_new_location(ctrl: TacticsControls) -> void:
 	var tile: TacticsTile = input_service.get_3d_canvas_mouse_position(1, ctrl)
 	arena.mark_hover_tile(tile)
-	if TacticsCameraResource.accept_pressed() and tile and tile.reachable:
+	if not TacticsCameraResource.accept_pressed():
+		return
+	if input_service.is_mouse_hovering_ui_elem(ctrl):
+		return
+	if tile and tile.reachable:
 		ctrl.curr_pawn.res.pathfinding_tilestack = arena.get_pathfinding_tilestack(tile)
 		t_cam.target = tile
 		participant.stage = 4
+		return
+	if tile and ctrl.curr_pawn and tile == ctrl.curr_pawn.get_tile():
+		return
+	player_wants_to_cancel()
 
 
 ## Handles the selection of a spell/item target pawn.[br]
@@ -96,11 +104,17 @@ func select_pawn_to_attack(ctrl: TacticsControls) -> void:
 	else:
 		arena.mark_aoe_preview(null, null, null)
 	
-	if TacticsCameraResource.accept_pressed() and tile and tile.attackable:
+	if not TacticsCameraResource.accept_pressed():
+		return
+	if input_service.is_mouse_hovering_ui_elem(ctrl):
+		return
+	if tile and tile.attackable:
 		if _is_valid_spell_target(action, participant.curr_pawn, participant.attackable_pawn, tile):
 			participant.selected_tile = tile
 			t_cam.target = participant.attackable_pawn if participant.attackable_pawn else participant.curr_pawn
 			participant.stage = 7
+		return
+	player_wants_to_cancel()
 
 
 ## Returns true if [param target_pawn] (or the tile itself for area spells) is

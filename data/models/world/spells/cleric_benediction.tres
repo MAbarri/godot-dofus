@@ -18,7 +18,7 @@ duration = 2
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Benediction"
-icon = "res://assets/textures/ui/icons/spells/Heal.png"
+icon = "res://assets/textures/ui/icons/spells/cleric_benediction.png"
 ap_cost = 10
 min_range = 0
 max_range = 3
@@ -27,5 +27,3 @@ uses_caster_range = true
 shape = 4
 shape_size = 1
 effects = Array[SpellEffect]([SubResource("Resource_effect_1"), SubResource("Resource_effect_2")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"

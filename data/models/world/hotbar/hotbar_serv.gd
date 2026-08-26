@@ -2,43 +2,35 @@ class_name HotbarService
 extends RefCounted
 
 const SLOT_COUNT: int = 16
-const DEFAULT_PATH: String = "res://data/models/world/hotbar/player_hotbars.json"
+const TEMPLATE_PATH: String = "res://data/models/world/hotbar/player_hotbars.json"
+const SAVE_PATH: String = "user://player_hotbars.json"
 
 var layout: HotbarLayoutResource = HotbarLayoutResource.new()
 var save_path: String
 
 
-func _init(path: String = DEFAULT_PATH) -> void:
+func _init(path: String = SAVE_PATH) -> void:
 	save_path = path
 
 
 func load_or_default() -> HotbarLayoutResource:
 	layout = HotbarLayoutResource.new()
-	if not FileAccess.file_exists(save_path):
-		save()
+	if _read_into_layout(save_path):
 		return layout
-	var file: FileAccess = FileAccess.open(save_path, FileAccess.READ)
-	if file == null:
-		return layout
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if parsed is Dictionary and parsed.has("heroes") and parsed["heroes"] is Dictionary:
-		for hero_id: String in parsed["heroes"].keys():
-			var raw_slots: Variant = parsed["heroes"][hero_id]
-			if raw_slots is Array:
-				layout.heroes[hero_id] = _normalize_slots(raw_slots)
+	if save_path == SAVE_PATH:
+		_read_into_layout(TEMPLATE_PATH)
+	save()
 	return layout
 
 
 func save() -> void:
 	var data: Dictionary = {"heroes": {}}
 	for hero_id: String in layout.heroes.keys():
-		data["heroes"][hero_id] = _normalize_slots(layout.heroes[hero_id])
-	var path: String = save_path
-	if path.begins_with("res://") or path.begins_with("user://"):
-		path = ProjectSettings.globalize_path(path)
+		data["heroes"][hero_id] = _slots_to_json(layout.heroes[hero_id])
+	var path: String = _absolute(save_path)
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
+		push_error("HotbarService: could not write hotbar to %s" % path)
 		return
 	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
@@ -125,6 +117,30 @@ func remove_unavailable_spells(hero_id: String, available_paths: Array[String]) 
 	return changed
 
 
+func _read_into_layout(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("HotbarService: could not open %s" % path)
+		return false
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not (parsed is Dictionary and parsed.has("heroes") and parsed["heroes"] is Dictionary):
+		return false
+	for hero_id: String in parsed["heroes"].keys():
+		var raw_slots: Variant = parsed["heroes"][hero_id]
+		if raw_slots is Array:
+			layout.heroes[hero_id] = _normalize_slots(raw_slots)
+	return true
+
+
+func _absolute(path: String) -> String:
+	if path.begins_with("res://") or path.begins_with("user://"):
+		return ProjectSettings.globalize_path(path)
+	return path
+
+
 func _empty_slots() -> Array:
 	var slots: Array = []
 	for _i: int in range(SLOT_COUNT):
@@ -135,10 +151,24 @@ func _empty_slots() -> Array:
 func _normalize_slots(raw_slots: Array) -> Array:
 	var slots: Array = _empty_slots()
 	for i: int in range(mini(raw_slots.size(), SLOT_COUNT)):
-		if raw_slots[i] is Dictionary:
-			var entry: Dictionary = raw_slots[i]
-			var entry_type: String = str(entry.get("type", ""))
-			var resource_path: String = str(entry.get("path", ""))
-			if (entry_type == "spell" or entry_type == "item") and resource_path != "":
-				slots[i] = {"type": entry_type, "path": resource_path}
+		var raw: Variant = raw_slots[i]
+		if not (raw is Dictionary):
+			continue
+		var entry: Dictionary = raw
+		var entry_type: String = str(entry.get("type", ""))
+		var resource_path: String = str(entry.get("path", ""))
+		if (entry_type == "spell" or entry_type == "item") and resource_path != "":
+			slots[i] = {"type": entry_type, "path": resource_path}
 	return slots
+
+
+func _slots_to_json(raw_slots: Variant) -> Array:
+	var slots: Array = _normalize_slots(raw_slots if raw_slots is Array else [])
+	var out: Array = []
+	for i: int in range(slots.size()):
+		var entry: Dictionary = slots[i]
+		if entry.is_empty():
+			out.append({})
+		else:
+			out.append({"type": str(entry.get("type", "")), "path": str(entry.get("path", ""))})
+	return out

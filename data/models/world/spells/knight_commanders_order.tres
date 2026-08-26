@@ -11,12 +11,10 @@ amount = 4
 [resource]
 script = ExtResource("1_spell")
 spell_name = "Commander's Order"
-icon = "res://assets/textures/ui/icons/spells/Thunder Bolt.png"
+icon = "res://assets/textures/ui/icons/spells/knight_commanders_order.png"
 ap_cost = 8
 min_range = 0
 max_range = 3
 target_type = 2
 uses_caster_range = true
 effects = Array[SpellEffect]([SubResource("Resource_effect_1")])
-caster_vfx = "res://assets/textures/vfx/cast_magic.png"
-impact_vfx = "res://assets/textures/vfx/impact_burst.png"
