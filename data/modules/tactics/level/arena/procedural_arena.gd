@@ -1015,6 +1015,29 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 	return chunk
 
 
+func spawn_neighbor_previews(host: Node3D) -> void:
+	var origin: Vector2i = map_coords
+	var origin_half: Vector2 = ExplorationMapLayouts.get_half_extent(origin)
+	if origin_half == Vector2.ZERO:
+		return
+	var existing: Node = host.get_node_or_null("NeighborMaps")
+	if existing:
+		existing.free()
+	var root: Node3D = Node3D.new()
+	root.name = "NeighborMaps"
+	host.add_child(root)
+	for dir: Vector2i in [
+		Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1),
+	]:
+		var coords: Vector2i = origin + dir
+		if ExplorationMapLayouts.get_map_data(coords) == null:
+			continue
+		var chunk: Node3D = create_visual_chunk(coords)
+		chunk.position = ExplorationMapLayouts.neighbor_origin_offset(origin, coords)
+		root.add_child(chunk)
+
+
 func _add_static_actor_sprite(parent: Node3D, tile_pos: Vector3, sprite_path: String) -> void:
 	if sprite_path == "" or not ResourceLoader.exists(sprite_path):
 		return

@@ -54,8 +54,8 @@ func setup(stats: Stats, expertise: String) -> void:
 	_idle_fps = stats.idle_fps
 	_walk_frame_count = stats.walk_frames
 	_walk_fps = stats.walk_fps
-	_dir_strips = _idle_texture != null or _walk_texture != null \
-			or _back_idle_texture != null or _back_walk_texture != null
+	_dir_strips = false
+	_using_separate_idle = false
 	_set_sheet(false)
 
 
@@ -93,9 +93,6 @@ func advance_frames(delta: float, running: bool) -> void:
 		curr_frame = int(_anim_t) % maxi(hframes, 1)
 		frame = curr_frame
 		return
-	if running != _was_running:
-		_anim_t = 0.0
-		_was_running = running
 	var fps: float = RUN_FPS if running else IDLE_FPS
 	var start: int = RUN_COL0 if running else 0
 	var count: int = (hframes - RUN_COL0) if running else mini(IDLE_COLS, hframes)
@@ -107,65 +104,50 @@ func advance_frames(delta: float, running: bool) -> void:
 
 
 func _set_sheet(running: bool) -> void:
-	if _dir_strips:
-		_apply_dir_sheet(running, _facing_back)
+	var dir_tex: Texture2D = _dir_texture(running, _facing_back)
+	if dir_tex:
+		_apply_dir_sheet(running, dir_tex)
 		return
-	var use_idle: bool = not running and _idle_texture != null and _idle_frame_count > 0
-	if texture != null and use_idle == _using_separate_idle:
-		return
-	_using_separate_idle = use_idle
-	texture = _idle_texture if use_idle else _movement_texture
-	_anim_t = 0.0
-	_was_running = running
-	curr_frame = 0
-	frame = 0
-	if use_idle:
-		vframes = 1
-		hframes = _idle_frame_count
-		_strip = hframes > 1
-	else:
+	_apply_combined_sheet(running)
+
+
+func _apply_combined_sheet(running: bool) -> void:
+	var need_setup: bool = _dir_strips or _using_separate_idle or texture != _movement_texture or vframes != 2
+	var run_changed: bool = running != _was_running
+	_dir_strips = false
+	_using_separate_idle = false
+	if need_setup:
+		texture = _movement_texture
 		_configure_sheet()
-
-
-func _apply_dir_sheet(running: bool, facing_back: bool) -> void:
-	var tex: Texture2D = _dir_texture(running, facing_back)
-	var configured: int = _walk_frame_count if running else _idle_frame_count
-	var frames: int = _strip_frames(tex, configured)
-	var state_changed: bool = running != _was_running
-	if texture == tex and _using_separate_idle and not state_changed:
-		return
-	_using_separate_idle = true
-	texture = tex
-	vframes = 1
-	hframes = frames
-	_strip = hframes > 1
-	if state_changed:
+	if need_setup or run_changed:
 		_anim_t = 0.0
 		curr_frame = 0
 		frame = 0
 	_was_running = running
 
 
+func _apply_dir_sheet(running: bool, tex: Texture2D) -> void:
+	var configured: int = _walk_frame_count if running else _idle_frame_count
+	var frames: int = _strip_frames(tex, configured)
+	var state_changed: bool = running != _was_running or not _dir_strips or texture != tex
+	_dir_strips = true
+	_using_separate_idle = true
+	if not state_changed:
+		return
+	texture = tex
+	vframes = 1
+	hframes = frames
+	_strip = hframes > 1
+	_anim_t = 0.0
+	curr_frame = 0
+	frame = 0
+	_was_running = running
+
+
 func _dir_texture(running: bool, facing_back: bool) -> Texture2D:
 	if running:
-		if facing_back and _back_walk_texture:
-			return _back_walk_texture
-		if _walk_texture:
-			return _walk_texture
-		if facing_back and _back_idle_texture:
-			return _back_idle_texture
-		if _idle_texture:
-			return _idle_texture
-	else:
-		if facing_back and _back_idle_texture:
-			return _back_idle_texture
-		if _idle_texture:
-			return _idle_texture
-		if facing_back and _back_walk_texture:
-			return _back_walk_texture
-		if _walk_texture:
-			return _walk_texture
-	return _movement_texture
+		return _back_walk_texture if facing_back else _walk_texture
+	return _back_idle_texture if facing_back else _idle_texture
 
 
 func _strip_frames(tex: Texture2D, configured: int) -> int:
@@ -189,28 +171,15 @@ func rotate_sprite(_global_basis: Basis) -> void:
 	var camera_forward: Vector3 = -cam.global_basis.z
 	var scalar: float = _global_basis.z.dot(camera_forward)
 	flip_h = _global_basis.x.dot(camera_forward) > 0
-	if _dir_strips or _using_separate_idle:
-		if scalar > 0.306:
-			_facing_back = true
-		elif scalar < -0.306:
-			_facing_back = false
-		if _dir_strips:
-			_apply_dir_sheet(_was_running, _facing_back)
+	if scalar > 0.306:
+		_facing_back = true
+	elif scalar < -0.306:
+		_facing_back = false
+	_set_sheet(_was_running)
+	if _dir_strips:
 		frame = curr_frame
 		return
-	var row: int = -1
-	if _strip:
-		if scalar > 0.306:
-			row = 1
-		elif scalar < -0.306:
-			row = 0
-	else:
-		if scalar < -0.306:
-			row = 0
-		elif scalar > 0.306:
-			row = 1
-	if row < 0:
-		return
+	var row: int = 1 if _facing_back else 0
 	frame = row * hframes + curr_frame
 
 

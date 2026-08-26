@@ -328,6 +328,9 @@ func use_consumable(caster_pawn: TacticsPawn, target_pawn: TacticsPawn, item: It
 	if item.ap_cost > 0:
 		caster_pawn.res.ap_current -= item.ap_cost
 	caster_pawn.res.has_applied_spell_effect = true
+	BattleJournal.add_used(caster_pawn.stats.get_display_name(), item.item_name)
+	if item.ap_cost > 0:
+		BattleJournal.add_ap(item.ap_cost)
 	match item.effect_type:
 		ItemResource.EffectType.DAMAGE:
 			var resolved: Dictionary = CombatFormula.resolve_damage(
@@ -336,16 +339,19 @@ func use_consumable(caster_pawn: TacticsPawn, target_pawn: TacticsPawn, item: It
 			var crit: bool = bool(resolved.get("crit", false))
 			target_pawn.stats.apply_damage(amount, target_pawn.res)
 			CombatFloatText.show_damage(target_pawn, amount, crit, item.damage_type)
+			BattleJournal.add_damage(target_pawn.stats.get_display_name(), amount, item.damage_type)
 			if DebugLog.debug_enabled:
 				print("[Item] '%s' dealt %d damage to %s" % [item.item_name, amount, target_pawn.stats.override_name])
 		ItemResource.EffectType.HEAL:
 			target_pawn.stats.apply_to_curr_health(item.heal_amount)
 			CombatFloatText.show_heal(target_pawn, item.heal_amount)
+			BattleJournal.add_heal(target_pawn.stats.get_display_name(), item.heal_amount)
 			if DebugLog.debug_enabled:
 				print("[Item] '%s' restored %d HP to %s" % [item.item_name, item.heal_amount, target_pawn.stats.override_name])
 		ItemResource.EffectType.SHIELD:
 			target_pawn.res.shield_current += item.shield_amount
 			CombatFloatText.show_shield(target_pawn, item.shield_amount)
+			BattleJournal.add_shield(target_pawn.stats.get_display_name(), item.shield_amount)
 			if DebugLog.debug_enabled:
 				print("[Item] '%s' added %d shield to %s" % [item.item_name, item.shield_amount, target_pawn.stats.override_name])
 		ItemResource.EffectType.RESTORE:

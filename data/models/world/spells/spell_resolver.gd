@@ -49,6 +49,8 @@ static func tick_statuses(stats: Stats, pawn_res: TacticsPawnResource) -> Dictio
 			if amount > 0:
 				stats.apply_damage(amount, pawn_res)
 				result["dot"] = int(result["dot"]) + amount
+				if stats:
+					BattleJournal.add_damage(stats.get_display_name(), amount, dtype, "poison")
 			attacker.free()
 		if kind == "stun" and turns_left > 0:
 			result["skipped"] = true
@@ -167,9 +169,11 @@ static func _apply_to_pawn(caster: TacticsPawn, target: TacticsPawn, effect: Spe
 		SpellEffect.Kind.HEAL:
 			target.stats.apply_to_curr_health(effect.amount)
 			CombatFloatText.show_heal(target, effect.amount)
+			BattleJournal.add_heal(target.stats.get_display_name(), effect.amount)
 		SpellEffect.Kind.SHIELD:
 			target.res.shield_current += effect.amount
 			CombatFloatText.show_shield(target, effect.amount)
+			BattleJournal.add_shield(target.stats.get_display_name(), effect.amount)
 		SpellEffect.Kind.AP:
 			_shift_points(caster, target, true, effect.amount, effect.steal)
 		SpellEffect.Kind.MP:
@@ -234,6 +238,7 @@ static func _deal_spell_damage(
 		return 0
 	target.stats.apply_damage(amount, target.res)
 	CombatFloatText.show_damage(target, amount, crit, damage_type)
+	BattleJournal.add_damage(target.stats.get_display_name(), amount, damage_type)
 	if life_steal > 0:
 		var stolen: int = mini(life_steal, amount)
 		caster.stats.apply_to_curr_health(stolen)
@@ -261,6 +266,7 @@ static func _try_reflect(caster: TacticsPawn, target: TacticsPawn, incoming: int
 	target.res.is_reflecting = true
 	caster.stats.apply_damage(reflected, caster.res)
 	CombatFloatText.show_damage(caster, reflected, false, SpellResource.DamageType.PHYSICAL)
+	BattleJournal.add_damage(caster.stats.get_display_name(), reflected, SpellResource.DamageType.PHYSICAL, "reflect")
 	target.res.is_reflecting = false
 
 
@@ -330,6 +336,7 @@ static func _forced_move(
 		if dmg > 0:
 			target.stats.apply_damage(dmg, target.res)
 			CombatFloatText.show_damage(target, dmg, false, SpellResource.DamageType.PHYSICAL)
+			BattleJournal.add_damage(target.stats.get_display_name(), dmg, SpellResource.DamageType.PHYSICAL, "obstacle")
 
 
 static func _swap_pawns(a: TacticsPawn, b: TacticsPawn) -> void:

@@ -2,15 +2,32 @@ class_name InputCaptureService
 extends RefCounted
 
 var res: InputCaptureResource
+var _touches: Dictionary = {}
+var _pinch_dist: float = 0.0
+var _used_magnify: bool = false
 
-## Magic number for reducing free look mouse motion movement
 const FL_ROT_SPEED_DIVIDER: float = 0.25
+const PINCH_FOV_SCALE: float = 40.0
+
 
 func _init(_res: InputCaptureResource) -> void:
 	res = _res
 
 
 func process_input(event: InputEvent) -> void:
+	if event is InputEventMagnifyGesture:
+		_used_magnify = true
+		TacticsCameraResource.is_pinching = true
+		TacticsCameraResource.is_dragging = false
+		TacticsCameraResource.lmb_held = false
+		TacticsCameraResource.drag_just_ended = true
+		if TacticsCamera.serv:
+			TacticsCamera.serv.zoom.zoom_camera((1.0 - (event as InputEventMagnifyGesture).factor) * PINCH_FOV_SCALE, false)
+		return
+	if event is InputEventScreenTouch:
+		_handle_screen_touch(event as InputEventScreenTouch)
+	elif event is InputEventScreenDrag:
+		_handle_screen_drag(event as InputEventScreenDrag)
 	if event is InputEventMouseButton:
 		# --- MOUSE BUTTONS ---
 		if event.pressed:
@@ -26,10 +43,13 @@ func process_input(event: InputEvent) -> void:
 				TacticsCamera.serv.zoom.zoom_camera(TacticsCameraResource.zoom_speed)
 			# drag-pan: start tracking LMB press
 			elif event.button_index == MOUSE_BUTTON_LEFT:
-				TacticsCameraResource.lmb_held = true
-				TacticsCameraResource.drag_travel = 0.0
-				TacticsCameraResource.is_dragging = false
-				TacticsCameraResource.drag_just_ended = false
+				if TacticsCameraResource.is_pinching:
+					pass
+				else:
+					TacticsCameraResource.lmb_held = true
+					TacticsCameraResource.drag_travel = 0.0
+					TacticsCameraResource.is_dragging = false
+					TacticsCameraResource.drag_just_ended = false
 		else:
 			# free look toggle
 			if event.is_action_released("camera_free_look"):
@@ -48,7 +68,7 @@ func process_input(event: InputEvent) -> void:
 			TacticsCameraResource.twist_input = -event.relative.x * (FL_ROT_SPEED_DIVIDER * TacticsCameraResource.rot_speed)
 			TacticsCameraResource.pitch_input = -event.relative.y * (FL_ROT_SPEED_DIVIDER * TacticsCameraResource.rot_speed)
 		# drag-pan motion capture: accumulate delta once threshold is crossed
-		if TacticsCameraResource.lmb_held and not TacticsCameraResource.in_free_look:
+		if TacticsCameraResource.lmb_held and not TacticsCameraResource.in_free_look and not TacticsCameraResource.is_pinching:
 			TacticsCameraResource.drag_travel += event.relative.length()
 			if TacticsCameraResource.drag_travel >= TacticsCameraResource.DRAG_THRESHOLD:
 				TacticsCameraResource.is_dragging = true
@@ -100,13 +120,54 @@ func process_input(event: InputEvent) -> void:
 				res.right_stick_x = 0.0
 				res.right_stick_y = 0.0
 	elif event is InputEventJoypadButton:
-		# --- JOY BUTTONS ---
 		if event.pressed:
-			# 
 			pass
 		else:
-			# 
 			pass
+
+
+func _handle_screen_touch(event: InputEventScreenTouch) -> void:
+	if event.pressed:
+		_touches[event.index] = event.position
+	else:
+		_touches.erase(event.index)
+	if _touches.size() >= 2:
+		TacticsCameraResource.is_pinching = true
+		TacticsCameraResource.is_dragging = false
+		TacticsCameraResource.lmb_held = false
+		TacticsCameraResource.drag_just_ended = true
+		_pinch_dist = _touch_distance()
+	elif _touches.is_empty():
+		if TacticsCameraResource.is_pinching:
+			TacticsCameraResource.drag_just_ended = true
+			if TacticsCamera.serv:
+				TacticsCamera.serv.zoom.persist_user_zoom()
+		TacticsCameraResource.is_pinching = false
+		_pinch_dist = 0.0
+		_used_magnify = false
+
+
+func _handle_screen_drag(event: InputEventScreenDrag) -> void:
+	if _touches.has(event.index):
+		_touches[event.index] = event.position
+	if _used_magnify or _touches.size() < 2 or _pinch_dist <= 0.001:
+		return
+	TacticsCameraResource.is_pinching = true
+	TacticsCameraResource.is_dragging = false
+	TacticsCameraResource.lmb_held = false
+	TacticsCameraResource.drag_just_ended = true
+	var dist: float = _touch_distance()
+	var factor: float = dist / _pinch_dist
+	_pinch_dist = dist
+	if TacticsCamera.serv:
+		TacticsCamera.serv.zoom.zoom_camera((1.0 - factor) * PINCH_FOV_SCALE, false)
+
+
+func _touch_distance() -> float:
+	if _touches.size() < 2:
+		return 0.0
+	var pts: Array = _touches.values()
+	return (pts[0] as Vector2).distance_to(pts[1] as Vector2)
 
 
 func handle_input(_event: InputEvent) -> void:

@@ -69,12 +69,14 @@ func select_new_location(ctrl: TacticsControls) -> void:
 	if input_service.is_mouse_hovering_ui_elem(ctrl):
 		return
 	if tile and tile.reachable:
-		ctrl.curr_pawn.res.pathfinding_tilestack = arena.get_pathfinding_tilestack(tile)
-		t_cam.target = tile
-		participant.stage = 4
+		ctrl.show_action_confirm(ActionConfirmPanel.KIND_MOVE, tile)
+		return
+	if ctrl.is_action_confirm_open():
+		ctrl.hide_action_confirm()
 		return
 	if tile and ctrl.curr_pawn and tile == ctrl.curr_pawn.get_tile():
 		return
+	ctrl.hide_action_confirm()
 	player_wants_to_cancel()
 
 
@@ -110,10 +112,12 @@ func select_pawn_to_attack(ctrl: TacticsControls) -> void:
 		return
 	if tile and tile.attackable:
 		if _is_valid_spell_target(action, participant.curr_pawn, participant.attackable_pawn, tile):
-			participant.selected_tile = tile
-			t_cam.target = participant.attackable_pawn if participant.attackable_pawn else participant.curr_pawn
-			participant.stage = 7
+			ctrl.show_action_confirm(ActionConfirmPanel.KIND_CAST, tile)
 		return
+	if ctrl.is_action_confirm_open():
+		ctrl.hide_action_confirm()
+		return
+	ctrl.hide_action_confirm()
 	player_wants_to_cancel()
 
 
@@ -149,6 +153,28 @@ func player_wants_to_cancel() -> void:
 	participant.stage = 1 if participant.stage > 4 else 0
 	if was_targeting:
 		TacticsCamera.serv.zoom.restore_baseline_zoom()
+
+
+func confirm_pending_action(ctrl: TacticsControls, kind: int, tile: TacticsTile) -> void:
+	if kind == ActionConfirmPanel.KIND_MOVE:
+		if tile == null or not tile.reachable or ctrl.curr_pawn == null:
+			return
+		ctrl.curr_pawn.res.pathfinding_tilestack = arena.get_pathfinding_tilestack(tile)
+		t_cam.target = tile
+		participant.stage = 4
+		return
+	var action: Resource = participant.selected_spell if participant.selected_spell else participant.selected_item
+	var occupier: TacticsPawn = tile.get_tile_occupier() if tile else null
+	if action and action.target_type == SpellResource.TargetType.SELF_ONLY:
+		occupier = participant.curr_pawn
+	if tile == null or not tile.attackable:
+		return
+	if not _is_valid_spell_target(action, participant.curr_pawn, occupier, tile):
+		return
+	participant.attackable_pawn = occupier
+	participant.selected_tile = tile
+	t_cam.target = occupier if occupier else participant.curr_pawn
+	participant.stage = 7
 
 
 ## Handles the player's intention to wait.

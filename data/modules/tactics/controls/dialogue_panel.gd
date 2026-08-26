@@ -36,21 +36,13 @@ func _ready() -> void:
 
 
 func _apply_dark_panel() -> void:
-	var base: StyleBox = get_theme_stylebox("panel", "PanelContainer")
-	var dark: StyleBox = base.duplicate() if base else StyleBoxFlat.new()
-	if dark is StyleBoxTexture:
-		(dark as StyleBoxTexture).modulate_color = Color(0.015, 0.018, 0.03, 0.96)
-	elif dark is StyleBoxFlat:
-		(dark as StyleBoxFlat).bg_color = Color(0.04, 0.045, 0.07, 0.96)
-	add_theme_stylebox_override("panel", dark)
+	pass
 
 
 func _reposition() -> void:
 	var win_size: Vector2i = DisplayServer.window_get_size()
 	var is_portrait: bool = win_size.y > win_size.x
-	var bar_h: float = TacticsControls.HUD_HEIGHT_LANDSCAPE
-	if is_portrait:
-		bar_h = floor(win_size.y * TacticsControls.HUD_HEIGHT_PORTRAIT_RATIO)
+	var bar_h: float = TacticsControls.hud_clearance(float(win_size.y))
 	var avail_h: float = maxf(1.0, float(win_size.y) - bar_h - GAP_ABOVE_HUD)
 	var margin: float = MARGIN_PORTRAIT if is_portrait else MARGIN_LANDSCAPE
 	var card_w: float = minf(MAX_WIDTH_LANDSCAPE, float(win_size.x) - margin * 2.0)
@@ -67,6 +59,7 @@ func _reposition() -> void:
 	offset_right = card_w * 0.5
 	offset_top = -card_h * 0.5
 	offset_bottom = card_h * 0.5
+	_apply_ui_scale()
 
 
 func open(data: Dictionary) -> void:
@@ -125,13 +118,13 @@ func _build() -> void:
 	row.add_child(col)
 
 	var title: Label = Label.new()
-	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_font_size_override("font_size", TacticsControls.ui_font(22))
 	title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	col.add_child(title)
 	_title_label = title
 
 	var info: Label = Label.new()
-	info.add_theme_font_size_override("font_size", 13)
+	info.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	info.add_theme_color_override("font_color", Color(0.72, 0.7, 0.62))
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(info)
@@ -141,12 +134,13 @@ func _build() -> void:
 	_body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_body_label.add_theme_font_size_override("font_size", 16)
+	_body_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
 	col.add_child(_body_label)
 
 	_continue_btn = Button.new()
 	_continue_btn.text = "Continue"
-	_continue_btn.custom_minimum_size = Vector2(160, 44)
+	_continue_btn.custom_minimum_size = TacticsControls.ui_size(Vector2(160, 44))
+	_continue_btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
 	_continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_continue_btn.pressed.connect(_on_continue_pressed)
 	col.add_child(_continue_btn)
@@ -158,6 +152,19 @@ func _build() -> void:
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	row.add_child(_portrait)
+	_apply_ui_scale()
+
+
+func _apply_ui_scale() -> void:
+	if _title_label:
+		_title_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(22))
+	if _info_label:
+		_info_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
+	if _body_label:
+		_body_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
+	if _continue_btn:
+		_continue_btn.custom_minimum_size = TacticsControls.ui_size(Vector2(160, 44))
+		_continue_btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
 
 
 func _parse_dialogue_line(line: String, default_speaker: String) -> PackedStringArray:

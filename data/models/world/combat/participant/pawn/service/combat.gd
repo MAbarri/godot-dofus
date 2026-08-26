@@ -26,5 +26,7 @@ func cast_spell_on_pawn(pawn: TacticsPawn, target_pawn: TacticsPawn, spell: Spel
 
 
 func _apply_spell_effect(caster: TacticsPawn, target: TacticsPawn, spell: SpellResource) -> void:
+	BattleJournal.add_used(caster.stats.get_display_name(), spell.spell_name)
+	BattleJournal.add_ap(spell.ap_cost)
 	var origin: TacticsTile = caster.res.spell_origin_tile
 	SpellResolver.apply_cast(caster, origin, target, spell)

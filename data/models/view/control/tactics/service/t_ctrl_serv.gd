@@ -99,6 +99,10 @@ func player_wants_to_skip_turn() -> void:
 	pawn_selection_service.player_wants_to_skip_turn()
 
 
+func confirm_pending_action(ctrl: TacticsControls, kind: int, tile: TacticsTile) -> void:
+	pawn_selection_service.confirm_pending_action(ctrl, kind, tile)
+
+
 ## Handles player's attack action (legacy -- triggers first damage spell).
 func player_wants_to_attack() -> void:
 	pawn_selection_service.player_wants_to_attack()

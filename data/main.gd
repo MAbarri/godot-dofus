@@ -34,7 +34,7 @@ var exploration_coords: Vector2i = Vector2i.ZERO
 ## Reference to the center-screen victory/defeat feedback label
 @onready var outcome_label: Label = $UI/OutcomeLabel
 ## Reference to the top-right compass widget (exploration mode only)
-@onready var compass: Control = $UI/Compass
+@onready var compass = $UI/Compass
 @onready var minimap: ExplorationMinimap = $UI/Minimap
 ## Reference to the TacticsCamera node, used to wire the compass pivot
 @onready var tactics_camera: TacticsCamera = $Camera/TacticsCamera
@@ -58,9 +58,14 @@ func _ready() -> void:
 	if hud:
 		hud.resized.connect(_reposition_debug_buttons)
 	get_tree().root.size_changed.connect(_reposition_debug_buttons)
+	get_tree().root.size_changed.connect(_scale_menu_ui)
 	tactics_controls.visibility_changed.connect(_reposition_debug_buttons)
 	debug_lighting_btn.pressed.connect(_on_debug_lighting_pressed)
+	tactics_controls.surrender_requested.connect(_on_surrender_requested)
+	tactics_controls.visible = false
+	_set_debug_chrome_visible(not _is_handheld())
 	call_deferred("_reposition_debug_buttons")
+	call_deferred("_scale_menu_ui")
 
 ## Handles global debug shortcuts (F9 = toggle orientation)
 func _unhandled_input(event: InputEvent) -> void:
@@ -77,11 +82,12 @@ func _on_start_story_pressed() -> void:
 	compass.visible = false
 	minimap.visible = false
 	prelude.play()
+	_set_debug_chrome_visible(false)
 
 
 func _on_prelude_finished() -> void:
 	load_exploration_map(Vector2i.ZERO)
-	tactics_controls.visible = true
+	_set_debug_chrome_visible(not _is_handheld())
 
 
 ## Called when the Load Map 0 button is pressed
@@ -149,14 +155,20 @@ func _on_combat_ended(player_won: bool) -> void:
 		load_exploration_map(exploration_coords)
 	else:
 		load_exploration_map(Vector2i.ZERO)
+
+
+func _on_surrender_requested() -> void:
+	if level_instance is CombatLevel:
+		(level_instance as CombatLevel).surrender()
 #endregion
 
 #region: --- Methods ---
 ## Unloads the current level instance
 func unload_level() -> void:
-	if is_instance_valid(level_instance): # Check if the level instance is valid
-		level_instance.queue_free() # Free the current level instance
-	level_instance = null # Reset the level instance variable
+	if is_instance_valid(level_instance):
+		level_instance.queue_free()
+	level_instance = null
+	day_night_cycle.frozen = false
 
 ## Loads the current level instance -- clears existing level in the process
 ##
@@ -166,8 +178,9 @@ func load_level(level_name: String) -> void:
 	unload_level() # Unload the current level
 	var level_path: String = "res://assets/maps/level/%s_level.tscn" % level_name # Construct the level path
 	world.add_child(level_instance) # Add the new level to the World node
-	$UI/MapSelector.visible = false # Hide the map selector UI
+	$UI/MapSelector.visible = false
 	_set_parchment_background(false)
+	tactics_controls.visible = true
 	exploration_music.stop()
 
 ## Loads a procedurally-generated combat map at the given coordinates, using the same
@@ -197,7 +210,11 @@ func load_combat_map(coords: Vector2i, player_roster: Array[StatsResource], enem
 	$UI/MapSelector.visible = false # Hide the map selector UI
 	_set_parchment_background(false)
 	tactics_controls.curr_pawn = null
-	tactics_controls.set_hud_mode(false) # Switch HUD to combat mode
+	tactics_controls.set_hud_mode(false)
+	tactics_controls.visible = true
+	compass.visible = true
+	_layout_header_ui()
+	day_night_cycle.frozen = true
 	exploration_music.stop()
 
 ## Unloads the current exploration map instance
@@ -246,7 +263,9 @@ func load_exploration_map(coords: Vector2i, entry_direction: String = "", edge_f
 	minimap.visible = true
 	minimap.refresh(coords)
 	tactics_controls.set_hud_mode(true)
+	tactics_controls.visible = true
 	_set_parchment_background(false)
+	day_night_cycle.frozen = false
 	exploration_music.start()
 
 
@@ -305,6 +324,16 @@ func _on_debug_lighting_pressed() -> void:
 	tactics_controls.toggle_lighting_tuner()
 
 
+func _is_handheld() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("ios") or OS.has_feature("android")
+
+
+func _set_debug_chrome_visible(show: bool) -> void:
+	debug_orientation_btn.visible = show
+	skip_time_btn.visible = show
+	debug_lighting_btn.visible = show
+
+
 func _reposition_debug_buttons() -> void:
 	var hud_h: float = 0.0
 	if tactics_controls.visible:
@@ -320,6 +349,45 @@ func _reposition_debug_buttons() -> void:
 	skip_time_btn.offset_top = skip_time_btn.offset_bottom - BTN_H
 	debug_lighting_btn.offset_bottom = skip_time_btn.offset_top - STACK
 	debug_lighting_btn.offset_top = debug_lighting_btn.offset_bottom - BTN_H
+
+
+func _scale_menu_ui() -> void:
+	var buttons: Node = $UI/MapSelector/Buttons
+	if buttons is VBoxContainer:
+		(buttons as VBoxContainer).add_theme_constant_override("separation", TacticsControls.ui_font(10))
+	for child: Node in buttons.get_children():
+		if child is Button:
+			var btn: Button = child
+			btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(18))
+			btn.custom_minimum_size = TacticsControls.ui_size(Vector2(280, 52))
+			btn.add_theme_constant_override("icon_max_width", TacticsControls.ui_font(40))
+	outcome_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(56))
+	_layout_header_ui()
+
+
+func _layout_header_ui() -> void:
+	var portrait: bool = TacticsControls.is_portrait_layout()
+	var pad: float = TacticsControls.header_edge_pad()
+	var gap: float = 14.0 if portrait else 8.0
+	var compass_size: float = TacticsControls.header_compass_size()
+	var minimap_size: float = 168.0 if portrait else 120.0
+	var coords_h: float = 44.0 if portrait else 28.0
+	var coords_w: float = 280.0 if portrait else 208.0
+	map_coords_label.offset_left = pad
+	map_coords_label.offset_top = pad
+	map_coords_label.offset_right = pad + coords_w
+	map_coords_label.offset_bottom = pad + coords_h
+	map_coords_label.add_theme_font_size_override("font_size", 26 if portrait else 18)
+	compass.offset_top = pad
+	compass.offset_bottom = pad + compass_size
+	compass.offset_right = -pad
+	compass.offset_left = -pad - compass_size
+	compass.apply_size(compass_size)
+	minimap.offset_top = pad
+	minimap.offset_bottom = pad + minimap_size
+	minimap.offset_right = compass.offset_left - gap
+	minimap.offset_left = minimap.offset_right - minimap_size
+	minimap.apply_size(minimap_size)
 
 
 ## Swaps the window width and height, simulating a device rotation.[br]

@@ -264,3 +264,10 @@ func _layout() -> void:
 	_dialogue.offset_top = 0.0
 	_dialogue.offset_right = 0.0
 	_dialogue.offset_bottom = 0.0
+	_speaker.add_theme_font_size_override("font_size", TacticsControls.ui_font(22))
+	_body.add_theme_font_size_override("font_size", TacticsControls.ui_font(18))
+	_continue.custom_minimum_size = TacticsControls.ui_size(Vector2(180, 44))
+	_continue.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
+	_skip.custom_minimum_size = TacticsControls.ui_size(Vector2(120, 44))
+	_skip.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
+	_loading_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(28))

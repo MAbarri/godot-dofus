@@ -18,6 +18,7 @@ var _ambient_energy: Gradient = Gradient.new()
 var _moon: DirectionalLight3D = null
 var _sun: DirectionalLight3D = null
 var _apply_accum: float = 0.0
+var frozen: bool = false
 
 
 func _ready() -> void:
@@ -99,7 +100,7 @@ func skip_forward(fraction: float = 0.125) -> void:
 
 
 func _process(delta: float) -> void:
-	if _tuner_open():
+	if frozen or _tuner_open():
 		return
 	time_of_day = fposmod(time_of_day + delta / DAY_LENGTH, 1.0)
 	_apply_accum += delta

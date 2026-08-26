@@ -12,11 +12,12 @@ const PORTRAIT_SHEET_FRONT_FRAME: int = 0
 const MARGIN_LANDSCAPE: float = 72.0
 const MARGIN_PORTRAIT: float = 28.0
 const TOP_MARGIN_LANDSCAPE: float = 20.0
-const TOP_MARGIN_PORTRAIT: float = 16.0
+const TOP_MARGIN_PORTRAIT: float = 280.0
 const GAP_ABOVE_HUD: float = 20.0
 const MAX_WIDTH: float = 520.0
 const MAX_HEIGHT_LANDSCAPE: float = 480.0
 const MAX_HEIGHT_PORTRAIT: float = 520.0
+const PORTRAIT_PANEL_SCALE: float = 1.1
 const SPEND_BTN_SIZE: Vector2 = Vector2(22, 22)
 
 var _inv_service: InventoryService = null
@@ -46,16 +47,7 @@ func _on_viewport_resized() -> void:
 
 
 func _apply_dark_panel() -> void:
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.14, 0.15, 0.20, 0.82)
-	box.set_corner_radius_all(8)
-	box.set_border_width_all(1)
-	box.border_color = Color(0.18, 0.16, 0.12, 0.9)
-	box.content_margin_left = 10
-	box.content_margin_right = 10
-	box.content_margin_top = 8
-	box.content_margin_bottom = 8
-	add_theme_stylebox_override("panel", box)
+	pass
 
 
 func _reposition() -> void:
@@ -69,6 +61,9 @@ func _reposition() -> void:
 	var max_h: float = MAX_HEIGHT_PORTRAIT if _is_portrait else MAX_HEIGHT_LANDSCAPE
 	var card_w: float = minf(MAX_WIDTH, view_size.x - side_m * 2.0)
 	var card_h: float = minf(avail_h, max_h)
+	if _is_portrait:
+		card_w = minf(card_w * PORTRAIT_PANEL_SCALE, view_size.x - side_m * 2.0)
+		card_h = minf(card_h * PORTRAIT_PANEL_SCALE, avail_h)
 	anchor_left = 0.5
 	anchor_right = 0.5
 	anchor_top = 0.0
@@ -82,12 +77,7 @@ func _reposition() -> void:
 
 
 func _hud_height(view_size: Vector2) -> float:
-	var hud: Node = get_parent().get_node_or_null("%HUDBar") if get_parent() else null
-	if hud is Control and (hud as Control).size.y > 1.0:
-		return (hud as Control).size.y
-	if _is_portrait:
-		return floor(view_size.y * TacticsControls.HUD_HEIGHT_PORTRAIT_RATIO)
-	return TacticsControls.HUD_HEIGHT_LANDSCAPE
+	return TacticsControls.hud_clearance(view_size.y)
 
 
 func open(inv_service: InventoryService, default_hero_id: String = "") -> void:
@@ -147,7 +137,7 @@ func _rebuild() -> void:
 	var pad: MarginContainer = MarginContainer.new()
 	pad.add_theme_constant_override("margin_left", 8)
 	pad.add_theme_constant_override("margin_right", 8)
-	pad.add_theme_constant_override("margin_top", 6)
+	pad.add_theme_constant_override("margin_top", 24 if _is_portrait else 6)
 	pad.add_theme_constant_override("margin_bottom", 6)
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -168,11 +158,12 @@ func _build_header(outer: VBoxContainer) -> void:
 	var title: Label = Label.new()
 	title.text = "Stats"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_font_size_override("font_size", TacticsControls.ui_font(18))
 	header.add_child(title)
 	var close_btn: Button = Button.new()
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(32, 32)
+	close_btn.custom_minimum_size = TacticsControls.ui_size(Vector2(32, 32))
+	close_btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
 	close_btn.pressed.connect(close)
 	header.add_child(close_btn)
 
@@ -196,7 +187,8 @@ func _build_hero_tabs(outer: VBoxContainer) -> void:
 		tab.toggle_mode = true
 		tab.button_pressed = (hero_id == _selected_hero_id)
 		tab.button_group = _hero_tab_group
-		tab.custom_minimum_size = Vector2(88, 28)
+		tab.custom_minimum_size = TacticsControls.ui_size(Vector2(88, 28))
+		tab.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 		if ResourceLoader.exists(sprite_path):
 			tab.icon = _make_portrait_texture(sprite_path)
 			tab.expand_icon = false
@@ -217,7 +209,7 @@ func _build_body(outer: VBoxContainer) -> void:
 	outer.add_child(body)
 
 	_xp_level_label = Label.new()
-	_xp_level_label.add_theme_font_size_override("font_size", 13)
+	_xp_level_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	_xp_level_label.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	body.add_child(_xp_level_label)
 
@@ -225,21 +217,21 @@ func _build_body(outer: VBoxContainer) -> void:
 	xp_row.add_theme_constant_override("separation", 8)
 	body.add_child(xp_row)
 	_xp_bar = ProgressBar.new()
-	_xp_bar.custom_minimum_size = Vector2(80, 12)
+	_xp_bar.custom_minimum_size = TacticsControls.ui_size(Vector2(80, 12))
 	_xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_xp_bar.show_percentage = false
-	_xp_bar.add_theme_stylebox_override("fill", _make_flat_style(Color(0.85, 0.68, 0.18, 1)))
-	_xp_bar.add_theme_stylebox_override("background", _make_flat_style(Color(0.1, 0.1, 0.1, 1)))
+	_xp_bar.add_theme_stylebox_override("fill", _make_flat_style(Color(0.85, 0.68, 0.22, 1)))
+	_xp_bar.add_theme_stylebox_override("background", _make_flat_style(Color(0.07, 0.08, 0.12, 1)))
 	_xp_bar.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	xp_row.add_child(_xp_bar)
 	_xp_text = Label.new()
-	_xp_text.add_theme_font_size_override("font_size", 11)
+	_xp_text.add_theme_font_size_override("font_size", TacticsControls.ui_font(11))
 	_xp_text.add_theme_color_override("font_color", Color(0.88, 0.88, 0.88, 1))
 	xp_row.add_child(_xp_text)
 
 	var alloc_title: Label = Label.new()
 	alloc_title.text = "Attributes"
-	alloc_title.add_theme_font_size_override("font_size", 13)
+	alloc_title.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	alloc_title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	body.add_child(alloc_title)
 
@@ -250,12 +242,12 @@ func _build_body(outer: VBoxContainer) -> void:
 
 	var derived_title: Label = Label.new()
 	derived_title.text = "Derived"
-	derived_title.add_theme_font_size_override("font_size", 13)
+	derived_title.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	derived_title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	body.add_child(derived_title)
 
 	_derived_label = Label.new()
-	_derived_label.add_theme_font_size_override("font_size", 12)
+	_derived_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(12))
 	body.add_child(_derived_label)
 
 	_refresh_stats()
@@ -270,7 +262,7 @@ func _refresh_stats() -> void:
 		if _progress_service:
 			unspent = _progress_service.get_unspent_points(_selected_hero_id)
 		var unspent_lbl: Label = Label.new()
-		unspent_lbl.add_theme_font_size_override("font_size", 12)
+		unspent_lbl.add_theme_font_size_override("font_size", TacticsControls.ui_font(12))
 		unspent_lbl.add_theme_color_override("font_color", Color(0.85, 0.78, 0.4))
 		unspent_lbl.text = "Unspent points: %d" % unspent
 		_alloc_box.add_child(unspent_lbl)
@@ -288,16 +280,16 @@ func _refresh_stats() -> void:
 			var lbl: Label = Label.new()
 			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			lbl.add_theme_font_size_override("font_size", 13)
+			lbl.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 			lbl.text = "%s  %d" % [str(row[0]), int(row[2])]
 			h.add_child(lbl)
 			var btn: Button = Button.new()
 			btn.text = "+"
 			btn.disabled = unspent <= 0
-			btn.custom_minimum_size = SPEND_BTN_SIZE
+			btn.custom_minimum_size = TacticsControls.ui_size(SPEND_BTN_SIZE)
 			btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			btn.add_theme_font_size_override("font_size", 14)
+			btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(14))
 			var compact: StyleBoxFlat = _make_flat_style(Color(0.22, 0.24, 0.30, 1))
 			compact.content_margin_left = 0
 			compact.content_margin_right = 0

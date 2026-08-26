@@ -22,10 +22,7 @@ func _ready() -> void:
 
 func _reposition() -> void:
 	var win_size: Vector2i = DisplayServer.window_get_size()
-	var is_portrait: bool = win_size.y > win_size.x
-	var bar_h: float = TacticsControls.HUD_HEIGHT_LANDSCAPE
-	if is_portrait:
-		bar_h = floor(win_size.y * TacticsControls.HUD_HEIGHT_PORTRAIT_RATIO)
+	var bar_h: float = TacticsControls.hud_clearance(float(win_size.y))
 	var avail_h: float = maxf(1.0, float(win_size.y) - bar_h - GAP_ABOVE_HUD)
 	var center_y: float = (avail_h * 0.5) / float(win_size.y)
 	anchor_left = 0.5
@@ -71,7 +68,7 @@ func _build() -> void:
 	margin.add_child(col)
 
 	_title_label = Label.new()
-	_title_label.add_theme_font_size_override("font_size", 22)
+	_title_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(22))
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_title_label)
 
@@ -100,7 +97,8 @@ func _build() -> void:
 
 	var close_btn: Button = Button.new()
 	close_btn.text = "Close"
-	close_btn.custom_minimum_size = Vector2(120, 36)
+	close_btn.custom_minimum_size = TacticsControls.ui_size(Vector2(120, 36))
+	close_btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
 	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close_btn.pressed.connect(close)
 	col.add_child(close_btn)
@@ -109,7 +107,7 @@ func _build() -> void:
 func _make_section_title(text: String) -> Label:
 	var label: Label = Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_font_size_override("font_size", TacticsControls.ui_font(12))
 	label.add_theme_color_override("font_color", Color(0.65, 0.7, 0.85))
 	return label
 
@@ -149,7 +147,7 @@ func _clear_box(box: VBoxContainer) -> void:
 func _make_muted(text: String) -> Label:
 	var label: Label = Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	label.add_theme_color_override("font_color", Color(0.55, 0.55, 0.6))
 	return label
 
@@ -171,13 +169,13 @@ func _make_hero_row(entry: Dictionary) -> HBoxContainer:
 	var name_label: Label = Label.new()
 	name_label.text = str(entry.get("name", "Unknown"))
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.add_theme_font_size_override("font_size", 13)
+	name_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	top.add_child(name_label)
 
 	var alive: bool = bool(entry.get("alive", false))
 	var status: Label = Label.new()
 	status.text = "Alive" if alive else "Fallen"
-	status.add_theme_font_size_override("font_size", 12)
+	status.add_theme_font_size_override("font_size", TacticsControls.ui_font(12))
 	status.add_theme_color_override(
 		"font_color",
 		Color(0.55, 0.85, 0.5) if alive else Color(0.85, 0.4, 0.4)
@@ -198,7 +196,7 @@ func _make_hero_row(entry: Dictionary) -> HBoxContainer:
 	else:
 		xp_line.text = "Lv %d" % level_after
 		xp_line.add_theme_color_override("font_color", Color(0.55, 0.55, 0.6))
-	xp_line.add_theme_font_size_override("font_size", 12)
+	xp_line.add_theme_font_size_override("font_size", TacticsControls.ui_font(12))
 	info.add_child(xp_line)
 	return row
 
@@ -215,7 +213,7 @@ func _make_enemy_row(entry: Dictionary) -> HBoxContainer:
 
 	var name_label: Label = Label.new()
 	name_label.text = str(entry.get("name", "Unknown"))
-	name_label.add_theme_font_size_override("font_size", 13)
+	name_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	info.add_child(name_label)
 
 	var drops: Array = entry.get("drops", [])
@@ -239,7 +237,7 @@ func _make_drop_chip(drop: Dictionary) -> HBoxContainer:
 	var item_name: String = str(drop.get("item_name", "Item"))
 	var added: bool = bool(drop.get("added", true))
 	name_label.text = item_name if added else "%s (bag full)" % item_name
-	name_label.add_theme_font_size_override("font_size", 12)
+	name_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(12))
 	name_label.add_theme_color_override(
 		"font_color",
 		Color(0.85, 0.8, 0.55) if added else Color(0.85, 0.45, 0.4)
@@ -250,7 +248,7 @@ func _make_drop_chip(drop: Dictionary) -> HBoxContainer:
 
 func _make_portrait(sprite_path: String) -> TextureRect:
 	var rect: TextureRect = TextureRect.new()
-	rect.custom_minimum_size = PORTRAIT_SIZE
+	rect.custom_minimum_size = TacticsControls.ui_size(PORTRAIT_SIZE)
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if sprite_path != "" and ResourceLoader.exists(sprite_path):
@@ -268,7 +266,7 @@ func _make_portrait(sprite_path: String) -> TextureRect:
 
 func _make_item_icon(icon_path: String) -> TextureRect:
 	var rect: TextureRect = TextureRect.new()
-	rect.custom_minimum_size = ICON_SIZE
+	rect.custom_minimum_size = TacticsControls.ui_size(ICON_SIZE)
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if icon_path != "" and ResourceLoader.exists(icon_path):

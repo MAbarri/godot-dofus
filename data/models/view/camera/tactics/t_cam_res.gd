@@ -14,11 +14,12 @@ signal called_rotate_camera
 ## Movement speed of the camera
 @export_range(1, 100) var move_speed: int
 ## Rotation speed of the camera
-static var rot_speed: float
+static var rot_speed: float = 1.0
 ## Rotation speed setting, converted to rot_speed
-@export_range(1, 100) var rotation_speed: int:
+@export_range(1, 100) var rotation_speed: int = 10:
 	set(val):
-		rot_speed = float(val) / 10.0 # Convert rotation_speed to rot_speed
+		rotation_speed = val
+		rot_speed = float(val) / 10.0
 ## Smoothing factor for camera movement
 @export_range(0.01, 1) var smoothing: float = 0.1
 ## Target velocity for camera movement
@@ -53,6 +54,8 @@ var target_fov: float = 50.0
 var base_fov: float = 0.0
 ## Multiplier applied to base_fov in landscape mode (0.5 = 50% more zoomed in)
 @export_range(0.3, 1.0) var landscape_zoom_factor: float = 0.5
+## Multiplier applied to base_fov in portrait mode (1 = no extra zoom, lower = closer)
+@export_range(0.3, 1.0) var portrait_zoom_factor: float = 0.82
 ## Extra FOV multiplier in combat (1 = orientation baseline, higher = more zoomed out)
 @export_range(1.0, 2.5) var combat_zoom_factor: float = 1.2
 ## Extra FOV multiplier while exploring (1 = same as combat, higher = more zoomed out)
@@ -61,6 +64,10 @@ var base_fov: float = 0.0
 ## don't reset the player's manual scroll-zoom
 static var is_portrait: bool = true
 static var is_exploration: bool = true
+var user_zoom_explore: float = 1.0
+var user_zoom_combat: float = 1.0
+static var is_pinching: bool = false
+const ZOOM_PREFS_PATH: String = "user://camera_zoom.json"
 #endregion
 
 #region Panning
@@ -116,15 +123,16 @@ static var is_rotating: bool = false:
 		is_rotating = val
 		DebugLog.debug_nospam("cam_rotating", val) # Log rotation state
 ## Vertical pitch rotation
-static var x_rot: int # edit for rotation
-## Vertical pitch rotation
-@export var vertical_rot: int:
+static var x_rot: int = -30
+@export var vertical_rot: int = -30:
 	set(val):
+		vertical_rot = val
 		x_rot = val
 ## Horizontal twist rotation
-static var y_rot: int # edit for rotation
-@export var horizontal_rot: int:
+static var y_rot: int = -45
+@export var horizontal_rot: int = -45:
 	set(val):
+		horizontal_rot = val
 		y_rot = val
 ## Roll rotation
 @export var z_rot: int
@@ -169,15 +177,47 @@ func free_look(delta: float) -> void:
 ## [code]Input.is_action_just_pressed("ui_accept")[/code] so that releasing LMB
 ## after a camera drag does not accidentally trigger tile selection or pawn moves.
 static func accept_pressed() -> bool:
-	if drag_just_ended:
-		drag_just_ended = false  # consume the flag -- only suppresses one frame
+	if is_pinching:
 		return false
-	return Input.is_action_just_pressed("ui_accept")
+	if drag_just_ended:
+		drag_just_ended = false
+		return false
+	return Input.is_action_just_released("ui_accept")
+
+
+func get_user_zoom() -> float:
+	if is_exploration:
+		return user_zoom_explore
+	return user_zoom_combat
+
+
+func get_effective_fov() -> float:
+	return clampf(get_baseline_fov() * get_user_zoom(), min_zoom, max_zoom)
+
+
+func load_user_zoom() -> void:
+	if not FileAccess.file_exists(ZOOM_PREFS_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ZOOM_PREFS_PATH))
+	if parsed is Dictionary:
+		user_zoom_explore = maxf(0.2, float(parsed.get("explore", 1.0)))
+		user_zoom_combat = maxf(0.2, float(parsed.get("combat", 1.0)))
+
+
+func save_user_zoom() -> void:
+	var file: FileAccess = FileAccess.open(ZOOM_PREFS_PATH, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify({
+			"explore": user_zoom_explore,
+			"combat": user_zoom_combat,
+		}))
 
 
 func get_baseline_fov() -> float:
 	var fov: float = base_fov
-	if not is_portrait:
+	if is_portrait:
+		fov *= portrait_zoom_factor
+	else:
 		fov *= landscape_zoom_factor
 	if is_exploration:
 		fov *= exploration_zoom_factor

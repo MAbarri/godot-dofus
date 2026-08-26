@@ -34,22 +34,23 @@ func setup(camera: TacticsCamera, cam_node: Camera3D) -> void:
 		res.viewport_size = camera.get_viewport().size
 		var win_size: Vector2i = DisplayServer.window_get_size()
 		TacticsCameraResource.is_portrait = win_size.y > win_size.x
-		var fov: float = res.get_baseline_fov()
+		res.load_user_zoom()
+		var fov: float = res.get_effective_fov()
 		res.target_fov = fov
 		res.current_fov = fov
 		cam_node.fov = fov
+		camera.t_pivot.rotation_degrees = Vector3(float(res.x_rot), float(res.y_rot), 0.0)
+		camera.p_pivot.rotation_degrees = Vector3(0.0, 0.0, float(res.z_rot))
 		camera.get_tree().root.size_changed.connect(func(): _apply_orientation_zoom(cam_node))
 
 
-## Apply orientation-specific zoom. Only fires on a real portrait↔landscape flip
-## so that the player's manual scroll-zoom isn't reset on minor window resizes.
 func _apply_orientation_zoom(cam_node: Camera3D) -> void:
 	var win_size: Vector2i = DisplayServer.window_get_size()
 	var portrait: bool = win_size.y > win_size.x
 	if portrait == TacticsCameraResource.is_portrait:
 		return
 	TacticsCameraResource.is_portrait = portrait
-	var fov: float = res.get_baseline_fov()
+	var fov: float = res.get_effective_fov()
 	res.target_fov = fov
 	res.current_fov = fov
 	cam_node.fov = fov
@@ -67,6 +68,8 @@ func process(delta: float, camera: TacticsCamera) -> void:
 	var input_dir: Vector2 = InputCaptureResource.cam_direction
 	if input_dir != Vector2.ZERO:
 		pan.wasd_pan(delta, camera, input_dir)
+	elif TacticsCameraResource.is_pinching:
+		res.panning_timer = 0.0
 	elif TacticsCameraResource.is_dragging:
 		pan.drag_pan(delta, camera)
 	else:

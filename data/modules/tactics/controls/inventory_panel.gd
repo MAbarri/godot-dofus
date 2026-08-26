@@ -42,22 +42,23 @@ const BAG_TOTAL_CELLS: int = 30
 const MARGIN_LANDSCAPE: float = 72.0
 const MARGIN_PORTRAIT: float  = 28.0
 const TOP_MARGIN_LANDSCAPE: float = 20.0
-const TOP_MARGIN_PORTRAIT: float = 16.0
+const TOP_MARGIN_PORTRAIT: float = 280.0
 const GAP_ABOVE_HUD: float = 20.0
 const MAX_WIDTH: float = 720.0
 const MAX_HEIGHT_LANDSCAPE: float = 456.0
 const MAX_HEIGHT_PORTRAIT: float = 536.0
+const PORTRAIT_PANEL_SCALE: float = 1.1
 
 ## Anatomical layout of the 7 equip slots inside the silhouette [Control].
 ## Positions are top-left corners of each [SLOT_SIZE] button.
 const SLOT_LAYOUT: Dictionary = {
-	ItemResource.EquipSlot.WEAPON:         Vector2(2, 108),
-	ItemResource.EquipSlot.HELMET:         Vector2(80, 2),
-	ItemResource.EquipSlot.CHESTPLATE:     Vector2(80, 64),
-	ItemResource.EquipSlot.BRACELET_LEFT:  Vector2(22, 64),
-	ItemResource.EquipSlot.BRACELET_RIGHT: Vector2(138, 64),
-	ItemResource.EquipSlot.PANTS:          Vector2(80, 126),
-	ItemResource.EquipSlot.BOOTS:          Vector2(80, 188),
+	ItemResource.EquipSlot.WEAPON:         Vector2(2, 140),
+	ItemResource.EquipSlot.HELMET:         Vector2(72, 2),
+	ItemResource.EquipSlot.CHESTPLATE:     Vector2(72, 64),
+	ItemResource.EquipSlot.BRACELET_LEFT:  Vector2(2, 64),
+	ItemResource.EquipSlot.BRACELET_RIGHT: Vector2(142, 64),
+	ItemResource.EquipSlot.PANTS:          Vector2(72, 126),
+	ItemResource.EquipSlot.BOOTS:          Vector2(72, 188),
 }
 const SLOT_LABELS: Dictionary = {
 	ItemResource.EquipSlot.WEAPON:         "Weapon",
@@ -98,12 +99,7 @@ func _ready() -> void:
 
 
 func _apply_dark_panel() -> void:
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.14, 0.15, 0.20, 0.82)
-	box.set_corner_radius_all(8)
-	box.set_border_width_all(1)
-	box.border_color = Color(0.18, 0.16, 0.12, 0.9)
-	add_theme_stylebox_override("panel", box)
+	pass
 
 
 func _on_viewport_resized() -> void:
@@ -128,6 +124,9 @@ func _reposition() -> void:
 	var max_h: float = MAX_HEIGHT_PORTRAIT if _is_portrait else MAX_HEIGHT_LANDSCAPE
 	var card_w: float = minf(MAX_WIDTH, view_size.x - margin * 2.0)
 	var card_h: float = minf(avail_h, max_h)
+	if _is_portrait:
+		card_w = minf(card_w * PORTRAIT_PANEL_SCALE, view_size.x - margin * 2.0)
+		card_h = minf(card_h * PORTRAIT_PANEL_SCALE, avail_h)
 	anchor_left = 0.5
 	anchor_right = 0.5
 	anchor_top = 0.0
@@ -141,12 +140,7 @@ func _reposition() -> void:
 
 
 func _hud_height(view_size: Vector2) -> float:
-	var hud: Node = get_parent().get_node_or_null("%HUDBar") if get_parent() else null
-	if hud is Control and (hud as Control).size.y > 1.0:
-		return (hud as Control).size.y
-	if _is_portrait:
-		return floor(view_size.y * TacticsControls.HUD_HEIGHT_PORTRAIT_RATIO)
-	return TacticsControls.HUD_HEIGHT_LANDSCAPE
+	return TacticsControls.hud_clearance(view_size.y)
 
 
 ## Shows the panel and rebuilds its contents from the current inventory state.
@@ -211,7 +205,7 @@ func _rebuild() -> void:
 	var pad: MarginContainer = MarginContainer.new()
 	pad.add_theme_constant_override("margin_left", 12)
 	pad.add_theme_constant_override("margin_right", 12)
-	pad.add_theme_constant_override("margin_top", 8)
+	pad.add_theme_constant_override("margin_top", 24 if _is_portrait else 8)
 	pad.add_theme_constant_override("margin_bottom", 20)
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pad.size_flags_vertical   = Control.SIZE_EXPAND_FILL
@@ -250,12 +244,13 @@ func _build_header(outer: VBoxContainer) -> void:
 	var title: Label = Label.new()
 	title.text = "Inventory"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_font_size_override("font_size", TacticsControls.ui_font(18))
 	header.add_child(title)
 
 	var close_btn: Button = Button.new()
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(32, 32)
+	close_btn.custom_minimum_size = TacticsControls.ui_size(Vector2(32, 32))
+	close_btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
 	close_btn.pressed.connect(close)
 	header.add_child(close_btn)
 
@@ -280,7 +275,8 @@ func _build_hero_tabs(outer: VBoxContainer) -> void:
 		tab.toggle_mode = true
 		tab.button_pressed = (hero_id == _selected_hero_id)
 		tab.button_group = _hero_tab_group
-		tab.custom_minimum_size = Vector2(88, 28)
+		tab.custom_minimum_size = TacticsControls.ui_size(Vector2(88, 28))
+		tab.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 		if ResourceLoader.exists(sprite_path):
 			tab.icon = _make_portrait_texture(sprite_path)
 			tab.expand_icon = false
@@ -331,20 +327,26 @@ func _build_equipment_pane(main_row: BoxContainer) -> void:
 		if selected_stats:
 			hero_label = selected_stats.get_display_name()
 	section_lbl.text = "── Equipment: %s ──" % hero_label
-	section_lbl.add_theme_font_size_override("font_size", 13)
+	section_lbl.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	section_lbl.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	pane.add_child(section_lbl)
 
-	var body_row: HBoxContainer = HBoxContainer.new()
-	body_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body_row.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-	body_row.add_theme_constant_override("separation", 10)
-	pane.add_child(body_row)
-
 	_silhouette = Control.new()
-	_silhouette.custom_minimum_size = Vector2(192, 242)
-	_silhouette.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	body_row.add_child(_silhouette)
+	_silhouette.custom_minimum_size = TacticsControls.ui_size(Vector2(196, 242))
+	if _is_portrait:
+		var body_wrap: CenterContainer = CenterContainer.new()
+		body_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body_wrap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		pane.add_child(body_wrap)
+		body_wrap.add_child(_silhouette)
+	else:
+		var body_row: HBoxContainer = HBoxContainer.new()
+		body_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body_row.add_theme_constant_override("separation", 10)
+		pane.add_child(body_row)
+		_silhouette.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		body_row.add_child(_silhouette)
 	_build_silhouette_slots()
 
 
@@ -358,10 +360,11 @@ func _build_silhouette_slots() -> void:
 
 	for slot: int in SLOT_LAYOUT.keys():
 		var btn: Button = Button.new()
-		btn.position = SLOT_LAYOUT[slot]
-		btn.custom_minimum_size = SLOT_SIZE
-		btn.size = SLOT_SIZE
-		btn.expand_icon = true
+		var slot_size: Vector2 = TacticsControls.ui_size(SLOT_SIZE)
+		btn.position = TacticsControls.ui_size(SLOT_LAYOUT[slot])
+		btn.custom_minimum_size = slot_size
+		btn.size = slot_size
+		_style_icon_slot(btn)
 
 		var item: ItemResource = equipped[slot] as ItemResource if equipped.has(slot) else null
 		if item:
@@ -370,7 +373,7 @@ func _build_silhouette_slots() -> void:
 			btn.pressed.connect(_on_slot_pressed.bind(slot))
 		else:
 			btn.text = SLOT_LABELS[slot]
-			btn.add_theme_font_size_override("font_size", 10)
+			btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(10))
 			btn.tooltip_text = SLOT_LABELS[slot] + " (empty)"
 			btn.disabled = true
 
@@ -394,17 +397,25 @@ func _build_bag_pane(main_row: BoxContainer) -> void:
 	main_row.add_child(pane)
 
 	_bag_header = Label.new()
-	_bag_header.add_theme_font_size_override("font_size", 13)
+	_bag_header.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	_bag_header.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	pane.add_child(_bag_header)
 
 	_bag_grid = GridContainer.new()
 	_bag_grid.columns = BAG_COLUMNS_PORTRAIT if _is_portrait else BAG_COLUMNS_LANDSCAPE
-	_bag_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bag_grid.size_flags_vertical   = Control.SIZE_SHRINK_BEGIN
+	_bag_grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_bag_grid.add_theme_constant_override("h_separation", 4)
 	_bag_grid.add_theme_constant_override("v_separation", 4)
-	pane.add_child(_bag_grid)
+	if _is_portrait:
+		_bag_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var wrap: CenterContainer = CenterContainer.new()
+		wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wrap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		pane.add_child(wrap)
+		wrap.add_child(_bag_grid)
+	else:
+		_bag_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pane.add_child(_bag_grid)
 
 	_build_bag_cells()
 
@@ -417,10 +428,17 @@ func _build_bag_cells() -> void:
 	_bag_header.text = "── Party Bag (%d/%d) ──" % [items.size(), InventoryService.MAX_BAG_STACKS]
 
 	var total_cells: int = BAG_TOTAL_CELLS
+	var cell_size: Vector2 = TacticsControls.ui_size(CELL_SIZE)
 	for i: int in range(total_cells):
+		var cell: Control = Control.new()
+		cell.custom_minimum_size = cell_size
 		var btn: Button = Button.new()
-		btn.custom_minimum_size = CELL_SIZE
+		btn.set_anchors_preset(Control.PRESET_FULL_RECT)
 		btn.expand_icon = true
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(btn)
 
 		if i < items.size():
 			var item: ItemResource = items[i]
@@ -430,21 +448,19 @@ func _build_bag_cells() -> void:
 			if item.item_type == ItemResource.ItemType.CONSUMABLE and _hotbar_service:
 				assigned_slot = _hotbar_service.find_slot(
 					_selected_hero_id, "item", item.resource_path)
-			if qty > 1:
-				btn.text = "×%d" % qty
-				btn.add_theme_font_size_override("font_size", 10)
 			btn.tooltip_text = _describe_item(item)
 			if assigned_slot >= 0:
-				btn.text += "\n#%d" % (assigned_slot + 1)
 				btn.tooltip_text += "\nHotbar slot %d" % (assigned_slot + 1)
 			elif item.item_type == ItemResource.ItemType.CONSUMABLE:
 				btn.tooltip_text += "\nAssign to next empty hotbar slot"
 			btn.pressed.connect(_on_bag_item_pressed.bind(item))
+			if qty > 1:
+				_add_qty_badge(cell, qty)
 		else:
 			btn.disabled = true
 			btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-		_bag_grid.add_child(btn)
+		_bag_grid.add_child(cell)
 
 
 func _on_bag_item_pressed(item: ItemResource) -> void:
@@ -519,7 +535,7 @@ func _build_detail_overlay(new_item: ItemResource, equipped: ItemResource) -> Co
 		title.text = new_item.item_name
 	else:
 		title.text = ("Replace %s" % slot_name) if replacing else new_item.item_name
-	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_font_size_override("font_size", TacticsControls.ui_font(20))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 
@@ -543,13 +559,15 @@ func _build_detail_overlay(new_item: ItemResource, equipped: ItemResource) -> Co
 	if not inspect_only:
 		var confirm: Button = Button.new()
 		confirm.text = "Replace" if replacing else "Equip"
-		confirm.custom_minimum_size = Vector2(120, 40)
+		confirm.custom_minimum_size = TacticsControls.ui_size(Vector2(120, 40))
+		confirm.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
 		confirm.pressed.connect(_confirm_equip.bind(new_item))
 		btns.add_child(confirm)
 
 	var dismiss: Button = Button.new()
 	dismiss.text = "Close" if inspect_only else "Cancel"
-	dismiss.custom_minimum_size = Vector2(120, 40)
+	dismiss.custom_minimum_size = TacticsControls.ui_size(Vector2(120, 40))
+	dismiss.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
 	dismiss.pressed.connect(_close_detail)
 	btns.add_child(dismiss)
 
@@ -558,13 +576,13 @@ func _build_detail_overlay(new_item: ItemResource, equipped: ItemResource) -> Co
 
 func _build_item_card(item: ItemResource, caption: String) -> Control:
 	var pane: VBoxContainer = VBoxContainer.new()
-	pane.custom_minimum_size = Vector2(240, 0)
+	pane.custom_minimum_size = TacticsControls.ui_size(Vector2(240, 0))
 	pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pane.add_theme_constant_override("separation", 8)
 
 	var cap: Label = Label.new()
 	cap.text = caption
-	cap.add_theme_font_size_override("font_size", 13)
+	cap.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	cap.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pane.add_child(cap)
@@ -573,7 +591,7 @@ func _build_item_card(item: ItemResource, caption: String) -> Control:
 	pane.add_child(icon_wrap)
 	if item.icon != "" and ResourceLoader.exists(item.icon):
 		var icon: TextureRect = TextureRect.new()
-		icon.custom_minimum_size = Vector2(96, 96)
+		icon.custom_minimum_size = TacticsControls.ui_size(Vector2(96, 96))
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.texture = load(item.icon)
@@ -583,13 +601,13 @@ func _build_item_card(item: ItemResource, caption: String) -> Control:
 		fallback.text = item.item_name
 		fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		fallback.custom_minimum_size = Vector2(96, 96)
+		fallback.custom_minimum_size = TacticsControls.ui_size(Vector2(96, 96))
 		fallback.autowrap_mode = TextServer.AUTOWRAP_WORD
 		icon_wrap.add_child(fallback)
 
 	var name_lbl: Label = Label.new()
 	name_lbl.text = item.item_name
-	name_lbl.add_theme_font_size_override("font_size", 16)
+	name_lbl.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pane.add_child(name_lbl)
 
@@ -597,7 +615,7 @@ func _build_item_card(item: ItemResource, caption: String) -> Control:
 		var desc: Label = Label.new()
 		desc.text = item.description
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.custom_minimum_size = Vector2(220, 0)
+		desc.custom_minimum_size = TacticsControls.ui_size(Vector2(220, 0))
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		pane.add_child(desc)
 
@@ -685,14 +703,64 @@ func _make_portrait_texture(sprite_path: String) -> Texture2D:
 	return atlas
 
 
-## Sets [param btn]'s icon to [param item]'s icon texture if available, else
-## falls back to a short text label (item name).
+func _style_icon_slot(btn: Button) -> void:
+	btn.expand_icon = true
+	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.add_theme_constant_override("icon_max_width", 0)
+	btn.add_theme_constant_override("h_separation", 0)
+	for kind: String in ["normal", "hover", "pressed", "disabled"]:
+		var base: StyleBox = btn.get_theme_stylebox(kind)
+		if base == null:
+			continue
+		var sb: StyleBox = base.duplicate()
+		sb.content_margin_left = 3
+		sb.content_margin_right = 3
+		sb.content_margin_top = 3
+		sb.content_margin_bottom = 3
+		btn.add_theme_stylebox_override(kind, sb)
+
+
+func _add_qty_badge(cell: Control, qty: int) -> void:
+	var strip: CenterContainer = CenterContainer.new()
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.anchor_left = 0.0
+	strip.anchor_right = 1.0
+	strip.anchor_top = 1.0
+	strip.anchor_bottom = 1.0
+	strip.offset_top = -20.0 if _is_portrait else -14.0
+	strip.offset_bottom = -2.0
+	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	cell.add_child(strip)
+	var badge: PanelContainer = PanelContainer.new()
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.10, 0.11, 0.16, 0.94)
+	style.border_color = Color(0.89, 0.81, 0.58, 0.8)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(2)
+	style.content_margin_left = 5
+	style.content_margin_right = 5
+	style.content_margin_top = 1
+	style.content_margin_bottom = 1
+	badge.add_theme_stylebox_override("panel", style)
+	strip.add_child(badge)
+	var lbl: Label = Label.new()
+	lbl.text = str(qty)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 14 if _is_portrait else 10)
+	lbl.add_theme_color_override("font_color", Color(0.95, 0.88, 0.62))
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(lbl)
+
+
 func _apply_item_visual(btn: Button, item: ItemResource) -> void:
 	if item.icon != "" and ResourceLoader.exists(item.icon):
 		btn.icon = load(item.icon)
 	else:
 		btn.text = item.item_name
-		btn.add_theme_font_size_override("font_size", 9)
+		btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(9))
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD
 
 

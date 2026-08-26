@@ -12,13 +12,12 @@ const PORTRAIT_SHEET_VFRAMES: int = 2
 const PORTRAIT_SHEET_FRONT_FRAME: int = 0
 
 const MARGIN_LANDSCAPE: float = 72.0
-const MARGIN_PORTRAIT: float = 28.0
+const MARGIN_PORTRAIT: float = 40.0
 const TOP_MARGIN_LANDSCAPE: float = 20.0
-const TOP_MARGIN_PORTRAIT: float = 16.0
+const TOP_MARGIN_PORTRAIT: float = 220.0
 const GAP_ABOVE_HUD: float = 20.0
 const MAX_WIDTH: float = 640.0
 const MAX_HEIGHT_LANDSCAPE: float = 480.0
-const MAX_HEIGHT_PORTRAIT: float = 520.0
 const TABLE_COLUMNS: int = 7
 
 var _inv_service: InventoryService = null
@@ -45,16 +44,7 @@ func _on_viewport_resized() -> void:
 
 
 func _apply_dark_panel() -> void:
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(0.14, 0.15, 0.20, 0.82)
-	box.set_corner_radius_all(8)
-	box.set_border_width_all(1)
-	box.border_color = Color(0.18, 0.16, 0.12, 0.9)
-	box.content_margin_left = 10
-	box.content_margin_right = 10
-	box.content_margin_top = 8
-	box.content_margin_bottom = 8
-	add_theme_stylebox_override("panel", box)
+	pass
 
 
 func _reposition() -> void:
@@ -65,9 +55,10 @@ func _reposition() -> void:
 	var top_m: float = TOP_MARGIN_PORTRAIT if _is_portrait else TOP_MARGIN_LANDSCAPE
 	var side_m: float = MARGIN_PORTRAIT if _is_portrait else MARGIN_LANDSCAPE
 	var avail_h: float = maxf(1.0, view_size.y - bar_h - GAP_ABOVE_HUD - top_m)
-	var max_h: float = MAX_HEIGHT_PORTRAIT if _is_portrait else MAX_HEIGHT_LANDSCAPE
-	var card_w: float = minf(MAX_WIDTH, view_size.x - side_m * 2.0)
-	var card_h: float = minf(avail_h, max_h)
+	var card_w: float = view_size.x - side_m * 2.0
+	if not _is_portrait:
+		card_w = minf(MAX_WIDTH, card_w)
+	var card_h: float = avail_h if _is_portrait else minf(avail_h, MAX_HEIGHT_LANDSCAPE)
 	anchor_left = 0.5
 	anchor_right = 0.5
 	anchor_top = 0.0
@@ -81,12 +72,7 @@ func _reposition() -> void:
 
 
 func _hud_height(view_size: Vector2) -> float:
-	var hud: Node = get_parent().get_node_or_null("%HUDBar") if get_parent() else null
-	if hud is Control and (hud as Control).size.y > 1.0:
-		return (hud as Control).size.y
-	if _is_portrait:
-		return floor(view_size.y * TacticsControls.HUD_HEIGHT_PORTRAIT_RATIO)
-	return TacticsControls.HUD_HEIGHT_LANDSCAPE
+	return TacticsControls.hud_clearance(view_size.y)
 
 
 func open(inv_service: InventoryService, hotbar_service: HotbarService, default_hero_id: String = "") -> void:
@@ -160,18 +146,23 @@ func _build_header(outer: VBoxContainer) -> void:
 	var title: Label = Label.new()
 	title.text = "Spells"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_font_size_override("font_size", TacticsControls.ui_font(18))
 	header.add_child(title)
 	var close_btn: Button = Button.new()
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(32, 32)
+	close_btn.custom_minimum_size = TacticsControls.ui_size(Vector2(32, 32))
+	close_btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
 	close_btn.pressed.connect(close)
 	header.add_child(close_btn)
 
 
 func _build_hero_tabs(outer: VBoxContainer) -> void:
-	var tabs: HBoxContainer = HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 6)
+	var tabs: Container = HFlowContainer.new() if _is_portrait else HBoxContainer.new()
+	if _is_portrait:
+		tabs.add_theme_constant_override("h_separation", 6)
+		tabs.add_theme_constant_override("v_separation", 6)
+	else:
+		tabs.add_theme_constant_override("separation", 6)
 	outer.add_child(tabs)
 	for hero_id: String in _heroes:
 		var tab: Button = Button.new()
@@ -188,7 +179,12 @@ func _build_hero_tabs(outer: VBoxContainer) -> void:
 		tab.toggle_mode = true
 		tab.button_pressed = (hero_id == _selected_hero_id)
 		tab.button_group = _hero_tab_group
-		tab.custom_minimum_size = Vector2(88, 28)
+		if _is_portrait:
+			tab.custom_minimum_size = Vector2(0, TacticsControls.ui_size(Vector2(0, 32)).y)
+			tab.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		else:
+			tab.custom_minimum_size = TacticsControls.ui_size(Vector2(88, 28))
+		tab.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 		if ResourceLoader.exists(sprite_path):
 			tab.icon = _make_portrait_texture(sprite_path)
 			tab.expand_icon = false
@@ -212,7 +208,12 @@ func _build_kind_tabs(outer: VBoxContainer) -> void:
 	class_tab.toggle_mode = true
 	class_tab.button_pressed = not _show_extra
 	class_tab.button_group = _kind_tab_group
-	class_tab.custom_minimum_size = Vector2(110, 28)
+	if _is_portrait:
+		class_tab.custom_minimum_size = Vector2(0, TacticsControls.ui_size(Vector2(0, 32)).y)
+		class_tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		class_tab.custom_minimum_size = TacticsControls.ui_size(Vector2(110, 28))
+	class_tab.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	class_tab.pressed.connect(_on_kind_tab_pressed.bind(false))
 	tabs.add_child(class_tab)
 	var extra_tab: Button = Button.new()
@@ -220,7 +221,12 @@ func _build_kind_tabs(outer: VBoxContainer) -> void:
 	extra_tab.toggle_mode = true
 	extra_tab.button_pressed = _show_extra
 	extra_tab.button_group = _kind_tab_group
-	extra_tab.custom_minimum_size = Vector2(110, 28)
+	if _is_portrait:
+		extra_tab.custom_minimum_size = Vector2(0, TacticsControls.ui_size(Vector2(0, 32)).y)
+		extra_tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		extra_tab.custom_minimum_size = TacticsControls.ui_size(Vector2(110, 28))
+	extra_tab.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	extra_tab.pressed.connect(_on_kind_tab_pressed.bind(true))
 	tabs.add_child(extra_tab)
 
@@ -247,7 +253,24 @@ func _build_table(outer: VBoxContainer) -> void:
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	if _is_portrait:
+		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
 	outer.add_child(scroll)
+	_thicken_scrollbar(scroll)
+	if _is_portrait:
+		var list: VBoxContainer = VBoxContainer.new()
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_theme_constant_override("separation", 12)
+		scroll.add_child(list)
+		if _show_extra:
+			for entry: Dictionary in extras:
+				var spell: SpellResource = entry.get("spell") as SpellResource
+				if spell:
+					_add_spell_card(list, spell, str(entry.get("source", "")))
+		else:
+			for spell: SpellResource in class_spells:
+				_add_spell_card(list, spell, "")
+		return
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = TABLE_COLUMNS
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -305,12 +328,17 @@ func _prepare_hotbar() -> void:
 	_hotbar_service.ensure_default(_selected_hero_id, spells, consumables)
 
 
-func _add_spell_row(grid: GridContainer, spell: SpellResource, source: String) -> void:
+func _make_spell_button(spell: SpellResource, source: String) -> Button:
 	var assigned_slot: int = _hotbar_service.find_slot(
 		_selected_hero_id, "spell", spell.resource_path) if _hotbar_service else -1
 	var spell_btn: Button = Button.new()
-	spell_btn.custom_minimum_size = Vector2(160, 36)
+	if _is_portrait:
+		spell_btn.custom_minimum_size = Vector2(0, TacticsControls.ui_size(Vector2(0, 36)).y)
+	else:
+		spell_btn.custom_minimum_size = TacticsControls.ui_size(Vector2(160, 36))
+	spell_btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(14))
 	spell_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spell_btn.clip_text = true
 	spell_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	spell_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if spell.icon != "" and ResourceLoader.exists(spell.icon):
@@ -322,7 +350,33 @@ func _add_spell_row(grid: GridContainer, spell: SpellResource, source: String) -
 		spell_btn.text += "  [Slot %d]" % (assigned_slot + 1)
 	spell_btn.tooltip_text = "Remove from slot %d" % (assigned_slot + 1) if assigned_slot >= 0 else "Assign to next empty slot"
 	spell_btn.pressed.connect(_on_spell_pressed.bind(spell))
-	grid.add_child(spell_btn)
+	return spell_btn
+
+
+func _add_spell_card(list: VBoxContainer, spell: SpellResource, source: String) -> void:
+	var card: VBoxContainer = VBoxContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_constant_override("separation", 4)
+	card.add_child(_make_spell_button(spell, source))
+	var meta: Label = Label.new()
+	meta.text = "%s · %s · AP %s · Range %s · Power %s · Casts %s" % [
+		_effect_name(spell),
+		_element_name(spell),
+		str(spell.ap_cost),
+		_range_text(spell),
+		_power_text(spell),
+		str(spell.max_casts_per_turn),
+	]
+	meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	meta.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
+	meta.add_theme_color_override("font_color", Color(0.82, 0.82, 0.84))
+	card.add_child(meta)
+	list.add_child(card)
+
+
+func _add_spell_row(grid: GridContainer, spell: SpellResource, source: String) -> void:
+	grid.add_child(_make_spell_button(spell, source))
 	grid.add_child(_make_cell(_effect_name(spell), false))
 	grid.add_child(_make_cell(_element_name(spell), false))
 	grid.add_child(_make_cell(str(spell.ap_cost), false))
@@ -342,16 +396,35 @@ func _on_spell_pressed(spell: SpellResource) -> void:
 func _make_empty(text_value: String) -> Label:
 	var empty: Label = Label.new()
 	empty.text = text_value
-	empty.add_theme_font_size_override("font_size", 13)
+	empty.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	empty.add_theme_color_override("font_color", Color(0.7, 0.7, 0.72))
 	empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return empty
 
 
+func _thicken_scrollbar(scroll: ScrollContainer) -> void:
+	var bar: VScrollBar = scroll.get_v_scroll_bar()
+	if bar == null:
+		return
+	bar.custom_minimum_size.x = 36.0
+	var grabber: StyleBoxFlat = StyleBoxFlat.new()
+	grabber.bg_color = Color(0.89, 0.81, 0.58, 0.95)
+	grabber.set_corner_radius_all(6)
+	bar.add_theme_stylebox_override("grabber", grabber)
+	var grabber_hi: StyleBoxFlat = grabber.duplicate()
+	grabber_hi.bg_color = Color(0.95, 0.88, 0.62, 1.0)
+	bar.add_theme_stylebox_override("grabber_highlight", grabber_hi)
+	bar.add_theme_stylebox_override("grabber_pressed", grabber_hi)
+	var track: StyleBoxFlat = StyleBoxFlat.new()
+	track.bg_color = Color(0.12, 0.12, 0.14, 0.9)
+	track.set_corner_radius_all(6)
+	bar.add_theme_stylebox_override("scroll", track)
+
+
 func _make_cell(text_value: String, header: bool) -> Label:
 	var lbl: Label = Label.new()
 	lbl.text = text_value
-	lbl.add_theme_font_size_override("font_size", 12 if header else 13)
+	lbl.add_theme_font_size_override("font_size", TacticsControls.ui_font(12 if header else 13))
 	if header:
 		lbl.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	return lbl

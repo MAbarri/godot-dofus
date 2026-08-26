@@ -176,12 +176,16 @@ func _init_explorer() -> void:
 ## [param delta: Time elapsed since the last frame
 func _handle_idle(delta: float) -> void:
 	ui_control.move_camera(delta)
-	
-	if hud and hud.is_mouse_hovering_ui_elem():
+	if hud and leader:
+		hud.update_stats_preview(leader)
+	if _is_handheld() or (hud and hud.is_mouse_hovering_ui_elem()):
 		arena.mark_hover_tile(null)
 		return
-	
 	arena.mark_hover_tile(_pick_tile_under_mouse())
+
+
+func _is_handheld() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("ios") or OS.has_feature("android")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -190,9 +194,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton):
 		return
 	var mouse: InputEventMouseButton = event
-	if mouse.button_index != MOUSE_BUTTON_LEFT or not mouse.pressed:
+	if mouse.button_index != MOUSE_BUTTON_LEFT or mouse.pressed:
 		return
-	if TacticsCameraResource.is_dragging or TacticsCameraResource.drag_just_ended:
+	if TacticsCameraResource.is_pinching or TacticsCameraResource.is_dragging:
+		return
+	if not TacticsCameraResource.accept_pressed():
 		return
 	if hud and hud.is_mouse_hovering_ui_elem():
 		return
@@ -631,22 +637,9 @@ func _spawn_neighbor_previews() -> void:
 	if not arena is ProceduralTacticsArena:
 		return
 	var proc: ProceduralTacticsArena = arena as ProceduralTacticsArena
-	var origin: Vector2i = proc.map_coords
-	var origin_half: Vector2 = ExplorationMapLayouts.get_half_extent(origin)
+	var origin_half: Vector2 = ExplorationMapLayouts.get_half_extent(proc.map_coords)
 	if origin_half == Vector2.ZERO:
 		return
 	camera.boundary_radius = maxf(origin_half.x, origin_half.y) + 8.0
-	var root: Node3D = Node3D.new()
-	root.name = "NeighborMaps"
-	add_child(root)
-	for dir: Vector2i in [
-		Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
-		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1),
-	]:
-		var coords: Vector2i = origin + dir
-		if ExplorationMapLayouts.get_map_data(coords) == null:
-			continue
-		var chunk: Node3D = proc.create_visual_chunk(coords)
-		chunk.position = ExplorationMapLayouts.neighbor_origin_offset(origin, coords)
-		root.add_child(chunk)
+	proc.spawn_neighbor_previews(self)
 #endregion

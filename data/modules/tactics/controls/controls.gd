@@ -6,6 +6,7 @@ extends Control
 
 signal battle_results_closed
 signal npc_dialogue_finished(data: Dictionary)
+signal surrender_requested
 
 #region: --- Props ---
 ## Resource containing control-related data and settings
@@ -30,6 +31,11 @@ var _inv_service: InventoryService = null
 var _hotbar_service: HotbarService = null
 var _exploration_hero_id: String = ""
 var _open_npc_data: Dictionary = {}
+var _hold_gen: int = 0
+var _hold_fired: bool = false
+var _inspect_gen: int = 0
+var _inspect_fired: bool = false
+var _inspect_pawn: TacticsPawn = null
 
 ## Total spell grid slots — 8×2 landscape or 4×4 portrait, always 16
 const SPELL_GRID_COLS_LANDSCAPE: int = 8
@@ -41,13 +47,17 @@ const HOTBAR_SLOT_SIZE: Vector2 = Vector2(72, 72)
 ## Max drawn width of the spell/item icon inside a slot. 0 = fill the slot
 ## (minus the button stylebox padding). Theme default is 40 and looks tiny.
 const HOTBAR_ICON_MAX_WIDTH: int = 0
+const PORTRAIT_UI_SCALE: float = 2.0
+const HOTBAR_HOLD_SEC: float = 0.45
 const ROSTER_PATH: String = "res://data/models/world/stats/player_roster.json"
 const HERO_STATS_DIR: String = "res://data/models/world/stats/hero/"
 
 ## HUDBar height as a fraction of the viewport's shorter dimension (landscape)
 const HUD_HEIGHT_LANDSCAPE: float = 148.0
-## HUDBar height as a fraction of viewport height in portrait (1/5)
-const HUD_HEIGHT_PORTRAIT_RATIO: float = 0.30
+## HUDBar height as a fraction of viewport height in portrait
+const HUD_HEIGHT_PORTRAIT_RATIO: float = 0.209
+const HUD_BOTTOM_PAD_PORTRAIT: float = 20.0
+const HUD_SIDE_PAD_PORTRAIT_RATIO: float = 0.03
 
 ## Texture for Xbox controller layout
 @onready var layout_xbox: Texture2D = load("res://assets/textures/ui/labels/controls-ui-xbox.png")
@@ -83,6 +93,9 @@ func _ready() -> void:
 	%StatsPanel.stats_changed.connect(_on_inventory_equipment_changed)
 	%DialoguePanel.dialogue_finished.connect(_on_dialogue_finished)
 	%BattleResultsPanel.closed.connect(_on_battle_results_closed)
+	%ActionConfirm.confirmed.connect(_on_action_confirmed)
+	%ActionConfirm.cancelled.connect(hide_action_confirm)
+	%CombatSurrender.pressed.connect(_player_wants_to_surrender)
 
 	# Resolve the session-wide InventoryService from the root scene node
 	var main: Node = get_tree().get_root().get_child(0)
@@ -124,37 +137,158 @@ func _update_hud_height() -> void:
 
 	if is_portrait:
 		var bar_h: float = floor(win_size.y * HUD_HEIGHT_PORTRAIT_RATIO)
-		hud.offset_top = -bar_h
+		var side: float = _hud_side_pad(win_size.x)
+		hud.offset_left = side
+		hud.offset_right = -side
+		hud.offset_bottom = -HUD_BOTTOM_PAD_PORTRAIT
+		hud.offset_top = -(bar_h + HUD_BOTTOM_PAD_PORTRAIT)
 		spell_hotbar.columns = SPELL_GRID_COLS_PORTRAIT
-		# Scale fonts and button sizes to the larger bar
 		_set_hud_scale(bar_h, true)
+		_center_hotbar_grid(true, bar_h)
+		_layout_combat_surrender()
 	else:
+		hud.offset_left = 0.0
+		hud.offset_right = 0.0
+		hud.offset_bottom = 0.0
 		hud.offset_top = -HUD_HEIGHT_LANDSCAPE
 		spell_hotbar.columns = SPELL_GRID_COLS_LANDSCAPE
 		_set_hud_scale(HUD_HEIGHT_LANDSCAPE, false)
+		_center_hotbar_grid(false, HUD_HEIGHT_LANDSCAPE)
+		_layout_combat_surrender()
 
 
-## Applies font sizes, button min-heights and label font sizes to fit the bar.
+static func is_portrait_layout() -> bool:
+	var win: Vector2i = DisplayServer.window_get_size()
+	return win.y > win.x
+
+
+static func ui_scale() -> float:
+	return PORTRAIT_UI_SCALE if is_portrait_layout() else 1.0
+
+
+static func ui_font(size_px: int) -> int:
+	return int(round(float(size_px) * ui_scale()))
+
+
+static func ui_size(size: Vector2) -> Vector2:
+	return size * ui_scale()
+
+
+static func hud_clearance(win_h: float) -> float:
+	if is_portrait_layout():
+		return floor(win_h * HUD_HEIGHT_PORTRAIT_RATIO) + HUD_BOTTOM_PAD_PORTRAIT
+	return HUD_HEIGHT_LANDSCAPE
+
+
+static func header_edge_pad() -> float:
+	return 56.0 if is_portrait_layout() else 28.0
+
+
+static func header_compass_size() -> float:
+	return 126.0 if is_portrait_layout() else 90.0
+
+
+static func _hud_side_pad(win_w: float) -> float:
+	return maxf(12.0, floor(win_w * HUD_SIDE_PAD_PORTRAIT_RATIO))
+
+
+static func _hud_left_width(win_w: float, is_portrait: bool) -> float:
+	if is_portrait:
+		return clampf((win_w - _hud_side_pad(win_w) * 2.0) * 0.30, 200.0, 380.0)
+	return 440.0
+
+
+func _hotbar_slot_size(bar_h: float, is_portrait: bool) -> Vector2:
+	if not is_portrait:
+		return HOTBAR_SLOT_SIZE
+	var cols: float = float(SPELL_GRID_COLS_PORTRAIT)
+	var rows: float = float(SPELL_GRID_SLOTS / SPELL_GRID_COLS_PORTRAIT)
+	var seps_h: float = 3.0 * (cols - 1.0)
+	var seps_v: float = 3.0 * (rows - 1.0)
+	var win_w: float = float(DisplayServer.window_get_size().x)
+	var inner_w: float = win_w - _hud_side_pad(win_w) * 2.0
+	var table_w: float = (inner_w - _hud_left_width(win_w, true)) * (2.0 / 3.0)
+	var by_w: float = (table_w - 8.0 - seps_h) / cols
+	var by_h: float = (bar_h - 8.0 - seps_v) / rows
+	var fitted: float = minf(by_w, by_h)
+	return Vector2(fitted, fitted)
+
+
+func _center_hotbar_grid(is_portrait: bool, bar_h: float) -> void:
+	if is_portrait:
+		var cols: int = SPELL_GRID_COLS_PORTRAIT
+		var rows: int = SPELL_GRID_SLOTS / SPELL_GRID_COLS_PORTRAIT
+		var slot: Vector2 = _hotbar_slot_size(bar_h, true)
+		var grid_w: float = slot.x * float(cols) + 3.0 * float(cols - 1)
+		var grid_h: float = slot.y * float(rows) + 3.0 * float(rows - 1)
+		spell_hotbar.set_anchors_preset(Control.PRESET_CENTER)
+		spell_hotbar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		spell_hotbar.grow_vertical = Control.GROW_DIRECTION_BOTH
+		spell_hotbar.offset_left = -grid_w * 0.5
+		spell_hotbar.offset_right = grid_w * 0.5
+		spell_hotbar.offset_top = -grid_h * 0.5
+		spell_hotbar.offset_bottom = grid_h * 0.5
+	else:
+		spell_hotbar.set_anchors_preset(Control.PRESET_FULL_RECT)
+		spell_hotbar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		spell_hotbar.grow_vertical = Control.GROW_DIRECTION_BOTH
+		spell_hotbar.offset_left = 0.0
+		spell_hotbar.offset_right = 0.0
+		spell_hotbar.offset_top = 0.0
+		spell_hotbar.offset_bottom = 0.0
+
+
 func _set_hud_scale(bar_h: float, is_portrait: bool) -> void:
-	# Action buttons — fill the bar height evenly across 4 buttons + gaps
-	var btn_h: int = int((bar_h - 16.0) / 4.0)
-	var btn_font: int = clamp(int(btn_h * 0.3), 10, 20)
+	var btn_h: int
+	var btn_font: int
+	var name_font: int
+	var small_font: int
+	var bar_thick: int
+	var hotbar_font: int
+	if is_portrait:
+		btn_h = int((bar_h - 16.0) / 4.0)
+		btn_font = clampi(int(float(btn_h) * 0.30), 22, 28)
+		name_font = clampi(int(bar_h * 0.07), 22, 32)
+		small_font = clampi(int(bar_h * 0.05), 16, 24)
+		bar_thick = clampi(int(bar_h * 0.06), 16, 28)
+		hotbar_font = 11
+	else:
+		btn_h = int((bar_h - 10.0) / 2.0)
+		btn_font = clampi(int(bar_h * 0.14), 16, 22)
+		name_font = clamp(int(bar_h * 0.12), 14, 22)
+		small_font = clamp(int(bar_h * 0.10), 12, 18)
+		bar_thick = clamp(int(bar_h * 0.06), 8, 16)
+		hotbar_font = small_font
+	if has_node("%ActionsGrid"):
+		%ActionsGrid.columns = 1 if is_portrait else 2
 	for btn: Button in [%Cancel, %EndTurn, %Surrender, %Inventory]:
 		btn.custom_minimum_size = Vector2(0, btn_h)
 		btn.add_theme_font_size_override("font_size", btn_font)
 
-	# CharacterInfo labels — scale with bar height
-	var name_font: int  = clamp(int(bar_h * 0.11), 13, 22)
-	var small_font: int = clamp(int(bar_h * 0.09), 11, 18)
-	var bar_thick: int  = clamp(int(bar_h * 0.06), 8, 16)
 	%NameLabel.add_theme_font_size_override("font_size", name_font)
 	%HealthText.add_theme_font_size_override("font_size", small_font)
 	%ShieldLabel.add_theme_font_size_override("font_size", small_font)
 	%ResourceLabel.add_theme_font_size_override("font_size", small_font)
-	%HealthBar.custom_minimum_size = Vector2(80, bar_thick)
+	%HealthBar.custom_minimum_size = Vector2((80.0 * ui_scale()) if is_portrait else 80.0, bar_thick)
+	var win_w: float = float(DisplayServer.window_get_size().x)
+	var left_w: float = _hud_left_width(win_w, is_portrait)
+	%CharacterInfo.size_flags_horizontal = Control.SIZE_FILL
+	%CharacterInfo.custom_minimum_size = Vector2(left_w, 0.0)
+	if has_node("%JournalLog"):
+		var journal_font: int = 18 if is_portrait else 13
+		%JournalLog.add_theme_font_size_override("normal_font_size", journal_font)
+		%JournalLog.add_theme_font_size_override("bold_font_size", journal_font)
+	if has_node("%JournalHeader"):
+		%JournalHeader.add_theme_font_size_override("font_size", small_font)
+	var slot: Vector2 = _hotbar_slot_size(bar_h, is_portrait)
+	for child: Node in spell_hotbar.get_children():
+		if child is Button:
+			(child as Button).custom_minimum_size = slot
+			(child as Button).add_theme_font_size_override("font_size", hotbar_font)
 
 func _physics_process(delta: float) -> void:
 	serv.physics_process(delta, self)
+	_poll_enemy_inspect()
 
 func _input(event: InputEvent) -> void:
 	serv.handle_input(event)
@@ -167,14 +301,19 @@ func _input(event: InputEvent) -> void:
 func set_hud_mode(is_exploration: bool) -> void:
 	_exploration_mode = is_exploration
 	t_cam.is_exploration = is_exploration
+	hide_action_confirm()
+	hide_spell_info()
+	if has_node("%CombatSurrender"):
+		%CombatSurrender.visible = not is_exploration
+	_layout_combat_surrender()
 	if TacticsCamera.serv:
 		TacticsCamera.serv.zoom.restore_baseline_zoom()
 	if is_exploration:
 		_hotbar_pawn = null
 		_rebuild_exploration_hotbar()
-		stats_panel.clear_pawn()
 		_set_action_buttons_combat(false)
 		_set_action_button_labels_exploration()
+		call_deferred("_refresh_exploration_stats")
 	else:
 		if %SpellsPanel.visible:
 			%SpellsPanel.close()
@@ -211,6 +350,121 @@ func get_act(action: String = "") -> Button:
 ## Checks if the mouse is hovering over a UI element
 func is_mouse_hovering_ui_elem() -> bool:
 	return serv.is_mouse_hovering_ui_elem(self)
+
+
+func show_action_confirm(kind: int, tile: TacticsTile) -> void:
+	if _exploration_mode:
+		return
+	%ActionConfirm.open(kind, tile, get_viewport().get_mouse_position())
+
+
+func hide_action_confirm() -> void:
+	if has_node("%ActionConfirm"):
+		%ActionConfirm.close()
+
+
+func is_action_confirm_open() -> bool:
+	return has_node("%ActionConfirm") and %ActionConfirm.is_open()
+
+
+func hide_spell_info() -> void:
+	if has_node("%SpellInfo"):
+		%SpellInfo.close()
+
+
+func _poll_enemy_inspect() -> void:
+	if _exploration_mode:
+		_clear_enemy_inspect()
+		return
+	if participant.selected_spell != null or participant.selected_item != null:
+		_clear_enemy_inspect()
+		return
+	if %InventoryPanel.visible or %SpellsPanel.visible or %StatsPanel.visible:
+		_clear_enemy_inspect()
+		return
+	if TacticsCameraResource.is_pinching or TacticsCameraResource.is_dragging:
+		_clear_enemy_inspect()
+		return
+	var pressing: bool = TacticsCameraResource.lmb_held or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	if not pressing:
+		_clear_enemy_inspect()
+		return
+	if is_mouse_hovering_ui_elem():
+		return
+	var pawn: TacticsPawn = _pawn_under_pointer()
+	if pawn == null or not pawn.is_alive() or not (pawn.get_parent() is TacticsOpponent):
+		return
+	if _inspect_pawn != pawn:
+		_inspect_pawn = pawn
+		_inspect_gen += 1
+		var gen: int = _inspect_gen
+		get_tree().create_timer(HOTBAR_HOLD_SEC).timeout.connect(
+			func() -> void:
+				if gen != _inspect_gen:
+					return
+				if not (TacticsCameraResource.lmb_held or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+					return
+				if TacticsCameraResource.is_dragging or TacticsCameraResource.is_pinching:
+					return
+				if participant.selected_spell != null or participant.selected_item != null:
+					return
+				_inspect_fired = true
+				stats_panel.update_for_pawn(_inspect_pawn)
+		)
+	elif _inspect_fired:
+		stats_panel.update_for_pawn(_inspect_pawn)
+
+
+func _clear_enemy_inspect() -> void:
+	if _inspect_pawn == null and not _inspect_fired:
+		return
+	var was_inspecting: bool = _inspect_fired
+	_inspect_gen += 1
+	_inspect_fired = false
+	_inspect_pawn = null
+	if was_inspecting:
+		if _exploration_mode:
+			_refresh_exploration_stats()
+		else:
+			stats_panel.update_for_pawn(participant.curr_pawn)
+
+
+func _pawn_under_pointer() -> TacticsPawn:
+	var obj: Object = get_3d_canvas_mouse_position(2)
+	if obj is TacticsPawn:
+		return obj as TacticsPawn
+	var tile_obj: Object = get_3d_canvas_mouse_position(1)
+	if tile_obj is TacticsTile:
+		var occupier: Variant = (tile_obj as TacticsTile).get_tile_occupier()
+		if occupier is TacticsPawn:
+			return occupier as TacticsPawn
+	return null
+
+
+func _layout_combat_surrender() -> void:
+	if not has_node("%CombatSurrender"):
+		return
+	var btn: Button = %CombatSurrender
+	var portrait: bool = is_portrait_layout()
+	var pad: float = header_edge_pad()
+	var gap: float = 14.0 if portrait else 8.0
+	var compass_size: float = header_compass_size()
+	var btn_h: float = 40.0 if portrait else 32.0
+	btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	btn.offset_right = -pad
+	btn.offset_left = -pad - compass_size
+	btn.offset_top = pad + compass_size + gap
+	btn.offset_bottom = btn.offset_top + btn_h
+	btn.add_theme_font_size_override("font_size", ui_font(13))
+	btn.clip_text = true
+
+
+func _on_action_confirmed(kind: int, tile: TacticsTile) -> void:
+	if kind == ActionConfirmPanel.KIND_SURRENDER:
+		surrender_requested.emit()
+		return
+	serv.confirm_pending_action(self, kind, tile)
 
 
 ## Drives the HUD state based on whether there is an actionable pawn.[br]
@@ -258,7 +512,28 @@ func select_pawn_to_attack() -> void:
 ## Updates the character info panel for [param pawn].[br]
 ## Pass [code]null[/code] to clear.
 func update_stats_preview(pawn: Variant = null) -> void:
+	if _inspect_fired and is_instance_valid(_inspect_pawn):
+		stats_panel.update_for_pawn(_inspect_pawn)
+		return
 	stats_panel.update_for_pawn(pawn)
+
+
+func _refresh_exploration_stats() -> void:
+	if not _exploration_mode:
+		return
+	var pawn: TacticsPawn = _exploration_leader()
+	if pawn:
+		stats_panel.update_for_pawn(pawn)
+
+
+func _exploration_leader() -> TacticsPawn:
+	var main: Node = get_tree().get_root().get_child(0)
+	if main == null:
+		return null
+	var expl: Variant = main.get("exploration_instance")
+	if expl is ExplorationLevel and (expl as ExplorationLevel).leader:
+		return (expl as ExplorationLevel).leader
+	return null
 #endregion
 
 #region: --- Spell grid ---
@@ -278,7 +553,9 @@ func _refresh_spell_hotbar_states(pawn: TacticsPawn) -> void:
 		var resource_path: String = str(btn.get_meta("resource_path", ""))
 		if entry_type == "spell" and ResourceLoader.exists(resource_path):
 			var spell: SpellResource = load(resource_path) as SpellResource
-			btn.disabled = not (%SpellsPanel.visible or (spell and pawn.can_cast_spell(spell)))
+			var can_cast: bool = %SpellsPanel.visible or (spell != null and pawn.can_cast_spell(spell))
+			btn.disabled = false
+			btn.modulate = Color.WHITE if can_cast else Color(0.55, 0.55, 0.58)
 		elif entry_type == "item" and ResourceLoader.exists(resource_path):
 			var item: ItemResource = load(resource_path) as ItemResource
 			var qty: int = _inv_service.get_quantity(item) if _inv_service and item else 0
@@ -333,18 +610,20 @@ func _rebuild_hotbar(hero_id: String, pawn: TacticsPawn) -> void:
 			var spell: SpellResource = load(resource_path) as SpellResource
 			if spell:
 				_apply_spell_button(btn, spell, pawn)
-				btn.pressed.connect(_on_hotbar_slot_pressed.bind(hero_id, slot, entry_type, spell, pawn))
+				btn.button_down.connect(_on_hotbar_slot_down.bind(btn, hero_id, slot, entry_type, spell, pawn))
+				btn.button_up.connect(_on_hotbar_slot_up.bind(hero_id, slot, entry_type, spell, pawn))
 		elif entry_type == "item":
 			var item: ItemResource = load(resource_path) as ItemResource
 			if item:
 				_apply_item_button(btn, item, pawn)
-				btn.pressed.connect(_on_hotbar_slot_pressed.bind(hero_id, slot, entry_type, item, pawn))
+				btn.button_down.connect(_on_hotbar_slot_down.bind(btn, hero_id, slot, entry_type, item, pawn))
+				btn.button_up.connect(_on_hotbar_slot_up.bind(hero_id, slot, entry_type, item, pawn))
 		spell_hotbar.add_child(btn)
 
 
 func _make_hotbar_button() -> Button:
 	var btn: Button = Button.new()
-	btn.custom_minimum_size = HOTBAR_SLOT_SIZE
+	btn.custom_minimum_size = _hotbar_slot_size(%HUDBar.size.y if %HUDBar.size.y > 1.0 else HUD_HEIGHT_LANDSCAPE, is_portrait_layout())
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -354,6 +633,7 @@ func _make_hotbar_button() -> Button:
 	btn.expand_icon = true
 	btn.add_theme_constant_override("icon_max_width", HOTBAR_ICON_MAX_WIDTH)
 	btn.clip_text = true
+	btn.add_theme_font_size_override("font_size", 11 if is_portrait_layout() else 12)
 	return btn
 
 
@@ -363,7 +643,9 @@ func _apply_spell_button(btn: Button, spell: SpellResource, pawn: TacticsPawn) -
 	else:
 		btn.text = spell.spell_name
 	btn.tooltip_text = "%s\n%s\nAP %d" % [spell.spell_name, spell.describe_effects(), spell.ap_cost]
-	btn.disabled = false if pawn == null else not pawn.can_cast_spell(spell)
+	var can_cast: bool = pawn == null or pawn.can_cast_spell(spell)
+	btn.disabled = false
+	btn.modulate = Color.WHITE if can_cast else Color(0.55, 0.55, 0.58)
 
 
 func _apply_item_button(btn: Button, item: ItemResource, pawn: TacticsPawn) -> void:
@@ -376,6 +658,72 @@ func _apply_item_button(btn: Button, item: ItemResource, pawn: TacticsPawn) -> v
 		btn.set_meta("has_icon", false)
 	btn.tooltip_text = "%s ×%d" % [item.item_name, qty]
 	btn.disabled = false if pawn == null else (qty <= 0 or pawn.res.ap_current < item.ap_cost)
+
+
+func _on_hotbar_slot_down(
+		btn: Button,
+		_hero_id: String,
+		_slot: int,
+		entry_type: String,
+		resource: Resource,
+		_pawn: TacticsPawn
+	) -> void:
+	_hold_gen += 1
+	_hold_fired = false
+	if %SpellsPanel.visible or %InventoryPanel.visible or _exploration_mode:
+		return
+	if entry_type != "spell" or not resource is SpellResource:
+		return
+	var gen: int = _hold_gen
+	get_tree().create_timer(HOTBAR_HOLD_SEC).timeout.connect(
+		func() -> void:
+			if gen != _hold_gen:
+				return
+			_hold_fired = true
+			_show_spell_info_for(resource as SpellResource, btn)
+	)
+
+
+func _on_hotbar_slot_up(
+		hero_id: String,
+		slot: int,
+		entry_type: String,
+		resource: Resource,
+		pawn: TacticsPawn
+	) -> void:
+	var held: bool = _hold_fired
+	_hold_gen += 1
+	_hold_fired = false
+	if held:
+		return
+	_on_hotbar_slot_pressed(hero_id, slot, entry_type, resource, pawn)
+
+
+func _show_spell_info_for(spell: SpellResource, btn: Button) -> void:
+	hide_action_confirm()
+	var at: Vector2 = btn.get_global_rect().get_center()
+	%SpellInfo.open_text(spell.spell_name, _spell_info_body(spell), at)
+
+
+func _spell_info_body(spell: SpellResource) -> String:
+	var lines: PackedStringArray = PackedStringArray()
+	lines.append(spell.describe_effects())
+	lines.append("AP %d" % spell.ap_cost)
+	var range_text: String = str(spell.max_range) if spell.min_range == spell.max_range else "%d–%d" % [spell.min_range, spell.max_range]
+	if spell.uses_caster_range:
+		range_text += " + range"
+	lines.append("Range %s" % range_text)
+	lines.append("Casts/turn %d" % spell.max_casts_per_turn)
+	match spell.target_type:
+		SpellResource.TargetType.ENEMIES_ONLY:
+			lines.append("Targets enemies")
+		SpellResource.TargetType.SELF_ONLY:
+			lines.append("Targets self")
+		SpellResource.TargetType.SELF_AND_TEAM:
+			lines.append("Targets self and allies")
+		SpellResource.TargetType.EVERYONE:
+			lines.append("Targets anyone")
+	return "\n".join(lines)
 
 
 func _on_hotbar_slot_pressed(
@@ -398,6 +746,8 @@ func _on_hotbar_slot_pressed(
 	if _exploration_mode or pawn == null or pawn != participant.curr_pawn:
 		return
 	if entry_type == "spell" and resource is SpellResource:
+		if not pawn.can_cast_spell(resource as SpellResource):
+			return
 		_player_wants_to_cast(resource as SpellResource)
 	elif entry_type == "item" and resource is ItemResource:
 		_player_wants_to_use_item(resource as ItemResource)
@@ -423,6 +773,8 @@ func _populate_empty_spell_grid() -> void:
 
 ## Removes all dynamically-built spell grid buttons.
 func _clear_spell_hotbar() -> void:
+	_hold_gen += 1
+	_hold_fired = false
 	for child: Node in spell_hotbar.get_children():
 		child.queue_free()
 
@@ -481,7 +833,7 @@ func _set_action_button_labels_combat() -> void:
 
 ## Sets action button labels for exploration mode.
 func _set_action_button_labels_exploration() -> void:
-	%Cancel.text    = "Btn1"
+	%Cancel.text    = "Quests"
 	%EndTurn.text   = "Spells"
 	%Surrender.text = "Stats"
 	%Inventory.text = "Inventory"
@@ -489,7 +841,17 @@ func _set_action_button_labels_exploration() -> void:
 
 #region: --- Handlers ---
 func _player_wants_to_cast(spell: SpellResource) -> void:
+	hide_action_confirm()
+	hide_spell_info()
 	serv.player_wants_to_cast(spell)
+
+
+func _player_wants_to_surrender() -> void:
+	if _exploration_mode:
+		return
+	hide_spell_info()
+	var at: Vector2 = %CombatSurrender.get_global_rect().get_center()
+	%ActionConfirm.open(ActionConfirmPanel.KIND_SURRENDER, null, at)
 
 func toggle_lighting_tuner() -> void:
 	%LightingTuner.toggle()
@@ -504,6 +866,8 @@ func _player_wants_to_end_turn() -> void:
 	if _exploration_mode:
 		_player_wants_to_open_spells()
 		return
+	hide_action_confirm()
+	hide_spell_info()
 	serv.player_wants_to_end_turn()
 
 func _player_wants_to_skip_turn() -> void:
@@ -513,6 +877,7 @@ func _player_wants_to_attack() -> void:
 	serv.player_wants_to_attack()
 
 func _player_wants_to_open_stats() -> void:
+	hide_spell_info()
 	if %StatsPanel.visible:
 		%StatsPanel.close()
 		return
@@ -527,6 +892,8 @@ func _player_wants_to_open_stats() -> void:
 
 
 func _player_wants_to_open_spells() -> void:
+	hide_action_confirm()
+	hide_spell_info()
 	if %SpellsPanel.visible:
 		%SpellsPanel.close()
 		return
@@ -544,6 +911,8 @@ func _player_wants_to_open_spells() -> void:
 
 ## Opens or closes the inventory popup panel.
 func _player_wants_to_open_inventory() -> void:
+	hide_action_confirm()
+	hide_spell_info()
 	if %InventoryPanel.visible:
 		%InventoryPanel.close()
 		return
@@ -607,6 +976,8 @@ func _on_dialogue_finished(reward_item_path: String) -> void:
 
 ## Handles a consumable use request from the inventory panel or hotbar.
 func _player_wants_to_use_item(item: ItemResource) -> void:
+	hide_action_confirm()
+	hide_spell_info()
 	serv.player_wants_to_use_item(item, _inv_service)
 
 

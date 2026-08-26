@@ -81,6 +81,7 @@ func reset_turn(stats: Stats) -> void:
 func end_pawn_turn() -> void:
 	turn_ended = true
 	pawn_turn_ended.emit()
+	BattleJournal.add_turn_finished()
 
 
 ## Returns how many times [param spell] has been cast this turn.

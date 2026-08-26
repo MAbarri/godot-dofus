@@ -3,7 +3,6 @@ extends Control
 
 const CELL: float = 24.0
 const GAP: float = 3.0
-const GRID: float = CELL * 3.0 + GAP * 2.0
 const WIDGET: float = 120.0
 const COLOR_EMPTY := Color(0.12, 0.11, 0.09, 0.7)
 const COLOR_HERE := Color(0.85, 0.68, 0.18, 1)
@@ -20,9 +19,29 @@ var t_pivot: Node3D = null
 
 var _coords: Vector2i = Vector2i.ZERO
 var _previews: Array[TextureRect] = []
+var _cell: float = CELL
+var _gap: float = GAP
+var _widget: float = WIDGET
 
 
 func _ready() -> void:
+	_build_cells()
+	_paint()
+
+
+func apply_size(size_px: float) -> void:
+	if not is_node_ready():
+		return
+	if is_equal_approx(_widget, size_px):
+		return
+	_widget = size_px
+	_cell = CELL * size_px / WIDGET
+	_gap = GAP * size_px / WIDGET
+	for child: Node in dial.get_children():
+		dial.remove_child(child)
+		child.free()
+	_previews.clear()
+	dial.pivot_offset = Vector2(_widget * 0.5, _widget * 0.5)
 	_build_cells()
 	_paint()
 
@@ -159,25 +178,27 @@ static func _in_image(img: Image, row: int, col: int) -> bool:
 
 
 func _build_cells() -> void:
+	var grid_size: float = _cell * 3.0 + _gap * 2.0
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 3
-	grid.position = Vector2((WIDGET - GRID) * 0.5, (WIDGET - GRID) * 0.5)
+	grid.position = Vector2((_widget - grid_size) * 0.5, (_widget - grid_size) * 0.5)
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	grid.add_theme_constant_override("h_separation", int(GAP))
-	grid.add_theme_constant_override("v_separation", int(GAP))
+	grid.add_theme_constant_override("h_separation", int(_gap))
+	grid.add_theme_constant_override("v_separation", int(_gap))
 	dial.add_child(grid)
+	var mark_size: float = maxf(6.0, _cell * 0.25)
 	for i: int in 9:
 		var wrap: Control = Control.new()
-		wrap.custom_minimum_size = Vector2(CELL, CELL)
+		wrap.custom_minimum_size = Vector2(_cell, _cell)
 		wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		grid.add_child(wrap)
 		var bg: ColorRect = ColorRect.new()
 		bg.color = COLOR_EMPTY
-		bg.size = Vector2(CELL, CELL)
+		bg.size = Vector2(_cell, _cell)
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		wrap.add_child(bg)
 		var preview: TextureRect = TextureRect.new()
-		preview.size = Vector2(CELL, CELL)
+		preview.size = Vector2(_cell, _cell)
 		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -186,14 +207,14 @@ func _build_cells() -> void:
 		_previews.append(preview)
 		if i == 4:
 			var border: Panel = Panel.new()
-			border.size = Vector2(CELL, CELL)
+			border.size = Vector2(_cell, _cell)
 			border.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			border.add_theme_stylebox_override("panel", _here_border())
 			wrap.add_child(border)
 			var mark: ColorRect = ColorRect.new()
 			mark.color = COLOR_MOB
-			mark.size = Vector2(6, 6)
-			mark.position = Vector2((CELL - 6.0) * 0.5, (CELL - 6.0) * 0.5)
+			mark.size = Vector2(mark_size, mark_size)
+			mark.position = Vector2((_cell - mark_size) * 0.5, (_cell - mark_size) * 0.5)
 			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			wrap.add_child(mark)
 

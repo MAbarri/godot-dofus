@@ -44,6 +44,8 @@ func _ready() -> void:
 		participant.res.reset_combat_state()
 	CombatSpawnService.spawn_team(arena, player, "player", player_roster)
 	CombatSpawnService.spawn_team(arena, opponent, "enemy", enemy_roster)
+	_spawn_neighbor_previews()
+	BattleJournal.clear()
 
 
 func _physics_process(delta: float) -> void:
@@ -60,6 +62,25 @@ func _physics_process(delta: float) -> void:
 		_snap_living_pawns_to_tiles()
 		_combat_has_ended = true
 		combat_ended.emit(false)
+
+
+func surrender() -> void:
+	if _combat_has_ended:
+		return
+	_snap_living_pawns_to_tiles()
+	_combat_has_ended = true
+	combat_ended.emit(false)
+
+
+func _spawn_neighbor_previews() -> void:
+	if not arena is ProceduralTacticsArena:
+		return
+	var proc: ProceduralTacticsArena = arena as ProceduralTacticsArena
+	var origin_half: Vector2 = ExplorationMapLayouts.get_half_extent(proc.map_coords)
+	if origin_half == Vector2.ZERO:
+		return
+	camera.boundary_radius = maxf(origin_half.x, origin_half.y) + 8.0
+	proc.spawn_neighbor_previews(self)
 
 
 ## Checks whether any pawn under the given participant is still alive.
