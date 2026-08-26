@@ -1,6 +1,8 @@
 class_name SpellInfoPanel
 extends PanelContainer
 
+var _pad: MarginContainer = null
+var _col: VBoxContainer = null
 var _title: Label = null
 var _body: Label = null
 var _close_btn: Button = null
@@ -10,9 +12,11 @@ func _ready() -> void:
 	visible = false
 	z_index = 50
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	clip_contents = true
+	clip_contents = false
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_build()
 
 
@@ -37,66 +41,81 @@ func close() -> void:
 func _build() -> void:
 	for child: Node in get_children():
 		child.queue_free()
-	var pad: MarginContainer = MarginContainer.new()
-	pad.add_theme_constant_override("margin_left", 12)
-	pad.add_theme_constant_override("margin_right", 12)
-	pad.add_theme_constant_override("margin_top", 10)
-	pad.add_theme_constant_override("margin_bottom", 10)
-	pad.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	pad.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	add_child(pad)
-	var col: VBoxContainer = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	pad.add_child(col)
+	_pad = MarginContainer.new()
+	_pad.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_pad.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	add_child(_pad)
+	_col = VBoxContainer.new()
+	_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	_col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_col.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_pad.add_child(_col)
 	_title = Label.new()
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_title.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	col.add_child(_title)
+	_col.add_child(_title)
 	_body = Label.new()
-	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_body.add_theme_color_override("font_color", Color(0.86, 0.86, 0.88))
-	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_body.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	col.add_child(_body)
+	_col.add_child(_body)
 	_close_btn = Button.new()
 	_close_btn.text = "Close"
 	_close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_close_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_close_btn.pressed.connect(close)
-	col.add_child(_close_btn)
-
-
-func _panel_width() -> float:
-	return 280.0 if TacticsControls.is_portrait_layout() else 220.0
+	_col.add_child(_close_btn)
 
 
 func _apply_sizes() -> void:
 	var portrait: bool = TacticsControls.is_portrait_layout()
-	var width: float = _panel_width()
-	custom_minimum_size = Vector2(width, 0)
-	size = Vector2(width, 0)
+	if _pad:
+		_pad.add_theme_constant_override("margin_left", 16 if portrait else 12)
+		_pad.add_theme_constant_override("margin_right", 16 if portrait else 12)
+		_pad.add_theme_constant_override("margin_top", 12 if portrait else 10)
+		_pad.add_theme_constant_override("margin_bottom", 12 if portrait else 10)
+	if _col:
+		_col.add_theme_constant_override("separation", 10 if portrait else 8)
 	if _title:
-		_title.add_theme_font_size_override("font_size", 18 if portrait else 16)
+		_title.add_theme_font_size_override("font_size", 26 if portrait else 16)
 	if _body:
-		_body.add_theme_font_size_override("font_size", 14 if portrait else 13)
+		_body.add_theme_font_size_override("font_size", 20 if portrait else 13)
 	if _close_btn:
-		_close_btn.custom_minimum_size = Vector2(96, 36 if portrait else 32)
-		_close_btn.add_theme_font_size_override("font_size", 14 if portrait else 13)
+		_close_btn.custom_minimum_size = Vector2(108 if portrait else 96, 40 if portrait else 32)
+		_close_btn.add_theme_font_size_override("font_size", 18 if portrait else 13)
 
 
 func _place_at(screen_pos: Vector2) -> void:
 	if not visible:
 		return
-	var width: float = _panel_width()
-	custom_minimum_size = Vector2(width, 0)
-	size = Vector2(width, 0)
+	var portrait: bool = TacticsControls.is_portrait_layout()
+	var max_w: float = 340.0 if portrait else 220.0
+	var pad_x: float = 32.0 if portrait else 24.0
+	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_body.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_title.custom_minimum_size = Vector2.ZERO
+	_body.custom_minimum_size = Vector2.ZERO
+	var needed: float = maxf(_title.get_minimum_size().x, _body.get_minimum_size().x)
+	needed = maxf(needed, _close_btn.get_combined_minimum_size().x)
+	var inner_w: float = needed
+	if needed + pad_x > max_w:
+		inner_w = max_w - pad_x
+		_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_title.custom_minimum_size = Vector2(inner_w, 0)
+		_body.custom_minimum_size = Vector2(inner_w, 0)
+		_title.size = Vector2(inner_w, 0)
+		_body.size = Vector2(inner_w, 0)
+	var width: float = inner_w + pad_x
+	custom_minimum_size = Vector2.ZERO
+	size = Vector2.ZERO
 	reset_size()
-	var panel_h: float = maxf(get_combined_minimum_size().y, size.y)
-	var panel_size: Vector2 = Vector2(width, panel_h)
+	var min_size: Vector2 = get_combined_minimum_size()
+	var panel_size: Vector2 = Vector2(maxf(width, min_size.x), min_size.y)
 	size = panel_size
 	var view: Vector2 = get_viewport_rect().size
 	var hud_top: float = view.y - TacticsControls.hud_clearance(view.y)
@@ -105,7 +124,6 @@ func _place_at(screen_pos: Vector2) -> void:
 		pos.y = minf(screen_pos.y + 16.0, hud_top - panel_size.y - 12.0)
 	pos.x = clampf(pos.x, 12.0, view.x - panel_size.x - 12.0)
 	pos.y = clampf(pos.y, 12.0, hud_top - panel_size.y - 12.0)
-	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	anchor_left = 0.0
 	anchor_top = 0.0
 	anchor_right = 0.0

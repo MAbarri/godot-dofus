@@ -707,22 +707,22 @@ func _show_spell_info_for(spell: SpellResource, btn: Button) -> void:
 
 func _spell_info_body(spell: SpellResource) -> String:
 	var lines: PackedStringArray = PackedStringArray()
-	lines.append(spell.describe_effects())
-	lines.append("AP %d" % spell.ap_cost)
+	lines.append("Cost: %d AP" % spell.ap_cost)
+	lines.append("Effects: %s" % spell.describe_effects())
 	var range_text: String = str(spell.max_range) if spell.min_range == spell.max_range else "%d–%d" % [spell.min_range, spell.max_range]
 	if spell.uses_caster_range:
 		range_text += " + range"
-	lines.append("Range %s" % range_text)
-	lines.append("Casts/turn %d" % spell.max_casts_per_turn)
+	lines.append("Range: %s" % range_text)
+	lines.append("Casts/turn: %d" % spell.max_casts_per_turn)
 	match spell.target_type:
 		SpellResource.TargetType.ENEMIES_ONLY:
-			lines.append("Targets enemies")
+			lines.append("Targets: enemies")
 		SpellResource.TargetType.SELF_ONLY:
-			lines.append("Targets self")
+			lines.append("Targets: self")
 		SpellResource.TargetType.SELF_AND_TEAM:
-			lines.append("Targets self and allies")
+			lines.append("Targets: self and allies")
 		SpellResource.TargetType.EVERYONE:
-			lines.append("Targets anyone")
+			lines.append("Targets: anyone")
 	return "\n".join(lines)
 
 
