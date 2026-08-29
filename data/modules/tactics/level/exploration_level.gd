@@ -31,7 +31,9 @@ signal transition_requested(map_delta: Vector2i, entry_direction: String, edge_f
 ## "mob_tile" group/metadata). Combat happens on this SAME map/coordinates -- unlike
 ## [signal transition_requested], there is no map change involved here.
 ## [param roster] The mob's enemy-type ids (e.g. ["skeleton", "skeleton_mage"]), ≤ 8 entries
-signal mob_encountered(roster: Array)
+## [param mob_id] Stable encounter id used for defeat / respawn tracking (empty for NPC fights)
+signal mob_encountered(roster: Array, mob_id: String)
+signal leader_ready
 
 ## Maps a compass direction to its map coordinate delta.[br]
 ## East/West move along the map's X axis, North/South move along the map's Y axis.
@@ -78,6 +80,8 @@ const STAGE_MOVING: int = 2
 ## north/west end of the edge, 1 = the south/east end. Ignored when
 ## [member initial_entry_direction] is empty (direct/menu load uses spawn_default instead).
 @export var initial_edge_fraction: float = 0.5
+var initial_spawn_cell: Vector2i = Vector2i(-1, -1)
+var input_locked: bool = false
 
 ## Reference to the TacticsArena node
 var arena: TacticsArena
@@ -100,6 +104,10 @@ var _init_calls: int = 0
 ## Wired by data/main.gd after instantiation so clicks on any open UI panel
 ## (InventoryPanel, HUDBar, etc.) do not also trigger tile-click movement.
 var hud: TacticsControls = null
+const MOB_INFO_HOLD: float = 0.2
+var _hold_elapsed: float = 0.0
+var _hold_inspected: bool = false
+var _inspected_mob: ExplorationWanderer = null
 #endregion
 
 #region: --- Processing ---
@@ -139,6 +147,13 @@ func _physics_process(delta: float) -> void:
 ## Places the leader either at the best-matching tile on the entry edge (border transition)
 ## or at the group-marked spawn tile (direct/initial map load)
 func _place_leader_on_entry() -> void:
+	if initial_spawn_cell.x >= 0 and initial_spawn_cell.y >= 0:
+		var cell_tile: TacticsTile = _find_tile_at_cell(initial_spawn_cell)
+		if cell_tile:
+			explorer.place_leader_at(cell_tile.global_position)
+			return
+		push_error("ExplorationLevel found no tile at cell %s" % initial_spawn_cell)
+	
 	if not initial_entry_direction.is_empty():
 		var entry_tile: TacticsTile = _find_closest_border_tile(initial_entry_direction, initial_edge_fraction)
 		if entry_tile:
@@ -170,14 +185,20 @@ func _init_explorer() -> void:
 	if explorer.is_configured():
 		camera.target = leader
 		stage = STAGE_IDLE
+		leader_ready.emit()
 
 
 ## Handles camera panning and tile-click movement while idle
 ## [param delta: Time elapsed since the last frame
 func _handle_idle(delta: float) -> void:
+	if input_locked:
+		_clear_mob_preview()
+		_hold_inspected = false
+		return
 	ui_control.move_camera(delta)
 	if hud and leader:
 		hud.update_stats_preview(leader)
+	_update_mob_hold_preview(delta)
 	if _is_handheld() or (hud and hud.is_mouse_hovering_ui_elem()):
 		arena.mark_hover_tile(null)
 		return
@@ -189,12 +210,22 @@ func _is_handheld() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if input_locked:
+		return
 	if stage != STAGE_IDLE:
 		return
 	if not (event is InputEventMouseButton):
 		return
 	var mouse: InputEventMouseButton = event
-	if mouse.button_index != MOUSE_BUTTON_LEFT or mouse.pressed:
+	if mouse.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if mouse.pressed:
+		_hold_inspected = false
+		return
+	if _hold_inspected:
+		_hold_inspected = false
+		_clear_mob_preview()
+		get_viewport().set_input_as_handled()
 		return
 	if TacticsCameraResource.is_pinching or TacticsCameraResource.is_dragging:
 		return
@@ -238,12 +269,13 @@ func _on_npc_dialogue_finished(data: Dictionary) -> void:
 			roster.append(str(enemy_id))
 	if roster.is_empty():
 		return
-	mob_encountered.emit(roster)
+	mob_encountered.emit(roster, "")
 
 
 ## Handles camera panning and follow while the leader is walking
 ## [param delta: Time elapsed since the last frame
 func _handle_moving(delta: float) -> void:
+	_clear_mob_preview()
 	ui_control.move_camera(delta)
 	camera.target = leader # Keep re-targeting so the camera tracks the whole walk, not just the first step
 	
@@ -265,7 +297,7 @@ func _try_move_to(tile: TacticsTile) -> void:
 	if tile == origin:
 		var mob: ExplorationWanderer = _get_mob_on_tile(tile)
 		if mob:
-			mob_encountered.emit(mob.roster)
+			mob_encountered.emit(mob.roster, mob.mob_id)
 		return
 	
 	arena.reset_all_tile_markers()
@@ -352,7 +384,7 @@ func _check_for_mob_encounter() -> bool:
 	var wanderer: ExplorationWanderer = _get_mob_on_tile(current_tile)
 	if not wanderer:
 		return false
-	mob_encountered.emit(wanderer.roster)
+	mob_encountered.emit(wanderer.roster, wanderer.mob_id)
 	return true
 
 
@@ -376,12 +408,86 @@ func _get_wanderer_on_tile(tile: TacticsTile) -> ExplorationWanderer:
 	return null
 
 
+func _update_mob_hold_preview(delta: float) -> void:
+	var holding: bool = TacticsCameraResource.lmb_held and not TacticsCameraResource.is_dragging and not TacticsCameraResource.is_pinching
+	if not holding:
+		_hold_elapsed = 0.0
+		_clear_mob_preview()
+		return
+	if hud and hud.is_mouse_hovering_ui_elem():
+		_hold_elapsed = 0.0
+		_clear_mob_preview()
+		_hold_inspected = false
+		return
+	_hold_elapsed += delta
+	if _hold_elapsed < MOB_INFO_HOLD:
+		return
+	var mob: ExplorationWanderer = _get_mob_at_pointer()
+	if mob == null:
+		if _inspected_mob:
+			_clear_mob_preview()
+		return
+	if _inspected_mob != mob:
+		_clear_mob_preview()
+		_inspected_mob = mob
+		mob.set_info_visible(true)
+	_hold_inspected = true
+
+
+func _get_mob_at_pointer() -> ExplorationWanderer:
+	var tile: TacticsTile = _pick_tile_under_mouse()
+	var on_tile: ExplorationWanderer = _get_mob_on_tile(tile)
+	if on_tile:
+		return on_tile
+	return _nearest_mob_on_screen(get_viewport().get_mouse_position(), 56.0)
+
+
+func _nearest_mob_on_screen(screen: Vector2, max_px: float) -> ExplorationWanderer:
+	if not (arena is ProceduralTacticsArena):
+		return null
+	var cam: Camera3D = get_viewport().get_camera_3d() if get_viewport() else null
+	if cam == null:
+		return null
+	var best: ExplorationWanderer = null
+	var best_d: float = max_px
+	for wanderer: ExplorationWanderer in (arena as ProceduralTacticsArena).wanderers:
+		if wanderer.kind != ExplorationWanderer.Kind.MOB:
+			continue
+		var pos: Vector2 = cam.unproject_position(wanderer.global_position + Vector3(0.0, 0.5, 0.0))
+		var dist: float = pos.distance_to(screen)
+		if dist < best_d:
+			best_d = dist
+			best = wanderer
+	return best
+
+
+func _clear_mob_preview() -> void:
+	if is_instance_valid(_inspected_mob):
+		_inspected_mob.set_info_visible(false)
+	_inspected_mob = null
+
+
 ## Finds the tile belonging to the given group
 ## [param group] The group name to search for
 ## [returns] The first matching tile, or null if none found
 func _find_tile_in_group(group: String) -> TacticsTile:
 	for tile: TacticsTile in arena.get_node("Tiles").get_children():
 		if tile.is_in_group(group):
+			return tile
+	return null
+
+
+func get_leader_cell() -> Vector2i:
+	if leader:
+		var tile: TacticsTile = leader.get_tile()
+		if tile:
+			return _world_to_cell(tile)
+	return initial_spawn_cell
+
+
+func _find_tile_at_cell(cell: Vector2i) -> TacticsTile:
+	for tile: TacticsTile in arena.get_node("Tiles").get_children():
+		if tile.has_meta("map_cell") and tile.get_meta("map_cell") == cell:
 			return tile
 	return null
 

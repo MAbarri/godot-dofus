@@ -11,12 +11,12 @@ func cast_spell_on_pawn(pawn: TacticsPawn, target_pawn: TacticsPawn, spell: Spel
 
 	if not pawn.res.has_applied_spell_effect \
 			and pawn.res.can_cast_spell(spell) \
-			and pawn.res.wait_delay > TacticsPawnResource.MIN_TIME_FOR_ATTACK / 4.0:
+			and pawn.res.wait_delay > TacticsPawnResource.attack_duration(pawn) / 4.0:
 		_apply_spell_effect(pawn, target_pawn, spell)
 		pawn.res.spend_spell(spell)
 		pawn.res.has_applied_spell_effect = true
 
-	if pawn.res.wait_delay < TacticsPawnResource.MIN_TIME_FOR_ATTACK:
+	if pawn.res.wait_delay < TacticsPawnResource.attack_duration(pawn):
 		pawn.res.wait_delay += delta
 		return false
 

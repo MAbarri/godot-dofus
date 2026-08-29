@@ -105,8 +105,27 @@ func reset_turn() -> void:
 ## Call this after an equip/unequip change made mid-session (e.g. from the
 ## inventory panel) so a live, already-spawned pawn reflects the change immediately.
 func recompute_stats(inv_service: InventoryService) -> void:
-	if expertise_node and expertise_node.starting_stats:
-		stats.recompute(expertise_node.starting_stats, inv_service)
+	if not expertise_node or not expertise_node.starting_stats:
+		return
+	var old_ap: int = stats.ap_max
+	var old_mp: int = stats.mp_max
+	var ap_over: int = maxi(0, res.ap_current - old_ap)
+	var mp_over: int = maxi(0, res.mp_current - old_mp)
+	stats.recompute(expertise_node.starting_stats, inv_service)
+	if ap_over > 0:
+		res.ap_current = stats.ap_max + ap_over
+	else:
+		var ap_gain: int = stats.ap_max - old_ap
+		if ap_gain > 0:
+			res.ap_current += ap_gain
+		res.ap_current = clampi(res.ap_current, 0, stats.ap_max)
+	if mp_over > 0:
+		res.mp_current = stats.mp_max + mp_over
+	else:
+		var mp_gain: int = stats.mp_max - old_mp
+		if mp_gain > 0:
+			res.mp_current += mp_gain
+		res.mp_current = clampi(res.mp_current, 0, stats.mp_max)
 
 
 ## Ends the pawn's turn

@@ -8,6 +8,7 @@ const MOON_ENERGY := 0.78
 const APPLY_INTERVAL := 0.1
 
 var time_of_day: float = 0.38
+var world_time: float = 0.38
 
 var _sun_color: Gradient = Gradient.new()
 var _sky_color: Gradient = Gradient.new()
@@ -94,15 +95,34 @@ func _ready() -> void:
 	_apply()
 
 
+func set_time(value: float) -> void:
+	time_of_day = fposmod(value, 1.0)
+	world_time = time_of_day
+	refresh()
+
+
+func set_world_time(value: float) -> void:
+	world_time = maxf(0.0, value)
+	time_of_day = fposmod(world_time, 1.0)
+	refresh()
+
+
 func skip_forward(fraction: float = 0.125) -> void:
-	time_of_day = fposmod(time_of_day + fraction, 1.0)
+	world_time += fraction
+	time_of_day = fposmod(world_time, 1.0)
+	refresh()
+
+
+func refresh() -> void:
+	_sun = null
 	_apply()
 
 
 func _process(delta: float) -> void:
 	if frozen or _tuner_open():
 		return
-	time_of_day = fposmod(time_of_day + delta / DAY_LENGTH, 1.0)
+	world_time += delta / DAY_LENGTH
+	time_of_day = fposmod(world_time, 1.0)
 	_apply_accum += delta
 	if _apply_accum < APPLY_INTERVAL:
 		return
@@ -162,14 +182,17 @@ func _apply_tile_lights(amount: float) -> void:
 
 
 func _find_light() -> DirectionalLight3D:
-	if is_instance_valid(_sun):
+	if is_instance_valid(_sun) and _sun.is_inside_tree() and not _sun.is_queued_for_deletion():
 		return _sun
+	_sun = null
 	var world: Node = get_parent().get_node_or_null("World")
 	if world == null:
 		return null
 	var lights: Array[Node] = world.find_children("*", "DirectionalLight3D", true, false)
 	for node: Node in lights:
 		if node == _moon or node.name == "Moon":
+			continue
+		if node.is_queued_for_deletion():
 			continue
 		_sun = node as DirectionalLight3D
 		return _sun

@@ -23,9 +23,9 @@ func _initialize() -> void:
 	var stats := Stats.new()
 	stats.import_stats(knight_stats)
 	var base_str := stats.strength
-	svc.apply_equipment_to_stats("knight", stats)
+	stats.apply_equipment(svc)
 	assert(stats.strength == base_str + 8, "strength +8")
-	var expected_hp := CombatFormula.max_health_from(knight_stats.max_health + 20, stats.vitality)
+	var expected_hp := CombatFormula.max_health_from(knight_stats.max_health + 20, stats.vitality, stats.level)
 	assert(stats.max_health == expected_hp, "max_health from vitality + armor")
 	print("OK  stat modifiers  strength +8  max_health ", stats.max_health)
 

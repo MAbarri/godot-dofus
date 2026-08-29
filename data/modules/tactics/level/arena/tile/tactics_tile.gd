@@ -37,6 +37,13 @@ var aoe_preview: bool = false:
 			return
 		aoe_preview = value
 		_refresh_overlay()
+enum Occupancy { NONE, ALLY, ENEMY }
+var occupancy: Occupancy = Occupancy.NONE:
+	set(value):
+		if occupancy == value:
+			return
+		occupancy = value
+		_refresh_occupancy()
 
 ## Pathfinding starting point.[br]Used by [TacticsArena]
 var pf_root: TacticsTile
@@ -54,6 +61,8 @@ var attackable_mat: StandardMaterial3D = TacticsConfig.mat_color.attackable
 ## Material for hover and attackable state
 var hover_attackable_mat: StandardMaterial3D = TacticsConfig.mat_color.hover_attackable
 var aoe_preview_mat: StandardMaterial3D = TacticsConfig.mat_color.aoe_preview
+static var _ally_outline_mat: ShaderMaterial = null
+static var _enemy_outline_mat: ShaderMaterial = null
 #endregion
 
 #region: --- Processing ---
@@ -80,6 +89,61 @@ func _refresh_overlay() -> void:
 		tile.material_override = reachable_mat
 	elif attackable:
 		tile.material_override = attackable_mat
+
+
+func _refresh_occupancy() -> void:
+	var outline: MeshInstance3D = _ensure_occupancy_mesh()
+	if outline == null:
+		return
+	match occupancy:
+		Occupancy.ALLY:
+			outline.material_override = _get_ally_outline_mat()
+			outline.visible = true
+		Occupancy.ENEMY:
+			outline.material_override = _get_enemy_outline_mat()
+			outline.visible = true
+		_:
+			outline.visible = false
+
+
+func _ensure_occupancy_mesh() -> MeshInstance3D:
+	var outline: MeshInstance3D = get_node_or_null("OccupancyOutline") as MeshInstance3D
+	if outline:
+		return outline
+	var src: MeshInstance3D = get_node_or_null("Tile") as MeshInstance3D
+	if src == null or src.mesh == null:
+		return null
+	outline = MeshInstance3D.new()
+	outline.name = "OccupancyOutline"
+	outline.mesh = src.mesh
+	outline.position = Vector3(0.0, 0.014, 0.0)
+	outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	outline.visible = false
+	add_child(outline)
+	return outline
+
+
+func _get_ally_outline_mat() -> ShaderMaterial:
+	if _ally_outline_mat:
+		return _ally_outline_mat
+	_ally_outline_mat = _make_occupancy_mat(Color(0.22, 0.92, 0.38, 0.95))
+	return _ally_outline_mat
+
+
+func _get_enemy_outline_mat() -> ShaderMaterial:
+	if _enemy_outline_mat:
+		return _enemy_outline_mat
+	_enemy_outline_mat = _make_occupancy_mat(Color(0.95, 0.16, 0.16, 0.95))
+	return _enemy_outline_mat
+
+
+func _make_occupancy_mat(color: Color) -> ShaderMaterial:
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = load("res://data/shaders/combat_grid.gdshader")
+	mat.render_priority = -1
+	mat.set_shader_parameter("line_color", color)
+	mat.set_shader_parameter("line_width", 0.08)
+	return mat
 #endregion
 
 #region: --- Methods ---
@@ -121,6 +185,7 @@ func configure_tile() -> void:
 	add_child(instance)
 	reset_markers()
 	set_process(false)
+	_ensure_occupancy_mesh()
 	_refresh_overlay()
 
 

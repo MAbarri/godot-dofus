@@ -218,6 +218,8 @@ static func _apply_to_pawn(caster: TacticsPawn, target: TacticsPawn, effect: Spe
 		SpellEffect.Kind.REFLECT:
 			_add_status(target, {"kind": "reflect", "amount": effect.amount, "turns_left": maxi(1, effect.duration)})
 			CombatFloatText.show_status(target, "Reflect %d%%" % effect.amount, CombatFloatText.COLOR_SHIELD)
+		SpellEffect.Kind.CONVERT:
+			convert_pawn(caster, target)
 
 
 static func _deal_spell_damage(
@@ -288,10 +290,10 @@ static func _shift_points(caster: TacticsPawn, target: TacticsPawn, is_ap: bool,
 static func _add_point(pawn: TacticsPawn, is_ap: bool, delta: int) -> int:
 	if is_ap:
 		var before: int = pawn.res.ap_current
-		pawn.res.ap_current = clampi(pawn.res.ap_current + delta, 0, pawn.stats.ap_max)
+		pawn.res.ap_current = maxi(0, pawn.res.ap_current + delta)
 		return pawn.res.ap_current - before
 	var before_mp: int = pawn.res.mp_current
-	pawn.res.mp_current = clampi(pawn.res.mp_current + delta, 0, pawn.stats.mp_max)
+	pawn.res.mp_current = maxi(0, pawn.res.mp_current + delta)
 	return pawn.res.mp_current - before_mp
 
 
@@ -337,6 +339,28 @@ static func _forced_move(
 			target.stats.apply_damage(dmg, target.res)
 			CombatFloatText.show_damage(target, dmg, false, SpellResource.DamageType.PHYSICAL)
 			BattleJournal.add_damage(target.stats.get_display_name(), dmg, SpellResource.DamageType.PHYSICAL, "obstacle")
+
+
+static func convert_pawn(caster: TacticsPawn, target: TacticsPawn) -> void:
+	if caster == null or target == null or target == caster:
+		return
+	if not target.is_alive():
+		return
+	var caster_side: Node = caster.get_parent()
+	if caster_side == null:
+		return
+	convert_to_side(target, caster_side)
+
+
+static func convert_to_side(target: TacticsPawn, new_parent: Node) -> void:
+	if target == null or new_parent == null or not target.is_alive():
+		return
+	if target.get_parent() == new_parent:
+		return
+	target.reparent(new_parent, true)
+	target.res.converted = true
+	CombatFloatText.show_status(target, "Reversi", CombatFloatText.COLOR_DEBUFF)
+	BattleJournal.add_convert(target.stats.get_display_name())
 
 
 static func _swap_pawns(a: TacticsPawn, b: TacticsPawn) -> void:

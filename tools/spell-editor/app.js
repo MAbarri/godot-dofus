@@ -36,7 +36,7 @@ const EFFECT_LABELS = ["Damage", "Heal", "Shield"];
 const EFFECT_CLASSES = ["damage", "heal", "shield"];
 const EFFECT_SCRIPT_UID = "uid://bp3sw41yqpi6t";
 const EFFECT_SCRIPT_PATH = "res://data/models/world/spells/spell_effect.gd";
-const KIND_LABELS = ["Damage","Heal","Shield","Push","Pull","Swap","AP","MP","Range Buff","Range Debuff","Poison","Stun","Reflect","Power Buff","Power Debuff","Crit Rate Buff","Crit Rate Debuff","Crit Damage Buff","Crit Damage Debuff"];
+const KIND_LABELS = ["Damage","Heal","Shield","Push","Pull","Swap","AP","MP","Range Buff","Range Debuff","Poison","Stun","Reflect","Power Buff","Power Debuff","Crit Rate Buff","Crit Rate Debuff","Crit Damage Buff","Crit Damage Debuff","Convert"];
 const SHAPE_LABELS = ["Single","Box","Line","Cross","Circle","Cone","Ring","Custom"];
 const DAMAGE_TYPE_LABELS = ["Physical","Earth","Water","Fire","Air"];
 
@@ -95,6 +95,7 @@ const el = {
   fName:          document.getElementById("f-name"),
   fApCost:        document.getElementById("f-ap-cost"),
   fMaxCasts:      document.getElementById("f-max-casts"),
+  fCooldown:      document.getElementById("f-cooldown"),
   fMinRange:      document.getElementById("f-min-range"),
   fMaxRange:      document.getElementById("f-max-range"),
   fLos:           document.getElementById("f-los"),
@@ -158,7 +159,7 @@ el.fName.addEventListener("input", () => {
   markModified();
 });
 // Mark modified on any field change
-[el.fApCost, el.fMaxCasts, el.fMinRange, el.fMaxRange, el.fLos,
+[el.fApCost, el.fMaxCasts, el.fCooldown, el.fMinRange, el.fMaxRange, el.fLos,
  el.fTargetType, el.fEffectType, el.fDamage, el.fLifesteal,
  el.fHeal, el.fShield, el.fIconPath].forEach(f => {
   f.addEventListener("change", markModified);
@@ -276,6 +277,7 @@ function parseTres(text) {
     heal_amount:           get("heal_amount",           0),
     shield_amount:         get("shield_amount",         0),
     max_casts_per_turn:    get("max_casts_per_turn",    1),
+    cooldown_turns:        get("cooldown_turns",        0),
     uses_caster_range:     get("uses_caster_range",     false),
     shape:                 get("shape",                 0),
     shape_size:            get("shape_size",            0),
@@ -365,6 +367,7 @@ function serializeTres(spell) {
   out += `heal_amount = ${spell.heal_amount}\n`;
   out += `shield_amount = ${spell.shield_amount}\n`;
   out += `max_casts_per_turn = ${spell.max_casts_per_turn}\n`;
+  out += `cooldown_turns = ${spell.cooldown_turns || 0}\n`;
   out += `uses_caster_range = ${b(!!spell.uses_caster_range)}\n`;
   out += `shape = ${spell.shape ?? 0}\n`;
   out += `shape_size = ${spell.shape_size ?? 0}\n`;
@@ -501,6 +504,7 @@ function populateForm(spell) {
   el.fName.value        = spell.spell_name;
   el.fApCost.value      = spell.ap_cost;
   el.fMaxCasts.value    = spell.max_casts_per_turn;
+  el.fCooldown.value    = spell.cooldown_turns || 0;
   el.fMinRange.value    = spell.min_range;
   el.fMaxRange.value    = spell.max_range;
   el.fLos.checked       = spell.requires_line_of_sight;
@@ -542,6 +546,7 @@ function readForm() {
     heal_amount:            parseInt(el.fHeal.value) || 0,
     shield_amount:          parseInt(el.fShield.value) || 0,
     max_casts_per_turn:     parseInt(el.fMaxCasts.value) || 1,
+    cooldown_turns:         parseInt(el.fCooldown.value) || 0,
   };
 }
 
@@ -675,6 +680,7 @@ function createNewSpell() {
     heal_amount:           0,
     shield_amount:         0,
     max_casts_per_turn:    1,
+    cooldown_turns:        0,
     isNew:                 true,
     isModified:            false,
     isDeleted:             false,

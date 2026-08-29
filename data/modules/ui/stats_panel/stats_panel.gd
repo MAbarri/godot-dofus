@@ -30,9 +30,10 @@ func update_for_pawn(pawn: Variant = null) -> void:
 		shield_label.visible = true
 	else:
 		shield_label.visible = false
-	resource_label.text = "AP  %d / %d     MP  %d / %d" % [
+	resource_label.text = "AP  %d / %d     MP  %d / %d     VIT %d" % [
 		valid.res.ap_current, valid.stats.ap_max,
 		valid.res.mp_current, valid.stats.mp_max,
+		valid.stats.vitality,
 	]
 
 

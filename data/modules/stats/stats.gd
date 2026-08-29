@@ -86,24 +86,34 @@ func apply_progress(progress_service: ProgressService) -> void:
 	if hero_id == "":
 		return
 	progress_service.apply_to_stats(hero_id, self)
+	_trim_locked_class_spells()
 	_recalculate_derived()
 
 
 func recompute(base_stats: StatsResource, inv_service: InventoryService) -> void:
+	var old_max: int = max_health
+	var old_curr: int = curr_health
 	var health_fraction: float = 1.0
-	if max_health > 0:
-		health_fraction = float(curr_health) / float(max_health)
+	if old_max > 0:
+		health_fraction = float(mini(old_curr, old_max)) / float(old_max)
+	var overheal: int = maxi(0, old_curr - old_max)
 	import_stats(base_stats)
-	apply_equipment(inv_service)
 	var main: Node = get_tree().get_root().get_child(0) if get_tree() else null
 	if main and main.get("progress_service") is ProgressService:
 		apply_progress(main.progress_service)
-	curr_health = clamp(roundi(max_health * health_fraction), 0, max_health)
+	apply_equipment(inv_service)
+	if overheal > 0:
+		curr_health = max_health + overheal
+	else:
+		curr_health = clamp(roundi(max_health * health_fraction), 0, max_health)
 
 
 func apply_to_curr_health(new: int) -> void:
 	print("Target initial health: ", curr_health, " - Applying: ", new)
-	curr_health = clamp(curr_health + new, 0, max_health)
+	if new >= 0:
+		curr_health += new
+	else:
+		curr_health = maxi(0, curr_health + new)
 	print("Target final health: ", curr_health)
 
 
@@ -129,4 +139,32 @@ func get_display_name() -> String:
 
 
 func _recalculate_derived() -> void:
-	max_health = CombatFormula.max_health_from(base_max_health, vitality)
+	max_health = CombatFormula.max_health_from(base_max_health, vitality, level)
+
+
+func _trim_locked_class_spells() -> void:
+	var hero_id: String = expertise.strip_edges().to_lower()
+	if hero_id == "":
+		return
+	var path: String = "res://data/models/world/stats/hero/%s.tres" % hero_id
+	if not ResourceLoader.exists(path):
+		return
+	var base_stats: StatsResource = load(path) as StatsResource
+	if base_stats == null:
+		return
+	var class_spells: Dictionary = {}
+	for spell: SpellResource in base_stats.spells:
+		if spell:
+			class_spells[spell] = true
+	var kept: Array[SpellResource] = []
+	var class_index: int = 0
+	for spell: SpellResource in spells:
+		if spell == null:
+			continue
+		if class_spells.has(spell):
+			if ProgressService.is_class_spell_unlocked(class_index, level):
+				kept.append(spell)
+			class_index += 1
+		else:
+			kept.append(spell)
+	spells = kept

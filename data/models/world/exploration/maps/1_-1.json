@@ -967,7 +967,51 @@
       2
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 8,
+      "col": 22,
+      "id": "mob_8_22",
+      "roster": [
+        "timber_rage",
+        "logan",
+        "logan",
+        "logan",
+        "branch_manager"
+      ]
+    },
+    {
+      "row": 9,
+      "col": 14,
+      "id": "mob_9_14",
+      "roster": [
+        "branch_manager",
+        "timber_rage",
+        "logan"
+      ]
+    },
+    {
+      "row": 29,
+      "col": 21,
+      "id": "mob_29_21",
+      "roster": [
+        "branch_manager",
+        "the_lumber_grudge",
+        "timber_rage",
+        "branch_manager"
+      ]
+    },
+    {
+      "row": 17,
+      "col": 17,
+      "id": "mob_17_17",
+      "roster": [
+        "stump_fury",
+        "the_lumber_grudge",
+        "timber_rage"
+      ]
+    }
+  ],
   "npcs": [
     {
       "row": 26,
@@ -1016,8 +1060,74 @@
     }
   ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 17,
+        "col": 12
+      },
+      {
+        "row": 17,
+        "col": 13
+      },
+      {
+        "row": 17,
+        "col": 14
+      },
+      {
+        "row": 17,
+        "col": 15
+      },
+      {
+        "row": 18,
+        "col": 12
+      },
+      {
+        "row": 18,
+        "col": 13
+      },
+      {
+        "row": 18,
+        "col": 14
+      },
+      {
+        "row": 18,
+        "col": 15
+      }
+    ],
+    "enemy": [
+      {
+        "row": 12,
+        "col": 13
+      },
+      {
+        "row": 12,
+        "col": 14
+      },
+      {
+        "row": 12,
+        "col": 15
+      },
+      {
+        "row": 12,
+        "col": 16
+      },
+      {
+        "row": 13,
+        "col": 13
+      },
+      {
+        "row": 13,
+        "col": 14
+      },
+      {
+        "row": 13,
+        "col": 15
+      },
+      {
+        "row": 13,
+        "col": 16
+      }
+    ]
   },
   "decorations": [
     {
@@ -9637,5 +9747,7 @@
       "row": 27,
       "col": 26
     }
-  ]
+  ],
+  "level_min": 30,
+  "level_max": 45
 }

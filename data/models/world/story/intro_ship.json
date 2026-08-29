@@ -1,34 +1,49 @@
 {
-  "beats": [
-    {
-      "speaker": "King Guard",
-      "text": "To the Twin Crown — and to the prince who brought us home!",
-      "image": "res://assets/backgrounds/prelude-1.jpeg"
-    },
-    {
-      "speaker": "King Guard",
-      "text": "The king will have emptied the cellars for this. I can already smell the feast.",
-      "image": "res://assets/backgrounds/prelude-2.jpeg"
-    },
-    {
-      "speaker": "King Archer",
-      "text": "Horns at the gate. The whole capital on its feet. That's what they promised us.",
-      "image": "res://assets/backgrounds/prelude-2.jpeg"
-    },
-    {
-      "speaker": "Rhovan",
-      "text": "I have waited years to hear my father's voice again. Let them shout. I will take the quiet of home.",
-      "image": "res://assets/backgrounds/prelude-3.jpeg"
-    },
-    {
-      "speaker": "King Soldier",
-      "text": "Harbor lights. We made it. They'll be packed on the docks by now.",
-      "image": "res://assets/backgrounds/prelude-4.jpeg"
-    },
-    {
-      "speaker": "Rhovan",
-      "text": "Where is everyone?",
-      "image": "res://assets/backgrounds/prelude-4.jpeg"
-    }
-  ]
+	"beats": [
+		{
+			"speaker": "",
+			"text": "Under His Highness, the Twin Crown has prospered beyond any chart a cartographer dared to ink. Trade-roads stitch the oceans. Cities that once flew foreign colors now keep the lion and the wreath. That conquest was not won from a throne. It was led by the prince himself — Rhovan, heir of the Twin Crown, who took the war across the seas and did not come home until the map was his.",
+			"image": "res://assets/backgrounds/prelude-1.jpeg"
+		},
+		{
+			"speaker": "",
+			"text": "Emerging victorious from every campaign, the prince became a living legend. They speak of his sword before they speak of his title. When the banners went up, he did not send a general in his place — he stood in the mud with the men, and the men learned to follow a crown that bled beside them.",
+			"image": "res://assets/backgrounds/prelude-2.jpeg"
+		},
+		{
+			"speaker": "",
+			"text": "Four years the Bronze Shield held the east. Four years of siege-smoke, broken engines, and names carved into shield-rims. When that army finally broke, Rhovan and his comrades turned the fleet toward home — not for another war, but to celebrate the one they had already won.",
+			"image": "res://assets/backgrounds/prelude-3.jpeg"
+		},
+		{
+			"speaker": "King Guard",
+			"text": "To the Twin Crown — and to the prince who brought us home! Four years of salt and steel, and the lion still flies. Drink, lads. The war is behind us.",
+			"image": "res://assets/backgrounds/prelude-4.jpeg"
+		},
+		{
+			"speaker": "King Guard",
+			"text": "The king will have emptied the cellars for this. I can already smell the feast from here — roasted meat, new wine, the whole court stuffed into the hall until the rafters creak.",
+			"image": "res://assets/backgrounds/prelude-5.jpeg"
+		},
+		{
+			"speaker": "King Archer",
+			"text": "Horns at the gate. The whole capital on its feet. That's what they promised us when we shipped out — a noise so loud we'd forget the quiet of the camps.",
+			"image": "res://assets/backgrounds/prelude-6.jpeg"
+		},
+		{
+			"speaker": "Rhovan",
+			"text": "I have waited years to hear my father's voice again. Let them shout themselves hoarse on the docks. I will take the quiet of home — a chair, a fire, and the king saying my name like I never left.",
+			"image": "res://assets/backgrounds/prelude-6.jpeg"
+		},
+		{
+			"speaker": "King Soldier",
+			"text": "Harbor lights. The river, the mills, the walls. We made it. They'll be packed on the docks by now — every last soul who said they'd be there when we came back.",
+			"image": "res://assets/backgrounds/prelude-7.jpeg"
+		},
+		{
+			"speaker": "Rhovan",
+			"text": "Where is everyone?",
+			"image": "res://assets/backgrounds/prelude-7.jpeg"
+		}
+	]
 }

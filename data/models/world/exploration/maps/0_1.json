@@ -967,10 +967,123 @@
       -1
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 15,
+      "col": 6,
+      "id": "mob_15_6",
+      "roster": [
+        "the_tax_collector",
+        "two_blade_trevor",
+        "pocketus_maximus",
+        "pocketus_maximus"
+      ]
+    },
+    {
+      "row": 8,
+      "col": 10,
+      "id": "mob_8_10",
+      "roster": [
+        "the_tax_collector",
+        "sir_robbin",
+        "pocketus_maximus",
+        "greg_the_professional",
+        "the_tax_collector"
+      ]
+    },
+    {
+      "row": 5,
+      "col": 7,
+      "id": "mob_5_7",
+      "roster": [
+        "greg_the_professional",
+        "greg_the_professional",
+        "sir_robbin",
+        "pocketus_maximus"
+      ]
+    },
+    {
+      "row": 12,
+      "col": 2,
+      "id": "mob_12_2",
+      "roster": [
+        "sir_robbin",
+        "sir_robbin",
+        "two_blade_trevor",
+        "greg_the_professional",
+        "greg_the_professional"
+      ]
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 10,
+        "col": 8
+      },
+      {
+        "row": 10,
+        "col": 9
+      },
+      {
+        "row": 10,
+        "col": 10
+      },
+      {
+        "row": 10,
+        "col": 11
+      },
+      {
+        "row": 11,
+        "col": 8
+      },
+      {
+        "row": 11,
+        "col": 9
+      },
+      {
+        "row": 11,
+        "col": 10
+      },
+      {
+        "row": 11,
+        "col": 11
+      }
+    ],
+    "enemy": [
+      {
+        "row": 14,
+        "col": 10
+      },
+      {
+        "row": 14,
+        "col": 11
+      },
+      {
+        "row": 15,
+        "col": 10
+      },
+      {
+        "row": 15,
+        "col": 11
+      },
+      {
+        "row": 16,
+        "col": 10
+      },
+      {
+        "row": 16,
+        "col": 11
+      },
+      {
+        "row": 17,
+        "col": 10
+      },
+      {
+        "row": 17,
+        "col": 11
+      }
+    ]
   },
   "decorations": [
     {
@@ -8528,5 +8641,28 @@
   ],
   "ramps": [],
   "walkways": [],
-  "gaps": []
+  "gaps": [],
+  "level_min": 5,
+  "level_max": 20,
+  "npcs": [
+    {
+      "row": 9,
+      "col": 10,
+      "id": "npc_9_10",
+      "name": "Handyman Brann",
+      "info": "Works metal louder than the thieves like.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_trader_wears_cpt.png",
+      "stationary": true,
+      "dialogue": [
+        "Dock forge is a toy. I can fit a proper edge here.",
+        "Pay in Fils. I don't take stories."
+      ],
+      "services": [
+        "craft",
+        "trade"
+      ],
+      "craft_kind": "equipment",
+      "craft_level_max": 20
+    }
+  ]
 }

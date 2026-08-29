@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://btfykqdu2u351" path="res://data/models/world/items/item_res.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_name = "Tidewell Boots"
+icon = "res://assets/textures/ui/icons/items/tidewell_boots.png"
+description = "Common fish panoply piece. Requires level 22."
+item_type = 0
+min_level = 22
+set_id = "tidewell"
+buy_price = 162
+sell_price = 64
+region = "fish"
+equip_slot = 6
+stat_modifiers = { "agility": 3, "vitality": 3 }
+granted_spell = null
+target_type = 1
+effect_type = 1
+ap_cost = 0
+min_range = 0
+max_range = 0
+damage = 0
+damage_type = 0
+heal_amount = 0
+shield_amount = 0
+mp_amount = 0
+ap_amount = 0
+max_stack = 1

@@ -1,0 +1,2320 @@
+[
+  {
+    "id": "craft_bone_watch_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bone_watch/weapon.tres",
+    "qty": 1,
+    "craft_level": 1,
+    "fils_cost": 14,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bone_watch_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bone_watch/helmet.tres",
+    "qty": 1,
+    "craft_level": 1,
+    "fils_cost": 14,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bone_watch_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bone_watch/chestplate.tres",
+    "qty": 1,
+    "craft_level": 1,
+    "fils_cost": 14,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bone_watch_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bone_watch/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 1,
+    "fils_cost": 14,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bone_watch_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bone_watch/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 1,
+    "fils_cost": 14,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bone_watch_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bone_watch/pants.tres",
+    "qty": 1,
+    "craft_level": 1,
+    "fils_cost": 14,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bone_watch_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bone_watch/boots.tres",
+    "qty": 1,
+    "craft_level": 1,
+    "fils_cost": 14,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_unfinished_crown_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/unfinished_crown/weapon.tres",
+    "qty": 1,
+    "craft_level": 8,
+    "fils_cost": 44,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_unfinished_crown_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/unfinished_crown/helmet.tres",
+    "qty": 1,
+    "craft_level": 8,
+    "fils_cost": 44,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_unfinished_crown_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/unfinished_crown/chestplate.tres",
+    "qty": 1,
+    "craft_level": 8,
+    "fils_cost": 44,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_unfinished_crown_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/unfinished_crown/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 8,
+    "fils_cost": 44,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_unfinished_crown_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/unfinished_crown/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 8,
+    "fils_cost": 44,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_unfinished_crown_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/unfinished_crown/pants.tres",
+    "qty": 1,
+    "craft_level": 8,
+    "fils_cost": 44,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_unfinished_crown_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/unfinished_crown/boots.tres",
+    "qty": 1,
+    "craft_level": 8,
+    "fils_cost": 44,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_cutpurse_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/cutpurse/weapon.tres",
+    "qty": 1,
+    "craft_level": 10,
+    "fils_cost": 32,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_cutpurse_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/cutpurse/helmet.tres",
+    "qty": 1,
+    "craft_level": 10,
+    "fils_cost": 32,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_cutpurse_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/cutpurse/chestplate.tres",
+    "qty": 1,
+    "craft_level": 10,
+    "fils_cost": 32,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_cutpurse_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/cutpurse/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 10,
+    "fils_cost": 32,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_cutpurse_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/cutpurse/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 10,
+    "fils_cost": 32,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_cutpurse_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/cutpurse/pants.tres",
+    "qty": 1,
+    "craft_level": 10,
+    "fils_cost": 32,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_cutpurse_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/cutpurse/boots.tres",
+    "qty": 1,
+    "craft_level": 10,
+    "fils_cost": 32,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_imperial_tithe_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/imperial_tithe/weapon.tres",
+    "qty": 1,
+    "craft_level": 18,
+    "fils_cost": 84,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_imperial_tithe_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/imperial_tithe/helmet.tres",
+    "qty": 1,
+    "craft_level": 18,
+    "fils_cost": 84,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_imperial_tithe_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/imperial_tithe/chestplate.tres",
+    "qty": 1,
+    "craft_level": 18,
+    "fils_cost": 84,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_imperial_tithe_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/imperial_tithe/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 18,
+    "fils_cost": 84,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_imperial_tithe_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/imperial_tithe/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 18,
+    "fils_cost": 84,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_imperial_tithe_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/imperial_tithe/pants.tres",
+    "qty": 1,
+    "craft_level": 18,
+    "fils_cost": 84,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_imperial_tithe_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/imperial_tithe/boots.tres",
+    "qty": 1,
+    "craft_level": 18,
+    "fils_cost": 84,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_farmyard_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/farmyard/weapon.tres",
+    "qty": 1,
+    "craft_level": 15,
+    "fils_cost": 42,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_farmyard_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/farmyard/helmet.tres",
+    "qty": 1,
+    "craft_level": 15,
+    "fils_cost": 42,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_farmyard_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/farmyard/chestplate.tres",
+    "qty": 1,
+    "craft_level": 15,
+    "fils_cost": 42,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_farmyard_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/farmyard/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 15,
+    "fils_cost": 42,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_farmyard_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/farmyard/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 15,
+    "fils_cost": 42,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_farmyard_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/farmyard/pants.tres",
+    "qty": 1,
+    "craft_level": 15,
+    "fils_cost": 42,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_farmyard_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/farmyard/boots.tres",
+    "qty": 1,
+    "craft_level": 15,
+    "fils_cost": 42,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_stampede_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/stampede/weapon.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 100,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_stampede_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/stampede/helmet.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 100,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_stampede_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/stampede/chestplate.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 100,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_stampede_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/stampede/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 100,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_stampede_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/stampede/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 100,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_stampede_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/stampede/pants.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 100,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_stampede_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/stampede/boots.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 100,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_pebblehide_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/pebblehide/weapon.tres",
+    "qty": 1,
+    "craft_level": 20,
+    "fils_cost": 52,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_pebblehide_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/pebblehide/helmet.tres",
+    "qty": 1,
+    "craft_level": 20,
+    "fils_cost": 52,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_pebblehide_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/pebblehide/chestplate.tres",
+    "qty": 1,
+    "craft_level": 20,
+    "fils_cost": 52,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_pebblehide_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/pebblehide/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 20,
+    "fils_cost": 52,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_pebblehide_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/pebblehide/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 20,
+    "fils_cost": 52,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_pebblehide_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/pebblehide/pants.tres",
+    "qty": 1,
+    "craft_level": 20,
+    "fils_cost": 52,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_pebblehide_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/pebblehide/boots.tres",
+    "qty": 1,
+    "craft_level": 20,
+    "fils_cost": 52,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bedrock_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bedrock/weapon.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bedrock_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bedrock/helmet.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bedrock_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bedrock/chestplate.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bedrock_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bedrock/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bedrock_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bedrock/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bedrock_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bedrock/pants.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_bedrock_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/bedrock/boots.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_tidewell_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/tidewell/weapon.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 56,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_tidewell_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/tidewell/helmet.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 56,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_tidewell_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/tidewell/chestplate.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 56,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_tidewell_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/tidewell/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 56,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_tidewell_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/tidewell/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 56,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_tidewell_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/tidewell/pants.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 56,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_tidewell_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/tidewell/boots.tres",
+    "qty": 1,
+    "craft_level": 22,
+    "fils_cost": 56,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_codfather_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/codfather/weapon.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_codfather_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/codfather/helmet.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_codfather_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/codfather/chestplate.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_codfather_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/codfather/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_codfather_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/codfather/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_codfather_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/codfather/pants.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_codfather_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/codfather/boots.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 140,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_sapwood_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/sapwood/weapon.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 76,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_sapwood_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/sapwood/helmet.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 76,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_sapwood_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/sapwood/chestplate.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 76,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_sapwood_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/sapwood/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 76,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_sapwood_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/sapwood/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 76,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_sapwood_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/sapwood/pants.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 76,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_sapwood_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/sapwood/boots.tres",
+    "qty": 1,
+    "craft_level": 32,
+    "fils_cost": 76,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_old_growth_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/old_growth/weapon.tres",
+    "qty": 1,
+    "craft_level": 42,
+    "fils_cost": 180,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_old_growth_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/old_growth/helmet.tres",
+    "qty": 1,
+    "craft_level": 42,
+    "fils_cost": 180,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_old_growth_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/old_growth/chestplate.tres",
+    "qty": 1,
+    "craft_level": 42,
+    "fils_cost": 180,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_old_growth_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/old_growth/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 42,
+    "fils_cost": 180,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_old_growth_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/old_growth/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 42,
+    "fils_cost": 180,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_old_growth_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/old_growth/pants.tres",
+    "qty": 1,
+    "craft_level": 42,
+    "fils_cost": 180,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_old_growth_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/old_growth/boots.tres",
+    "qty": 1,
+    "craft_level": 42,
+    "fils_cost": 180,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_workshop_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/workshop/weapon.tres",
+    "qty": 1,
+    "craft_level": 40,
+    "fils_cost": 92,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_workshop_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/workshop/helmet.tres",
+    "qty": 1,
+    "craft_level": 40,
+    "fils_cost": 92,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_workshop_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/workshop/chestplate.tres",
+    "qty": 1,
+    "craft_level": 40,
+    "fils_cost": 92,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_workshop_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/workshop/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 40,
+    "fils_cost": 92,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_workshop_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/workshop/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 40,
+    "fils_cost": 92,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_workshop_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/workshop/pants.tres",
+    "qty": 1,
+    "craft_level": 40,
+    "fils_cost": 92,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_workshop_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/workshop/boots.tres",
+    "qty": 1,
+    "craft_level": 40,
+    "fils_cost": 92,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_union_charter_weapon",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/union_charter/weapon.tres",
+    "qty": 1,
+    "craft_level": 48,
+    "fils_cost": 204,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_union_charter_helmet",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/union_charter/helmet.tres",
+    "qty": 1,
+    "craft_level": 48,
+    "fils_cost": 204,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_union_charter_chestplate",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/union_charter/chestplate.tres",
+    "qty": 1,
+    "craft_level": 48,
+    "fils_cost": 204,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_union_charter_bracelet_left",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/union_charter/bracelet_left.tres",
+    "qty": 1,
+    "craft_level": 48,
+    "fils_cost": 204,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_union_charter_bracelet_right",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/union_charter/bracelet_right.tres",
+    "qty": 1,
+    "craft_level": 48,
+    "fils_cost": 204,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_union_charter_pants",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/union_charter/pants.tres",
+    "qty": 1,
+    "craft_level": 48,
+    "fils_cost": 204,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_union_charter_boots",
+    "kind": "equipment",
+    "result": "res://data/models/world/items/equipment/union_charter/boots.tres",
+    "qty": 1,
+    "craft_level": 48,
+    "fils_cost": 204,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 3
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "qty": 2
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "craft_greater_health_potion",
+    "kind": "consumable",
+    "result": "res://data/models/world/items/consumables/greater_health_potion.tres",
+    "qty": 1,
+    "craft_level": 8,
+    "fils_cost": 16,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/dock_twine.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/scrap_iron.tres",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "craft_shield_tonic",
+    "kind": "consumable",
+    "result": "res://data/models/world/items/consumables/shield_tonic.tres",
+    "qty": 1,
+    "craft_level": 1,
+    "fils_cost": 9,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/dock_twine.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/scrap_iron.tres",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "craft_stamina_draught",
+    "kind": "consumable",
+    "result": "res://data/models/world/items/consumables/stamina_draught.tres",
+    "qty": 1,
+    "craft_level": 1,
+    "fils_cost": 7,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/dock_twine.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/scrap_iron.tres",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "craft_rally_elixir",
+    "kind": "consumable",
+    "result": "res://data/models/world/items/consumables/rally_elixir.tres",
+    "qty": 1,
+    "craft_level": 10,
+    "fils_cost": 12,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/dock_twine.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "craft_earth_flask",
+    "kind": "consumable",
+    "result": "res://data/models/world/items/consumables/earth_flask.tres",
+    "qty": 1,
+    "craft_level": 15,
+    "fils_cost": 13,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/dock_twine.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "craft_water_flask",
+    "kind": "consumable",
+    "result": "res://data/models/world/items/consumables/water_flask.tres",
+    "qty": 1,
+    "craft_level": 20,
+    "fils_cost": 14,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/dock_twine.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "craft_fire_flask",
+    "kind": "consumable",
+    "result": "res://data/models/world/items/consumables/fire_flask.tres",
+    "qty": 1,
+    "craft_level": 40,
+    "fils_cost": 20,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/dock_twine.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "craft_air_flask",
+    "kind": "consumable",
+    "result": "res://data/models/world/items/consumables/air_flask.tres",
+    "qty": 1,
+    "craft_level": 10,
+    "fils_cost": 12,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/dock_twine.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "craft_health_potion",
+    "kind": "consumable",
+    "result": "res://data/models/world/items/health_potion.tres",
+    "qty": 1,
+    "craft_level": 1,
+    "fils_cost": 6,
+    "ingredients": [
+      {
+        "item": "res://data/models/world/items/materials/dock_twine.tres",
+        "qty": 1
+      },
+      {
+        "item": "res://data/models/world/items/materials/scrap_iron.tres",
+        "qty": 1
+      }
+    ]
+  }
+]

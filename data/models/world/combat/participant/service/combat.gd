@@ -43,9 +43,9 @@ func attack_pawn(delta: float, is_player: bool) -> void:
 		# Drive the same animation gate used for spells
 		if not res.curr_pawn.res.has_applied_spell_effect \
 				and res.curr_pawn.res.ap_current >= item.ap_cost \
-				and res.curr_pawn.res.wait_delay > TacticsPawnResource.MIN_TIME_FOR_ATTACK / 4.0:
+				and res.curr_pawn.res.wait_delay > TacticsPawnResource.attack_duration(res.curr_pawn) / 4.0:
 			inv_service.use_consumable(res.curr_pawn, res.attackable_pawn, item)
-		if res.curr_pawn.res.wait_delay < TacticsPawnResource.MIN_TIME_FOR_ATTACK:
+		if res.curr_pawn.res.wait_delay < TacticsPawnResource.attack_duration(res.curr_pawn):
 			res.curr_pawn.res.wait_delay += delta
 			return
 		res.curr_pawn.res.wait_delay = 0.0

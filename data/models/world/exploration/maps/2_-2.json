@@ -967,10 +967,117 @@
       2
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 21,
+      "col": 0,
+      "id": "mob_21_0",
+      "roster": [
+        "concrete_carl",
+        "bob_the_builders_cousin",
+        "concrete_carl"
+      ]
+    },
+    {
+      "row": 16,
+      "col": 21,
+      "id": "mob_16_21",
+      "roster": [
+        "the_union_boss",
+        "bob_the_builders_cousin",
+        "bob_the_builders_cousin"
+      ]
+    },
+    {
+      "row": 7,
+      "col": 12,
+      "id": "mob_7_12",
+      "roster": [
+        "the_union_boss",
+        "foreman_baldric",
+        "foreman_baldric"
+      ]
+    },
+    {
+      "row": 10,
+      "col": 28,
+      "id": "mob_10_28",
+      "roster": [
+        "foreman_baldric",
+        "the_union_boss",
+        "the_union_boss"
+      ]
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 13,
+        "col": 9
+      },
+      {
+        "row": 13,
+        "col": 10
+      },
+      {
+        "row": 14,
+        "col": 9
+      },
+      {
+        "row": 14,
+        "col": 10
+      },
+      {
+        "row": 15,
+        "col": 9
+      },
+      {
+        "row": 15,
+        "col": 10
+      },
+      {
+        "row": 16,
+        "col": 9
+      },
+      {
+        "row": 16,
+        "col": 10
+      }
+    ],
+    "enemy": [
+      {
+        "row": 13,
+        "col": 15
+      },
+      {
+        "row": 13,
+        "col": 16
+      },
+      {
+        "row": 14,
+        "col": 15
+      },
+      {
+        "row": 14,
+        "col": 16
+      },
+      {
+        "row": 15,
+        "col": 15
+      },
+      {
+        "row": 15,
+        "col": 16
+      },
+      {
+        "row": 16,
+        "col": 15
+      },
+      {
+        "row": 16,
+        "col": 16
+      }
+    ]
   },
   "decorations": [
     {
@@ -8464,5 +8571,7 @@
   ],
   "ramps": [],
   "walkways": [],
-  "gaps": []
+  "gaps": [],
+  "level_min": 40,
+  "level_max": 50
 }

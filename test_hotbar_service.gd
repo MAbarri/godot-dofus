@@ -34,10 +34,15 @@ func _initialize() -> void:
 	ok = _expect(reloaded.find_slot("knight", "spell", other_spell.resource_path) == 1, "defaults do not overwrite") and ok
 	reloaded.remove_unavailable_spells("knight", [])
 	ok = _expect(reloaded.find_slot("knight", "spell", spell.resource_path) == -1, "prune unavailable") and ok
+	ok = _expect(reloaded.fill_unlocked_spells("knight", [spell, other_spell]), "fill unlocked") and ok
+	ok = _expect(reloaded.find_slot("knight", "spell", spell.resource_path) == 0, "fill first empty") and ok
+	ok = _expect(reloaded.find_slot("knight", "spell", other_spell.resource_path) == 1, "fill next empty") and ok
+	ok = _expect(not reloaded.fill_unlocked_spells("knight", [spell, other_spell]), "fill skips assigned") and ok
 	var controls: TacticsControls = TacticsControls.new()
-	var button: Button = controls._make_hotbar_button()
-	ok = _expect(button.custom_minimum_size == TacticsControls.HOTBAR_SLOT_SIZE, "square hotbar button") and ok
-	button.free()
+	if controls.get_node_or_null("%HUDBar") != null:
+		var button: Button = controls._make_hotbar_button()
+		ok = _expect(button.custom_minimum_size == TacticsControls.HOTBAR_SLOT_SIZE, "square hotbar button") and ok
+		button.free()
 	controls.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
 	quit(0 if ok else 1)

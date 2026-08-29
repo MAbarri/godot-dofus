@@ -24,6 +24,8 @@ extends TacticsArena
 @export var show_mob_markers: bool = true
 @export var show_combat_grid: bool = false
 var wanderers: Array[ExplorationWanderer] = []
+var mob_encounter_service: MobEncounterService = null
+var encounter_world_time: float = 0.0
 
 ## Folders containing the grid-aligned decoration models a map's [code]decorations[/code]
 ## data can reference by name (e.g. [code]{"model": "wall", "pack": "mini_arena"}[/code] ->
@@ -115,7 +117,10 @@ func _generate_tiles() -> void:
 	
 	var grid: Array = map_data.get("terrain")
 	var spawn_groups_by_cell: Dictionary = _build_spawn_groups_by_cell(map_data.get("combat_spawns"))
-	var mob_data_by_cell: Dictionary = _build_mob_data_by_cell(map_data.get("mobs"))
+	var mobs_raw: Variant = map_data.get("mobs")
+	if mob_encounter_service != null and map_data is Dictionary:
+		mobs_raw = mob_encounter_service.get_active_mobs(map_coords, map_data as Dictionary, encounter_world_time)
+	var mob_data_by_cell: Dictionary = _build_mob_data_by_cell(mobs_raw)
 	var npc_data_by_cell: Dictionary = _build_npc_data_by_cell(map_data.get("npcs"))
 	var decoration_data_by_cell: Dictionary = _build_decoration_data_by_cell(map_data.get("decorations"))
 	var ramp_data_by_cell: Dictionary = _build_ramp_data_by_cell(map_data.get("ramps"))
@@ -579,7 +584,7 @@ func _shared_combat_grid_material() -> ShaderMaterial:
 		return _combat_grid_material
 	_combat_grid_material = ShaderMaterial.new()
 	_combat_grid_material.shader = load("res://data/shaders/combat_grid.gdshader")
-	_combat_grid_material.render_priority = 2
+	_combat_grid_material.render_priority = -2
 	_combat_grid_material.set_shader_parameter("line_color", Color(0.07, 0.06, 0.05, 0.72))
 	_combat_grid_material.set_shader_parameter("line_width", 0.02)
 	return _combat_grid_material
@@ -654,14 +659,17 @@ func _attach_mob_markers() -> void:
 		var roster: Array = tile.get_meta("mob_roster", [])
 		if roster.is_empty():
 			continue
-		var stats_path: String = "res://data/models/world/stats/mob/%s.tres" % roster[0]
+		var first_id: String = MobEncounterService.roster_entry_id(roster[0])
+		if first_id == "":
+			continue
+		var stats_path: String = "res://data/models/world/stats/mob/%s.tres" % first_id
 		if not ResourceLoader.exists(stats_path):
-			push_error("ProceduralTacticsArena: unknown enemy type id '%s' in mob roster" % roster[0])
+			push_error("ProceduralTacticsArena: unknown enemy type id '%s' in mob roster" % first_id)
 			continue
 		var stats: StatsResource = load(stats_path)
 		var wanderer: ExplorationWanderer = ExplorationWanderer.new()
 		root.add_child(wanderer)
-		wanderer.setup_mob(tile, stats.sprite, roster)
+		wanderer.setup_mob(tile, stats.sprite, roster, str(tile.get_meta("mob_id", "")))
 		wanderers.append(wanderer)
 
 

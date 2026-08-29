@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/models/world/spells/skeleton_cpn_shield_wall.tres" id="spell_3"]
 [ext_resource type="Resource" path="res://data/models/world/items/leather_armor.tres" id="drop_1"]
 [ext_resource type="Resource" path="res://data/models/world/items/health_potion.tres" id="drop_2"]
+[ext_resource type="Resource" path="res://data/models/world/items/reversi_sigil.tres" id="drop_3"]
 
 [resource]
 script = ExtResource("1_stats")
@@ -15,7 +16,7 @@ strategy = 0
 level = 1
 sprite = "res://assets/textures/actor/mob/chr_pawn_general_animated.png"
 movement = 3
-max_health = 20
+max_health = 87
 vitality = 10
 strength = 12
 agility = 5
@@ -26,6 +27,6 @@ crit_damage = 50.0
 mp_max = 4
 ap_max = 14
 spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3")]
-loot_items = [ExtResource("drop_1"), ExtResource("drop_2")]
-loot_chances = Array[float]([35.0, 40.0])
+loot_items = [ExtResource("drop_1"), ExtResource("drop_2"), ExtResource("drop_3")]
+loot_chances = Array[float]([35.0, 40.0, 8.0])
 xp_reward = 22

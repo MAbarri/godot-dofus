@@ -5,7 +5,7 @@
  * .tres files directly from/to data/models/world/items/.
  *
  * .tres format written (ItemResource schema):
- *   ItemType:   0=EQUIPMENT, 1=CONSUMABLE
+ *   ItemType:   0=EQUIPMENT, 1=CONSUMABLE, 2=CRAFTING, 3=QUEST
  *   EquipSlot:  0=WEAPON, 1=HELMET, 2=CHESTPLATE, 3=BRACELET_LEFT, 4=BRACELET_RIGHT, 5=PANTS, 6=BOOTS
  *   EffectType: 0=DAMAGE, 1=HEAL, 2=SHIELD, 3=RESTORE
  *
@@ -27,7 +27,7 @@ const ICON_BASE_PATH  = "res://assets/textures/ui/icons/items/";
 const EQUIP_SLOT_LABELS   = ["Weapon", "Helmet", "Chestplate", "L. Bracelet", "R. Bracelet", "Pants", "Boots"];
 const EFFECT_LABELS       = ["Damage", "Heal", "Shield", "Restore"];
 const EFFECT_CLASSES      = ["damage", "heal", "shield", "heal"];
-const ITEM_TYPE_LABELS    = ["Equipment", "Consumable"];
+const ITEM_TYPE_LABELS    = ["Equipment", "Consumable", "Crafting", "Quest"];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // State
@@ -43,7 +43,12 @@ let dirHandle = null;
  *   item_name: string,
  *   icon: string,
  *   description: string,
- *   item_type: number,       // 0=EQUIPMENT 1=CONSUMABLE
+ *   item_type: number,       // 0=EQUIPMENT 1=CONSUMABLE 2=CRAFTING 3=QUEST
+ *   min_level: number,
+ *   set_id: string,
+ *   buy_price: number,
+ *   sell_price: number,
+ *   region: string,
  *   equip_slot: number,      // 0=WEAPON 1=HELMET 2=CHESTPLATE 3=BRACELET_LEFT 4=BRACELET_RIGHT 5=PANTS 6=BOOTS
  *   stat_modifiers: Object,  // { "attack_power": 5, ... }
  *   granted_spell: string,   // res:// path or ""
@@ -89,9 +94,16 @@ const el = {
   // Tabs
   tabEquipment:    document.getElementById("tab-equipment"),
   tabConsumable:   document.getElementById("tab-consumable"),
+  tabCrafting:     document.getElementById("tab-crafting"),
+  tabQuest:        document.getElementById("tab-quest"),
   fItemType:       document.getElementById("f-item-type"),
   sectionEquip:    document.getElementById("section-equip"),
   sectionConsumable:document.getElementById("section-consumable"),
+  fMinLevel:       document.getElementById("f-min-level"),
+  fSetId:          document.getElementById("f-set-id"),
+  fBuyPrice:       document.getElementById("f-buy-price"),
+  fSellPrice:      document.getElementById("f-sell-price"),
+  fRegion:         document.getElementById("f-region"),
   // Common
   fName:           document.getElementById("f-name"),
   fDescription:    document.getElementById("f-description"),
@@ -144,6 +156,8 @@ el.revertBtn.addEventListener("click", revertForm);
 el.deleteBtn.addEventListener("click", deleteItem);
 el.tabEquipment.addEventListener("click", () => setItemType(0));
 el.tabConsumable.addEventListener("click", () => setItemType(1));
+el.tabCrafting.addEventListener("click", () => setItemType(2));
+el.tabQuest.addEventListener("click", () => setItemType(3));
 el.fEffectType.addEventListener("change", updateEffectBlocks);
 el.addStatModBtn.addEventListener("click", addStatModRow);
 el.fIconFile.addEventListener("change", handleIconFilePicked);
@@ -153,7 +167,8 @@ el.fName.addEventListener("input", () => {
 });
 [el.fDescription, el.fIconPath, el.fEquipSlot, el.fGrantedSpell,
  el.fTargetType, el.fEffectType, el.fApCost, el.fMinRange, el.fMaxRange,
- el.fDamage, el.fHeal, el.fShield, el.fMpAmount, el.fApAmount, el.fMaxStack].forEach(f => {
+ el.fDamage, el.fHeal, el.fShield, el.fMpAmount, el.fApAmount, el.fMaxStack,
+ el.fMinLevel, el.fSetId, el.fBuyPrice, el.fSellPrice, el.fRegion].forEach(f => {
   f.addEventListener("change", markModified);
 });
 
@@ -207,13 +222,25 @@ async function changeFolder() {
 
 async function loadItemsFromDir() {
   items = [];
-  for await (const [name, handle] of dirHandle.entries()) {
-    if (handle.kind !== "file" || !name.endsWith(".tres")) continue;
+  await collectItems(dirHandle, "");
+  items.sort((a, b) => a.item_name.localeCompare(b.item_name));
+  renderList();
+  setStatus(`Loaded ${items.length} item(s) from ${dirHandle.name}`);
+}
+
+async function collectItems(dir, prefix) {
+  for await (const [name, handle] of dir.entries()) {
+    if (handle.kind === "directory") {
+      if (name.startsWith(".")) continue;
+      await collectItems(handle, prefix + name + "/");
+      continue;
+    }
+    if (!name.endsWith(".tres")) continue;
     try {
       const file = await handle.getFile();
       const text = await file.text();
       const item = parseTres(text);
-      item.filename  = name;
+      item.filename  = prefix + name;
       item.fileHandle = handle;
       item.isNew      = false;
       item.isModified = false;
@@ -221,12 +248,9 @@ async function loadItemsFromDir() {
       item._previewUrl = await resPathToBlobUrl(item.icon);
       items.push(item);
     } catch (e) {
-      console.warn("Skipping", name, e);
+      console.warn("Skipping", prefix + name, e);
     }
   }
-  items.sort((a, b) => a.item_name.localeCompare(b.item_name));
-  renderList();
-  setStatus(`Loaded ${items.length} item(s) from ${dirHandle.name}`);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -251,8 +275,8 @@ function parseTres(text) {
   const statMods = {};
   const dictMatch = text.match(/^stat_modifiers\s*=\s*\{([^}]*)\}/m);
   if (dictMatch) {
-    for (const pair of dictMatch[1].matchAll(/"(\w+)":\s*(-?\d+)/g)) {
-      statMods[pair[1]] = parseInt(pair[2]);
+    for (const pair of dictMatch[1].matchAll(/"(\w+)":\s*(-?\d+(?:\.\d+)?)/g)) {
+      statMods[pair[1]] = Number(pair[2]);
     }
   }
 
@@ -281,6 +305,11 @@ function parseTres(text) {
     icon:         get("icon",         ""),
     description:  get("description",  ""),
     item_type:    get("item_type",    0),
+    min_level:    get("min_level",    1),
+    set_id:       get("set_id",       ""),
+    buy_price:    get("buy_price",    0),
+    sell_price:   get("sell_price",   0),
+    region:       get("region",       ""),
     equip_slot:   get("equip_slot",   2),
     stat_modifiers: statMods,
     granted_spell:  grantedSpell,
@@ -313,7 +342,7 @@ function serializeTres(item) {
 
   // Stat modifiers dict
   const modEntries = Object.entries(item.stat_modifiers)
-    .map(([k, v]) => `"${k}": ${v}`)
+    .map(([k, v]) => `"${k}": ${Number.isInteger(v) ? v : Number(v)}`)
     .join(", ");
   const modDict = `{ ${modEntries} }`;
 
@@ -331,6 +360,11 @@ item_name = ${s(item.item_name)}
 icon = ${s(item.icon)}
 description = ${s(item.description)}
 item_type = ${item.item_type}
+min_level = ${item.min_level}
+set_id = ${s(item.set_id || "")}
+buy_price = ${item.buy_price}
+sell_price = ${item.sell_price}
+region = ${s(item.region || "")}
 equip_slot = ${item.equip_slot}
 stat_modifiers = ${modDict}
 ${grantedSpellLine}
@@ -389,7 +423,9 @@ function renderList(filter = "") {
     const typeLabel = ITEM_TYPE_LABELS[item.item_type] ?? "?";
     const subLabel  = item.item_type === 0
       ? EQUIP_SLOT_LABELS[item.equip_slot] ?? "?"
-      : `${EFFECT_LABELS[item.effect_type] ?? "?"} · ${item.ap_cost} AP`;
+      : item.item_type === 1
+        ? `${EFFECT_LABELS[item.effect_type] ?? "?"} · ${item.ap_cost} AP`
+        : (item.region || item.set_id || `lv ${item.min_level || 1}`);
     info.innerHTML = `
       <div class="spell-card-name">${esc(item.item_name)}${tagHtml}</div>
       <div class="spell-card-meta">${typeLabel} · ${subLabel}</div>
@@ -408,6 +444,8 @@ function renderList(filter = "") {
 
 function itemEmoji(item) {
   if (item.item_type === 0) return ["⚔️","🛡️","💍"][item.equip_slot] ?? "🗡️";
+  if (item.item_type === 2) return "🪨";
+  if (item.item_type === 3) return "📜";
   return ["💥","🧪","✨","⚡"][item.effect_type] ?? "🎒";
 }
 function esc(s) {
@@ -433,6 +471,11 @@ function populateForm(item) {
   el.fDescription.value = item.description;
   el.fIconPath.value    = item.icon;
   setItemType(item.item_type, false);
+  el.fMinLevel.value    = item.min_level ?? 1;
+  el.fSetId.value       = item.set_id || "";
+  el.fBuyPrice.value    = item.buy_price ?? 0;
+  el.fSellPrice.value   = item.sell_price ?? 0;
+  el.fRegion.value      = item.region || "";
   // Equipment
   el.fEquipSlot.value   = item.equip_slot;
   renderStatMods(item.stat_modifiers);
@@ -457,8 +500,8 @@ function readForm() {
   const statMods = {};
   for (const row of el.statModsList.querySelectorAll(".stat-mod-row")) {
     const key = row.querySelector("select").value;
-    const val = parseInt(row.querySelector("input").value) || 0;
-    if (key && val !== 0) statMods[key] = val;
+    const val = Number(row.querySelector("input").value);
+    if (key && val !== 0 && !Number.isNaN(val)) statMods[key] = val;
   }
 
   return {
@@ -466,6 +509,11 @@ function readForm() {
     icon:          el.fIconPath.value.trim(),
     description:   el.fDescription.value.trim(),
     item_type:     parseInt(el.fItemType.value),
+    min_level:     Number.isNaN(parseInt(el.fMinLevel.value)) ? 1 : parseInt(el.fMinLevel.value),
+    set_id:        el.fSetId.value.trim(),
+    buy_price:     parseInt(el.fBuyPrice.value) || 0,
+    sell_price:    parseInt(el.fSellPrice.value) || 0,
+    region:        el.fRegion.value,
     equip_slot:    parseInt(el.fEquipSlot.value),
     stat_modifiers: statMods,
     granted_spell: el.fGrantedSpell.value.trim(),
@@ -487,6 +535,8 @@ function setItemType(type, triggerMarkModified = true) {
   el.fItemType.value = type;
   el.tabEquipment.classList.toggle("active", type === 0);
   el.tabConsumable.classList.toggle("active", type === 1);
+  el.tabCrafting.classList.toggle("active", type === 2);
+  el.tabQuest.classList.toggle("active", type === 3);
   el.sectionEquip.classList.toggle("visible", type === 0);
   el.sectionConsumable.classList.toggle("visible", type === 1);
   if (triggerMarkModified) markModified();
@@ -502,7 +552,7 @@ function updateEffectBlocks() {
 
 // ── Stat modifier rows ────────────────────────────────────────────────────────
 
-const STAT_KEYS = ["vitality","strength","agility","intelligence","wisdom","max_health","mp_max","ap_max","movement","range","power"];
+const STAT_KEYS = ["vitality","strength","agility","intelligence","wisdom","max_health","mp_max","ap_max","movement","range","cast_range","power","resist_physical","resist_earth","resist_water","resist_fire","resist_air","crit_rate","crit_damage"];
 
 function renderStatMods(mods) {
   el.statModsList.innerHTML = "";
@@ -528,6 +578,7 @@ function addStatModRow(key = "strength", val = 0) {
   inp.type = "number";
   inp.min = "-999";
   inp.max = "999";
+  inp.step = "any";
   inp.value = val;
 
   const rm = document.createElement("button");
@@ -648,6 +699,11 @@ function createNewItem() {
     icon:            "",
     description:     "",
     item_type:       1,       // default to consumable
+    min_level:       1,
+    set_id:          "",
+    buy_price:       0,
+    sell_price:      0,
+    region:          "",
     equip_slot:      2,
     stat_modifiers:  {},
     granted_spell:   "",

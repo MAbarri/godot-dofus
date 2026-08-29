@@ -21,6 +21,7 @@ enum Kind {
 	CRIT_RATE_DEBUFF,
 	CRIT_DAMAGE_BUFF,
 	CRIT_DAMAGE_DEBUFF,
+	CONVERT,
 }
 
 @export var kind: Kind = Kind.DAMAGE

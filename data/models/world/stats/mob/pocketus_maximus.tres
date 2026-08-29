@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="StatsResource" load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://bstao6cuv2kdv" path="res://data/models/world/stats/stats_res.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://data/models/world/spells/pocketus_maximus_imperial_pick.tres" id="spell_1"]
+[ext_resource type="Resource" path="res://data/models/world/spells/pocketus_maximus_toga_tug.tres" id="spell_2"]
+[ext_resource type="Resource" path="res://data/models/world/spells/thief_shiv.tres" id="spell_3"]
+[ext_resource type="Resource" path="res://data/models/world/spells/thief_pocket_sand.tres" id="spell_4"]
+[ext_resource type="Resource" path="res://data/models/world/spells/thief_field_wrap.tres" id="spell_5"]
+
+[resource]
+script = ExtResource("1_stats")
+override_name = "Pocketus Maximus"
+expertise = ""
+strategy = 1
+level = 1
+sprite = "res://assets/textures/actor/mob/chr_pawn_pocketus_maximus.png"
+movement = 5
+max_health = 8
+vitality = 5
+strength = 9
+agility = 16
+intelligence = 5
+wisdom = 4
+resist_physical = 15.0
+resist_earth = 0.0
+resist_water = 0.0
+resist_fire = 0.0
+resist_air = 35.0
+crit_rate = 10.0
+crit_damage = 50.0
+mp_max = 5
+ap_max = 7
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3"), ExtResource("spell_4"), ExtResource("spell_5")]
+xp_reward = 10

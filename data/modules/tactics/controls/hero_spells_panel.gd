@@ -5,7 +5,7 @@ signal hero_selected(hero_id: String)
 signal hotbar_changed(hero_id: String)
 signal closed
 
-const FALLBACK_ROSTER: Array[String] = ["archer", "chemist", "cleric", "knight"]
+const FALLBACK_ROSTER: Array[String] = ["knight"]
 const ROSTER_PATH: String = "res://data/models/world/stats/player_roster.json"
 const HERO_STATS_DIR: String = "res://data/models/world/stats/hero/"
 const PORTRAIT_SHEET_VFRAMES: int = 2
@@ -13,7 +13,7 @@ const PORTRAIT_SHEET_FRONT_FRAME: int = 0
 
 const MARGIN_LANDSCAPE: float = 72.0
 const MARGIN_PORTRAIT: float = 40.0
-const TOP_MARGIN_LANDSCAPE: float = 20.0
+const TOP_MARGIN_LANDSCAPE: float = 56.0
 const TOP_MARGIN_PORTRAIT: float = 220.0
 const GAP_ABOVE_HUD: float = 20.0
 const MAX_WIDTH: float = 640.0
@@ -22,6 +22,7 @@ const TABLE_COLUMNS: int = 7
 
 var _inv_service: InventoryService = null
 var _hotbar_service: HotbarService = null
+var _progress_service: ProgressService = null
 var _selected_hero_id: String = ""
 var _heroes: Array[String] = []
 var _is_portrait: bool = false
@@ -49,7 +50,7 @@ func _apply_dark_panel() -> void:
 
 func _reposition() -> void:
 	clip_contents = true
-	var view_size: Vector2 = get_viewport_rect().size
+	var view_size: Vector2 = Vector2(TacticsControls.layout_size())
 	_is_portrait = view_size.y > view_size.x
 	var bar_h: float = _hud_height(view_size)
 	var top_m: float = TOP_MARGIN_PORTRAIT if _is_portrait else TOP_MARGIN_LANDSCAPE
@@ -58,7 +59,7 @@ func _reposition() -> void:
 	var card_w: float = view_size.x - side_m * 2.0
 	if not _is_portrait:
 		card_w = minf(MAX_WIDTH, card_w)
-	var card_h: float = avail_h if _is_portrait else minf(avail_h, MAX_HEIGHT_LANDSCAPE)
+	var card_h: float = avail_h if _is_portrait else minf(avail_h, MAX_HEIGHT_LANDSCAPE * TacticsControls.ui_scale())
 	anchor_left = 0.5
 	anchor_right = 0.5
 	anchor_top = 0.0
@@ -78,6 +79,10 @@ func _hud_height(view_size: Vector2) -> float:
 func open(inv_service: InventoryService, hotbar_service: HotbarService, default_hero_id: String = "") -> void:
 	_inv_service = inv_service
 	_hotbar_service = hotbar_service
+	_progress_service = null
+	var main: Node = get_tree().get_root().get_child(0) if get_tree() else null
+	if main and main.get("progress_service") is ProgressService:
+		_progress_service = main.progress_service
 	_heroes = _load_roster()
 	if default_hero_id != "" and _heroes.has(default_hero_id):
 		_selected_hero_id = default_hero_id
@@ -266,10 +271,10 @@ func _build_table(outer: VBoxContainer) -> void:
 			for entry: Dictionary in extras:
 				var spell: SpellResource = entry.get("spell") as SpellResource
 				if spell:
-					_add_spell_card(list, spell, str(entry.get("source", "")))
+					_add_spell_card(list, spell, str(entry.get("source", "")), -1)
 		else:
-			for spell: SpellResource in class_spells:
-				_add_spell_card(list, spell, "")
+			for i: int in range(class_spells.size()):
+				_add_spell_card(list, class_spells[i], "", i)
 		return
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = TABLE_COLUMNS
@@ -284,10 +289,10 @@ func _build_table(outer: VBoxContainer) -> void:
 		for entry: Dictionary in extras:
 			var spell: SpellResource = entry.get("spell") as SpellResource
 			if spell:
-				_add_spell_row(grid, spell, str(entry.get("source", "")))
+				_add_spell_row(grid, spell, str(entry.get("source", "")), -1)
 	else:
-		for spell: SpellResource in class_spells:
-			_add_spell_row(grid, spell, "")
+		for i: int in range(class_spells.size()):
+			_add_spell_row(grid, class_spells[i], "", i)
 
 
 func _class_spells() -> Array[SpellResource]:
@@ -319,18 +324,30 @@ func _extra_spells() -> Array[Dictionary]:
 func _prepare_hotbar() -> void:
 	if _hotbar_service == null or _selected_hero_id == "":
 		return
-	var spells: Array = _class_spells()
+	var spells: Array = []
+	var class_spells: Array[SpellResource] = _class_spells()
+	var level: int = _hero_level()
+	for spell: SpellResource in ProgressService.unlocked_class_spells(class_spells, level):
+		spells.append(spell)
 	for entry: Dictionary in _extra_spells():
 		var spell: SpellResource = entry.get("spell") as SpellResource
 		if spell and not spells.has(spell):
 			spells.append(spell)
 	var consumables: Array[ItemResource] = _inv_service.get_available_consumables() if _inv_service else []
 	_hotbar_service.ensure_default(_selected_hero_id, spells, consumables)
+	var paths: Array[String] = []
+	for spell: SpellResource in spells:
+		if spell and spell.resource_path != "":
+			paths.append(spell.resource_path)
+	_hotbar_service.remove_unavailable_spells(_selected_hero_id, paths)
+	_hotbar_service.fill_unlocked_spells(_selected_hero_id, spells)
 
 
-func _make_spell_button(spell: SpellResource, source: String) -> Button:
+func _make_spell_button(spell: SpellResource, source: String, class_index: int) -> Button:
 	var assigned_slot: int = _hotbar_service.find_slot(
 		_selected_hero_id, "spell", spell.resource_path) if _hotbar_service else -1
+	var locked: bool = class_index >= 0 and not ProgressService.is_class_spell_unlocked(class_index, _hero_level())
+	var unlock_level: int = ProgressService.class_spell_unlock_level(class_index) if class_index >= 0 else 0
 	var spell_btn: Button = Button.new()
 	if _is_portrait:
 		spell_btn.custom_minimum_size = Vector2(0, TacticsControls.ui_size(Vector2(0, 36)).y)
@@ -346,26 +363,35 @@ func _make_spell_button(spell: SpellResource, source: String) -> Button:
 	spell_btn.text = spell.spell_name
 	if source != "":
 		spell_btn.text += " / " + source
+	if locked:
+		spell_btn.text += "  [Lv %d]" % unlock_level
+		spell_btn.modulate = Color(0.55, 0.55, 0.58)
 	if assigned_slot >= 0:
 		spell_btn.text += "  [Slot %d]" % (assigned_slot + 1)
-	spell_btn.tooltip_text = "Remove from slot %d" % (assigned_slot + 1) if assigned_slot >= 0 else "Assign to next empty slot"
-	spell_btn.pressed.connect(_on_spell_pressed.bind(spell))
+	if locked and assigned_slot < 0:
+		spell_btn.tooltip_text = "Unlocks at level %d" % unlock_level
+	elif assigned_slot >= 0:
+		spell_btn.tooltip_text = "Remove from slot %d" % (assigned_slot + 1)
+	else:
+		spell_btn.tooltip_text = "Assign to next empty slot"
+	spell_btn.pressed.connect(_on_spell_pressed.bind(spell, class_index))
 	return spell_btn
 
 
-func _add_spell_card(list: VBoxContainer, spell: SpellResource, source: String) -> void:
+func _add_spell_card(list: VBoxContainer, spell: SpellResource, source: String, class_index: int) -> void:
 	var card: VBoxContainer = VBoxContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_constant_override("separation", 4)
-	card.add_child(_make_spell_button(spell, source))
+	card.add_child(_make_spell_button(spell, source, class_index))
 	var meta: Label = Label.new()
-	meta.text = "%s · %s · AP %s · Range %s · Power %s · Casts %s" % [
+	meta.text = "%s · %s · AP %s · Range %s · Power %s · Casts %s%s" % [
 		_effect_name(spell),
 		_element_name(spell),
 		str(spell.ap_cost),
 		_range_text(spell),
 		_power_text(spell),
 		str(spell.max_casts_per_turn),
+		(" · CD %d" % spell.cooldown_turns) if spell.cooldown_turns > 0 else "",
 	]
 	meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -375,8 +401,8 @@ func _add_spell_card(list: VBoxContainer, spell: SpellResource, source: String) 
 	list.add_child(card)
 
 
-func _add_spell_row(grid: GridContainer, spell: SpellResource, source: String) -> void:
-	grid.add_child(_make_spell_button(spell, source))
+func _add_spell_row(grid: GridContainer, spell: SpellResource, source: String, class_index: int) -> void:
+	grid.add_child(_make_spell_button(spell, source, class_index))
 	grid.add_child(_make_cell(_effect_name(spell), false))
 	grid.add_child(_make_cell(_element_name(spell), false))
 	grid.add_child(_make_cell(str(spell.ap_cost), false))
@@ -385,8 +411,12 @@ func _add_spell_row(grid: GridContainer, spell: SpellResource, source: String) -
 	grid.add_child(_make_cell(str(spell.max_casts_per_turn), false))
 
 
-func _on_spell_pressed(spell: SpellResource) -> void:
+func _on_spell_pressed(spell: SpellResource, class_index: int) -> void:
 	if _hotbar_service == null:
+		return
+	var assigned: int = _hotbar_service.find_slot(_selected_hero_id, "spell", spell.resource_path)
+	var locked: bool = class_index >= 0 and not ProgressService.is_class_spell_unlocked(class_index, _hero_level())
+	if locked and assigned < 0:
 		return
 	if _hotbar_service.toggle_entry(_selected_hero_id, "spell", spell.resource_path):
 		hotbar_changed.emit(_selected_hero_id)
@@ -483,6 +513,12 @@ func _shape_name(spell: SpellResource) -> String:
 
 func _power_text(spell: SpellResource) -> String:
 	return str(spell.primary_power())
+
+
+func _hero_level() -> int:
+	if _progress_service:
+		return _progress_service.get_level(_selected_hero_id)
+	return 0
 
 
 func _make_portrait_texture(sprite_path: String) -> Texture2D:

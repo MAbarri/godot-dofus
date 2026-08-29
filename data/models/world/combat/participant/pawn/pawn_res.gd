@@ -15,6 +15,8 @@ const MIN_HEIGHT_TO_JUMP: int = 1
 const GRAVITY_STRENGTH: int = 6
 ## Minimum time required for a spell animation wind-up
 const MIN_TIME_FOR_ATTACK: float = 1.0
+const MIN_TIME_FOR_ATTACK_AI: float = 2.0
+const AI_WALK_SPEED: int = 4
 ## Number of frames in the pawn's animation
 const ANIMATION_FRAMES: int = 1
 ## Legacy AP cost constant -- kept for compatibility; spells define their own ap_cost
@@ -33,13 +35,14 @@ var ap_current: int = 0
 var turn_ended: bool = false
 
 ## Current shield points.  Absorbs incoming damage before health is reduced.
-## Stacks additively; does not decay over time.  Reset to 0 at turn start.
+## Stacks additively; persists across turns until spent by damage.
 var shield_current: int = 0
 
 ## Per-spell cast counter for the current turn.[br]
 ## Keys are [SpellResource] instances; values are the number of times cast so far.
 ## Reset to an empty dict at turn start alongside AP/MP.
 var spell_casts: Dictionary = {}
+var spell_cooldowns: Dictionary = {}
 
 ## Guards the per-frame animation gate in TacticsPawnCombatService so the spell
 ## effect and AP spend fire exactly once per cast, not once per frame.
@@ -47,6 +50,7 @@ var has_applied_spell_effect: bool = false
 var statuses: Array[Dictionary] = []
 var is_reflecting: bool = false
 var spell_origin_tile: TacticsTile = null
+var converted: bool = false
 
 ## Whether the pawn is currently jumping
 var is_jumping: bool = false
@@ -65,14 +69,20 @@ var wait_delay: float = 0.0
 var walk_speed: int = TacticsConfig.pawn.base_walk_speed
 
 
+static func attack_duration(pawn: TacticsPawn) -> float:
+	if pawn != null and is_instance_valid(pawn) and pawn.get_parent() is TacticsOpponent:
+		return MIN_TIME_FOR_ATTACK_AI
+	return MIN_TIME_FOR_ATTACK
+
+
 ## Resets the pawn's turn, restoring full MP and AP pools and clearing spell cast counts.
 ## [param stats] The pawn's Stats node, used to read mp_max and ap_max.
 func reset_turn(stats: Stats) -> void:
 	mp_current = stats.mp_max
 	ap_current = stats.ap_max
 	turn_ended = false
-	shield_current = 0
 	spell_casts.clear()
+	_tick_spell_cooldowns()
 	is_reflecting = false
 	spell_origin_tile = null
 
@@ -94,13 +104,28 @@ func get_spell_cast_count(spell: SpellResource) -> int:
 func spend_spell(spell: SpellResource) -> void:
 	spell_casts[spell] = get_spell_cast_count(spell) + 1
 	ap_current = max(0, ap_current - spell.ap_cost)
+	if spell.cooldown_turns > 0:
+		spell_cooldowns[spell] = spell.cooldown_turns
 	pawn_attacked.emit()
 
 
-## Returns true if [param spell] can still be cast this turn:
-## enough AP remaining AND cast count below max_casts_per_turn.
+func get_spell_cooldown(spell: SpellResource) -> int:
+	return int(spell_cooldowns.get(spell, 0))
+
+
 func can_cast_spell(spell: SpellResource) -> bool:
-	return ap_current >= spell.ap_cost and get_spell_cast_count(spell) < spell.max_casts_per_turn
+	return ap_current >= spell.ap_cost \
+		and get_spell_cast_count(spell) < spell.max_casts_per_turn \
+		and get_spell_cooldown(spell) <= 0
+
+
+func _tick_spell_cooldowns() -> void:
+	var kept: Dictionary = {}
+	for spell: Variant in spell_cooldowns.keys():
+		var left: int = int(spell_cooldowns[spell]) - 1
+		if left > 0:
+			kept[spell] = left
+	spell_cooldowns = kept
 
 
 ## Legacy helper kept so pawn/service/combat.gd can still call this during

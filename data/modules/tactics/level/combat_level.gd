@@ -21,6 +21,10 @@ extends TacticsLevel
 ## Emitted once, the first physics frame either side has no living pawns left.
 ## [param player_won] True if the enemy team was wiped out first, false if the player's was.
 signal combat_ended(player_won: bool)
+signal story_cutscene_requested(beats_path: String)
+
+const PALACE_REVERSI_PATH: String = "res://data/models/world/story/palace_reversi.json"
+const REVERSI_ROUND: int = 4
 
 ## The player team's units for this fight.[br]
 ## There is no party/save system yet -- the caller is expected to provide whatever
@@ -33,15 +37,21 @@ signal combat_ended(player_won: bool)
 ## triggering mob's roster (see docs/features/phase-3-mobs-and-encounters.md).
 @export var enemy_roster: Array[StatsResource] = []
 
+var scripted_reversi: bool = false
+
 ## True once [signal combat_ended] has fired, to make sure it only fires once even
 ## though the check keeps running every physics frame right up until the level unloads.
 var _combat_has_ended: bool = false
+var _round_index: int = 1
+var _reversi_done: bool = false
+var cutscene_active: bool = false
 
 
 func _ready() -> void:
 	super._ready()
 	if participant and participant.res:
 		participant.res.reset_combat_state()
+		participant.res.block_convert_ai = scripted_reversi
 	CombatSpawnService.spawn_team(arena, player, "player", player_roster)
 	CombatSpawnService.spawn_team(arena, opponent, "enemy", enemy_roster)
 	_spawn_neighbor_previews()
@@ -49,7 +59,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _combat_has_ended:
+	if _combat_has_ended or cutscene_active:
 		return
 
 	super._physics_process(delta)
@@ -70,6 +80,51 @@ func surrender() -> void:
 	_snap_living_pawns_to_tiles()
 	_combat_has_ended = true
 	combat_ended.emit(false)
+
+
+func _handle_turn(delta: float) -> void:
+	if cutscene_active:
+		return
+	if participant.can_act(player):
+		if not participant.is_configured(player):
+			participant.configure(camera, ui_control)
+		participant.act(delta, true, player)
+	elif participant.can_act(opponent):
+		if not participant.is_configured(opponent):
+			participant.configure(camera, ui_control)
+		participant.act(delta, false, opponent)
+	else:
+		_round_index += 1
+		player.reset_turn(player)
+		opponent.reset_turn(opponent)
+		if scripted_reversi and not _reversi_done and _round_index == REVERSI_ROUND:
+			cutscene_active = true
+			story_cutscene_requested.emit(PALACE_REVERSI_PATH)
+
+
+func finish_scripted_reversi() -> void:
+	_reversi_done = true
+	_mass_convert_except_rhovan()
+	cutscene_active = false
+
+
+func _mass_convert_except_rhovan() -> void:
+	var to_flip: Array[TacticsPawn] = []
+	for child: Node in player.get_children():
+		var pawn: TacticsPawn = child as TacticsPawn
+		if pawn == null or not pawn.is_alive():
+			continue
+		if _is_rhovan(pawn):
+			continue
+		to_flip.append(pawn)
+	for pawn: TacticsPawn in to_flip:
+		SpellResolver.convert_to_side(pawn, opponent)
+
+
+func _is_rhovan(pawn: TacticsPawn) -> bool:
+	if pawn.stats.expertise.strip_edges().to_lower() == "knight":
+		return true
+	return pawn.stats.override_name.strip_edges().to_lower() == "rhovan"
 
 
 func _spawn_neighbor_previews() -> void:
@@ -123,6 +178,10 @@ func collect_battle_results(player_won: bool, inv: InventoryService, progress: P
 	var drop_mult: float = CombatFormula.drop_multiplier(int(wisdom_sum / wisdom_n) if wisdom_n > 0 else 0)
 
 	var enemies: Array = []
+	var fils_gained: int = 0
+	var coords: Vector2i = Vector2i.ZERO
+	if arena is ProceduralTacticsArena:
+		coords = (arena as ProceduralTacticsArena).map_coords
 	for child: Node in opponent.get_children():
 		var pawn: TacticsPawn = child as TacticsPawn
 		if not pawn or pawn.is_alive():
@@ -142,13 +201,34 @@ func collect_battle_results(player_won: bool, inv: InventoryService, progress: P
 						"icon": item.icon,
 						"added": added,
 					})
+			var kill_fils: int = RegionLoot.fils_for_kill(pawn.stats.level)
+			fils_gained += kill_fils
 		entry["drops"] = drops
 		enemies.append(entry)
+	if player_won:
+		var region_drops: Array[ItemResource] = RegionLoot.roll_drops(coords, rng, drop_mult)
+		if not enemies.is_empty() and region_drops.size() > 0:
+			var host: Dictionary = enemies[0]
+			var host_drops: Array = host.get("drops", [])
+			for item: ItemResource in region_drops:
+				var added2: bool = false
+				if inv:
+					added2 = inv.add_item(item, 1)
+				host_drops.append({
+					"item_name": item.item_name,
+					"icon": item.icon,
+					"added": added2,
+				})
+			host["drops"] = host_drops
+		if inv and fils_gained > 0:
+			inv.add_fils(fils_gained)
 
 	var heroes: Array = []
 	for child: Node in player.get_children():
 		var pawn: TacticsPawn = child as TacticsPawn
 		if not pawn:
+			continue
+		if pawn.res.converted:
 			continue
 		var entry: Dictionary = _pawn_summary(pawn)
 		var hero_id: String = pawn.stats.expertise.strip_edges().to_lower()
@@ -176,6 +256,7 @@ func collect_battle_results(player_won: bool, inv: InventoryService, progress: P
 		"heroes": heroes,
 		"enemies": enemies,
 		"xp_pool": xp_pool if player_won else 0,
+		"fils_gained": fils_gained if player_won else 0,
 	}
 
 

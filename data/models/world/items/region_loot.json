@@ -1,0 +1,179 @@
+{
+  "tables": {
+    "skeleton": [
+      {
+        "item": "res://data/models/world/items/materials/bone_splinter.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/grave_dust.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/femur_shard.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/rattle_bead.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/equipment/bone_watch/weapon.tres",
+        "chance": 0.04
+      }
+    ],
+    "thief": [
+      {
+        "item": "res://data/models/world/items/materials/stolen_clasp.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/cutpurse_thread.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/tax_ledger_scrap.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/shadow_oil.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/equipment/cutpurse/weapon.tres",
+        "chance": 0.04
+      }
+    ],
+    "animal": [
+      {
+        "item": "res://data/models/world/items/materials/horn_chip.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/coarse_hide.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/goose_down.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/war_tusk.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/equipment/farmyard/weapon.tres",
+        "chance": 0.04
+      }
+    ],
+    "rock": [
+      {
+        "item": "res://data/models/world/items/materials/river_pebble.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/granite_grit.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/moss_stone.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/quarry_dust.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/equipment/pebblehide/weapon.tres",
+        "chance": 0.04
+      }
+    ],
+    "fish": [
+      {
+        "item": "res://data/models/world/items/materials/fish_scale.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/salt_pearl.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/kelp_fiber.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/fishbone_needle.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/equipment/tidewell/weapon.tres",
+        "chance": 0.04
+      }
+    ],
+    "tree": [
+      {
+        "item": "res://data/models/world/items/materials/heartwood_chip.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/amber_sap.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/bark_plate.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/leaf_gold.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/equipment/sapwood/weapon.tres",
+        "chance": 0.04
+      }
+    ],
+    "craftsman": [
+      {
+        "item": "res://data/models/world/items/materials/bent_nail.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/slag_chunk.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/union_token.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/materials/brick_crumb.tres",
+        "chance": 0.38
+      },
+      {
+        "item": "res://data/models/world/items/equipment/workshop/weapon.tres",
+        "chance": 0.04
+      }
+    ]
+  },
+  "coords": {
+    "-2_0": "skeleton",
+    "-2_1": "skeleton",
+    "-2_2": "skeleton",
+    "-1_1": "thief",
+    "-1_2": "thief",
+    "0_1": "thief",
+    "0_2": "thief",
+    "1_2": "animal",
+    "2_2": "animal",
+    "-2_-2": "rock",
+    "-2_-1": "rock",
+    "-1_-2": "rock",
+    "-1_-1": "rock",
+    "0_-2": "fish",
+    "0_-1": "fish",
+    "1_-2": "tree",
+    "1_-1": "tree",
+    "2_-2": "craftsman",
+    "2_-1": "craftsman"
+  }
+}

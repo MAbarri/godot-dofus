@@ -73,28 +73,30 @@ func _build() -> void:
 
 func _apply_sizes() -> void:
 	var portrait: bool = TacticsControls.is_portrait_layout()
+	var s: float = TacticsControls.ui_scale()
 	if _pad:
-		_pad.add_theme_constant_override("margin_left", 16 if portrait else 12)
-		_pad.add_theme_constant_override("margin_right", 16 if portrait else 12)
-		_pad.add_theme_constant_override("margin_top", 12 if portrait else 10)
-		_pad.add_theme_constant_override("margin_bottom", 12 if portrait else 10)
+		_pad.add_theme_constant_override("margin_left", 16 if portrait else int(round(12.0 * s)))
+		_pad.add_theme_constant_override("margin_right", 16 if portrait else int(round(12.0 * s)))
+		_pad.add_theme_constant_override("margin_top", 12 if portrait else int(round(10.0 * s)))
+		_pad.add_theme_constant_override("margin_bottom", 12 if portrait else int(round(10.0 * s)))
 	if _col:
-		_col.add_theme_constant_override("separation", 10 if portrait else 8)
+		_col.add_theme_constant_override("separation", 10 if portrait else int(round(8.0 * s)))
 	if _title:
-		_title.add_theme_font_size_override("font_size", 26 if portrait else 16)
+		_title.add_theme_font_size_override("font_size", 26 if portrait else TacticsControls.ui_font(16))
 	if _body:
-		_body.add_theme_font_size_override("font_size", 20 if portrait else 13)
+		_body.add_theme_font_size_override("font_size", 20 if portrait else TacticsControls.ui_font(13))
 	if _close_btn:
-		_close_btn.custom_minimum_size = Vector2(108 if portrait else 96, 40 if portrait else 32)
-		_close_btn.add_theme_font_size_override("font_size", 18 if portrait else 13)
+		_close_btn.custom_minimum_size = Vector2(108 if portrait else 96.0 * s, 40 if portrait else 32.0 * s)
+		_close_btn.add_theme_font_size_override("font_size", 18 if portrait else TacticsControls.ui_font(13))
 
 
 func _place_at(screen_pos: Vector2) -> void:
 	if not visible:
 		return
 	var portrait: bool = TacticsControls.is_portrait_layout()
-	var max_w: float = 340.0 if portrait else 220.0
-	var pad_x: float = 32.0 if portrait else 24.0
+	var s: float = TacticsControls.ui_scale()
+	var max_w: float = 340.0 if portrait else 220.0 * s
+	var pad_x: float = 32.0 if portrait else 24.0 * s
 	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_body.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_title.custom_minimum_size = Vector2.ZERO

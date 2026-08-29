@@ -14,11 +14,6 @@ extends Resource
 ## Neither field is @export: this is purely a runtime state container, analogous
 ## to how [TacticsPawnResource] holds AP/MP/turn state without @export.
 
-## Shared consumable bag.  Key = ItemResource path (String), Value = quantity (int).
-## Using resource path as key because [ItemResource] instances may not be stable
-## across loads; the service resolves them to objects as needed.
-var party_bag: Dictionary = {}   # { "res://...health_potion.tres": 3, ... }
-
-## Per-hero equipment.  Key = hero id (String, e.g. "knight"),
-## Value = Dictionary mapping EquipSlot (int) → ItemResource instance.
-var equipment: Dictionary = {}   # { "knight": { 0: <ItemResource>, 1: <ItemResource> }, ... }
+var party_bag: Dictionary = {}
+var equipment: Dictionary = {}
+var fils: int = 0

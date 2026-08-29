@@ -240,6 +240,10 @@ dropped between the button being clicked and the signal firing.
 `controls.gd` only rebuilds/refreshes the hotbar for `participant.curr_pawn`,
 ignoring calls where `p == attackable_pawn` (hovered spell target).
 
+`HotbarService.fill_unlocked_spells()` (after `remove_unavailable_spells`)
+pours newly unlocked class spells into empty slots and keeps existing
+assignments. `ensure_default()` still only fills a blank hero.
+
 ---
 
 ## Combat UX changes

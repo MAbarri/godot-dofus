@@ -967,10 +967,122 @@
       2
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 6,
+      "col": 26,
+      "id": "mob_6_26",
+      "roster": [
+        "logan",
+        "stump_fury",
+        "logan",
+        "timber_rage",
+        "branch_manager"
+      ]
+    },
+    {
+      "row": 20,
+      "col": 11,
+      "id": "mob_20_11",
+      "roster": [
+        "logan",
+        "branch_manager",
+        "branch_manager"
+      ]
+    },
+    {
+      "row": 10,
+      "col": 2,
+      "id": "mob_10_2",
+      "roster": [
+        "timber_rage",
+        "timber_rage",
+        "branch_manager",
+        "logan"
+      ]
+    },
+    {
+      "row": 4,
+      "col": 11,
+      "id": "mob_4_11",
+      "roster": [
+        "stump_fury",
+        "timber_rage",
+        "the_lumber_grudge",
+        "logan",
+        "logan"
+      ]
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 16,
+        "col": 14
+      },
+      {
+        "row": 16,
+        "col": 15
+      },
+      {
+        "row": 16,
+        "col": 16
+      },
+      {
+        "row": 16,
+        "col": 17
+      },
+      {
+        "row": 17,
+        "col": 14
+      },
+      {
+        "row": 17,
+        "col": 15
+      },
+      {
+        "row": 17,
+        "col": 16
+      },
+      {
+        "row": 17,
+        "col": 17
+      }
+    ],
+    "enemy": [
+      {
+        "row": 14,
+        "col": 20
+      },
+      {
+        "row": 14,
+        "col": 21
+      },
+      {
+        "row": 15,
+        "col": 20
+      },
+      {
+        "row": 15,
+        "col": 21
+      },
+      {
+        "row": 16,
+        "col": 20
+      },
+      {
+        "row": 16,
+        "col": 21
+      },
+      {
+        "row": 17,
+        "col": 20
+      },
+      {
+        "row": 17,
+        "col": 21
+      }
+    ]
   },
   "decorations": [
     {
@@ -8432,5 +8544,7 @@
   ],
   "ramps": [],
   "walkways": [],
-  "gaps": []
+  "gaps": [],
+  "level_min": 30,
+  "level_max": 45
 }

@@ -967,10 +967,122 @@
       2
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 2,
+      "col": 27,
+      "id": "mob_2_27",
+      "roster": [
+        "rage_rooster",
+        "battle_cow",
+        "war_pig"
+      ]
+    },
+    {
+      "row": 20,
+      "col": 24,
+      "id": "mob_20_24",
+      "roster": [
+        "battle_cow",
+        "the_sheepish_assassin",
+        "the_sheepish_assassin",
+        "murderous_goose",
+        "the_sheepish_assassin"
+      ]
+    },
+    {
+      "row": 1,
+      "col": 16,
+      "id": "mob_1_16",
+      "roster": [
+        "rage_rooster",
+        "battle_cow",
+        "battle_cow",
+        "war_pig"
+      ]
+    },
+    {
+      "row": 7,
+      "col": 25,
+      "id": "mob_7_25",
+      "roster": [
+        "rage_rooster",
+        "battle_cow",
+        "battle_cow",
+        "murderous_goose",
+        "rage_rooster"
+      ]
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 13,
+        "col": 10
+      },
+      {
+        "row": 13,
+        "col": 11
+      },
+      {
+        "row": 14,
+        "col": 10
+      },
+      {
+        "row": 14,
+        "col": 11
+      },
+      {
+        "row": 15,
+        "col": 10
+      },
+      {
+        "row": 15,
+        "col": 11
+      },
+      {
+        "row": 16,
+        "col": 10
+      },
+      {
+        "row": 16,
+        "col": 11
+      }
+    ],
+    "enemy": [
+      {
+        "row": 14,
+        "col": 15
+      },
+      {
+        "row": 14,
+        "col": 16
+      },
+      {
+        "row": 15,
+        "col": 15
+      },
+      {
+        "row": 15,
+        "col": 16
+      },
+      {
+        "row": 16,
+        "col": 15
+      },
+      {
+        "row": 16,
+        "col": 16
+      },
+      {
+        "row": 17,
+        "col": 15
+      },
+      {
+        "row": 17,
+        "col": 16
+      }
+    ]
   },
   "decorations": [
     {
@@ -8528,5 +8640,7 @@
   ],
   "ramps": [],
   "walkways": [],
-  "gaps": []
+  "gaps": [],
+  "level_min": 10,
+  "level_max": 25
 }

@@ -40,5 +40,250 @@
     "resource_path": "res://data/models/world/stats/mob/dummy.tres",
     "sprite": "res://assets/textures/actor/mob/chr_pawn_general_animated.png",
     "icon": "../../assets/textures/actor/mob/chr_pawn_general_animated.png"
+  },
+  {
+    "id": "bonely",
+    "label": "Bonely",
+    "resource_path": "res://data/models/world/stats/mob/bonely.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_bonely.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_bonely.png"
+  },
+  {
+    "id": "skelington",
+    "label": "Skelington",
+    "resource_path": "res://data/models/world/stats/mob/skelington.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_skelington.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_skelington.png"
+  },
+  {
+    "id": "rattleman",
+    "label": "Rattleman",
+    "resource_path": "res://data/models/world/stats/mob/rattleman.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_rattleman.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_rattleman.png"
+  },
+  {
+    "id": "femur_ferguson",
+    "label": "Femur Ferguson",
+    "resource_path": "res://data/models/world/stats/mob/femur_ferguson.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_femur_ferguson.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_femur_ferguson.png"
+  },
+  {
+    "id": "the_unfinished",
+    "label": "The Unfinished",
+    "resource_path": "res://data/models/world/stats/mob/the_unfinished.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_the_unfinished.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_the_unfinished.png"
+  },
+  {
+    "id": "pocketus_maximus",
+    "label": "Pocketus Maximus",
+    "resource_path": "res://data/models/world/stats/mob/pocketus_maximus.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_pocketus_maximus.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_pocketus_maximus.png"
+  },
+  {
+    "id": "sir_robbin",
+    "label": "Sir Robbin'",
+    "resource_path": "res://data/models/world/stats/mob/sir_robbin.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_sir_robbin.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_sir_robbin.png"
+  },
+  {
+    "id": "the_tax_collector",
+    "label": "The Tax Collector",
+    "resource_path": "res://data/models/world/stats/mob/the_tax_collector.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_the_tax_collector.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_the_tax_collector.png"
+  },
+  {
+    "id": "two_blade_trevor",
+    "label": "Two-Blade Trevor",
+    "resource_path": "res://data/models/world/stats/mob/two_blade_trevor.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_two_blade_trevor.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_two_blade_trevor.png"
+  },
+  {
+    "id": "greg_the_professional",
+    "label": "Greg the Professional",
+    "resource_path": "res://data/models/world/stats/mob/greg_the_professional.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_greg_the_professional.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_greg_the_professional.png"
+  },
+  {
+    "id": "rage_rooster",
+    "label": "Rage Rooster",
+    "resource_path": "res://data/models/world/stats/mob/rage_rooster.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_rage_rooster.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_rage_rooster.png"
+  },
+  {
+    "id": "battle_cow",
+    "label": "Battle Cow",
+    "resource_path": "res://data/models/world/stats/mob/battle_cow.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_battle_cow.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_battle_cow.png"
+  },
+  {
+    "id": "the_sheepish_assassin",
+    "label": "The Sheepish Assassin",
+    "resource_path": "res://data/models/world/stats/mob/the_sheepish_assassin.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_the_sheepish_assassin.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_the_sheepish_assassin.png"
+  },
+  {
+    "id": "murderous_goose",
+    "label": "Murderous Goose",
+    "resource_path": "res://data/models/world/stats/mob/murderous_goose.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_murderous_goose.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_murderous_goose.png"
+  },
+  {
+    "id": "war_pig",
+    "label": "War Pig",
+    "resource_path": "res://data/models/world/stats/mob/war_pig.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_war_pig.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_war_pig.png"
+  },
+  {
+    "id": "rocky_balboa",
+    "label": "Rocky Balboa",
+    "resource_path": "res://data/models/world/stats/mob/rocky_balboa.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_rocky_balboa.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_rocky_balboa.png"
+  },
+  {
+    "id": "pebble",
+    "label": "Pebble",
+    "resource_path": "res://data/models/world/stats/mob/pebble.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_pebble.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_pebble.png"
+  },
+  {
+    "id": "boulder_dash",
+    "label": "Boulder Dash",
+    "resource_path": "res://data/models/world/stats/mob/boulder_dash.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_boulder_dash.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_boulder_dash.png"
+  },
+  {
+    "id": "granite_gobbler",
+    "label": "Granite Gobbler",
+    "resource_path": "res://data/models/world/stats/mob/granite_gobbler.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_granite_gobbler.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_granite_gobbler.png"
+  },
+  {
+    "id": "the_rock_bottom",
+    "label": "The Rock Bottom",
+    "resource_path": "res://data/models/world/stats/mob/the_rock_bottom.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_the_rock_bottom.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_the_rock_bottom.png"
+  },
+  {
+    "id": "flexfin",
+    "label": "Flexfin",
+    "resource_path": "res://data/models/world/stats/mob/flexfin.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_flexfin.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_flexfin.png"
+  },
+  {
+    "id": "bass_armstrong",
+    "label": "Bass Armstrong",
+    "resource_path": "res://data/models/world/stats/mob/bass_armstrong.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_bass_armstrong.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_bass_armstrong.png"
+  },
+  {
+    "id": "tuna_turner",
+    "label": "Tuna Turner",
+    "resource_path": "res://data/models/world/stats/mob/tuna_turner.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_tuna_turner.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_tuna_turner.png"
+  },
+  {
+    "id": "squat_salmon",
+    "label": "Squat Salmon",
+    "resource_path": "res://data/models/world/stats/mob/squat_salmon.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_squat_salmon.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_squat_salmon.png"
+  },
+  {
+    "id": "the_codfather",
+    "label": "The Codfather",
+    "resource_path": "res://data/models/world/stats/mob/the_codfather.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_the_codfather.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_the_codfather.png"
+  },
+  {
+    "id": "stump_fury",
+    "label": "Stump Fury",
+    "resource_path": "res://data/models/world/stats/mob/stump_fury.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_stump_fury.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_stump_fury.png"
+  },
+  {
+    "id": "branch_manager",
+    "label": "Branch Manager",
+    "resource_path": "res://data/models/world/stats/mob/branch_manager.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_branch_manager.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_branch_manager.png"
+  },
+  {
+    "id": "logan",
+    "label": "Logan",
+    "resource_path": "res://data/models/world/stats/mob/logan.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_logan.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_logan.png"
+  },
+  {
+    "id": "timber_rage",
+    "label": "Timber Rage",
+    "resource_path": "res://data/models/world/stats/mob/timber_rage.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_timber_rage.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_timber_rage.png"
+  },
+  {
+    "id": "the_lumber_grudge",
+    "label": "The Lumber Grudge",
+    "resource_path": "res://data/models/world/stats/mob/the_lumber_grudge.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_the_lumber_grudge.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_the_lumber_grudge.png"
+  },
+  {
+    "id": "bob_the_builders_cousin",
+    "label": "Bob the Builder's Cousin",
+    "resource_path": "res://data/models/world/stats/mob/bob_the_builders_cousin.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_bob_the_builders_cousin.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_bob_the_builders_cousin.png"
+  },
+  {
+    "id": "hard_hat_harry",
+    "label": "Hard Hat Harry",
+    "resource_path": "res://data/models/world/stats/mob/hard_hat_harry.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_hard_hat_harry.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_hard_hat_harry.png"
+  },
+  {
+    "id": "foreman_baldric",
+    "label": "Foreman Baldric",
+    "resource_path": "res://data/models/world/stats/mob/foreman_baldric.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_foreman_baldric.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_foreman_baldric.png"
+  },
+  {
+    "id": "concrete_carl",
+    "label": "Concrete Carl",
+    "resource_path": "res://data/models/world/stats/mob/concrete_carl.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_concrete_carl.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_concrete_carl.png"
+  },
+  {
+    "id": "the_union_boss",
+    "label": "The Union Boss",
+    "resource_path": "res://data/models/world/stats/mob/the_union_boss.tres",
+    "sprite": "res://assets/textures/actor/mob/chr_pawn_the_union_boss.png",
+    "icon": "../../assets/textures/actor/mob/chr_pawn_the_union_boss.png"
   }
 ]

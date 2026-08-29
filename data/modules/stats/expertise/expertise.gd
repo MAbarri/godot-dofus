@@ -16,13 +16,10 @@ extends Node
 func _ready() -> void:
 	if not starting_stats:
 		push_error("Expertise needs a StatsResource (Starting Stats) from /data/models/stats/") # Error if starting stats are not set
-	stats.import_stats(starting_stats) # Initialize stats from the starting_stats resource
-
-	# Apply equipped-item bonuses if a session-wide InventoryService is available.
-	# We walk up to the root scene node (Main) which holds inventory_service.
+	stats.import_stats(starting_stats)
 	var main: Node = get_tree().get_root().get_child(0)
-	if main and main.get("inventory_service") is InventoryService:
-		stats.apply_equipment(main.inventory_service)
 	if main and main.get("progress_service") is ProgressService:
 		stats.apply_progress(main.progress_service)
+	if main and main.get("inventory_service") is InventoryService:
+		stats.apply_equipment(main.inventory_service)
 	stats.curr_health = stats.max_health

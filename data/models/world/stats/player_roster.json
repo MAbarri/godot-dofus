@@ -1,8 +1,5 @@
 {
   "heroes": [
-    "knight",
-    "cleric",
-    "archer",
-    "chemist"
+    "knight"
   ]
 }

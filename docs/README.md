@@ -38,7 +38,8 @@ Story, party, and progression live in [storyline/](storyline/README.md)
 | Browser character editor | ✅ | `tools/character-editor/` |
 | Shared browser fs-store (one folder pick, all tools) | ✅ | `tools/shared/fs-store.js` |
 | Player roster manifest (`player_roster.json`) | ✅ | `data/models/world/stats/player_roster.json` |
-| Inventory system (equip + consumables) | ✅ | `data/models/world/items/`, `docs/features/11-inventory-system.md` |
+| Inventory system (equip + consumables + materials + quest, Fils, bag 80) | ✅ | `data/models/world/items/`, `docs/features/11-inventory-system.md` |
+| Crafting / trading (recipes, vendors, set bonuses) | ✅ | `docs/features/17-crafting-trading.md` |
 | Browser item editor | ✅ | `tools/item-editor/` |
 | Parchment map background (3D quad behind arena) | ✅ | `assets/scene/main.tscn` (`BackgroundQuad` + `WorldEnvironment`) |
 | Directional shadows (mobile-tuned, both arena scenes) | ✅ | `procedural_arena.tscn`, `test_arena.tscn` |
@@ -46,7 +47,8 @@ Story, party, and progression live in [storyline/](storyline/README.md)
 | Nature_kit prop rotation/scale randomization (seeded) | ✅ | `procedural_arena.gd::_place_decorations_for_cell()` |
 | Textured floor overlay (floor.glb/floor-detail.glb) | ✅ | `procedural_arena.gd::_make_textured_floor_overlay()` |
 | Inverted-hull outline shader on all decorations | ✅ | `data/shaders/outline.gdshader`, `procedural_arena.gd::_apply_outline()` |
-| Story start flow (Start Story → prelude cutscene → exploration 0_0) | ✅ | `main.gd`, `prelude_panel.gd`, `intro_ship.json` — `docs/features/14-story-pipeline.md` |
+| Story start flow (New Game prelude → palace Reversi → graveyard wake) | ✅ | `main.gd`, `prelude_panel.gd`, `intro_ship.json` / `palace_reversi.json` / `graveyard_wake.json` — `docs/features/14-story-pipeline.md` |
+| Playthrough save (`user://game_save.json`) Continue / New Game | ✅ | `GameSaveService`, `main.gd` |
 | NPC dialogue with per-page speakers + portraits, dialogue-triggered combat (`starts_combat`/`combat_roster`) | ✅ | `dialogue_panel.gd`, `controls.gd`, `exploration_level.gd` |
 | Audio system (3-track music crossfade playlist, SFX singleton, auto-button click sounds) | ✅ | `data/modules/audio/` — `docs/features/13-audio-system.md` |
 | Day/night cycle (sun/moon, sky/fog gradients, night lanterns, water dimming) | ✅ | `data/modules/world/day_night_cycle.gd` — `docs/features/12-day-night-cycle.md` |
@@ -54,6 +56,7 @@ Story, party, and progression live in [storyline/](storyline/README.md)
 | Loot drops (`loot_items`/`loot_chances` independent rolls into party bag) | ✅ | `stats_res.gd::roll_loot()`, `combat_level.gd::collect_battle_results()` |
 | Night lantern lights authored per map (`lights[]` JSON) | ✅ | `map_layouts.gd` schema, `day_night_cycle.gd` |
 | 3D map editor (Three.js interactive viewport editor) | ✅ | `tools/map-editor-3d/` — `docs/features/16-map-editor-3d.md` |
+| Map enemy level range (`level_min`/`level_max`) | ✅ | `MobLevel`, `map_layouts.gd::get_level_range()`, both map editors — palace `2_0` is 40–50 |
 
 ### What does NOT exist yet
 
@@ -65,8 +68,9 @@ Story, party, and progression live in [storyline/](storyline/README.md)
 - **Exploration HUD content** — Actions section shows "Btn1/Btn2/Btn3" placeholders.
   CharacterInfo and SpellTable are empty during exploration. Content TBD.
 - **Shield/AP/MP bars** — text labels only. No ProgressBar for shield or AP/MP (only HP has a bar).
-- **Story Act-1 scripted beats** — Domi Reversi allegiance flip, forced-defeat routing to
-  graveyard, companion recruitment: designed in `docs/storyline/`, not coded yet.
+- **Story Act-1 palace beat** — war-band, round-4 Reversi cutscene, fair loss,
+  wake on `-2_0` are implemented. Companion recruitment (Lysara / Varek / Brug)
+  is still missing. See `docs/features/14-story-pipeline.md`.
 - **SSAO / SSIL / SSR / SDFGI** — permanently excluded (Forward+ only; Mobile renderer silently ignores them).
 
 ---
@@ -92,6 +96,8 @@ Attack AP cost: 7 per cast. All spells at `data/models/world/spells/`.
 ```json
 {
   "coords": { "x": 0, "y": 0 },
+  "level_min": 1,
+  "level_max": 1,
   "rows": 10, "cols": 10,
   "terrain": [[ -1, 0, 1, ... ]],
   "mobs": [
@@ -125,6 +131,11 @@ Optional arrays also supported: `walkways[]` (walkable gap cells),
 (per-edge movement blocks). NPC `starts_combat` + `combat_roster` start a
 fight after the dialogue's last page. Lights only turn on at night
 (see `12-day-night-cycle.md`).
+Optional `level_min` / `level_max` (ints, default 1): wandering mobs and NPC
+`combat_roster` enemies each roll a level in that inclusive range when combat
+starts. Character-editor `.tres` files stay the level-1 kit; `MobLevel`
+scales HP, strategy attributes, unlocked spells, and XP. Palace `2_0` is
+40–50. Missing both fields is `1`–`1` (existing maps unchanged).
 **Authoritative schema**: header comment of `map_layouts.gd`.
 Files live at `res://data/models/world/exploration/maps/{x}_{y}.json`.
 
@@ -198,12 +209,13 @@ Mode switching: `main.gd` calls `controls.set_hud_mode(is_exploration)` on every
 | [08-ui-reskin.md](features/08-ui-reskin.md) | Kenney Fantasy UI Borders import, 9-slice StyleBoxTexture, global Theme.tres, panel/button reskin |
 | [09-hud-restructure.md](features/09-hud-restructure.md) | Always-visible HUDBar, 3-section layout, portrait/landscape adaptive scaling, set_hud_mode() |
 | [10-visual-improvements.md](features/10-visual-improvements.md) | Directional shadows, nature_kit prop randomization, glow/color adjustment/fog, textured floor overlay, inverted-hull outline shader |
-| [11-inventory-system.md](features/11-inventory-system.md) | Inventory system, ItemResource, equipment/consumables, InventoryService, item editor, one-shot use guard |
+| [11-inventory-system.md](features/11-inventory-system.md) | Inventory system, ItemResource (4 types), equipment/consumables/materials/quest, Fils, InventoryService, item editor, one-shot use guard |
 | [12-day-night-cycle.md](features/12-day-night-cycle.md) | Sun/moon rotation, sky/fog/ambient gradients, night lanterns (`lights[]` JSON), water dimming, Skip Time button |
 | [13-audio-system.md](features/13-audio-system.md) | ExplorationMusic playlist crossfade, SfxPlayer static singleton, auto-button click sounds, Music/SFX bus fallback |
-| [14-story-pipeline.md](features/14-story-pipeline.md) | Start Story → prelude cutscene (beats JSON), NPC dialogue schema + per-page speakers, dialogue-triggered combat, Act-1 gaps |
-| [15-progression-xp-loot.md](features/15-progression-xp-loot.md) | ProgressService persistence, XP curve, xp_reward pooling, loot rolls, battle results aggregation |
+| [14-story-pipeline.md](features/14-story-pipeline.md) | New Game → prelude, palace war-band fight, round-4 Reversi cutscene, fair loss to `-2_0` wake |
+| [15-progression-xp-loot.md](features/15-progression-xp-loot.md) | ProgressService persistence, XP curve, map enemy level scaling (`MobLevel`), xp_reward pooling, loot rolls, battle results aggregation |
 | [16-map-editor-3d.md](features/16-map-editor-3d.md) | Three.js interactive 3D map editor, shared helper modules with tools/map-editor |
+| [17-crafting-trading.md](features/17-crafting-trading.md) | Four item types, Fils, 14 panoplies, recipes, vendor NPCs, Craft/Trade panels |
 
 ---
 

@@ -1,0 +1,39 @@
+{
+	"beats": [
+		{
+			"speaker": "First General",
+			"text": "Enough. I am tired of playing with you, prince. You came home a hero — and the city already has a king. You should never have come back. You cannot win this fight.",
+			"image": "res://assets/backgrounds/domi-reversi-1.jpeg"
+		},
+		{
+			"speaker": "Rhovan",
+			"text": "Where is my father.",
+			"image": "res://assets/backgrounds/domi-reversi-1.jpeg"
+		},
+		{
+			"speaker": "First General",
+			"text": "Dead. The Twin Crown does not wait on a boy who was gone too long. I have the power to make you lose. Your soldiers will obey the rightful king.",
+			"image": "res://assets/backgrounds/domi-reversi-2.jpeg"
+		},
+		{
+			"speaker": "Rhovan",
+			"text": "These men followed me through the war. They will not follow you.",
+			"image": "res://assets/backgrounds/domi-reversi-2.jpeg"
+		},
+		{
+			"speaker": "First General",
+			"text": "They will. Home reversed. Let them remember who they serve.",
+			"image": "res://assets/backgrounds/domi-reversi-3.jpeg"
+		},
+		{
+			"speaker": "First General",
+			"text": "DOMI REVERSI. Kneel to your king, soldiers — and fight the real enemy.",
+			"image": "res://assets/backgrounds/domi-reversi-3.jpeg"
+		},
+		{
+			"speaker": "Rhovan",
+			"text": "What? What's happening? Have you all lost your minds? I am your leader. I am Rhovan.",
+			"image": "res://assets/backgrounds/domi-reversi-4.jpeg"
+		}
+	]
+}

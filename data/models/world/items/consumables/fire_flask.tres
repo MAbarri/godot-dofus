@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://btfykqdu2u351" path="res://data/models/world/items/item_res.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_name = "Fire Flask"
+icon = "res://assets/textures/ui/icons/items/fire_flask.png"
+description = "Do not shake. Fire damage."
+item_type = 1
+min_level = 40
+set_id = ""
+buy_price = 60
+sell_price = 24
+region = "craftsman"
+equip_slot = 1
+stat_modifiers = {  }
+granted_spell = null
+target_type = 0
+effect_type = 0
+ap_cost = 5
+min_range = 0
+max_range = 2
+damage = 32
+damage_type = 3
+heal_amount = 0
+shield_amount = 0
+mp_amount = 0
+ap_amount = 0
+max_stack = 5

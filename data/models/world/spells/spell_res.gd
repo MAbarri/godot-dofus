@@ -73,6 +73,7 @@ enum DamageType {
 ## Defaults to 1.  The cast counter is reset at the start of each turn
 ## alongside AP and MP.
 @export_range(1, 10) var max_casts_per_turn: int = 1
+@export_range(0, 20) var cooldown_turns: int = 0
 
 @export var uses_caster_range: bool = false
 @export var shape: SpellShape.Type = SpellShape.Type.SINGLE
@@ -181,5 +182,7 @@ func _kind_label(kind: SpellEffect.Kind) -> String:
 			return "Stun"
 		SpellEffect.Kind.REFLECT:
 			return "Reflect"
+		SpellEffect.Kind.CONVERT:
+			return "Convert"
 		_:
 			return "Damage"

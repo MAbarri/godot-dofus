@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="StatsResource" load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://bstao6cuv2kdv" path="res://data/models/world/stats/stats_res.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://data/models/world/spells/bass_armstrong_bass_punch.tres" id="spell_1"]
+[ext_resource type="Resource" path="res://data/models/world/spells/bass_armstrong_gills_of_steel.tres" id="spell_2"]
+[ext_resource type="Resource" path="res://data/models/world/spells/fish_fin_slap.tres" id="spell_3"]
+[ext_resource type="Resource" path="res://data/models/world/spells/fish_tidal_punch.tres" id="spell_4"]
+[ext_resource type="Resource" path="res://data/models/world/spells/fish_bubble_ward.tres" id="spell_5"]
+
+[resource]
+script = ExtResource("1_stats")
+override_name = "Bass Armstrong"
+expertise = ""
+strategy = 4
+level = 1
+sprite = "res://assets/textures/actor/mob/chr_pawn_bass_armstrong.png"
+movement = 3
+max_health = 10
+vitality = 8
+strength = 10
+agility = 8
+intelligence = 14
+wisdom = 5
+resist_physical = 15.0
+resist_earth = 0.0
+resist_water = 50.0
+resist_fire = 0.0
+resist_air = 5.0
+crit_rate = 10.0
+crit_damage = 50.0
+mp_max = 3
+ap_max = 7
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3"), ExtResource("spell_4"), ExtResource("spell_5")]
+xp_reward = 11

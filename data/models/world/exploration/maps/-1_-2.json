@@ -967,11 +967,121 @@
       0
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 19,
+      "col": 2,
+      "id": "mob_19_2",
+      "roster": [
+        "rocky_balboa",
+        "rocky_balboa",
+        "pebble",
+        "pebble",
+        "boulder_dash"
+      ]
+    },
+    {
+      "row": 27,
+      "col": 0,
+      "id": "mob_27_0",
+      "roster": [
+        "granite_gobbler",
+        "boulder_dash",
+        "the_rock_bottom"
+      ]
+    },
+    {
+      "row": 12,
+      "col": 14,
+      "id": "mob_12_14",
+      "roster": [
+        "pebble",
+        "rocky_balboa",
+        "rocky_balboa"
+      ]
+    },
+    {
+      "row": 2,
+      "col": 14,
+      "id": "mob_2_14",
+      "roster": [
+        "the_rock_bottom",
+        "granite_gobbler",
+        "pebble",
+        "the_rock_bottom"
+      ]
+    }
+  ],
   "npcs": [],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 16,
+        "col": 14
+      },
+      {
+        "row": 16,
+        "col": 15
+      },
+      {
+        "row": 16,
+        "col": 16
+      },
+      {
+        "row": 16,
+        "col": 17
+      },
+      {
+        "row": 17,
+        "col": 14
+      },
+      {
+        "row": 17,
+        "col": 15
+      },
+      {
+        "row": 17,
+        "col": 16
+      },
+      {
+        "row": 17,
+        "col": 17
+      }
+    ],
+    "enemy": [
+      {
+        "row": 11,
+        "col": 15
+      },
+      {
+        "row": 11,
+        "col": 16
+      },
+      {
+        "row": 11,
+        "col": 17
+      },
+      {
+        "row": 11,
+        "col": 18
+      },
+      {
+        "row": 12,
+        "col": 15
+      },
+      {
+        "row": 12,
+        "col": 16
+      },
+      {
+        "row": 12,
+        "col": 17
+      },
+      {
+        "row": 12,
+        "col": 18
+      }
+    ]
   },
   "decorations": [
     {
@@ -18120,5 +18230,7 @@
       "col": 0,
       "dir": "north"
     }
-  ]
+  ],
+  "level_min": 15,
+  "level_max": 35
 }

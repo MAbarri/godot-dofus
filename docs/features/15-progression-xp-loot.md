@@ -11,13 +11,14 @@ battle results aggregate both into the post-fight summary.
 
 ```
 data/models/world/stats/service/progress_serv.gd   — ProgressService (load/save/add_xp)
+data/models/world/stats/service/mob_level.gd       — MobLevel: map range roll + enemy kit scaling
 data/models/world/stats/player_progress.json       — persisted hero levels/xp (live data)
 data/modules/tactics/level/combat_level.gd         — collect_battle_results() aggregation
 data/models/world/stats/stats_res.gd               — xp_reward, loot_items, loot_chances, roll_loot()
 data/modules/tactics/controls/battle_results_panel.gd — victory/defeat UI
 data/modules/tactics/controls/inventory_panel.gd   — reads level/xp for display
 data/modules/stats/stats.gd                        — apply_progress() (level applied to Stats)
-test_xp_progress.gd / test_loot_drops.gd           — headless tests (repo root)
+test_xp_progress.gd / test_loot_drops.gd / test_mob_level.gd — headless tests (repo root)
 ```
 
 ---
@@ -57,8 +58,38 @@ overflow XP while leveling is consumed loop-style by `add_xp()`).
   `Stats.apply_progress()`; `Stats` and `Expertise` fetch the singleton from
   `main.progress_service` themselves when spawning pawns.
 
-Note: only `level` feeds back into stats today — XP thresholds gate level,
-but there are no per-level stat bonuses beyond what `.tres` files author.
+Hero `.tres` kits stay the level-1 base. Allocated attribute points live in
+`player_progress.json` and are added by `apply_to_stats()`. Map enemies do
+**not** use that file — they scale from the same `.tres` kits via `MobLevel`
+when combat starts.
+
+---
+
+## Map enemy levels (`MobLevel`)
+
+Maps may set `level_min` / `level_max` (ints, inclusive, default `1`/`1`).
+`ExplorationMapLayouts.get_level_range()` reads them (swaps if inverted,
+clamps 1–100). Missing maps and missing fields are `1`–`1`.
+
+When `main.gd` loads an enemy roster (wandering `mobs[].roster` **and** NPC
+`combat_roster`), each enemy rolls a fresh level in that range (`RandomNumberGenerator`,
+not seeded) and `MobLevel.scaled_copy()` duplicates the cached `.tres` before
+mutating:
+
+- `delta = placed_level - 1`
+- `max_health += 2 * delta`
+- 5 attribute points per extra level, by `StatsResource.strategy`:
+  - 0 Tank: 2 vit, 2 str, 1 wis
+  - 1 Flank: 2 agi, 2 str, 1 vit
+  - 2 Physical: 3 str, 1 vit, 1 agi
+  - 3 Distance: 3 agi, 1 str, 1 vit
+  - 4 Support: 2 int, 2 wis, 1 vit
+- `spells` trimmed to `ProgressService.unlocked_class_spells` (every 5 levels)
+- `xp_reward *= placed_level` when the base reward is > 0
+
+Player-side rosters are not scaled except the Act 1 war-band, which is
+placed at level 40. Palace `2_0` enemies are authored `40`–`50`. 2D and 3D
+map editors expose **Lv min** / **Lv max** next to the X/Y coords.
 
 ---
 

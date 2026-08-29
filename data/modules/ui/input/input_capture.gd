@@ -10,6 +10,7 @@ var debug_ray_mesh: MeshInstance3D
 func _ready() -> void:
 	serv = InputCaptureService.new(res)
 	set_process(DebugLog.visual_debug)
+	set_physics_process(true)
 	if DebugLog.visual_debug:
 		debug_ray_mesh = serv.setup_debug_ray(self)
 
@@ -20,6 +21,10 @@ func _input(event: InputEvent) -> void:
 		if ctrl and ctrl.is_mouse_hovering_ui_elem():
 			return
 	serv.process_input(event)
+
+
+func _physics_process(_delta: float) -> void:
+	serv.sync_pointer_state()
 
 
 func _process(_delta: float) -> void:

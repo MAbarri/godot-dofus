@@ -63,8 +63,53 @@
         <div class="item-type-tabs">
           <button type="button" id="tab-equipment" class="filter-btn active">⚔️ Equipment</button>
           <button type="button" id="tab-consumable" class="filter-btn">🧪 Consumable</button>
+          <button type="button" id="tab-crafting" class="filter-btn">🪨 Crafting</button>
+          <button type="button" id="tab-quest" class="filter-btn">📜 Quest</button>
         </div>
         <input type="hidden" id="f-item-type" value="0" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f-min-level">Min Level</label>
+          <input id="f-min-level" type="number" min="0" max="99" value="1" />
+        </div>
+        <div class="field">
+          <label for="f-set-id">Set ID</label>
+          <input id="f-set-id" type="text" placeholder="bone_watch" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f-buy-price">Buy Price (Fils)</label>
+          <input id="f-buy-price" type="number" min="0" max="99999" value="0" />
+        </div>
+        <div class="field">
+          <label for="f-sell-price">Sell Price (Fils)</label>
+          <input id="f-sell-price" type="number" min="0" max="99999" value="0" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f-region">Region</label>
+          <select id="f-region">
+            <option value="">— none —</option>
+            <option value="starter">starter</option>
+            <option value="skeleton">skeleton</option>
+            <option value="thief">thief</option>
+            <option value="animal">animal</option>
+            <option value="rock">rock</option>
+            <option value="fish">fish</option>
+            <option value="tree">tree</option>
+            <option value="craftsman">craftsman</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-max-stack">Max Stack</label>
+          <input id="f-max-stack" type="number" min="1" max="99" value="5" />
+        </div>
       </div>
 
       <div class="field">
@@ -154,10 +199,6 @@
         <div class="field">
           <label for="f-ap-cost">AP Cost</label>
           <input id="f-ap-cost" type="number" min="0" max="99" value="3" />
-        </div>
-        <div class="field">
-          <label for="f-max-stack">Max Stack</label>
-          <input id="f-max-stack" type="number" min="1" max="99" value="5" />
         </div>
       </div>
 

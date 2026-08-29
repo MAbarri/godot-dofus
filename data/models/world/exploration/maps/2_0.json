@@ -3,6 +3,8 @@
     "x": 2,
     "y": 0
   },
+  "level_min": 40,
+  "level_max": 50,
   "rows": 30,
   "cols": 30,
   "terrain": [
@@ -1085,13 +1087,13 @@
       "starts_combat": true,
       "combat_roster": [
         "general",
-        "skeleton_mage",
         "skeleton_cpn",
         "skeleton_cpn",
         "kingsoldier",
         "kingsoldier",
-        "kingsoldier",
-        "kingsoldier"
+        "skeleton",
+        "skeleton",
+        "skeleton_mage"
       ]
     },
     {

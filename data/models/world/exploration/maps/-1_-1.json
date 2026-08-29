@@ -967,11 +967,119 @@
       0
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 6,
+      "col": 7,
+      "id": "mob_6_7",
+      "roster": [
+        "granite_gobbler",
+        "the_rock_bottom",
+        "the_rock_bottom",
+        "the_rock_bottom"
+      ]
+    },
+    {
+      "row": 26,
+      "col": 13,
+      "id": "mob_26_13",
+      "roster": [
+        "rocky_balboa",
+        "the_rock_bottom",
+        "pebble"
+      ]
+    },
+    {
+      "row": 28,
+      "col": 8,
+      "id": "mob_28_8",
+      "roster": [
+        "pebble",
+        "the_rock_bottom",
+        "granite_gobbler"
+      ]
+    },
+    {
+      "row": 25,
+      "col": 18,
+      "id": "mob_25_18",
+      "roster": [
+        "the_rock_bottom",
+        "pebble",
+        "the_rock_bottom"
+      ]
+    }
+  ],
   "npcs": [],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 21,
+        "col": 14
+      },
+      {
+        "row": 21,
+        "col": 15
+      },
+      {
+        "row": 21,
+        "col": 16
+      },
+      {
+        "row": 21,
+        "col": 17
+      },
+      {
+        "row": 22,
+        "col": 14
+      },
+      {
+        "row": 22,
+        "col": 15
+      },
+      {
+        "row": 22,
+        "col": 16
+      },
+      {
+        "row": 22,
+        "col": 17
+      }
+    ],
+    "enemy": [
+      {
+        "row": 15,
+        "col": 16
+      },
+      {
+        "row": 15,
+        "col": 17
+      },
+      {
+        "row": 16,
+        "col": 16
+      },
+      {
+        "row": 16,
+        "col": 17
+      },
+      {
+        "row": 17,
+        "col": 16
+      },
+      {
+        "row": 17,
+        "col": 17
+      },
+      {
+        "row": 18,
+        "col": 16
+      },
+      {
+        "row": 18,
+        "col": 17
+      }
+    ]
   },
   "decorations": [
     {
@@ -12175,5 +12283,7 @@
       "col": 8,
       "dir": "south"
     }
-  ]
+  ],
+  "level_min": 15,
+  "level_max": 35
 }

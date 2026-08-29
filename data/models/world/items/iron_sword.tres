@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
 
 [ext_resource type="Script" uid="uid://btfykqdu2u351" path="res://data/models/world/items/item_res.gd" id="1_item"]
-[ext_resource type="Resource" uid="uid://cp26xmvmk3vuh" path="res://data/models/world/spells/knight_shield_wall.tres" id="2_spell"]
+[ext_resource type="Resource" path="res://data/models/world/spells/knight_shield_wall.tres" id="2_spell"]
 
 [resource]
 script = ExtResource("1_item")

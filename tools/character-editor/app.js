@@ -115,8 +115,8 @@ let rosterModified = false;
  */
 /** @type {ItemMeta[]} all loaded ItemResource entries (from items/ directory) */
 let availableItems = [];
-/** Inventory data: { party_bag: {res_path: qty}, equipment: {hero_id: {slot: res_path}} } */
-let inventoryData = { party_bag: {}, equipment: {} };
+/** Inventory data: { party_bag, equipment, fils } */
+let inventoryData = { party_bag: {}, equipment: {}, fils: 0 };
 let inventoryModified = false;
 
 /** Active type filter: "all" | "hero" | "mob" */
@@ -200,6 +200,7 @@ const el = {
   invItemSelect:   document.getElementById("inv-item-select"),
   invItemQty:      document.getElementById("inv-item-qty"),
   invAddBtn:       document.getElementById("inv-add-btn"),
+  fFils:           document.getElementById("f-fils"),
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -243,6 +244,10 @@ el.invSaveBtn.addEventListener("click", saveInventory);
 el.invAddBtn.addEventListener("click", addItemToBag);
 el.invItemSelect.addEventListener("change", () => {
   el.invAddBtn.disabled = !el.invItemSelect.value;
+});
+el.fFils.addEventListener("change", () => {
+  inventoryData.fils = Math.max(0, parseInt(el.fFils.value) || 0);
+  inventoryModified = true;
 });
 
 el.typeBtns.forEach(btn => {
@@ -332,7 +337,7 @@ async function changeFolder() {
   await clearProjectRoot();
   rootHandle = statsHandle = heroHandle = mobHandle = spellsHandle = itemsHandle = null;
   characters = []; activeChar = null; availableSpells = []; roster = [];
-  availableItems = []; inventoryData = { party_bag: {}, equipment: {} };
+  availableItems = []; inventoryData = { party_bag: {}, equipment: {}, fils: 0 };
   el.loadBtn.style.display         = "";
   el.changeFolderBtn.style.display = "none";
   el.newCharBtn.disabled = true;
@@ -1484,61 +1489,66 @@ function setupRosterDrag(li) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function loadInventory() {
-  inventoryData = { party_bag: {}, equipment: {} };
+  inventoryData = { party_bag: {}, equipment: {}, fils: 0 };
   availableItems = [];
 
-  // Load all ItemResource .tres files for the picker
   if (itemsHandle) {
-    for await (const [name, handle] of itemsHandle.entries()) {
-      if (handle.kind !== "file" || !name.endsWith(".tres")) continue;
-      try {
-        const text = await (await handle.getFile()).text();
-        const get = (key, fb) => {
-          const m = text.match(new RegExp(`^${key}\\s*=\\s*(.+)$`, "m"));
-          if (!m) return fb;
-          const v = m[1].trim();
-          if (v.startsWith('"') && v.endsWith('"')) return v.slice(1, -1);
-          const n = Number(v);
-          return isNaN(n) ? fb : n;
-        };
-        availableItems.push({
-          res_path:  `res://data/models/world/items/${name}`,
-          item_name: get("item_name",  "Unknown"),
-          item_type: get("item_type",  1),
-          equip_slot:get("equip_slot", 2),
-          ap_cost:   get("ap_cost",    3),
-          icon:      get("icon", ""),
-          uid:       extractResourceUid(text),
-          previewUrl: "",
-        });
-      } catch (_) {}
-    }
+    await collectItemTres(itemsHandle, "res://data/models/world/items/");
     availableItems.sort((a, b) => a.item_name.localeCompare(b.item_name));
     await Promise.all(availableItems.map(async (it) => {
       if (it.icon) it.previewUrl = await resPathToBlobUrl(it.icon);
     }));
   }
 
-  // Load inventory JSON
-  if (statsHandle) {
+  if (itemsHandle) {
     try {
-      const fh = await statsHandle.getFileHandle(".." , { create: false })
-        .catch(() => null);
-      // Walk items/player_inventory.json from items dir or stats/../items/
-      if (itemsHandle) {
-        try {
-          const invFh = await itemsHandle.getFileHandle(INVENTORY_FILENAME, { create: false });
-          const data = JSON.parse(await (await invFh.getFile()).text());
-          inventoryData = { party_bag: data.party_bag || {}, equipment: data.equipment || {} };
-        } catch (_) {}
-      }
+      const invFh = await itemsHandle.getFileHandle(INVENTORY_FILENAME, { create: false });
+      const data = JSON.parse(await (await invFh.getFile()).text());
+      inventoryData = {
+        party_bag: data.party_bag || {},
+        equipment: data.equipment || {},
+        fils: Number.isFinite(data.fils) ? data.fils : 0,
+      };
     } catch (_) {}
   }
 
   inventoryModified = false;
+  if (el.fFils) el.fFils.value = inventoryData.fils || 0;
   rebuildItemPicker();
   renderInventoryPanel();
   el.invSaveBtn.disabled = false;
+}
+
+async function collectItemTres(dirHandle, prefix) {
+  for await (const [name, handle] of dirHandle.entries()) {
+    if (handle.kind === "directory") {
+      if (name.startsWith(".")) continue;
+      await collectItemTres(handle, prefix + name + "/");
+      continue;
+    }
+    if (!name.endsWith(".tres")) continue;
+    try {
+      const text = await (await handle.getFile()).text();
+      const get = (key, fb) => {
+        const m = text.match(new RegExp(`^${key}\\s*=\\s*(.+)$`, "m"));
+        if (!m) return fb;
+        const v = m[1].trim();
+        if (v.startsWith('"') && v.endsWith('"')) return v.slice(1, -1);
+        const n = Number(v);
+        return isNaN(n) ? fb : n;
+      };
+      availableItems.push({
+        res_path:  prefix + name,
+        item_name: get("item_name",  "Unknown"),
+        item_type: get("item_type",  1),
+        equip_slot:get("equip_slot", 2),
+        ap_cost:   get("ap_cost",    3),
+        icon:      get("icon", ""),
+        uid:       extractResourceUid(text),
+        previewUrl: "",
+      });
+    } catch (_) {}
+  }
 }
 
 function toggleInventoryPanel() {
@@ -1548,6 +1558,7 @@ function toggleInventoryPanel() {
 }
 
 function renderInventoryPanel() {
+  if (el.fFils) el.fFils.value = inventoryData.fils || 0;
   renderInventoryEquip();
   renderInventoryBag();
 }
@@ -1656,11 +1667,13 @@ function renderInventoryBag() {
 }
 
 function rebuildItemPicker() {
-  el.invItemSelect.innerHTML = '<option value="">— add consumable —</option>';
-  for (const it of availableItems.filter(i => i.item_type === 1)) {
+  el.invItemSelect.innerHTML = '<option value="">— add item —</option>';
+  const TYPE_LABELS = ["gear", "use", "mat", "quest"];
+  for (const it of availableItems) {
     const opt = document.createElement("option");
     opt.value = it.res_path;
-    opt.textContent = `${it.item_name} (${it.ap_cost} AP)`;
+    const kind = TYPE_LABELS[it.item_type] || "?";
+    opt.textContent = `${it.item_name} (${kind})`;
     el.invItemSelect.appendChild(opt);
   }
   el.invItemSelect.disabled = availableItems.length === 0;
@@ -1679,7 +1692,7 @@ async function saveInventory() {
   if (!itemsHandle) { setStatus("Items folder not found — cannot save inventory.", true); return; }
   try {
     // Serialise (mirrors GDScript InventoryService.save())
-    const out = { party_bag: {}, equipment: {} };
+    const out = { party_bag: {}, equipment: {}, fils: Math.max(0, parseInt(inventoryData.fils) || 0) };
     for (const [p, q] of Object.entries(inventoryData.party_bag)) {
       if (q > 0) out.party_bag[p] = q;
     }

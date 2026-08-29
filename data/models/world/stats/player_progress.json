@@ -1,48 +1,15 @@
 {
 	"heroes": {
-		"archer": {
-			"level": 7,
-			"stats": {
-				"agility": 0,
-				"intelligence": 30,
-				"strength": 0,
-				"vitality": 0,
-				"wisdom": 0
-			},
-			"xp": 137
-		},
-		"chemist": {
-			"level": 7,
-			"stats": {
-				"agility": 30,
-				"intelligence": 0,
-				"strength": 0,
-				"vitality": 0,
-				"wisdom": 0
-			},
-			"xp": 139
-		},
-		"cleric": {
-			"level": 7,
-			"stats": {
-				"agility": 0,
-				"intelligence": 0,
-				"strength": 30,
-				"vitality": 0,
-				"wisdom": 0
-			},
-			"xp": 153
-		},
 		"knight": {
-			"level": 7,
+			"level": 28,
 			"stats": {
-				"agility": 0,
-				"intelligence": 0,
-				"strength": 12,
-				"vitality": 9,
-				"wisdom": 9
+				"agility": 18,
+				"intelligence": 10,
+				"strength": 32,
+				"vitality": 32,
+				"wisdom": 12
 			},
-			"xp": 155
+			"xp": 0
 		}
 	}
 }

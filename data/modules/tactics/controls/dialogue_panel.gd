@@ -1,7 +1,7 @@
 class_name DialoguePanel
 extends PanelContainer
 
-signal dialogue_finished(reward_item_path: String)
+signal dialogue_finished(reward_item_path: String, action: String)
 
 const MARGIN_LANDSCAPE: float = 48.0
 const MARGIN_PORTRAIT: float = 16.0
@@ -24,6 +24,8 @@ var _title_label: Label = null
 var _info_label: Label = null
 var _body_label: Label = null
 var _continue_btn: Button = null
+var _service_row: HBoxContainer = null
+var _npc_data: Dictionary = {}
 var _portrait: TextureRect = null
 var _built: bool = false
 
@@ -40,13 +42,13 @@ func _apply_dark_panel() -> void:
 
 
 func _reposition() -> void:
-	var win_size: Vector2i = DisplayServer.window_get_size()
+	var win_size: Vector2i = TacticsControls.layout_size()
 	var is_portrait: bool = win_size.y > win_size.x
 	var bar_h: float = TacticsControls.hud_clearance(float(win_size.y))
 	var avail_h: float = maxf(1.0, float(win_size.y) - bar_h - GAP_ABOVE_HUD)
 	var margin: float = MARGIN_PORTRAIT if is_portrait else MARGIN_LANDSCAPE
 	var card_w: float = minf(MAX_WIDTH_LANDSCAPE, float(win_size.x) - margin * 2.0)
-	var max_h: float = MAX_HEIGHT_PORTRAIT if is_portrait else MAX_HEIGHT_LANDSCAPE
+	var max_h: float = MAX_HEIGHT_PORTRAIT if is_portrait else MAX_HEIGHT_LANDSCAPE * TacticsControls.ui_scale()
 	var card_h: float = minf(avail_h - 16.0, max_h)
 	var center_y: float = (avail_h * 0.5) / float(win_size.y)
 	anchor_left = 0.5
@@ -63,6 +65,7 @@ func _reposition() -> void:
 
 
 func open(data: Dictionary) -> void:
+	_npc_data = data
 	_speaker = str(data.get("name", "NPC"))
 	_info = str(data.get("info", "")).strip_edges()
 	_reward_item_path = str(data.get("reward_item", ""))
@@ -145,6 +148,11 @@ func _build() -> void:
 	_continue_btn.pressed.connect(_on_continue_pressed)
 	col.add_child(_continue_btn)
 
+	_service_row = HBoxContainer.new()
+	_service_row.add_theme_constant_override("separation", 8)
+	_service_row.visible = false
+	col.add_child(_service_row)
+
 	_portrait = TextureRect.new()
 	_portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -192,6 +200,11 @@ func _refresh() -> void:
 		_body_label.text = _pages[_page_index]
 	if _continue_btn:
 		_continue_btn.text = "Continue"
+		var last: bool = _page_index >= _pages.size() - 1
+		var services: Array = _npc_services()
+		_continue_btn.visible = not (last and not services.is_empty())
+	if _service_row:
+		_refresh_service_row()
 	if _portrait:
 		_portrait.texture = _portrait_for_speaker(speaker)
 
@@ -249,11 +262,48 @@ func _load_hero_sprites() -> void:
 	dir.list_dir_end()
 
 
+func _npc_services() -> Array:
+	var raw: Variant = _npc_data.get("services", [])
+	if raw is Array:
+		return raw
+	return []
+
+
+func _refresh_service_row() -> void:
+	if _service_row == null:
+		return
+	for child: Node in _service_row.get_children():
+		child.queue_free()
+	var last: bool = _page_index >= _pages.size() - 1
+	var services: Array = _npc_services()
+	_service_row.visible = last and not services.is_empty()
+	if not _service_row.visible:
+		return
+	if "craft" in services:
+		_service_row.add_child(_make_service_btn("Craft", "craft"))
+	if "trade" in services:
+		_service_row.add_child(_make_service_btn("Trade", "trade"))
+	_service_row.add_child(_make_service_btn("Leave", ""))
+
+
+func _make_service_btn(label: String, action: String) -> Button:
+	var btn: Button = Button.new()
+	btn.text = label
+	btn.custom_minimum_size = TacticsControls.ui_size(Vector2(120, 44))
+	btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
+	btn.pressed.connect(_finish.bind(action))
+	return btn
+
+
+func _finish(action: String) -> void:
+	var reward: String = _reward_item_path
+	close()
+	dialogue_finished.emit(reward, action)
+
+
 func _on_continue_pressed() -> void:
 	_page_index += 1
 	if _page_index >= _pages.size():
-		var reward: String = _reward_item_path
-		close()
-		dialogue_finished.emit(reward)
+		_finish("")
 		return
 	_refresh()

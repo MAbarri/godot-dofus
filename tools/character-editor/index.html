@@ -199,7 +199,11 @@
     <button class="btn btn-sm btn-secondary" id="inv-save-btn" disabled>💾 Save</button>
   </div>
   <div style="font-size:0.73rem;color:var(--muted);padding:0 0.5rem 0.4rem">
-    Edit <code>player_inventory.json</code> — equipment per hero &amp; shared consumables.
+    Edit <code>player_inventory.json</code> — equipment per hero, party bag (any type), and Fils.
+  </div>
+  <div class="field" style="padding:0 0.5rem 0.4rem">
+    <label for="f-fils" style="font-size:0.73rem">Fils</label>
+    <input id="f-fils" type="number" min="0" max="999999" value="0" style="width:90px" />
   </div>
 
   <!-- Equipment sub-section -->
@@ -209,13 +213,13 @@
   </div>
 
   <!-- Party bag sub-section -->
-  <div class="inv-section-title" style="margin-top:8px">Party Bag (consumables)</div>
+  <div class="inv-section-title" style="margin-top:8px">Party Bag</div>
   <div id="inv-bag-list">
     <!-- Populated by JS -->
   </div>
   <div id="inv-bag-add-row" style="display:flex;gap:4px;margin-top:6px;padding:0 0.5rem">
     <select id="inv-item-select" disabled style="flex:1">
-      <option value="">— add consumable —</option>
+      <option value="">— add item —</option>
     </select>
     <input id="inv-item-qty" type="number" min="1" max="99" value="1" style="width:50px" />
     <button class="btn btn-sm btn-success" id="inv-add-btn" disabled>＋</button>

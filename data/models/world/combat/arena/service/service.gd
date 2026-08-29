@@ -6,6 +6,7 @@ extends RefCounted
 const TILE_SERVICE = preload("res://data/models/world/combat/arena/tile_service/service.gd")
 
 var res: TacticsArenaResource
+var _occupancy_tiles: Array[TacticsTile] = []
 
 
 ## Initialize the service with a TacticsArenaResource
@@ -236,6 +237,9 @@ func get_best_spell_target(spell: SpellResource, caster: TacticsPawn, candidate_
 		if spell.has_kind(SpellEffect.Kind.DAMAGE) or spell.has_kind(SpellEffect.Kind.POISON):
 			if p.stats.curr_health < best.stats.curr_health:
 				best = p
+		elif spell.has_kind(SpellEffect.Kind.CONVERT):
+			if p.stats.curr_health > best.stats.curr_health:
+				best = p
 		elif spell.has_kind(SpellEffect.Kind.HEAL) or spell.has_kind(SpellEffect.Kind.SHIELD):
 			var p_ratio: float = float(p.stats.curr_health) / float(p.stats.max_health)
 			var best_ratio: float = float(best.stats.curr_health) / float(best.stats.max_health)
@@ -260,3 +264,26 @@ func get_best_spell_origin(
 			best_score = score
 			best = _t
 	return best
+
+
+func refresh_occupancy_outlines(arena: TacticsArena, player_node: Node, opponent_node: Node) -> void:
+	for tile: TacticsTile in _occupancy_tiles:
+		if is_instance_valid(tile):
+			tile.occupancy = TacticsTile.Occupancy.NONE
+	_occupancy_tiles.clear()
+	_mark_occupancy(player_node, TacticsTile.Occupancy.ALLY)
+	_mark_occupancy(opponent_node, TacticsTile.Occupancy.ENEMY)
+
+
+func _mark_occupancy(parent: Node, kind: TacticsTile.Occupancy) -> void:
+	if parent == null:
+		return
+	for child: Node in parent.get_children():
+		var pawn: TacticsPawn = child as TacticsPawn
+		if pawn == null or not pawn.is_alive():
+			continue
+		var tile: TacticsTile = pawn.get_tile()
+		if tile == null:
+			continue
+		tile.occupancy = kind
+		_occupancy_tiles.append(tile)

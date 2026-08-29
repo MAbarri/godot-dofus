@@ -56,6 +56,10 @@ static func add_shield(target: String, amount: int) -> void:
 	add("%s [color=#%s][b]+%d shield[/b][/color]" % [_bold(target), _hex(CombatFloatText.COLOR_SHIELD), amount])
 
 
+static func add_convert(target: String) -> void:
+	add("%s [color=#%s][b]converted[/b][/color]" % [_bold(target), _hex(CombatFloatText.COLOR_DEBUFF)])
+
+
 static func add_turn_finished() -> void:
 	add("[b]Turn finished[/b]")
 

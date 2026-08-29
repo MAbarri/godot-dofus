@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="StatsResource" load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://bstao6cuv2kdv" path="res://data/models/world/stats/stats_res.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://data/models/world/spells/concrete_carl_wet_pour.tres" id="spell_1"]
+[ext_resource type="Resource" path="res://data/models/world/spells/concrete_carl_rebar_jab.tres" id="spell_2"]
+[ext_resource type="Resource" path="res://data/models/world/spells/craft_hammer_blow.tres" id="spell_3"]
+[ext_resource type="Resource" path="res://data/models/world/spells/craft_welding_torch.tres" id="spell_4"]
+[ext_resource type="Resource" path="res://data/models/world/spells/craft_hard_hat.tres" id="spell_5"]
+
+[resource]
+script = ExtResource("1_stats")
+override_name = "Concrete Carl"
+expertise = ""
+strategy = 2
+level = 1
+sprite = "res://assets/textures/actor/mob/chr_pawn_concrete_carl.png"
+movement = 3
+max_health = 12
+vitality = 10
+strength = 14
+agility = 4
+intelligence = 8
+wisdom = 4
+resist_physical = 30.0
+resist_earth = 0.0
+resist_water = 0.0
+resist_fire = 25.0
+resist_air = 0.0
+crit_rate = 10.0
+crit_damage = 50.0
+mp_max = 3
+ap_max = 7
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3"), ExtResource("spell_4"), ExtResource("spell_5")]
+xp_reward = 12

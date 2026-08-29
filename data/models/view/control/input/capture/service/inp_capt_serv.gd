@@ -5,9 +5,12 @@ var res: InputCaptureResource
 var _touches: Dictionary = {}
 var _pinch_dist: float = 0.0
 var _used_magnify: bool = false
+var _last_pinch_msec: int = 0
 
 const FL_ROT_SPEED_DIVIDER: float = 0.25
 const PINCH_FOV_SCALE: float = 40.0
+const MAGNIFY_HOLD_MS: int = 250
+const STALE_PINCH_MS: int = 500
 
 
 func _init(_res: InputCaptureResource) -> void:
@@ -16,11 +19,8 @@ func _init(_res: InputCaptureResource) -> void:
 
 func process_input(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
+		_begin_pinch()
 		_used_magnify = true
-		TacticsCameraResource.is_pinching = true
-		TacticsCameraResource.is_dragging = false
-		TacticsCameraResource.lmb_held = false
-		TacticsCameraResource.drag_just_ended = true
 		if TacticsCamera.serv:
 			TacticsCamera.serv.zoom.zoom_camera((1.0 - (event as InputEventMagnifyGesture).factor) * PINCH_FOV_SCALE, false)
 		return
@@ -29,33 +29,28 @@ func process_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		_handle_screen_drag(event as InputEventScreenDrag)
 	if event is InputEventMouseButton:
-		# --- MOUSE BUTTONS ---
 		if event.pressed:
-			# free look toggle
 			if event.is_action("camera_free_look"):
 				res.free_look_pressed = true
 				if not TacticsCameraResource.is_rotating:
 					TacticsCameraResource.in_free_look = true
-			# zoom input -- camera zoom scroll capture
 			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 				TacticsCamera.serv.zoom.zoom_camera(-TacticsCameraResource.zoom_speed)
 			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				TacticsCamera.serv.zoom.zoom_camera(TacticsCameraResource.zoom_speed)
-			# drag-pan: start tracking LMB press
 			elif event.button_index == MOUSE_BUTTON_LEFT:
-				if TacticsCameraResource.is_pinching:
+				if _touches.size() >= 2:
 					pass
 				else:
+					if TacticsCameraResource.is_pinching:
+						_stop_pinch(false)
 					TacticsCameraResource.lmb_held = true
 					TacticsCameraResource.drag_travel = 0.0
 					TacticsCameraResource.is_dragging = false
 					TacticsCameraResource.drag_just_ended = false
 		else:
-			# free look toggle
 			if event.is_action_released("camera_free_look"):
 				res.free_look_pressed = false
-			# drag-pan: LMB released -- if a drag occurred, flag it so gameplay
-			# can suppress the ui_accept action that fires on the same event
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				if TacticsCameraResource.is_dragging:
 					TacticsCameraResource.drag_just_ended = true
@@ -126,36 +121,76 @@ func process_input(event: InputEvent) -> void:
 			pass
 
 
+func sync_pointer_state() -> void:
+	_end_pinch_if_idle()
+	if TacticsCameraResource.is_pinching:
+		TacticsCameraResource.lmb_held = false
+		TacticsCameraResource.is_dragging = false
+		TacticsCameraResource.drag_delta = Vector2.ZERO
+		return
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		TacticsCameraResource.lmb_held = false
+		TacticsCameraResource.is_dragging = false
+		TacticsCameraResource.drag_delta = Vector2.ZERO
+
+
+func _begin_pinch() -> void:
+	_last_pinch_msec = Time.get_ticks_msec()
+	var was_pinching: bool = TacticsCameraResource.is_pinching
+	TacticsCameraResource.is_pinching = true
+	TacticsCameraResource.is_dragging = false
+	TacticsCameraResource.lmb_held = false
+	if not was_pinching:
+		TacticsCameraResource.drag_just_ended = true
+
+
+func _stop_pinch(eat_click: bool) -> void:
+	var was_pinching: bool = TacticsCameraResource.is_pinching
+	if was_pinching and TacticsCamera.serv:
+		TacticsCamera.serv.zoom.persist_user_zoom()
+	TacticsCameraResource.is_pinching = false
+	_pinch_dist = 0.0
+	_used_magnify = false
+	if was_pinching:
+		TacticsCameraResource.drag_just_ended = eat_click
+
+
+func _end_pinch_if_idle() -> void:
+	if not TacticsCameraResource.is_pinching:
+		return
+	var idle_ms: int = Time.get_ticks_msec() - _last_pinch_msec
+	if _touches.size() >= 2:
+		if idle_ms < STALE_PINCH_MS:
+			return
+		_touches.clear()
+		_stop_pinch(true)
+		return
+	if _used_magnify and idle_ms < MAGNIFY_HOLD_MS:
+		return
+	_stop_pinch(_touches.size() > 0)
+
+
 func _handle_screen_touch(event: InputEventScreenTouch) -> void:
+	_last_pinch_msec = Time.get_ticks_msec()
 	if event.pressed:
 		_touches[event.index] = event.position
 	else:
 		_touches.erase(event.index)
 	if _touches.size() >= 2:
-		TacticsCameraResource.is_pinching = true
-		TacticsCameraResource.is_dragging = false
-		TacticsCameraResource.lmb_held = false
-		TacticsCameraResource.drag_just_ended = true
+		_begin_pinch()
 		_pinch_dist = _touch_distance()
-	elif _touches.is_empty():
+	else:
 		if TacticsCameraResource.is_pinching:
-			TacticsCameraResource.drag_just_ended = true
-			if TacticsCamera.serv:
-				TacticsCamera.serv.zoom.persist_user_zoom()
-		TacticsCameraResource.is_pinching = false
-		_pinch_dist = 0.0
-		_used_magnify = false
+			_stop_pinch(true)
 
 
 func _handle_screen_drag(event: InputEventScreenDrag) -> void:
+	_last_pinch_msec = Time.get_ticks_msec()
 	if _touches.has(event.index):
 		_touches[event.index] = event.position
 	if _used_magnify or _touches.size() < 2 or _pinch_dist <= 0.001:
 		return
-	TacticsCameraResource.is_pinching = true
-	TacticsCameraResource.is_dragging = false
-	TacticsCameraResource.lmb_held = false
-	TacticsCameraResource.drag_just_ended = true
+	_begin_pinch()
 	var dist: float = _touch_distance()
 	var factor: float = dist / _pinch_dist
 	_pinch_dist = dist

@@ -7,6 +7,7 @@
  *
  * {
  *   "coords": { "x": 0, "y": 0 },
+ *   "level_min": 1, "level_max": 1,
  *   "rows": 10, "cols": 10,
  *   "terrain": [[0, 0, 1, ...], ...],
  *   "mobs": [ { "row":6, "col":6, "id":"mob_0", "roster": ["skeleton", ...] } ],
@@ -102,6 +103,8 @@ const state = {
   coords: { x: 0, y: 0 },
   rows: 10,
   cols: 10,
+  level_min: 1,
+  level_max: 1,
   terrain: [],
   mobs: [],
   npcs: [],
@@ -149,6 +152,8 @@ state.terrain = makeBlankTerrain(state.rows, state.cols);
 const el = {
   coordX: document.getElementById("coord-x"),
   coordY: document.getElementById("coord-y"),
+  levelMin: document.getElementById("level-min"),
+  levelMax: document.getElementById("level-max"),
   rowsInput: document.getElementById("rows-input"),
   colsInput: document.getElementById("cols-input"),
   resizeBtn: document.getElementById("resize-btn"),
@@ -1606,6 +1611,7 @@ el.newBtn.addEventListener("click", () => {
   closeMobPanel();
   closeNpcPanel();
   state.coords = { x: 0, y: 0 };
+  setLevelRange(1, 1);
   state.rows = 10;
   state.cols = 10;
   state.terrain = makeBlankTerrain(10, 10, 0);
@@ -1639,12 +1645,35 @@ function currentFileName() {
   return `${x}_${y}.json`;
 }
 
+function parseMapLevel(value) {
+  const n = parseInt(value, 10);
+  if (!Number.isFinite(n)) return 1;
+  return Math.max(1, Math.min(100, n));
+}
+
+function setLevelRange(minVal, maxVal) {
+  let lo = parseMapLevel(minVal);
+  let hi = parseMapLevel(maxVal);
+  if (lo > hi) {
+    const swap = lo;
+    lo = hi;
+    hi = swap;
+  }
+  state.level_min = lo;
+  state.level_max = hi;
+  el.levelMin.value = String(lo);
+  el.levelMax.value = String(hi);
+}
+
 el.exportBtn.addEventListener("click", () => {
   state.coords.x = parseInt(el.coordX.value, 10) || 0;
   state.coords.y = parseInt(el.coordY.value, 10) || 0;
+  setLevelRange(el.levelMin.value, el.levelMax.value);
 
   const payload = {
     coords: state.coords,
+    level_min: state.level_min,
+    level_max: state.level_max,
     rows: state.rows,
     cols: state.cols,
     terrain: state.terrain,
@@ -1703,6 +1732,7 @@ function loadMapData(data) {
   closeNpcPanel();
 
   state.coords = data.coords || { x: 0, y: 0 };
+  setLevelRange(data.level_min ?? 1, data.level_max ?? 1);
   state.rows = data.rows || data.terrain.length;
   state.cols = data.cols || (data.terrain[0] ? data.terrain[0].length : 0);
   state.terrain = data.terrain;

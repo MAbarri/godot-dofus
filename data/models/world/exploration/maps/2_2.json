@@ -967,10 +967,119 @@
       2
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 8,
+      "col": 4,
+      "id": "mob_8_4",
+      "roster": [
+        "battle_cow",
+        "war_pig",
+        "the_sheepish_assassin",
+        "war_pig"
+      ]
+    },
+    {
+      "row": 20,
+      "col": 28,
+      "id": "mob_20_28",
+      "roster": [
+        "battle_cow",
+        "the_sheepish_assassin",
+        "murderous_goose",
+        "war_pig"
+      ]
+    },
+    {
+      "row": 10,
+      "col": 0,
+      "id": "mob_10_0",
+      "roster": [
+        "battle_cow",
+        "the_sheepish_assassin",
+        "rage_rooster"
+      ]
+    },
+    {
+      "row": 7,
+      "col": 18,
+      "id": "mob_7_18",
+      "roster": [
+        "the_sheepish_assassin",
+        "battle_cow",
+        "war_pig"
+      ]
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 8,
+        "col": 14
+      },
+      {
+        "row": 8,
+        "col": 15
+      },
+      {
+        "row": 9,
+        "col": 14
+      },
+      {
+        "row": 9,
+        "col": 15
+      },
+      {
+        "row": 10,
+        "col": 14
+      },
+      {
+        "row": 10,
+        "col": 15
+      },
+      {
+        "row": 11,
+        "col": 14
+      },
+      {
+        "row": 11,
+        "col": 15
+      }
+    ],
+    "enemy": [
+      {
+        "row": 13,
+        "col": 15
+      },
+      {
+        "row": 13,
+        "col": 16
+      },
+      {
+        "row": 14,
+        "col": 15
+      },
+      {
+        "row": 14,
+        "col": 16
+      },
+      {
+        "row": 15,
+        "col": 15
+      },
+      {
+        "row": 15,
+        "col": 16
+      },
+      {
+        "row": 16,
+        "col": 15
+      },
+      {
+        "row": 16,
+        "col": 16
+      }
+    ]
   },
   "decorations": [
     {
@@ -8440,5 +8549,7 @@
   ],
   "ramps": [],
   "walkways": [],
-  "gaps": []
+  "gaps": [],
+  "level_min": 10,
+  "level_max": 25
 }

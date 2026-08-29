@@ -967,11 +967,139 @@
       2
     ]
   ],
-  "mobs": [],
-  "npcs": [],
+  "mobs": [
+    {
+      "row": 14,
+      "col": 9,
+      "id": "mob_14_9",
+      "roster": [
+        "foreman_baldric",
+        "foreman_baldric",
+        "bob_the_builders_cousin"
+      ]
+    },
+    {
+      "row": 18,
+      "col": 7,
+      "id": "mob_18_7",
+      "roster": [
+        "foreman_baldric",
+        "foreman_baldric",
+        "bob_the_builders_cousin",
+        "foreman_baldric"
+      ]
+    },
+    {
+      "row": 9,
+      "col": 2,
+      "id": "mob_9_2",
+      "roster": [
+        "bob_the_builders_cousin",
+        "hard_hat_harry",
+        "foreman_baldric"
+      ]
+    },
+    {
+      "row": 0,
+      "col": 21,
+      "id": "mob_0_21",
+      "roster": [
+        "bob_the_builders_cousin",
+        "the_union_boss",
+        "bob_the_builders_cousin"
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "row": 8,
+      "col": 10,
+      "id": "npc_8_10",
+      "name": "Handyman Voss",
+      "info": "Union-adjacent. Will deny it if asked twice.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_trader_wears_cpt.png",
+      "stationary": true,
+      "dialogue": [
+        "If it can be built, I have the drawings. If it shouldn't be built, I have those too.",
+        "This is as high as the craft goes. Don't waste my time with dock scrap."
+      ],
+      "services": [
+        "craft",
+        "trade"
+      ],
+      "craft_kind": "equipment",
+      "craft_level_max": 50
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 13,
+        "col": 9
+      },
+      {
+        "row": 13,
+        "col": 10
+      },
+      {
+        "row": 13,
+        "col": 11
+      },
+      {
+        "row": 13,
+        "col": 12
+      },
+      {
+        "row": 14,
+        "col": 9
+      },
+      {
+        "row": 14,
+        "col": 10
+      },
+      {
+        "row": 14,
+        "col": 11
+      },
+      {
+        "row": 14,
+        "col": 12
+      }
+    ],
+    "enemy": [
+      {
+        "row": 18,
+        "col": 10
+      },
+      {
+        "row": 18,
+        "col": 11
+      },
+      {
+        "row": 18,
+        "col": 12
+      },
+      {
+        "row": 18,
+        "col": 13
+      },
+      {
+        "row": 19,
+        "col": 10
+      },
+      {
+        "row": 19,
+        "col": 11
+      },
+      {
+        "row": 19,
+        "col": 12
+      },
+      {
+        "row": 19,
+        "col": 13
+      }
+    ]
   },
   "decorations": [
     {
@@ -8933,5 +9061,7 @@
       "row": 7,
       "col": 16
     }
-  ]
+  ],
+  "level_min": 40,
+  "level_max": 50
 }

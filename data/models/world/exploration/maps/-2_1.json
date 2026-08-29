@@ -967,10 +967,119 @@
       2
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 14,
+      "col": 19,
+      "id": "mob_14_19",
+      "roster": [
+        "bonely",
+        "bonely",
+        "the_unfinished",
+        "the_unfinished"
+      ]
+    },
+    {
+      "row": 20,
+      "col": 8,
+      "id": "mob_20_8",
+      "roster": [
+        "the_unfinished",
+        "the_unfinished",
+        "bonely"
+      ]
+    },
+    {
+      "row": 11,
+      "col": 10,
+      "id": "mob_11_10",
+      "roster": [
+        "the_unfinished",
+        "rattleman",
+        "femur_ferguson"
+      ]
+    },
+    {
+      "row": 7,
+      "col": 24,
+      "id": "mob_7_24",
+      "roster": [
+        "the_unfinished",
+        "skelington",
+        "femur_ferguson",
+        "rattleman"
+      ]
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 8,
+        "col": 12
+      },
+      {
+        "row": 8,
+        "col": 13
+      },
+      {
+        "row": 9,
+        "col": 12
+      },
+      {
+        "row": 9,
+        "col": 13
+      },
+      {
+        "row": 10,
+        "col": 12
+      },
+      {
+        "row": 10,
+        "col": 13
+      },
+      {
+        "row": 11,
+        "col": 12
+      },
+      {
+        "row": 11,
+        "col": 13
+      }
+    ],
+    "enemy": [
+      {
+        "row": 7,
+        "col": 17
+      },
+      {
+        "row": 7,
+        "col": 18
+      },
+      {
+        "row": 8,
+        "col": 17
+      },
+      {
+        "row": 8,
+        "col": 18
+      },
+      {
+        "row": 9,
+        "col": 17
+      },
+      {
+        "row": 9,
+        "col": 18
+      },
+      {
+        "row": 10,
+        "col": 17
+      },
+      {
+        "row": 10,
+        "col": 18
+      }
+    ]
   },
   "decorations": [
     {
@@ -8456,5 +8565,7 @@
   ],
   "ramps": [],
   "walkways": [],
-  "gaps": []
+  "gaps": [],
+  "level_min": 1,
+  "level_max": 10
 }

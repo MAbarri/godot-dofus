@@ -10,6 +10,7 @@ const ICON_SIZE: Vector2 = Vector2(20, 20)
 
 
 var _title_label: Label = null
+var _fils_label: Label = null
 var _heroes_box: VBoxContainer = null
 var _enemies_box: VBoxContainer = null
 var _built: bool = false
@@ -21,7 +22,7 @@ func _ready() -> void:
 
 
 func _reposition() -> void:
-	var win_size: Vector2i = DisplayServer.window_get_size()
+	var win_size: Vector2i = TacticsControls.layout_size()
 	var bar_h: float = TacticsControls.hud_clearance(float(win_size.y))
 	var avail_h: float = maxf(1.0, float(win_size.y) - bar_h - GAP_ABOVE_HUD)
 	var center_y: float = (avail_h * 0.5) / float(win_size.y)
@@ -71,6 +72,11 @@ func _build() -> void:
 	_title_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(22))
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_title_label)
+	_fils_label = Label.new()
+	_fils_label.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
+	_fils_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_fils_label.add_theme_color_override("font_color", Color(0.95, 0.86, 0.4))
+	col.add_child(_fils_label)
 
 	var columns: HBoxContainer = HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 20)
@@ -119,6 +125,10 @@ func _fill(summary: Dictionary) -> void:
 		"font_color",
 		Color(0.75, 0.9, 0.55) if won else Color(0.9, 0.5, 0.45)
 	)
+	var fils_gained: int = int(summary.get("fils_gained", 0))
+	if _fils_label:
+		_fils_label.visible = won and fils_gained > 0
+		_fils_label.text = "+%d Fils" % fils_gained
 
 	_clear_box(_heroes_box)
 	var heroes: Array = summary.get("heroes", [])

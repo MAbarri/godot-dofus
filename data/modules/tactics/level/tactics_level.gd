@@ -48,6 +48,8 @@ func _physics_process(delta: float) -> void:
 	match turn_stage:
 		0: _init_turn() # Initialize turn
 		1: _handle_turn(delta) # Handle ongoing turn
+	if arena:
+		arena.refresh_occupancy_outlines(player, opponent)
 #endregion
 
 #region: --- Methods ---

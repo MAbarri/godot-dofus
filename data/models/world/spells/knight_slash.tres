@@ -6,7 +6,7 @@
 script = ExtResource("1_spell")
 spell_name = "Slash"
 icon = "res://assets/textures/ui/icons/spells/knight_slash.png"
-ap_cost = 7
+ap_cost = 6
 min_range = 1
 max_range = 1
 requires_line_of_sight = false

@@ -11,6 +11,8 @@ func _init() -> void:
 	ok = _test_composed_effects() and ok
 	ok = _test_empty_origin() and ok
 	ok = _test_class_kits() and ok
+	ok = _test_domi_reversi() and ok
+	ok = _test_spell_cooldown() and ok
 	ok = _test_scripts_parse() and ok
 	if ok:
 		print("\nAll spell-system tests PASSED")
@@ -264,6 +266,76 @@ func _test_class_kits() -> bool:
 				printerr("FAIL missing class-kit effect ", hero_id, " ", kind)
 				return false
 	print("OK  class kits cover all effects")
+	return true
+
+
+func _test_domi_reversi() -> bool:
+	var spell: SpellResource = load("res://data/models/world/spells/domi_reversi.tres")
+	if spell == null:
+		printerr("FAIL load Domi Reversi")
+		return false
+	if spell.spell_name != "Domi Reversi":
+		printerr("FAIL Domi Reversi name")
+		return false
+	if spell.target_type != SpellResource.TargetType.ENEMIES_ONLY:
+		printerr("FAIL Domi Reversi target type")
+		return false
+	if not spell.has_kind(SpellEffect.Kind.CONVERT):
+		printerr("FAIL Domi Reversi missing CONVERT")
+		return false
+	if spell.describe_effects() != "Convert":
+		printerr("FAIL Domi Reversi describe ", spell.describe_effects())
+		return false
+	if spell.cooldown_turns != 2:
+		printerr("FAIL Domi Reversi cooldown ", spell.cooldown_turns)
+		return false
+	print("OK  Domi Reversi")
+	return true
+
+
+func _test_spell_cooldown() -> bool:
+	var pawn_res: TacticsPawnResource = TacticsPawnResource.new()
+	var stats: Stats = Stats.new()
+	stats.ap_max = 20
+	stats.mp_max = 4
+	pawn_res.reset_turn(stats)
+	var spell: SpellResource = SpellResource.new()
+	spell.ap_cost = 1
+	spell.max_casts_per_turn = 2
+	spell.cooldown_turns = 2
+	if not pawn_res.can_cast_spell(spell):
+		printerr("FAIL cooldown start should be ready")
+		stats.free()
+		return false
+	pawn_res.spend_spell(spell)
+	if pawn_res.get_spell_cooldown(spell) != 2:
+		printerr("FAIL cooldown after cast ", pawn_res.get_spell_cooldown(spell))
+		stats.free()
+		return false
+	if pawn_res.can_cast_spell(spell):
+		printerr("FAIL cooldown should block recast")
+		stats.free()
+		return false
+	pawn_res.reset_turn(stats)
+	if pawn_res.get_spell_cooldown(spell) != 1:
+		printerr("FAIL cooldown after 1 turn ", pawn_res.get_spell_cooldown(spell))
+		stats.free()
+		return false
+	if pawn_res.can_cast_spell(spell):
+		printerr("FAIL cooldown still active after 1 turn")
+		stats.free()
+		return false
+	pawn_res.reset_turn(stats)
+	if pawn_res.get_spell_cooldown(spell) != 0:
+		printerr("FAIL cooldown after 2 turns ", pawn_res.get_spell_cooldown(spell))
+		stats.free()
+		return false
+	if not pawn_res.can_cast_spell(spell):
+		printerr("FAIL cooldown should be ready after 2 turns")
+		stats.free()
+		return false
+	print("OK  spell cooldown")
+	stats.free()
 	return true
 
 

@@ -967,10 +967,124 @@
       2
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 16,
+      "col": 10,
+      "id": "mob_16_10",
+      "roster": [
+        "sir_robbin",
+        "greg_the_professional",
+        "two_blade_trevor",
+        "sir_robbin",
+        "sir_robbin"
+      ]
+    },
+    {
+      "row": 28,
+      "col": 25,
+      "id": "mob_28_25",
+      "roster": [
+        "the_tax_collector",
+        "pocketus_maximus",
+        "pocketus_maximus",
+        "pocketus_maximus",
+        "pocketus_maximus"
+      ]
+    },
+    {
+      "row": 11,
+      "col": 1,
+      "id": "mob_11_1",
+      "roster": [
+        "two_blade_trevor",
+        "the_tax_collector",
+        "sir_robbin",
+        "two_blade_trevor",
+        "pocketus_maximus"
+      ]
+    },
+    {
+      "row": 3,
+      "col": 26,
+      "id": "mob_3_26",
+      "roster": [
+        "two_blade_trevor",
+        "two_blade_trevor",
+        "sir_robbin",
+        "sir_robbin"
+      ]
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 16,
+        "col": 14
+      },
+      {
+        "row": 16,
+        "col": 15
+      },
+      {
+        "row": 17,
+        "col": 14
+      },
+      {
+        "row": 17,
+        "col": 15
+      },
+      {
+        "row": 18,
+        "col": 14
+      },
+      {
+        "row": 18,
+        "col": 15
+      },
+      {
+        "row": 19,
+        "col": 14
+      },
+      {
+        "row": 19,
+        "col": 15
+      }
+    ],
+    "enemy": [
+      {
+        "row": 16,
+        "col": 20
+      },
+      {
+        "row": 16,
+        "col": 21
+      },
+      {
+        "row": 17,
+        "col": 20
+      },
+      {
+        "row": 17,
+        "col": 21
+      },
+      {
+        "row": 18,
+        "col": 20
+      },
+      {
+        "row": 18,
+        "col": 21
+      },
+      {
+        "row": 19,
+        "col": 20
+      },
+      {
+        "row": 19,
+        "col": 21
+      }
+    ]
   },
   "decorations": [
     {
@@ -8392,5 +8506,7 @@
   ],
   "ramps": [],
   "walkways": [],
-  "gaps": []
+  "gaps": [],
+  "level_min": 5,
+  "level_max": 20
 }

@@ -18,6 +18,7 @@ var t_pivot: Node3D = null
 @onready var dial: Control = $Dial
 
 var _coords: Vector2i = Vector2i.ZERO
+var _world_unlocked: bool = true
 var _previews: Array[TextureRect] = []
 var _cell: float = CELL
 var _gap: float = GAP
@@ -51,8 +52,9 @@ func _process(_delta: float) -> void:
 		dial.rotation_degrees = t_pivot.rotation_degrees.y
 
 
-func refresh(coords: Vector2i) -> void:
+func refresh(coords: Vector2i, world_unlocked: bool = true) -> void:
 	_coords = coords
+	_world_unlocked = world_unlocked
 	if not _previews.is_empty():
 		_paint()
 
@@ -233,7 +235,7 @@ func _paint() -> void:
 		var dx: int = (i % 3) - 1
 		var dy: int = int(i / 3) - 1
 		var at: Vector2i = Vector2i(_coords.x + dx, _coords.y + dy)
-		if ExplorationMapLayouts.map_exists(at):
+		if ExplorationMapLayouts.map_reachable(at, _world_unlocked):
 			_previews[i].texture = bake_thumb(at)
 		else:
 			_previews[i].texture = null

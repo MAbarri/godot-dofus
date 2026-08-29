@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://bky8ul2628kxw"]
+[gd_scene load_steps=20 format=3 uid="uid://bky8ul2628kxw"]
 
 [ext_resource type="Script" path="res://data/modules/tactics/controls/controls.gd" id="1_w0r3x"]
 [ext_resource type="Texture2D" uid="uid://crwcj7eegnn36" path="res://assets/textures/ui/labels/controls-ui-xbox.png" id="2_f67pw"]
@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://data/modules/ui/lighting_tuner/lighting_tuner.tscn" id="10_lighting"]
 [ext_resource type="Script" path="res://data/modules/tactics/controls/action_confirm_panel.gd" id="11_confirm"]
 [ext_resource type="Script" path="res://data/modules/tactics/controls/spell_info_panel.gd" id="12_spellinfo"]
+[ext_resource type="Script" path="res://data/modules/tactics/controls/craft_panel.gd" id="13_craft"]
+[ext_resource type="Script" path="res://data/modules/tactics/controls/trade_panel.gd" id="14_trade"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_section"]
 
@@ -326,6 +328,32 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
 script = ExtResource("8_dialogue")
+
+[node name="CraftPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 22
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("13_craft")
+
+[node name="TradePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 22
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("14_trade")
 
 [node name="BattleResultsPanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true

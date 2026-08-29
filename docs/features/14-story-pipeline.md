@@ -1,46 +1,59 @@
 # 14 — Story Pipeline (Act 1, implemented parts)
 
 ## What this covers
-The code path from the title screen's **Start Story** button through the
-prelude cutscene into exploration, plus NPC dialogue and its ability to
-trigger combat. Only what is actually implemented is documented here — for
-the full narrative design (including unimplemented beats like the Domi
-Reversi scripted loss), see `docs/storyline/`.
+The code path from the title screen's **New Game** / **Continue** through the
+prelude cutscene, exploration to the palace, the Act 1 prologue fight
+(war-band, round-4 Reversi cutscene, fair loss), and the graveyard wake
+on `-2_0`. Narrative canon still lives in `docs/storyline/`.
 
 ---
 
 ## Key files
 
 ```
-data/main.gd                                 — Start Story wiring, prelude→exploration handoff
-data/modules/ui/story/prelude_panel.gd       — PreludePanel (cutscene player)
+data/main.gd                                 — New Game / Continue, palace rosters,
+                                               cutscene kinds, graveyard routing
+data/modules/ui/story/prelude_panel.gd       — PreludePanel.play(beats_path)
 data/modules/ui/story/prelude.tscn           — cutscene scene (LoadingScreen, BeatImage,
                                                DialoguePanel, Continue/Skip buttons, Music player)
-data/models/world/story/intro_ship.json      — Act-1 opening beat sheet (6 beats)
-assets/backgrounds/prelude-{1..4}.jpeg       — per-beat background images
+data/models/world/story/intro_ship.json      — Act-1 opening beat sheet
+data/models/world/story/palace_reversi.json  — General / Rhovan talk before the flip
+data/models/world/story/graveyard_wake.json  — Rhovan waking on -2_0
+assets/backgrounds/prelude-{1..4}.jpeg       — shared placeholder art for all three sheets
+data/modules/tactics/level/combat_level.gd   — scripted_reversi, round 4, mass convert
+data/modules/tactics/level/exploration_level.gd — initial_spawn_cell, input_locked
+data/models/world/exploration/map_layouts.gd — decoration/walkable-neighbor helpers
 data/modules/tactics/controls/dialogue_panel.gd  — in-exploration NPC dialogue card
 data/modules/tactics/controls/controls.gd    — open_npc_dialogue() + npc_dialogue_finished signal
-data/modules/tactics/level/exploration_level.gd  — NPC click handling → combat trigger
-data/modules/world/exploration/map_layouts.gd    — map JSON `npcs[]` schema (authoritative)
 ```
 
 ---
 
-## Flow: Start Story → exploration
+## Flow: New Game → exploration
 
-1. Title screen (`UI/MapSelector` in `main.tscn`) has a **Start Story**
-   button (default focus). Handler: `main.gd::_on_start_story_pressed()` —
-   hides the menu, HUD, compass, minimap and map-coords label; disables the
-   parchment background; calls `prelude.play()`.
-2. `PreludePanel.play()` shows a loading screen (minimum 0.7s) while it parses
-   the beat JSON and preloads images/music.
+1. Title screen (`UI/MapSelector` in `main.tscn`) has **Continue** (disabled
+   until `user://game_save.json` exists) and **New Game** (confirmation panel).
+   **New Game** resets Rhovan to level 45 (allocated tank stats), starting
+   inventory/hotbar, then plays the intro. Handler chain:
+   `main.gd::_on_new_game_confirmed()` → `_start_new_game()` → `_on_start_story_pressed()`.
+   That hides the menu, HUD, compass, minimap and map-coords label; disables the
+   parchment background; sets `_story_cutscene_kind = "intro"`; calls
+   `prelude.play()`. **Continue** loads `user://game_save.json` (map, spawn,
+   progress, inventory, hotbar) and skips the intro.
+2. `PreludePanel.play(beats_path)` shows a loading screen (minimum 0.7s)
+   while it parses the beat JSON and preloads images/music. Default path is
+   `intro_ship.json`.
 3. Beats play one by one; **Continue** first completes the typewriter, then
    advances; after the last beat the panel fades out over 1.2s and emits
    `finished`. **Skip** ends immediately with a 0.4s fade.
-4. `main.gd::_on_prelude_finished()` loads exploration at `Vector2i.ZERO`
-   (the port map `0_0`) and re-shows the HUD.
+4. `main.gd::_on_prelude_finished()` branches on `_story_cutscene_kind`:
+   `intro` loads exploration at `Vector2i.ZERO` (port `0_0`).
 
-### Beat JSON schema (`intro_ship.json`)
+Rhovan starts Act 1 at **level 45** (New Game writes this into progress and
+the playthrough save). Allocated tank stats are applied via `ProgressService`.
+Base `hero/knight.tres` stats are the fallen-prince kit used after the fall.
+
+### Beat JSON schema
 
 ```json
 { "beats": [ { "speaker": "King Guard", "text": "...", "image": "res://assets/backgrounds/prelude-1.jpeg" } ] }
@@ -50,7 +63,7 @@ data/modules/world/exploration/map_layouts.gd    — map JSON `npcs[]` schema (a
   the top-left half-height square via `AtlasTexture` (first animation frame).
   Backgrounds (`/backgrounds/`) are used whole.
 - Typewriter speed is 38 chars/sec (`TYPE_CPS`).
-- Prelude music: `road-to-capital.mp3`, forced loop, faded out on exit.
+- Music: `road-to-capital.mp3`, forced loop, faded out on exit.
 - Dialogue anchors are portrait/landscape-aware (`_layout()` reads
   `DisplayServer.window_get_size()`).
 
@@ -90,21 +103,59 @@ When a dialogue finishes, `controls.gd` emits
   `data/models/world/stats/mob/*.tres`)
 
 and emits `mob_encountered(roster)` → `main.gd` loads combat on this same
-map with that enemy roster. This implements the "talk to the General →
-palace fight starts" beat of Act 1.
+map with that enemy roster.
+
+On coords `(2, 0)` that fight is the palace prologue: player roster is
+Rhovan plus the war-band (not `player_roster.json`),
+`CombatLevel.scripted_reversi` is set, and AI CONVERT is blocked.
+
+---
+
+## Palace fight (coords 2, 0)
+
+**Player (8):** Rhovan (`hero/knight.tres`) + 3 King Soldiers + 2 King Guards
++ 2 King Archers, all war-band units scaled to **level 40** (`MobLevel`).
+
+**Enemy (8):** General + 2 King Guards + 2 King Soldiers + 2 King Archers
++ 1 King Priest (`2_0.json` `combat_roster`). Each enemy rolls a level in
+the map's `level_min`/`level_max` range (**40–50**) via `MobLevel`; the
+shared king `.tres` files stay the level-1 kit. The war-band is not scaled.
+
+Turns 1–3 are normal tactics. At the start of **round 4** the turn loop
+freezes, `palace_reversi.json` plays on `PreludePanel`, then every living
+player pawn **except Rhovan** is reparented onto `TacticsOpponent`
+(`SpellResolver.convert_to_side`). Combat then continues. There is no
+force-loss: the fight ends when Rhovan dies (`_has_living_pawns(player)`).
+
+Debug Combat Test was removed from the title menu. Wandering fights still
+use `player_roster.json`.
+
+---
+
+## Palace loss → graveyard wake
+
+Other combat losses still reload port `0_0`.
+
+A palace (`scripted_reversi`) loss:
+
+1. Shows battle results as usual.
+2. Resets knight progress to level 1 / xp 0 / empty allocated stats
+   (`ProgressService.set_hero_progress`). Companions are unchanged.
+3. Loads exploration `-2_0` with `initial_spawn_cell` on the first walkable
+   neighbor of the first `grave-border` decoration (row 19, col 2 → spawn
+   at 19, 3).
+4. Locks exploration input and plays `graveyard_wake.json`.
+5. On finish, unlocks input — Act 2 exploration starts.
 
 ---
 
 ## Known gaps vs the storyline design
 
-Per `docs/storyline/05-intro-sequence.md` and `02-world-and-maps.md`,
-these Act-1 beats are designed but **not implemented**:
+- Named companions Lysara / Varek / Brug joining the party (sprites exist
+  in `assets/textures/actor/character/` but no recruitment logic).
+- Dedicated art for palace / wake cutscenes (currently reuse prelude
+  images).
+- NPC dialogue rewrite beyond the First General's existing beat sheet.
 
-- The palace fight's scripted loss — turn-4 King Priest casting
-  "Domi Reversi" to flip Rhovan's soldiers against the player.
-- Forced-defeat routing to the graveyard map (start of Act 2).
-- Named companions Lysara / Varek / Brug joining the party (their sprites
-  exist in `assets/textures/actor/character/` but no recruitment logic).
-
-There is no branching/stateful story system yet — the pipeline above is
-linear: prelude → explore → talk → fight.
+There is no branching/stateful story system yet — the pipeline is linear:
+prelude → explore `0_0` / `1_0` → palace fight → fair loss → `-2_0` wake.

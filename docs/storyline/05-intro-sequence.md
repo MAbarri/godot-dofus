@@ -13,17 +13,18 @@ Each Continue advances **one beat**: new line, and optionally a new image. Last 
 
 HUD, compass, minimap stay off until the map is live.
 
-## Beats (draft)
+## Beats
 
-Keep it short — six to eight Continues, not a chapter. The joke of Act 1 is the silence *after* this noise.
+Art is `prelude-1` through `prelude-7`. Narration has no speaker. The joke of Act 1 is the silence *after* this noise.
 
-1. Deck at dusk. Soldiers drinking. Someone toasts the Twin Crown.
-2. A guard: the king will have emptied the cellars for the prince.
-3. An archer: feast, horns, the capital on its feet.
-4. Rhovan: he has waited years to hear his father’s voice again.
-5. Landfall. The harbor lights. They expect a crowd.
-6. The gangplank. No horns. Last line: “Where is everyone?”
-7. Cut to playable `0_0`.
+1. World map. Narration: the Twin Crown prospered under the king; Rhovan led the conquest across the seas.
+2. Battlefield toast at dusk. Narration: the prince as living legend, who fought in the mud with his men.
+3. The fleet at sunset. Narration: four years against the Bronze Shield; the war-band turns for home to celebrate.
+4. Deck celebration. King Guard toasts the Twin Crown and the prince who brought them home.
+5. Close on the men. King Guard: the king will have emptied the cellars; a feast is waiting.
+6. Ship at dusk. King Archer: horns, the capital on its feet. Rhovan: he has waited years to hear his father’s voice.
+7. The capital on the river. King Soldier: harbor lights, they expect a crowd. Rhovan: “Where is everyone?”
+8. Cut to playable `0_0`.
 
 Speakers can be unnamed war-band (“King Guard”, “King Archer”) plus Rhovan. Named companions stay out.
 

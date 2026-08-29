@@ -5,20 +5,14 @@
 [ext_resource type="PackedScene" uid="uid://bky8ul2628kxw" path="res://data/modules/tactics/controls/controls.tscn" id="3_swndv"]
 [ext_resource type="Script" uid="uid://c00uyybgtg7ip" path="res://data/modules/ui/compass/compass.gd" id="4_compass"]
 [ext_resource type="Texture2D" path="res://assets/textures/ui/kenney_fantasy_borders/panel_ink.png" id="5_panel_tex"]
-[ext_resource type="Texture2D" uid="uid://bkcw13pyfknig" path="res://assets/textures/ui/backgrounds/maps-background.png" id="6_mapbg"]
 [ext_resource type="PackedScene" path="res://data/modules/ui/minimap/minimap.tscn" id="7_minimap"]
 [ext_resource type="PackedScene" path="res://data/modules/ui/story/prelude.tscn" id="8_prelude"]
 [ext_resource type="Script" path="res://data/modules/audio/exploration_music.gd" id="9_expl_music"]
 [ext_resource type="Script" path="res://data/modules/audio/sfx_player.gd" id="10_sfx"]
 [ext_resource type="Script" path="res://data/modules/world/day_night_cycle.gd" id="11_daynight"]
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_bg"]
-size = Vector2(80, 80)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bg"]
-shading_mode = 0
-albedo_color = Color(0.5, 0.45, 0.38, 1.0)
-albedo_texture = ExtResource("6_mapbg")
+[ext_resource type="PackedScene" path="res://data/modules/ui/map_loading/map_loading_overlay.tscn" id="12_mapload"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/icons/hero.png" id="13_logo"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/main-menu-background.jpeg" id="14_menubg"]
 
 [sub_resource type="Environment" id="Environment_bg"]
 background_mode = 1
@@ -57,18 +51,11 @@ expand_margin_right = 4.0
 expand_margin_bottom = 4.0
 modulate_color = Color(1, 1, 1, 1)
 
-[sub_resource type="ImageTexture" id="ImageTexture_sa2p4"]
-
 [node name="Main" type="Node" unique_id=218570837]
 script = ExtResource("1_pra24")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2080801521]
 environment = SubResource("Environment_bg")
-
-[node name="BackgroundQuad" type="MeshInstance3D" parent="." unique_id=2080801522]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -2, 0)
-mesh = SubResource("PlaneMesh_bg")
-surface_material_override/0 = SubResource("StandardMaterial3D_bg")
 
 [node name="Camera" type="Node3D" parent="." unique_id=1255595402]
 
@@ -83,38 +70,145 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="MapSelector" type="CenterContainer" parent="UI" unique_id=1508003166]
+[node name="MapSelector" type="Control" parent="UI" unique_id=1508003166]
 layout_mode = 1
-anchors_preset = -1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Buttons" type="VBoxContainer" parent="UI/MapSelector" unique_id=1590605138]
+[node name="Background" type="TextureRect" parent="UI/MapSelector"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("14_menubg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Logo" type="TextureRect" parent="UI/MapSelector"]
+texture_filter = 1
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 32.0
+offset_top = 24.0
+offset_right = -32.0
+offset_bottom = -8.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("13_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Lower" type="CenterContainer" parent="UI/MapSelector"]
+layout_mode = 1
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Buttons" type="VBoxContainer" parent="UI/MapSelector/Lower" unique_id=1590605138]
 layout_mode = 2
 
-[node name="StartStory" type="Button" parent="UI/MapSelector/Buttons"]
+[node name="Continue" type="Button" parent="UI/MapSelector/Lower/Buttons"]
 layout_mode = 2
-text = "Start Story"
+text = "Continue"
 
-[node name="LoadMap0" type="Button" parent="UI/MapSelector/Buttons" unique_id=1578201196]
+[node name="NewGame" type="Button" parent="UI/MapSelector/Lower/Buttons"]
 layout_mode = 2
-text = "Map 1"
-icon = SubResource("ImageTexture_sa2p4")
+text = "New Game"
 
-[node name="LoadExploration0" type="Button" parent="UI/MapSelector/Buttons" unique_id=1150939037]
+[node name="MenuSpacer" type="Control" parent="UI/MapSelector/Lower/Buttons"]
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
-text = "Explore Map"
-icon = SubResource("ImageTexture_sa2p4")
 
-[node name="LoadCombatTest0" type="Button" parent="UI/MapSelector/Buttons" unique_id=1734829201]
+[node name="Settings" type="Button" parent="UI/MapSelector/Lower/Buttons"]
 layout_mode = 2
-text = "Combat Test (0,0)"
-icon = SubResource("ImageTexture_sa2p4")
+text = "Settings"
 
-[node name="ToggleOrientation" type="Button" parent="UI/MapSelector/Buttons" unique_id=1734829203]
+[node name="Credits" type="Button" parent="UI/MapSelector/Lower/Buttons"]
 layout_mode = 2
-text = "Toggle Orientation [Ctrl+O]"
-icon = SubResource("ImageTexture_sa2p4")
+text = "Credits"
+
+[node name="DebugSpacer" type="Control" parent="UI/MapSelector/Lower/Buttons"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="DebugReversi" type="Button" parent="UI/MapSelector/Lower/Buttons"]
+layout_mode = 2
+text = "Debug: Reversi"
+
+[node name="DebugMidgame" type="Button" parent="UI/MapSelector/Lower/Buttons"]
+layout_mode = 2
+text = "Debug: Lv 28 Kit"
+
+[node name="NewGameConfirm" type="ColorRect" parent="UI"]
+visible = false
+z_index = 30
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+mouse_filter = 0
+
+[node name="Center" type="CenterContainer" parent="UI/NewGameConfirm"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/NewGameConfirm/Center"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="UI/NewGameConfirm/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Body" type="VBoxContainer" parent="UI/NewGameConfirm/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="UI/NewGameConfirm/Center/Panel/Margin/Body"]
+layout_mode = 2
+text = "Start a new game?"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="UI/NewGameConfirm/Center/Panel/Margin/Body"]
+layout_mode = 2
+text = "This will erase your current save."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="UI/NewGameConfirm/Center/Panel/Margin/Body"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Confirm" type="Button" parent="UI/NewGameConfirm/Center/Panel/Margin/Body/Actions"]
+layout_mode = 2
+text = "Confirm"
+
+[node name="Cancel" type="Button" parent="UI/NewGameConfirm/Center/Panel/Margin/Body/Actions"]
+layout_mode = 2
+text = "Cancel"
 
 [node name="MapCoordsLabel" type="Label" parent="UI" unique_id=1889213649]
 visible = false
@@ -256,6 +350,8 @@ script = ExtResource("10_sfx")
 [node name="DayNightCycle" type="Node" parent="."]
 script = ExtResource("11_daynight")
 
+[node name="MapLoadingOverlay" parent="." instance=ExtResource("12_mapload")]
+
 [node name="DebugLightingBtn" type="Button" parent="UI"]
 z_index = 20
 layout_mode = 1
@@ -269,6 +365,20 @@ offset_bottom = -228.0
 grow_vertical = 0
 mouse_filter = 0
 text = "☀ Lighting"
+
+[node name="DebugMidgameBtn" type="Button" parent="UI"]
+z_index = 20
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -296.0
+offset_right = 190.0
+offset_bottom = -264.0
+grow_vertical = 0
+mouse_filter = 0
+text = "⚔ Lv 28 Kit"
 
 [node name="SkipTimeBtn" type="Button" parent="UI"]
 z_index = 20
@@ -298,11 +408,14 @@ grow_vertical = 0
 mouse_filter = 0
 text = "⟳ Orientation [Ctrl+O]"
 
-[connection signal="pressed" from="UI/MapSelector/Buttons/StartStory" to="." method="_on_start_story_pressed"]
+[connection signal="pressed" from="UI/MapSelector/Lower/Buttons/Continue" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="UI/MapSelector/Lower/Buttons/NewGame" to="." method="_on_new_game_pressed"]
+[connection signal="pressed" from="UI/MapSelector/Lower/Buttons/Settings" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="UI/MapSelector/Lower/Buttons/Credits" to="." method="_on_credits_pressed"]
+[connection signal="pressed" from="UI/MapSelector/Lower/Buttons/DebugReversi" to="." method="_on_debug_reversi_pressed"]
+[connection signal="pressed" from="UI/MapSelector/Lower/Buttons/DebugMidgame" to="." method="_on_debug_midgame_pressed"]
+[connection signal="pressed" from="UI/NewGameConfirm/Center/Panel/Margin/Body/Actions/Confirm" to="." method="_on_new_game_confirmed"]
+[connection signal="pressed" from="UI/NewGameConfirm/Center/Panel/Margin/Body/Actions/Cancel" to="." method="_on_new_game_cancelled"]
 [connection signal="finished" from="UI/PreludePanel" to="." method="_on_prelude_finished"]
-[connection signal="pressed" from="UI/MapSelector/Buttons/LoadMap0" to="." method="_on_load_map_0_pressed"]
-[connection signal="pressed" from="UI/MapSelector/Buttons/LoadExploration0" to="." method="_on_load_exploration_0_pressed"]
-[connection signal="pressed" from="UI/MapSelector/Buttons/LoadCombatTest0" to="." method="_on_load_combat_test_0_pressed"]
-[connection signal="pressed" from="UI/MapSelector/Buttons/ToggleOrientation" to="." method="_on_toggle_orientation_pressed"]
 [connection signal="pressed" from="UI/SkipTimeBtn" to="." method="_on_skip_time_pressed"]
 [connection signal="pressed" from="UI/DebugOrientationBtn" to="." method="_on_toggle_orientation_pressed"]

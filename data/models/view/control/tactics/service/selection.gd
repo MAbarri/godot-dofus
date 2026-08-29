@@ -197,7 +197,7 @@ func player_wants_to_cast(spell: SpellResource) -> void:
 	participant.selected_spell = spell
 	participant.selected_item = null
 	participant.stage = 5
-	TacticsCamera.serv.zoom.zoom_out_for_targeting(20.0)
+	TacticsCamera.serv.zoom.zoom_out_for_targeting(8.0)
 
 
 ## Handles the player selecting a consumable item from the hotbar.[br]
@@ -216,7 +216,7 @@ func player_wants_to_use_item(item: ItemResource, inv_service: InventoryService)
 	participant.selected_item = item
 	participant.selected_spell = null
 	participant.stage = 5
-	TacticsCamera.serv.zoom.zoom_out_for_targeting(20.0)
+	TacticsCamera.serv.zoom.zoom_out_for_targeting(8.0)
 
 
 ## Legacy single-attack shortcut -- selects the first castable damage spell.

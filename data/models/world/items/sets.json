@@ -1,0 +1,151 @@
+{
+  "bone_watch": {
+    "name": "Bone Watch",
+    "bonus": {
+      "vitality": 8,
+      "resist_physical": 10,
+      "max_health": 15
+    },
+    "region": "skeleton",
+    "rare": false
+  },
+  "unfinished_crown": {
+    "name": "Unfinished Crown",
+    "bonus": {
+      "strength": 12,
+      "resist_physical": 16,
+      "power": 6,
+      "max_health": 24
+    },
+    "region": "skeleton",
+    "rare": true
+  },
+  "cutpurse": {
+    "name": "Cutpurse",
+    "bonus": {
+      "agility": 6,
+      "cast_range": 1,
+      "resist_air": 10,
+      "crit_rate": 6
+    },
+    "region": "thief",
+    "rare": false
+  },
+  "imperial_tithe": {
+    "name": "Imperial Tithe",
+    "bonus": {
+      "agility": 12,
+      "crit_rate": 10,
+      "crit_damage": 20,
+      "resist_air": 16
+    },
+    "region": "thief",
+    "rare": true
+  },
+  "farmyard": {
+    "name": "Farmyard",
+    "bonus": {
+      "strength": 8,
+      "vitality": 4,
+      "resist_physical": 8
+    },
+    "region": "animal",
+    "rare": false
+  },
+  "stampede": {
+    "name": "Stampede",
+    "bonus": {
+      "vitality": 14,
+      "max_health": 40,
+      "resist_physical": 18
+    },
+    "region": "animal",
+    "rare": true
+  },
+  "pebblehide": {
+    "name": "Pebblehide",
+    "bonus": {
+      "vitality": 10,
+      "resist_earth": 14,
+      "max_health": 20
+    },
+    "region": "rock",
+    "rare": false
+  },
+  "bedrock": {
+    "name": "Bedrock",
+    "bonus": {
+      "vitality": 18,
+      "resist_earth": 22,
+      "max_health": 50,
+      "movement": 0
+    },
+    "region": "rock",
+    "rare": true
+  },
+  "tidewell": {
+    "name": "Tidewell",
+    "bonus": {
+      "wisdom": 8,
+      "resist_water": 12,
+      "mp_max": 2
+    },
+    "region": "fish",
+    "rare": false
+  },
+  "codfather": {
+    "name": "Codfather",
+    "bonus": {
+      "intelligence": 14,
+      "wisdom": 8,
+      "resist_water": 20,
+      "ap_max": 2
+    },
+    "region": "fish",
+    "rare": true
+  },
+  "sapwood": {
+    "name": "Sapwood",
+    "bonus": {
+      "wisdom": 10,
+      "resist_earth": 12,
+      "max_health": 18
+    },
+    "region": "tree",
+    "rare": false
+  },
+  "old_growth": {
+    "name": "Old Growth",
+    "bonus": {
+      "wisdom": 16,
+      "intelligence": 8,
+      "resist_earth": 20,
+      "mp_max": 3
+    },
+    "region": "tree",
+    "rare": true
+  },
+  "workshop": {
+    "name": "Workshop",
+    "bonus": {
+      "strength": 12,
+      "resist_fire": 14,
+      "power": 4
+    },
+    "region": "craftsman",
+    "rare": false
+  },
+  "union_charter": {
+    "name": "Union Charter",
+    "bonus": {
+      "strength": 10,
+      "vitality": 10,
+      "agility": 8,
+      "resist_fire": 22,
+      "power": 10,
+      "max_health": 36
+    },
+    "region": "craftsman",
+    "rare": true
+  }
+}

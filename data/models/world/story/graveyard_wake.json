@@ -1,0 +1,29 @@
+{
+	"beats": [
+		{
+			"speaker": "Rhovan",
+			"text": "Ah— my head… Where am I?",
+			"image": "res://assets/backgrounds/graveyard-1.jpeg"
+		},
+		{
+			"speaker": "Rhovan",
+			"text": "Graveyards. He threw me in the graveyards.",
+			"image": "res://assets/backgrounds/graveyard-1.jpeg"
+		},
+		{
+			"speaker": "Rhovan",
+			"text": "The palace. The General. My men— I cannot remember the rest.",
+			"image": "res://assets/backgrounds/graveyard-2.jpeg"
+		},
+		{
+			"speaker": "Rhovan",
+			"text": "Domi Reversi. That was the name. A spell that turned my own soldiers against me. What kind of king needs that to keep a crown?",
+			"image": "res://assets/backgrounds/graveyard-2.jpeg"
+		},
+		{
+			"speaker": "Rhovan",
+			"text": "Enough lying here. On my feet. I walk — and I take back what he stole.",
+			"image": "res://assets/backgrounds/graveyard-3.jpeg"
+		}
+	]
+}

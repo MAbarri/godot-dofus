@@ -967,10 +967,123 @@
       -1
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 2,
+      "col": 9,
+      "id": "mob_2_9",
+      "roster": [
+        "the_tax_collector",
+        "two_blade_trevor",
+        "the_tax_collector",
+        "sir_robbin",
+        "two_blade_trevor"
+      ]
+    },
+    {
+      "row": 5,
+      "col": 0,
+      "id": "mob_5_0",
+      "roster": [
+        "the_tax_collector",
+        "sir_robbin",
+        "sir_robbin",
+        "greg_the_professional",
+        "sir_robbin"
+      ]
+    },
+    {
+      "row": 28,
+      "col": 7,
+      "id": "mob_28_7",
+      "roster": [
+        "the_tax_collector",
+        "two_blade_trevor",
+        "two_blade_trevor",
+        "two_blade_trevor"
+      ]
+    },
+    {
+      "row": 12,
+      "col": 0,
+      "id": "mob_12_0",
+      "roster": [
+        "pocketus_maximus",
+        "two_blade_trevor",
+        "pocketus_maximus",
+        "sir_robbin"
+      ]
+    }
+  ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 18,
+        "col": 8
+      },
+      {
+        "row": 18,
+        "col": 9
+      },
+      {
+        "row": 19,
+        "col": 8
+      },
+      {
+        "row": 19,
+        "col": 9
+      },
+      {
+        "row": 20,
+        "col": 8
+      },
+      {
+        "row": 20,
+        "col": 9
+      },
+      {
+        "row": 21,
+        "col": 8
+      },
+      {
+        "row": 21,
+        "col": 9
+      }
+    ],
+    "enemy": [
+      {
+        "row": 13,
+        "col": 9
+      },
+      {
+        "row": 13,
+        "col": 10
+      },
+      {
+        "row": 14,
+        "col": 9
+      },
+      {
+        "row": 14,
+        "col": 10
+      },
+      {
+        "row": 15,
+        "col": 9
+      },
+      {
+        "row": 15,
+        "col": 10
+      },
+      {
+        "row": 16,
+        "col": 9
+      },
+      {
+        "row": 16,
+        "col": 10
+      }
+    ]
   },
   "decorations": [
     {
@@ -8528,5 +8641,7 @@
   ],
   "ramps": [],
   "walkways": [],
-  "gaps": []
+  "gaps": [],
+  "level_min": 5,
+  "level_max": 20
 }

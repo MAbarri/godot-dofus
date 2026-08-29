@@ -68,17 +68,29 @@ func handle_player_turn(delta: float, player: TacticsPlayer, participant: Tactic
 ## @param participant: The TacticsParticipant node
 func handle_opponent_turn(delta: float, opponent: TacticsOpponent, participant: TacticsParticipant) -> void:
 	res.targets = participant.get_node("%TacticsPlayer")
-	controls.set_actions_menu_visibility(false, null)
-	controls.update_stats_preview(null)  # hide panel during opponent's turn
 	if res.stage > 4:
 		res.stage = 0
 		DebugLog.debug_nospam("turn_stage", res.stage)
+	var moving: bool = res.stage == res.STAGE_SHOW_MOVEMENTS
+	if res.ai_pause > 0.0 and not moving:
+		res.ai_pause -= delta
+		controls.set_actions_menu_visibility(false, res.curr_pawn)
+		controls.update_stats_preview(res.curr_pawn)
+		if is_instance_valid(res.curr_pawn) and res.stage in [
+				res.STAGE_SELECT_PAWN, res.STAGE_SHOW_ACTIONS, res.STAGE_SHOW_MOVEMENTS]:
+			camera.target = res.curr_pawn
+		return
 	match res.stage:
 		res.STAGE_SELECT_PAWN: opponent.choose_pawn()
 		res.STAGE_SHOW_ACTIONS: opponent.chase_nearest_enemy()
 		res.STAGE_SHOW_MOVEMENTS: opponent.is_pawn_done_moving()
 		res.STAGE_SELECT_LOCATION: opponent.choose_pawn_to_attack()
 		res.STAGE_MOVE_PAWN: participant.serv.combat_service.attack_pawn(delta, false)
+	controls.set_actions_menu_visibility(false, res.curr_pawn)
+	controls.update_stats_preview(res.curr_pawn)
+	if is_instance_valid(res.curr_pawn) and res.stage in [
+			res.STAGE_SELECT_PAWN, res.STAGE_SHOW_ACTIONS, res.STAGE_SHOW_MOVEMENTS]:
+		camera.target = res.curr_pawn
 
 
 ## Checks if the participant can perform an action
@@ -105,6 +117,7 @@ func reset_turn(parent: Node3D) -> void:
 	# other stale-state path.
 	res.stage = res.STAGE_SELECT_PAWN
 	res.curr_pawn = null
+	res.ai_pause = 0.0
 	for p: TacticsPawn in parent.get_children():
 		p.reset_turn()
 

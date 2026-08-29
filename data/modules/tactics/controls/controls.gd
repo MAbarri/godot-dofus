@@ -29,6 +29,8 @@ var _exploration_mode: bool = false
 ## Reference to the session-wide InventoryService (fetched from root Main at _ready)
 var _inv_service: InventoryService = null
 var _hotbar_service: HotbarService = null
+var _progress_service: ProgressService = null
+var _recipe_service: RecipeService = RecipeService.new()
 var _exploration_hero_id: String = ""
 var _open_npc_data: Dictionary = {}
 var _hold_gen: int = 0
@@ -52,8 +54,9 @@ const HOTBAR_HOLD_SEC: float = 0.45
 const ROSTER_PATH: String = "res://data/models/world/stats/player_roster.json"
 const HERO_STATS_DIR: String = "res://data/models/world/stats/hero/"
 
-## HUDBar height as a fraction of the viewport's shorter dimension (landscape)
+## HUDBar height in landscape at the original 720p design size; scaled by ui_scale()
 const HUD_HEIGHT_LANDSCAPE: float = 148.0
+const LANDSCAPE_DESIGN_HEIGHT: float = 720.0
 ## HUDBar height as a fraction of viewport height in portrait
 const HUD_HEIGHT_PORTRAIT_RATIO: float = 0.209
 const HUD_BOTTOM_PAD_PORTRAIT: float = 20.0
@@ -92,6 +95,7 @@ func _ready() -> void:
 	%SpellsPanel.closed.connect(_on_spells_panel_closed)
 	%StatsPanel.stats_changed.connect(_on_inventory_equipment_changed)
 	%DialoguePanel.dialogue_finished.connect(_on_dialogue_finished)
+	_recipe_service.load_recipes()
 	%BattleResultsPanel.closed.connect(_on_battle_results_closed)
 	%ActionConfirm.confirmed.connect(_on_action_confirmed)
 	%ActionConfirm.cancelled.connect(hide_action_confirm)
@@ -103,6 +107,8 @@ func _ready() -> void:
 		_inv_service = main.inventory_service
 	if main and main.get("hotbar_service") is HotbarService:
 		_hotbar_service = main.hotbar_service
+	if main and main.get("progress_service") is ProgressService:
+		_progress_service = main.progress_service
 	_exploration_hero_id = _first_roster_hero()
 
 	# Connect the legacy Debug_next_turn action via controls.actions if it still exists
@@ -128,10 +134,7 @@ func _notification(what: int) -> void:
 func _update_hud_height() -> void:
 	if not is_node_ready():
 		return
-	var win_size: Vector2 = Vector2(
-		DisplayServer.window_get_size().x,
-		DisplayServer.window_get_size().y
-	)
+	var win_size: Vector2 = Vector2(layout_size())
 	var hud: Control = %HUDBar
 	var is_portrait: bool = win_size.y > win_size.x
 
@@ -147,27 +150,54 @@ func _update_hud_height() -> void:
 		_center_hotbar_grid(true, bar_h)
 		_layout_combat_surrender()
 	else:
+		var bar_h: float = HUD_HEIGHT_LANDSCAPE * ui_scale()
 		hud.offset_left = 0.0
 		hud.offset_right = 0.0
 		hud.offset_bottom = 0.0
-		hud.offset_top = -HUD_HEIGHT_LANDSCAPE
+		hud.offset_top = -bar_h
 		spell_hotbar.columns = SPELL_GRID_COLS_LANDSCAPE
-		_set_hud_scale(HUD_HEIGHT_LANDSCAPE, false)
-		_center_hotbar_grid(false, HUD_HEIGHT_LANDSCAPE)
+		_set_hud_scale(bar_h, false)
+		_center_hotbar_grid(false, bar_h)
 		_layout_combat_surrender()
 
 
+static func layout_size() -> Vector2i:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree and is_instance_valid(tree.root):
+		var root: Window = tree.root
+		if root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT:
+			var scaled: Vector2i = root.content_scale_size
+			if scaled.x > 0 and scaled.y > 0:
+				return scaled
+		var vis: Vector2 = root.get_visible_rect().size
+		if vis.x > 1.0 and vis.y > 1.0:
+			return Vector2i(int(round(vis.x)), int(round(vis.y)))
+		var win: Vector2i = root.size
+		if win.x > 0 and win.y > 0:
+			return win
+	return DisplayServer.window_get_size()
+
+
 static func is_portrait_layout() -> bool:
-	var win: Vector2i = DisplayServer.window_get_size()
+	var win: Vector2i = layout_size()
 	return win.y > win.x
 
 
 static func ui_scale() -> float:
-	return PORTRAIT_UI_SCALE if is_portrait_layout() else 1.0
+	if is_portrait_layout():
+		return PORTRAIT_UI_SCALE
+	var h: float = float(layout_size().y)
+	if h <= LANDSCAPE_DESIGN_HEIGHT:
+		return 1.0
+	return h / LANDSCAPE_DESIGN_HEIGHT
 
 
 static func ui_font(size_px: int) -> int:
 	return int(round(float(size_px) * ui_scale()))
+
+
+static func is_handheld() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("ios") or OS.has_feature("android")
 
 
 static func ui_size(size: Vector2) -> Vector2:
@@ -177,15 +207,15 @@ static func ui_size(size: Vector2) -> Vector2:
 static func hud_clearance(win_h: float) -> float:
 	if is_portrait_layout():
 		return floor(win_h * HUD_HEIGHT_PORTRAIT_RATIO) + HUD_BOTTOM_PAD_PORTRAIT
-	return HUD_HEIGHT_LANDSCAPE
+	return HUD_HEIGHT_LANDSCAPE * ui_scale()
 
 
 static func header_edge_pad() -> float:
-	return 56.0 if is_portrait_layout() else 28.0
+	return 56.0 if is_portrait_layout() else 28.0 * ui_scale()
 
 
 static func header_compass_size() -> float:
-	return 126.0 if is_portrait_layout() else 90.0
+	return 126.0 if is_portrait_layout() else 90.0 * ui_scale()
 
 
 static func _hud_side_pad(win_w: float) -> float:
@@ -195,17 +225,17 @@ static func _hud_side_pad(win_w: float) -> float:
 static func _hud_left_width(win_w: float, is_portrait: bool) -> float:
 	if is_portrait:
 		return clampf((win_w - _hud_side_pad(win_w) * 2.0) * 0.30, 200.0, 380.0)
-	return 440.0
+	return 440.0 * ui_scale()
 
 
 func _hotbar_slot_size(bar_h: float, is_portrait: bool) -> Vector2:
 	if not is_portrait:
-		return HOTBAR_SLOT_SIZE
+		return HOTBAR_SLOT_SIZE * ui_scale()
 	var cols: float = float(SPELL_GRID_COLS_PORTRAIT)
 	var rows: float = float(SPELL_GRID_SLOTS / SPELL_GRID_COLS_PORTRAIT)
 	var seps_h: float = 3.0 * (cols - 1.0)
 	var seps_v: float = 3.0 * (rows - 1.0)
-	var win_w: float = float(DisplayServer.window_get_size().x)
+	var win_w: float = float(layout_size().x)
 	var inner_w: float = win_w - _hud_side_pad(win_w) * 2.0
 	var table_w: float = (inner_w - _hud_left_width(win_w, true)) * (2.0 / 3.0)
 	var by_w: float = (table_w - 8.0 - seps_h) / cols
@@ -252,6 +282,13 @@ func _set_hud_scale(bar_h: float, is_portrait: bool) -> void:
 		small_font = clampi(int(bar_h * 0.05), 16, 24)
 		bar_thick = clampi(int(bar_h * 0.06), 16, 28)
 		hotbar_font = 11
+	elif is_handheld():
+		btn_h = int((bar_h - 10.0) / 2.0)
+		btn_font = ui_font(18)
+		name_font = ui_font(18)
+		small_font = ui_font(18)
+		bar_thick = clamp(int(bar_h * 0.06), 8, 16)
+		hotbar_font = ui_font(16)
 	else:
 		btn_h = int((bar_h - 10.0) / 2.0)
 		btn_font = clampi(int(bar_h * 0.14), 16, 22)
@@ -269,13 +306,13 @@ func _set_hud_scale(bar_h: float, is_portrait: bool) -> void:
 	%HealthText.add_theme_font_size_override("font_size", small_font)
 	%ShieldLabel.add_theme_font_size_override("font_size", small_font)
 	%ResourceLabel.add_theme_font_size_override("font_size", small_font)
-	%HealthBar.custom_minimum_size = Vector2((80.0 * ui_scale()) if is_portrait else 80.0, bar_thick)
-	var win_w: float = float(DisplayServer.window_get_size().x)
+	%HealthBar.custom_minimum_size = Vector2(80.0 * ui_scale(), bar_thick)
+	var win_w: float = float(layout_size().x)
 	var left_w: float = _hud_left_width(win_w, is_portrait)
 	%CharacterInfo.size_flags_horizontal = Control.SIZE_FILL
 	%CharacterInfo.custom_minimum_size = Vector2(left_w, 0.0)
 	if has_node("%JournalLog"):
-		var journal_font: int = 18 if is_portrait else 13
+		var journal_font: int = 18 if is_portrait else (ui_font(16) if is_handheld() else 13)
 		%JournalLog.add_theme_font_size_override("normal_font_size", journal_font)
 		%JournalLog.add_theme_font_size_override("bold_font_size", journal_font)
 	if has_node("%JournalHeader"):
@@ -447,9 +484,9 @@ func _layout_combat_surrender() -> void:
 	var btn: Button = %CombatSurrender
 	var portrait: bool = is_portrait_layout()
 	var pad: float = header_edge_pad()
-	var gap: float = 14.0 if portrait else 8.0
+	var gap: float = 14.0 if portrait else 8.0 * ui_scale()
 	var compass_size: float = header_compass_size()
-	var btn_h: float = 40.0 if portrait else 32.0
+	var btn_h: float = 40.0 if portrait else 32.0 * ui_scale()
 	btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	btn.offset_right = -pad
@@ -476,16 +513,18 @@ func set_actions_menu_visibility(v: bool, p: Variant = null) -> void:
 		pawn = p
 	serv.set_actions_menu_visibility(v, pawn, self)
 	var caster: TacticsPawn = participant.curr_pawn if is_instance_valid(participant.curr_pawn) else null
-	if v and caster and caster.can_act():
+	var enemy_turn: bool = caster != null and caster.get_parent() is TacticsOpponent
+	if v and caster and caster.can_act() and not enemy_turn:
 		if caster != _hotbar_pawn:
 			_hotbar_pawn = caster
 			_rebuild_spell_hotbar(caster)
 		else:
 			_refresh_spell_hotbar_states(caster)
 		_set_action_buttons_combat(true)
-	elif not v and p == caster:
-		_hotbar_pawn = null
-		_populate_empty_spell_grid()
+	else:
+		if _hotbar_pawn != null:
+			_hotbar_pawn = null
+			_populate_empty_spell_grid()
 		_set_action_buttons_combat(false)
 
 
@@ -538,8 +577,11 @@ func _exploration_leader() -> TacticsPawn:
 
 #region: --- Spell grid ---
 func _rebuild_spell_hotbar(pawn: TacticsPawn) -> void:
+	if not _uses_saved_hotbar(pawn):
+		_rebuild_combat_pawn_hotbar(pawn)
+		return
 	var hero_id: String = pawn.expertise.to_lower()
-	var spells: Array = pawn.stats.spells
+	var spells: Array = _available_spells_for_hero(hero_id)
 	_prepare_hotbar(hero_id, spells)
 	_rebuild_hotbar(hero_id, pawn)
 
@@ -551,11 +593,12 @@ func _refresh_spell_hotbar_states(pawn: TacticsPawn) -> void:
 		var btn: Button = child as Button
 		var entry_type: String = str(btn.get_meta("entry_type", ""))
 		var resource_path: String = str(btn.get_meta("resource_path", ""))
-		if entry_type == "spell" and ResourceLoader.exists(resource_path):
-			var spell: SpellResource = load(resource_path) as SpellResource
-			var can_cast: bool = %SpellsPanel.visible or (spell != null and pawn.can_cast_spell(spell))
-			btn.disabled = false
-			btn.modulate = Color.WHITE if can_cast else Color(0.55, 0.55, 0.58)
+		if entry_type == "spell":
+			var spell: SpellResource = btn.get_meta("spell", null) as SpellResource
+			if spell == null and ResourceLoader.exists(resource_path):
+				spell = load(resource_path) as SpellResource
+			if spell:
+				_apply_spell_button(btn, spell, pawn)
 		elif entry_type == "item" and ResourceLoader.exists(resource_path):
 			var item: ItemResource = load(resource_path) as ItemResource
 			var qty: int = _inv_service.get_quantity(item) if _inv_service and item else 0
@@ -588,6 +631,7 @@ func _prepare_hotbar(hero_id: String, spells: Array) -> void:
 		if spell and spell.resource_path != "":
 			paths.append(spell.resource_path)
 	_hotbar_service.remove_unavailable_spells(hero_id, paths)
+	_hotbar_service.fill_unlocked_spells(hero_id, spells)
 
 
 func _rebuild_hotbar(hero_id: String, pawn: TacticsPawn) -> void:
@@ -609,6 +653,7 @@ func _rebuild_hotbar(hero_id: String, pawn: TacticsPawn) -> void:
 		elif entry_type == "spell":
 			var spell: SpellResource = load(resource_path) as SpellResource
 			if spell:
+				btn.set_meta("spell", spell)
 				_apply_spell_button(btn, spell, pawn)
 				btn.button_down.connect(_on_hotbar_slot_down.bind(btn, hero_id, slot, entry_type, spell, pawn))
 				btn.button_up.connect(_on_hotbar_slot_up.bind(hero_id, slot, entry_type, spell, pawn))
@@ -641,9 +686,22 @@ func _apply_spell_button(btn: Button, spell: SpellResource, pawn: TacticsPawn) -
 	if spell.icon != "" and ResourceLoader.exists(spell.icon):
 		btn.icon = load(spell.icon)
 	else:
+		btn.icon = null
 		btn.text = spell.spell_name
-	btn.tooltip_text = "%s\n%s\nAP %d" % [spell.spell_name, spell.describe_effects(), spell.ap_cost]
-	var can_cast: bool = pawn == null or pawn.can_cast_spell(spell)
+	var remaining: int = pawn.res.get_spell_cooldown(spell) if pawn else 0
+	var tooltip: String = "%s\n%s\nAP %d" % [spell.spell_name, spell.describe_effects(), spell.ap_cost]
+	if spell.cooldown_turns > 0:
+		tooltip += "\nCooldown: %d turns" % spell.cooldown_turns
+	if remaining > 0:
+		tooltip += "\nReady in %d" % remaining
+		if btn.icon:
+			btn.text = str(remaining)
+		else:
+			btn.text = "%s\n%d" % [spell.spell_name, remaining]
+	elif btn.icon:
+		btn.text = ""
+	btn.tooltip_text = tooltip
+	var can_cast: bool = pawn == null or %SpellsPanel.visible or pawn.can_cast_spell(spell)
 	btn.disabled = false
 	btn.modulate = Color.WHITE if can_cast else Color(0.55, 0.55, 0.58)
 
@@ -714,6 +772,8 @@ func _spell_info_body(spell: SpellResource) -> String:
 		range_text += " + range"
 	lines.append("Range: %s" % range_text)
 	lines.append("Casts/turn: %d" % spell.max_casts_per_turn)
+	if spell.cooldown_turns > 0:
+		lines.append("Cooldown: %d turns" % spell.cooldown_turns)
 	match spell.target_type:
 		SpellResource.TargetType.ENEMIES_ONLY:
 			lines.append("Targets: enemies")
@@ -734,12 +794,12 @@ func _on_hotbar_slot_pressed(
 		pawn: TacticsPawn
 	) -> void:
 	if %SpellsPanel.visible:
-		if entry_type == "spell" and _hotbar_service.unassign_slot(hero_id, slot, "spell"):
+		if hero_id != "" and entry_type == "spell" and _hotbar_service.unassign_slot(hero_id, slot, "spell"):
 			%SpellsPanel.refresh()
 			_rebuild_current_hotbar()
 		return
 	if %InventoryPanel.visible:
-		if entry_type == "item" and _hotbar_service.unassign_slot(hero_id, slot, "item"):
+		if hero_id != "" and entry_type == "item" and _hotbar_service.unassign_slot(hero_id, slot, "item"):
 			%InventoryPanel.refresh()
 			_rebuild_current_hotbar()
 		return
@@ -756,9 +816,12 @@ func _on_hotbar_slot_pressed(
 func _rebuild_current_hotbar() -> void:
 	if _exploration_mode:
 		_rebuild_exploration_hotbar()
-	elif is_instance_valid(participant.curr_pawn):
+	elif is_instance_valid(participant.curr_pawn) and participant.curr_pawn.get_parent() is TacticsPlayer:
 		_hotbar_pawn = participant.curr_pawn
 		_rebuild_spell_hotbar(participant.curr_pawn)
+	else:
+		_hotbar_pawn = null
+		_populate_empty_spell_grid()
 
 
 ## Fills all SPELL_GRID_SLOTS with empty disabled placeholder buttons.
@@ -779,13 +842,60 @@ func _clear_spell_hotbar() -> void:
 		child.queue_free()
 
 
+func _uses_saved_hotbar(pawn: TacticsPawn) -> bool:
+	if pawn == null or pawn.res.converted:
+		return false
+	if not pawn.get_parent() is TacticsPlayer:
+		return false
+	var hero_id: String = pawn.expertise.strip_edges().to_lower()
+	if hero_id == "":
+		hero_id = pawn.stats.expertise.strip_edges().to_lower()
+	return hero_id != "" and ResourceLoader.exists(HERO_STATS_DIR + hero_id + ".tres")
+
+
+func _rebuild_combat_pawn_hotbar(pawn: TacticsPawn) -> void:
+	_clear_spell_hotbar()
+	var slot: int = 0
+	for spell: SpellResource in pawn.stats.spells:
+		if spell == null or slot >= SPELL_GRID_SLOTS:
+			continue
+		var btn: Button = _make_hotbar_button()
+		btn.set_meta("entry_type", "spell")
+		btn.set_meta("resource_path", spell.resource_path)
+		btn.set_meta("spell", spell)
+		_apply_spell_button(btn, spell, pawn)
+		btn.button_down.connect(_on_hotbar_slot_down.bind(btn, "", slot, "spell", spell, pawn))
+		btn.button_up.connect(_on_hotbar_slot_up.bind("", slot, "spell", spell, pawn))
+		spell_hotbar.add_child(btn)
+		slot += 1
+	var consumables: Array[ItemResource] = _inv_service.get_available_consumables() if _inv_service else []
+	for item: ItemResource in consumables:
+		if item == null or slot >= SPELL_GRID_SLOTS:
+			continue
+		var btn: Button = _make_hotbar_button()
+		btn.set_meta("entry_type", "item")
+		btn.set_meta("resource_path", item.resource_path)
+		_apply_item_button(btn, item, pawn)
+		btn.button_down.connect(_on_hotbar_slot_down.bind(btn, "", slot, "item", item, pawn))
+		btn.button_up.connect(_on_hotbar_slot_up.bind("", slot, "item", item, pawn))
+		spell_hotbar.add_child(btn)
+		slot += 1
+	while slot < SPELL_GRID_SLOTS:
+		var btn: Button = _make_hotbar_button()
+		btn.disabled = true
+		btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		spell_hotbar.add_child(btn)
+		slot += 1
+
+
 func _available_spells_for_hero(hero_id: String) -> Array[SpellResource]:
 	var spells: Array[SpellResource] = []
 	var stats_path: String = HERO_STATS_DIR + hero_id + ".tres"
 	if ResourceLoader.exists(stats_path):
 		var stats_res: StatsResource = load(stats_path) as StatsResource
 		if stats_res:
-			for spell: SpellResource in stats_res.spells:
+			var level: int = _progress_service.get_level(hero_id) if _progress_service else 0
+			for spell: SpellResource in ProgressService.unlocked_class_spells(stats_res.spells, level):
 				if spell and not spells.has(spell):
 					spells.append(spell)
 	if _inv_service and _inv_service.inventory.equipment.has(hero_id):
@@ -920,6 +1030,10 @@ func _player_wants_to_open_inventory() -> void:
 		%StatsPanel.close()
 	if %SpellsPanel.visible:
 		%SpellsPanel.close()
+	if %CraftPanel.visible:
+		%CraftPanel.close()
+	if %TradePanel.visible:
+		%TradePanel.close()
 	var default_hero: String = ""
 	if participant.curr_pawn:
 		default_hero = participant.curr_pawn.expertise.to_lower()
@@ -937,12 +1051,16 @@ func open_npc_dialogue(data: Dictionary) -> void:
 		%StatsPanel.close()
 	if %SpellsPanel.visible:
 		%SpellsPanel.close()
+	if %CraftPanel.visible:
+		%CraftPanel.close()
+	if %TradePanel.visible:
+		%TradePanel.close()
 	_open_npc_data = data.duplicate(true)
 	%DialoguePanel.open(data)
 
 
 func is_dialogue_open() -> bool:
-	return %DialoguePanel.visible
+	return %DialoguePanel.visible or %CraftPanel.visible or %TradePanel.visible
 
 
 func open_battle_results(summary: Dictionary) -> void:
@@ -954,6 +1072,10 @@ func open_battle_results(summary: Dictionary) -> void:
 		%SpellsPanel.close()
 	if %DialoguePanel.visible:
 		%DialoguePanel.close()
+	if %CraftPanel.visible:
+		%CraftPanel.close()
+	if %TradePanel.visible:
+		%TradePanel.close()
 	%BattleResultsPanel.open(summary)
 
 
@@ -965,14 +1087,44 @@ func _on_battle_results_closed() -> void:
 	battle_results_closed.emit()
 
 
-func _on_dialogue_finished(reward_item_path: String) -> void:
+func _on_dialogue_finished(reward_item_path: String, action: String = "") -> void:
 	var data: Dictionary = _open_npc_data
-	_open_npc_data = {}
 	if reward_item_path != "" and _inv_service and ResourceLoader.exists(reward_item_path):
 		var item: ItemResource = load(reward_item_path) as ItemResource
 		if item:
 			_inv_service.add_item(item, 1)
+	if action == "craft":
+		_open_craft_panel(data)
+		return
+	if action == "trade":
+		_open_trade_panel(data)
+		return
+	_open_npc_data = {}
 	npc_dialogue_finished.emit(data)
+
+
+func _open_craft_panel(data: Dictionary) -> void:
+	if %InventoryPanel.visible:
+		%InventoryPanel.close()
+	if %StatsPanel.visible:
+		%StatsPanel.close()
+	if %SpellsPanel.visible:
+		%SpellsPanel.close()
+	if %TradePanel.visible:
+		%TradePanel.close()
+	%CraftPanel.open(_inv_service, _recipe_service, data)
+
+
+func _open_trade_panel(data: Dictionary) -> void:
+	if %InventoryPanel.visible:
+		%InventoryPanel.close()
+	if %StatsPanel.visible:
+		%StatsPanel.close()
+	if %SpellsPanel.visible:
+		%SpellsPanel.close()
+	if %CraftPanel.visible:
+		%CraftPanel.close()
+	%TradePanel.open(_inv_service, data)
 
 ## Handles a consumable use request from the inventory panel or hotbar.
 func _player_wants_to_use_item(item: ItemResource) -> void:
@@ -1009,24 +1161,28 @@ func _on_inventory_equipment_changed(hero_id: String) -> void:
 	if %SpellsPanel.visible:
 		%SpellsPanel.refresh()
 	var pawn: TacticsPawn = _find_live_pawn(hero_id)
-	if not pawn:
-		_prepare_hotbar(hero_id, _available_spells_for_hero(hero_id))
-		if _exploration_mode and hero_id == _exploration_hero_id:
+	if pawn:
+		pawn.recompute_stats(_inv_service)
+		if pawn == participant.curr_pawn:
+			_hotbar_pawn = null
+	_prepare_hotbar(hero_id, _available_spells_for_hero(hero_id))
+	if _exploration_mode:
+		if hero_id == _exploration_hero_id:
 			_rebuild_exploration_hotbar()
-		return
-	pawn.recompute_stats(_inv_service)
-	_prepare_hotbar(hero_id, pawn.stats.spells)
-	if pawn == participant.curr_pawn:
-		_hotbar_pawn = null
-		stats_panel.update_for_pawn(pawn)
+		_refresh_exploration_stats()
+	elif is_instance_valid(participant.curr_pawn):
+		stats_panel.update_for_pawn(participant.curr_pawn)
 
 ## Searches the whole scene tree for a live player-side [TacticsPawn] whose
-## expertise matches [param hero_id] (case-insensitive). Returns null if that
-## hero isn't currently spawned (e.g. in exploration mode, or dead/not in this fight).
+## expertise matches [param hero_id] (case-insensitive). Also matches the
+## exploration leader, who is not parented under [TacticsPlayer].
 func _find_live_pawn(hero_id: String) -> TacticsPawn:
 	for node: Node in get_tree().get_root().find_children("*", "TacticsPawn", true, false):
 		var pawn: TacticsPawn = node as TacticsPawn
 		if pawn and pawn.get_parent() is TacticsPlayer and pawn.expertise.to_lower() == hero_id:
 			return pawn
+	var leader: TacticsPawn = _exploration_leader()
+	if leader and leader.expertise.to_lower() == hero_id:
+		return leader
 	return null
 #endregion

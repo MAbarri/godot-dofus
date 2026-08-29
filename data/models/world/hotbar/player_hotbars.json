@@ -4,66 +4,6 @@
 			{
 				"path": "res://data/models/world/spells/knight_slash.tres",
 				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_cleave.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_shield_wall.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_shield_bash.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_intercept.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_battle_cry.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_second_wind.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_chain_hook.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_commanders_order.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_marching_orders.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_hamstring.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_serrated_strike.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_concussive_blow.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_iron_retribution.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_demoralize.tres",
-				"type": "spell"
-			},
-			{
-				"path": "res://data/models/world/spells/knight_keen_edge.tres",
-				"type": "spell"
 			}
 		]
 	}

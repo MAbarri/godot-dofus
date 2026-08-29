@@ -967,7 +967,52 @@
       2
     ]
   ],
-  "mobs": [],
+  "mobs": [
+    {
+      "row": 20,
+      "col": 19,
+      "id": "mob_20_19",
+      "roster": [
+        "the_codfather",
+        "squat_salmon",
+        "squat_salmon",
+        "the_codfather"
+      ]
+    },
+    {
+      "row": 1,
+      "col": 25,
+      "id": "mob_1_25",
+      "roster": [
+        "squat_salmon",
+        "flexfin",
+        "bass_armstrong",
+        "tuna_turner",
+        "flexfin"
+      ]
+    },
+    {
+      "row": 26,
+      "col": 16,
+      "id": "mob_26_16",
+      "roster": [
+        "tuna_turner",
+        "the_codfather",
+        "flexfin"
+      ]
+    },
+    {
+      "row": 15,
+      "col": 24,
+      "id": "mob_15_24",
+      "roster": [
+        "bass_armstrong",
+        "tuna_turner",
+        "squat_salmon",
+        "the_codfather"
+      ]
+    }
+  ],
   "npcs": [
     {
       "row": 21,
@@ -998,8 +1043,74 @@
     }
   ],
   "combat_spawns": {
-    "player": [],
-    "enemy": []
+    "player": [
+      {
+        "row": 8,
+        "col": 13
+      },
+      {
+        "row": 8,
+        "col": 14
+      },
+      {
+        "row": 9,
+        "col": 13
+      },
+      {
+        "row": 9,
+        "col": 14
+      },
+      {
+        "row": 10,
+        "col": 13
+      },
+      {
+        "row": 10,
+        "col": 14
+      },
+      {
+        "row": 11,
+        "col": 13
+      },
+      {
+        "row": 11,
+        "col": 14
+      }
+    ],
+    "enemy": [
+      {
+        "row": 14,
+        "col": 13
+      },
+      {
+        "row": 14,
+        "col": 14
+      },
+      {
+        "row": 14,
+        "col": 15
+      },
+      {
+        "row": 14,
+        "col": 16
+      },
+      {
+        "row": 15,
+        "col": 13
+      },
+      {
+        "row": 15,
+        "col": 14
+      },
+      {
+        "row": 15,
+        "col": 15
+      },
+      {
+        "row": 15,
+        "col": 16
+      }
+    ]
   },
   "decorations": [
     {
@@ -9367,5 +9478,7 @@
       "row": 11,
       "col": 18
     }
-  ]
+  ],
+  "level_min": 20,
+  "level_max": 35
 }

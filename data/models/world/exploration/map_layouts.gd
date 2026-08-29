@@ -12,6 +12,8 @@ extends RefCounted
 ## [codeblock]
 ## {
 ##   "coords": { "x": 0, "y": 0 },
+##   "level_min": 1,
+##   "level_max": 1,
 ##   "rows": 10,
 ##   "cols": 10,
 ##   "terrain": [[0, 0, ...], ...],
@@ -41,12 +43,17 @@ extends RefCounted
 ## [code]dir[/code] is [code]north/south/east/west[/code]. Blocks movement across that
 ## side of the cell (and the matching side of the neighbor). The rest of the tile stays
 ## walkable.[br]
+## Optional [code]level_min[/code] / [code]level_max[/code] (ints, default 1):
+## wandering mobs and NPC [code]combat_roster[/code] enemies roll a level in
+## that inclusive range when combat starts. The character-editor .tres is the
+## level-1 kit; [MobLevel] scales HP, attributes, unlocked spells, and XP.[br]
 ## Optional [code]npcs[/code] array: [code]{ "row", "col", "id", "name", "info",
 ## "sprite", "dialogue": ["page 1", ...], "stationary": false, "starts_combat": false,
 ## "combat_roster": ["general", ...] }[/code]. Clicking the NPC in exploration
 ## opens their conversation. [code]stationary[/code] keeps them on their tile instead of wandering.
 ## Dialogue pages may use [code]"Speaker :: line"[/code] to change the title per page.
 ## [code]starts_combat[/code] plus [code]combat_roster[/code] starts a fight on this map after the last page.[br]
+## Optional vendor fields: [code]services[/code] ([code]["craft","trade"][/code]), [code]craft_kind[/code] ([code]"equipment"[/code] or [code]"consumable"[/code]), [code]craft_level_max[/code] (recipes/stock at or below this level).[br]
 ## Optional [code]lights[/code] array: [code]{ "row", "col", "elevation": 0.0, "color": "#ff9e4d",
 ## "energy": 3.0, "range": 7.0 }[/code]. Omni lights on the tile that only turn on at night.
 ## [code]elevation[/code] is extra height in meters and may be negative.[br][br]
@@ -108,6 +115,17 @@ static func map_exists(map_coords: Vector2i) -> bool:
 	return FileAccess.file_exists("%s%d_%d.json" % [MAPS_DIR, map_coords.x, map_coords.y])
 
 
+const ACT1_PATH: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]
+
+
+static func map_reachable(map_coords: Vector2i, world_unlocked: bool) -> bool:
+	if not map_exists(map_coords):
+		return false
+	if world_unlocked:
+		return true
+	return ACT1_PATH.has(map_coords)
+
+
 ## Returns the height-grid (2D array of ints) for the given map coordinates,
 ## or [code]null[/code] if none is defined.
 ## [param map_coords] The (x, y) map coordinates
@@ -144,3 +162,67 @@ static func neighbor_origin_offset(from_coords: Vector2i, to_coords: Vector2i) -
 	if delta.y != 0:
 		oz = float(delta.y) * (from_half.y + TILE_SIZE + to_half.y)
 	return Vector3(ox, 0.0, oz)
+
+
+static func get_level_range(map_coords: Vector2i) -> Vector2i:
+	var data: Variant = get_map_data(map_coords)
+	if data == null or not (data is Dictionary):
+		return Vector2i(MobLevel.DEFAULT_MIN, MobLevel.DEFAULT_MAX)
+	return MobLevel.normalize_range(
+		int(data.get("level_min", MobLevel.DEFAULT_MIN)),
+		int(data.get("level_max", MobLevel.DEFAULT_MAX))
+	)
+
+
+static func first_decoration_cell(map_coords: Vector2i, model: String) -> Vector2i:
+	var data: Variant = get_map_data(map_coords)
+	if data == null or not (data is Dictionary):
+		return Vector2i(-1, -1)
+	var decorations: Variant = data.get("decorations", [])
+	if decorations is Array:
+		for entry: Variant in decorations:
+			if entry is Dictionary and str(entry.get("model", "")) == model:
+				return Vector2i(int(entry.get("row", -1)), int(entry.get("col", -1)))
+	return Vector2i(-1, -1)
+
+
+static func first_walkable_neighbor(map_coords: Vector2i, cell: Vector2i) -> Vector2i:
+	var offsets: Array[Vector2i] = [
+		Vector2i(0, 1),
+		Vector2i(0, -1),
+		Vector2i(1, 0),
+		Vector2i(-1, 0),
+	]
+	for offset: Vector2i in offsets:
+		var neighbor: Vector2i = cell + offset
+		if is_cell_walkable(map_coords, neighbor):
+			return neighbor
+	return Vector2i(-1, -1)
+
+
+static func is_cell_walkable(map_coords: Vector2i, cell: Vector2i) -> bool:
+	var data: Variant = get_map_data(map_coords)
+	if data == null or not (data is Dictionary):
+		return false
+	var grid: Variant = data.get("terrain")
+	if not (grid is Array) or cell.x < 0 or cell.x >= grid.size():
+		return false
+	var row: Variant = grid[cell.x]
+	if not (row is Array) or cell.y < 0 or cell.y >= row.size():
+		return false
+	var gap_cells: Dictionary = {}
+	var gaps: Variant = data.get("gaps", [])
+	if gaps is Array:
+		for entry: Variant in gaps:
+			if entry is Dictionary:
+				gap_cells[Vector2i(int(entry.get("row", -1)), int(entry.get("col", -1)))] = true
+	if gap_cells.has(cell):
+		return false
+	if int(row[cell.y]) != EMPTY:
+		return true
+	var walkways: Variant = data.get("walkways", [])
+	if walkways is Array:
+		for entry: Variant in walkways:
+			if entry is Dictionary and int(entry.get("row", -1)) == cell.x and int(entry.get("col", -1)) == cell.y:
+				return true
+	return false

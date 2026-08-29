@@ -1141,6 +1141,44 @@
         "I've seen this weather. It isn't weather.",
         "Don't make me say more, boy. Go look with your own eyes."
       ]
+    },
+    {
+      "row": 8,
+      "col": 13,
+      "id": "npc_8_13",
+      "name": "Handyman Oren",
+      "info": "Mends hulls, gates, and whatever the dock breaks next.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_trader_wears_cpt.png",
+      "stationary": true,
+      "dialogue": [
+        "You need a blade fitted, you come to me. You need a miracle, you keep walking.",
+        "I work what the dock can stand. Better forges live inland."
+      ],
+      "services": [
+        "craft",
+        "trade"
+      ],
+      "craft_kind": "equipment",
+      "craft_level_max": 10
+    },
+    {
+      "row": 9,
+      "col": 10,
+      "id": "npc_9_10",
+      "name": "Alchemist Pell",
+      "info": "Sells tonics. Pretends the smell is intentional.",
+      "sprite": "res://assets/textures/actor/npc/npc_pawn_trader_potions_cpt.png",
+      "stationary": true,
+      "dialogue": [
+        "Drink what I give you. Don't ask what was in the last batch.",
+        "I can brew the simple stuff here. The rest needs better glass."
+      ],
+      "services": [
+        "craft",
+        "trade"
+      ],
+      "craft_kind": "consumable",
+      "craft_level_max": 10
     }
   ],
   "lights": [

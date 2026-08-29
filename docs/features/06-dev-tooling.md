@@ -94,6 +94,10 @@ building `<img src>` and CSS `background-image` values:
 btn.innerHTML = `<img src="/map-editor/${model.icon}" ...>`;
 ```
 
+Header **Lv min** / **Lv max** (next to X/Y) write `level_min` / `level_max`
+into the map JSON. Enemies on that map roll a combat level in the range;
+default is `1`/`1`.
+
 ### Save workflow
 Click **Export JSON** → browser downloads the file. Drop it into
 `data/models/world/exploration/maps/` in the Godot project. No hot-reload —

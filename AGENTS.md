@@ -22,7 +22,7 @@ If the work is story, maps, NPCs, or player progression, also read
 
 A **turn-based tactical RPG** built on Godot 4.7 (mobile renderer), with a
 procedural tile-based arena, an AP/MP resource system, a full spell system,
-an inventory system (equipment + consumables), exploration/combat modes, a
+an inventory system (equipment, consumables, crafting materials, quest items), Fils currency, crafting/trading NPCs, exploration/combat modes, a
 browser-based admin toolset for authoring maps, spells, characters, and items,
 and a fantasy-themed adaptive HUD.
 
@@ -124,7 +124,8 @@ normally. Reference them via `res://` path in `SpellResource.icon`.
 ### Shield mechanic
 `TacticsPawnResource.shield_current` absorbs incoming damage before health.
 Use `stats.apply_damage(amount, pawn_res)`, not `apply_to_curr_health(-amount)`.
-Shield stacks additively, does not decay, resets to 0 at turn start.
+Shield stacks additively and persists across turns until spent by damage
+(`reset_turn()` must not clear it).
 
 ### Pathfinding / tile marking
 - `process_surrounding_tiles(root, distance, allies=[])` — BFS flood-fill.
@@ -163,8 +164,9 @@ singletons instead:
 
 ### NPC dialogue → combat trigger
 Clicking an NPC in exploration opens the dialogue via
-`controls.gd::open_npc_dialogue(data)`; on finish it emits
-`npc_dialogue_finished(data)` → `exploration_level.gd` checks
+`controls.gd::open_npc_dialogue(data)`. Last page with `services: ["craft","trade"]`
+shows Craft / Trade / Leave instead of Continue. Leave (and combat-trigger NPCs)
+still emit `npc_dialogue_finished(data)` → `exploration_level.gd` checks
 `starts_combat` + non-empty `combat_roster` (mob ids) and emits
 `mob_encountered(roster)` → combat loads on the same map.
 NPC schema lives in map JSON `npcs[]` (see `map_layouts.gd` header).
@@ -211,22 +213,32 @@ data/
       stats/
         stats_res.gd                           — StatsResource (mp_max, ap_max, spells array,
                                                   xp_reward, loot_items/loot_chances + roll_loot())
-        hero/*.tres  mob/*.tres                — per-class stats
+        hero/*.tres  mob/*.tres                — per-class stats (level-1 kits; maps scale enemies)
         player_roster.json                     — editable player team manifest (read by main.gd)
         player_progress.json                   — persisted hero levels/xp — LIVE DATA, don't reset
         service/progress_serv.gd               — ProgressService: load/save progress, xp_to_next()
                                                   curve (20 × (level+1)^1.5), add_xp() saves on every call
+        service/mob_level.gd                   — MobLevel: roll map level_min/max, duplicate+scale
+                                                  enemy StatsResource (HP, strategy points, spells, XP)
+      save/
+        game_save_serv.gd                      — GameSaveService: user://game_save.json playthrough
+                                                  (map, spawn cell, progress, inventory, hotbar)
       story/
         intro_ship.json                        — prelude beat sheet ({beats: [{speaker,text,image}]})
       exploration/maps/{x}_{y}.json            — map terrain+mobs+npcs+spawns+decorations+ramps+
-                                                  walkways+gaps+blocked_edges+lights
+                                                  walkways+gaps+blocked_edges+lights+level_min/max
                                                   (authoritative schema: map_layouts.gd header)
       items/
-        item_res.gd                            — ItemResource class (ItemType/EquipSlot/EffectType enums)
-        party_inventory_res.gd                 — PartyInventoryResource (runtime party_bag + equipment dicts)
-        player_inventory.json                  — persisted party bag + per-hero equipped items
+        item_res.gd                            — ItemResource class (ItemType EQUIPMENT/CONSUMABLE/CRAFTING/QUEST)
+        party_inventory_res.gd                 — PartyInventoryResource (party_bag, equipment, fils)
+        player_inventory.json                  — persisted party bag + per-hero equipped items + fils
+        recipes.json / sets.json / region_loot.json
         service/inventory_serv.gd              — InventoryService: load/save JSON, equip/unequip,
+                                                  min_level gate, 7-piece set bonus, Fils, bag cap 80,
                                                   apply_equipment_to_stats(), use_consumable() ONE-SHOT GUARD
+        service/recipe_serv.gd                 — RecipeService: recipes.json craft consume/pay
+        service/economy_serv.gd                — EconomyService: buy/sell, vendor stock by NPC cap
+        service/region_loot.gd                 — RegionLoot: map-theme mat drops + Fils per kill
       combat/participant/
         particpt_res.gd                        — stage constants, curr_pawn, selected_spell,
                                                   selected_item (ItemResource|null) — set mutually exclusively
@@ -280,6 +292,7 @@ data/
       controls.gd                              — HUD logic: set_hud_mode(), _update_hud_height(),
                                                   16-slot spell grid, portrait/landscape scaling
       controls.tscn                            — HUDBar (CharacterInfo 1/4 | SpellTable 2/4 | Actions 1/4)
+                                                   + CraftPanel + TradePanel overlays
     ui/
       compass/compass.gd                       — N/S/E/W compass (exploration only)
       stats_panel/stats_panel.gd               — CharacterInfo section script (inside HUDBar)
@@ -328,8 +341,8 @@ tools/
   map-editor-3d/                               — Three.js interactive 3D editor (docs/features/16-*.md)
   spell-editor/                                — spell CRUD editor (auto-loads via fs-store)
   character-editor/                            — character/stats CRUD, spell assignment, player roster,
-                                                  inventory equipment + party bag panels
-  item-editor/                                 — ItemResource CRUD editor (equipment + consumables)
+                                                  inventory equipment + party bag + fils
+  item-editor/                                 — ItemResource CRUD (4 types, min_level, set_id, prices, region)
 ```
 
 ---
@@ -358,12 +371,11 @@ to signal pass/fail. Always clean up disposable test map files (use coords like
   are keyboard/mouse/gamepad only for now.
 - **Line-of-sight** — `SpellResource.requires_line_of_sight` field exists but
   the check always passes (stubbed). No occlusion system implemented.
-- **Persistent mob defeat** — mobs respawn every exploration reload.
-  Hero levels/XP persist via `ProgressService` (`player_progress.json`), but
-  there is no full save system (no world state, no party state).
-- **Party/save system** — player roster is editable via the Characters Editor
-  (`player_roster.json`) and XP/levels persist, but there is no full
-  save/load system yet.
+- **Companion recruitment** — party roster is Rhovan-only until companions
+ are added to `player_roster.json`.
+- **Party/save system** — playthrough save (`user://game_save.json`) stores map,
+ spawn, `world_time`, mob encounter defeat/respawn state, progress, inventory,
+ hotbar. Recruited-companion world flags beyond the roster are still missing.
 - **Surrender button logic** — button exists in the HUD (Actions section) and
   is wired to `_player_wants_to_surrender()` stub. No logic implemented.
 - **Exploration HUD content** — Actions section shows "Btn1/Btn2/Btn3" placeholders
@@ -373,11 +385,10 @@ to signal pass/fail. Always clean up disposable test map files (use coords like
 - **AI item use** — opponent AI does not use consumables; item use is player-only.
 - **No slot-icon art** — the Inventory panel's equipment silhouette uses text-label
   placeholders for empty slots; no humanoid-silhouette/slot-icon art sourced yet.
-- **Story Act-1 scripted beats** — designed in `docs/storyline/` but NOT coded:
-  palace-fight scripted loss ("Domi Reversi" allegiance flip), forced-defeat
-  routing to the graveyard map, companion recruitment (Lysara/Varek/Brug —
-  sprites exist). Implemented story flow: see `docs/features/14-story-pipeline.md`.
-- **Crafting** — not implemented.
+- **Story Act-1 palace beat** — implemented: war-band fight on `2_0`, round-4
+  Reversi cutscene + mass flip, fair loss, wake on `-2_0` at grave-border,
+  Rhovan level 45 → 1. See `docs/features/14-story-pipeline.md`.
+  **Still missing:** companion recruitment (Lysara/Varek/Brug — sprites exist).
 - **SSAO / SSIL / SSR / SDFGI** — **permanently excluded**. These are Forward+ only
   features; this project uses the Forward Mobile renderer and they are silently
   ignored if enabled. Do not attempt to add them.

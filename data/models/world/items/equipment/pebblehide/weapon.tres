@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://btfykqdu2u351" path="res://data/models/world/items/item_res.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_name = "Pebblehide Blade"
+icon = "res://assets/textures/ui/icons/items/pebblehide_weapon.png"
+description = "Common rock panoply piece. Requires level 20."
+item_type = 0
+min_level = 20
+set_id = "pebblehide"
+buy_price = 138
+sell_price = 55
+region = "rock"
+equip_slot = 0
+stat_modifiers = { "strength": 9, "power": 3 }
+granted_spell = null
+target_type = 1
+effect_type = 1
+ap_cost = 0
+min_range = 0
+max_range = 0
+damage = 0
+damage_type = 0
+heal_amount = 0
+shield_amount = 0
+mp_amount = 0
+ap_amount = 0
+max_stack = 1

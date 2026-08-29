@@ -21,11 +21,35 @@ const INVENTORY_PATH: String = "res://data/models/world/items/player_inventory.j
 ## Enforced by [method add_item]. Equipping an item removes it from the bag (freeing
 ## a slot); unequipping returns it to the bag (consuming a slot, unless it stacks
 ## into an existing entry).
-const MAX_BAG_STACKS: int = 30
+const MAX_BAG_STACKS: int = 80
+const SETS_PATH: String = "res://data/models/world/items/sets.json"
+const SET_DIR: String = "res://data/models/world/items/equipment/"
+const SET_PIECES_REQUIRED: int = 7
+const NEW_GAME_FILS: int = 80
+const ALL_EQUIP_SLOTS: Array[int] = [
+	ItemResource.EquipSlot.WEAPON,
+	ItemResource.EquipSlot.HELMET,
+	ItemResource.EquipSlot.CHESTPLATE,
+	ItemResource.EquipSlot.BRACELET_LEFT,
+	ItemResource.EquipSlot.BRACELET_RIGHT,
+	ItemResource.EquipSlot.PANTS,
+	ItemResource.EquipSlot.BOOTS,
+]
+const SLOT_FILE_NAMES: Dictionary = {
+	ItemResource.EquipSlot.WEAPON: "weapon",
+	ItemResource.EquipSlot.HELMET: "helmet",
+	ItemResource.EquipSlot.CHESTPLATE: "chestplate",
+	ItemResource.EquipSlot.BRACELET_LEFT: "bracelet_left",
+	ItemResource.EquipSlot.BRACELET_RIGHT: "bracelet_right",
+	ItemResource.EquipSlot.PANTS: "pants",
+	ItemResource.EquipSlot.BOOTS: "boots",
+}
 
 ## The single shared inventory for the current play session.
 ## Set by [method load_or_default] and held here so all subsystems can reference it.
 var inventory: PartyInventoryResource = PartyInventoryResource.new()
+var progress_service: ProgressService = null
+var _set_catalog: Dictionary = {}
 
 
 ## Loads [code]player_inventory.json[/code] into [member inventory] and returns it.
@@ -49,19 +73,41 @@ func load_or_default() -> PartyInventoryResource:
 		push_warning("InventoryService: inventory JSON is malformed — starting empty")
 		return inventory
 
-	# ── party bag ────────────────────────────────────────────────────────────
-	if parsed.has("party_bag") and parsed["party_bag"] is Dictionary:
-		for res_path: String in parsed["party_bag"].keys():
-			var qty: int = int(parsed["party_bag"][res_path])
+	apply_dict(parsed)
+	return inventory
+
+
+func to_dict() -> Dictionary:
+	var data: Dictionary = {
+		"party_bag": {},
+		"equipment": {},
+		"fils": inventory.fils,
+	}
+	for res_path: String in inventory.party_bag.keys():
+		data["party_bag"][res_path] = inventory.party_bag[res_path]
+	for hero_id: String in inventory.equipment.keys():
+		var hero_equip: Dictionary = inventory.equipment[hero_id]
+		var slots_out: Dictionary = {}
+		for slot: int in hero_equip.keys():
+			var item: ItemResource = hero_equip[slot] as ItemResource
+			if item:
+				slots_out[str(slot)] = item.resource_path
+		if not slots_out.is_empty():
+			data["equipment"][hero_id] = slots_out
+	return data
+
+
+func apply_dict(data: Dictionary) -> void:
+	inventory = PartyInventoryResource.new()
+	inventory.fils = maxi(0, int(data.get("fils", 0)))
+	if data.has("party_bag") and data["party_bag"] is Dictionary:
+		for res_path: String in data["party_bag"].keys():
+			var qty: int = int(data["party_bag"][res_path])
 			if qty > 0 and ResourceLoader.exists(res_path):
 				inventory.party_bag[res_path] = qty
-			elif not ResourceLoader.exists(res_path):
-				push_warning("InventoryService: unknown item path in party_bag '%s' — skipping" % res_path)
-
-	# ── equipment ────────────────────────────────────────────────────────────
-	if parsed.has("equipment") and parsed["equipment"] is Dictionary:
-		for hero_id: String in parsed["equipment"].keys():
-			var slots: Variant = parsed["equipment"][hero_id]
+	if data.has("equipment") and data["equipment"] is Dictionary:
+		for hero_id: String in data["equipment"].keys():
+			var slots: Variant = data["equipment"][hero_id]
 			if not slots is Dictionary:
 				continue
 			var hero_equip: Dictionary = {}
@@ -72,38 +118,86 @@ func load_or_default() -> PartyInventoryResource:
 					var item: ItemResource = load(item_path) as ItemResource
 					if item:
 						hero_equip[slot] = item
-					else:
-						push_warning("InventoryService: '%s' is not an ItemResource — skipping" % item_path)
-				else:
-					push_warning("InventoryService: unknown item path in equipment '%s' — skipping" % item_path)
 			if not hero_equip.is_empty():
 				inventory.equipment[hero_id] = hero_equip
 
-	return inventory
+
+func apply_new_game() -> void:
+	inventory = PartyInventoryResource.new()
+	var potion: ItemResource = load("res://data/models/world/items/health_potion.tres") as ItemResource
+	if potion:
+		inventory.party_bag[potion.resource_path] = 5
+	var sword: ItemResource = load("res://data/models/world/items/iron_sword.tres") as ItemResource
+	var armor: ItemResource = load("res://data/models/world/items/leather_armor.tres") as ItemResource
+	var knight_equip: Dictionary = {}
+	if sword:
+		knight_equip[sword.equip_slot] = sword
+	if armor:
+		knight_equip[armor.equip_slot] = armor
+	if not knight_equip.is_empty():
+		inventory.equipment["knight"] = knight_equip
+	inventory.fils = NEW_GAME_FILS
+	save()
+
+
+func apply_debug_midgame() -> void:
+	apply_new_game()
+	var mat_ids: Array[String] = [
+		"scrap_iron", "dock_twine", "bone_splinter", "grave_dust", "femur_shard", "rattle_bead",
+		"stolen_clasp", "cutpurse_thread", "tax_ledger_scrap", "shadow_oil",
+		"horn_chip", "coarse_hide", "goose_down", "war_tusk",
+		"river_pebble", "granite_grit", "moss_stone", "quarry_dust",
+		"fish_scale", "salt_pearl", "kelp_fiber", "fishbone_needle",
+		"heartwood_chip", "amber_sap", "bark_plate", "leaf_gold",
+		"bent_nail", "slag_chunk", "union_token", "brick_crumb",
+	]
+	for mid: String in mat_ids:
+		var mat: ItemResource = load("res://data/models/world/items/materials/%s.tres" % mid) as ItemResource
+		if mat:
+			inventory.party_bag[mat.resource_path] = mini(18, mat.max_stack)
+	var cons_ids: Array[String] = [
+		"greater_health_potion", "shield_tonic", "stamina_draught", "rally_elixir",
+		"earth_flask", "water_flask", "fire_flask", "air_flask",
+	]
+	for cid: String in cons_ids:
+		var cons: ItemResource = load("res://data/models/world/items/consumables/%s.tres" % cid) as ItemResource
+		if cons:
+			inventory.party_bag[cons.resource_path] = mini(5, cons.max_stack)
+	var gear_paths: Array[String] = [
+		"res://data/models/world/items/equipment/bone_watch/weapon.tres",
+		"res://data/models/world/items/equipment/bone_watch/helmet.tres",
+		"res://data/models/world/items/equipment/bone_watch/chestplate.tres",
+		"res://data/models/world/items/equipment/bone_watch/bracelet_left.tres",
+		"res://data/models/world/items/equipment/bone_watch/bracelet_right.tres",
+		"res://data/models/world/items/equipment/bone_watch/pants.tres",
+		"res://data/models/world/items/equipment/bone_watch/boots.tres",
+		"res://data/models/world/items/equipment/cutpurse/weapon.tres",
+		"res://data/models/world/items/equipment/cutpurse/helmet.tres",
+		"res://data/models/world/items/equipment/cutpurse/boots.tres",
+		"res://data/models/world/items/equipment/farmyard/weapon.tres",
+		"res://data/models/world/items/equipment/farmyard/chestplate.tres",
+		"res://data/models/world/items/equipment/farmyard/pants.tres",
+		"res://data/models/world/items/equipment/pebblehide/helmet.tres",
+		"res://data/models/world/items/equipment/pebblehide/chestplate.tres",
+		"res://data/models/world/items/equipment/pebblehide/boots.tres",
+		"res://data/models/world/items/equipment/tidewell/weapon.tres",
+		"res://data/models/world/items/equipment/tidewell/bracelet_left.tres",
+		"res://data/models/world/items/equipment/stampede/weapon.tres",
+		"res://data/models/world/items/equipment/unfinished_crown/helmet.tres",
+		"res://data/models/world/items/equipment/imperial_tithe/weapon.tres",
+	]
+	for gpath: String in gear_paths:
+		if ResourceLoader.exists(gpath):
+			var gear: ItemResource = load(gpath) as ItemResource
+			if gear:
+				inventory.party_bag[gear.resource_path] = 1
+	inventory.fils = 8000
+	save()
 
 
 ## Serialises [member inventory] back to [code]player_inventory.json[/code].
 func save() -> void:
-	var data: Dictionary = {
-		"party_bag": {},
-		"equipment": {},
-	}
-
-	# party bag: path → quantity
-	for res_path: String in inventory.party_bag.keys():
-		data["party_bag"][res_path] = inventory.party_bag[res_path]
-
-	# equipment: hero_id → { slot_int_as_string → res_path }
-	for hero_id: String in inventory.equipment.keys():
-		var hero_equip: Dictionary = inventory.equipment[hero_id]
-		var slots_out: Dictionary = {}
-		for slot: int in hero_equip.keys():
-			var item: ItemResource = hero_equip[slot] as ItemResource
-			if item:
-				slots_out[str(slot)] = item.resource_path
-		if not slots_out.is_empty():
-			data["equipment"][hero_id] = slots_out
-
+	var data: Dictionary = to_dict()
 	var path: String = INVENTORY_PATH
 	# Convert res:// → absolute path for FileAccess.open in WRITE mode
 	if path.begins_with("res://"):
@@ -126,9 +220,22 @@ func save() -> void:
 ## If the target slot already holds an item, that item is unequipped first and
 ## returned to the bag (a same-slot "swap").
 ## Saves immediately. Returns [code]true[/code] on success.
-func equip(hero_id: String, item: ItemResource) -> bool:
+func can_equip(hero_id: String, item: ItemResource) -> bool:
+	if item == null or item.item_type != ItemResource.ItemType.EQUIPMENT:
+		return false
+	if item.min_level <= 1:
+		return true
+	if progress_service == null:
+		return true
+	return progress_service.get_level(hero_id) >= item.min_level
+
+
+func equip(hero_id: String, item: ItemResource, save_now: bool = true) -> bool:
 	if item.item_type != ItemResource.ItemType.EQUIPMENT:
 		push_warning("InventoryService.equip: item '%s' is not equipment" % item.item_name)
+		return false
+	if not can_equip(hero_id, item):
+		push_warning("InventoryService.equip: '%s' requires level %d" % [item.item_name, item.min_level])
 		return false
 	if get_quantity(item) <= 0:
 		push_warning("InventoryService.equip: '%s' is not in the party bag" % item.item_name)
@@ -137,17 +244,16 @@ func equip(hero_id: String, item: ItemResource) -> bool:
 	if not inventory.equipment.has(hero_id):
 		inventory.equipment[hero_id] = {}
 
-	# Swap out whatever currently occupies the slot, returning it to the bag.
 	var slot: int = item.equip_slot
 	if inventory.equipment[hero_id].has(slot):
 		var previous: ItemResource = inventory.equipment[hero_id][slot] as ItemResource
 		if previous:
 			add_item(previous, 1)
 
-	# Consume the new item from the bag and equip it.
-	consume(item)
+	consume(item, false)
 	inventory.equipment[hero_id][slot] = item
-	save()
+	if save_now:
+		save()
 	return true
 
 
@@ -184,42 +290,210 @@ func get_equipped(hero_id: String, slot: ItemResource.EquipSlot) -> ItemResource
 func apply_equipment_to_stats(hero_id: String, stats: Stats) -> void:
 	if not inventory.equipment.has(hero_id):
 		return
+	var set_ids: Array[String] = []
 	for slot: int in inventory.equipment[hero_id].keys():
 		var item: ItemResource = inventory.equipment[hero_id][slot] as ItemResource
 		if not item:
 			continue
-		# Apply flat stat modifiers
-		for stat_key: String in item.stat_modifiers.keys():
-			var delta: int = int(item.stat_modifiers[stat_key])
-			match stat_key:
-				"max_health":
-					stats.base_max_health += delta
-				"vitality":
-					stats.vitality += delta
-				"strength":
-					stats.strength += delta
-				"agility":
-					stats.agility += delta
-				"intelligence":
-					stats.intelligence += delta
-				"wisdom":
-					stats.wisdom += delta
-				"mp_max":
-					stats.mp_max += delta
-				"ap_max":
-					stats.ap_max += delta
-				"movement":
-					stats.movement += delta
-				"range", "cast_range":
-					stats.cast_range += delta
-				"power":
-					stats.power += delta
-				_:
-					push_warning("InventoryService: unknown stat_modifier key '%s' on item '%s'" % [stat_key, item.item_name])
-		# Append granted spell (if any, and not already in the list)
+		apply_stat_modifiers(stats, item.stat_modifiers)
 		if item.granted_spell and not stats.spells.has(item.granted_spell):
 			stats.spells.append(item.granted_spell)
+		set_ids.append(item.set_id)
+	if set_ids.size() >= SET_PIECES_REQUIRED:
+		var sid: String = set_ids[0]
+		var complete: bool = sid != ""
+		for other: String in set_ids:
+			if other != sid:
+				complete = false
+				break
+		if complete:
+			var bonus: Dictionary = get_set_bonus(sid)
+			if not bonus.is_empty():
+				apply_stat_modifiers(stats, bonus)
 	stats._recalculate_derived()
+
+
+static func apply_stat_modifiers(stats: Stats, modifiers: Dictionary) -> void:
+	for stat_key: String in modifiers.keys():
+		var raw: Variant = modifiers[stat_key]
+		match stat_key:
+			"max_health":
+				stats.base_max_health += int(raw)
+			"vitality":
+				stats.vitality += int(raw)
+			"strength":
+				stats.strength += int(raw)
+			"agility":
+				stats.agility += int(raw)
+			"intelligence":
+				stats.intelligence += int(raw)
+			"wisdom":
+				stats.wisdom += int(raw)
+			"mp_max":
+				stats.mp_max += int(raw)
+			"ap_max":
+				stats.ap_max += int(raw)
+			"movement":
+				stats.movement += int(raw)
+			"range", "cast_range":
+				stats.cast_range += int(raw)
+			"power":
+				stats.power += int(raw)
+			"resist_physical":
+				stats.resist_physical += float(raw)
+			"resist_earth":
+				stats.resist_earth += float(raw)
+			"resist_water":
+				stats.resist_water += float(raw)
+			"resist_fire":
+				stats.resist_fire += float(raw)
+			"resist_air":
+				stats.resist_air += float(raw)
+			"crit_rate":
+				stats.crit_rate += float(raw)
+			"crit_damage":
+				stats.crit_damage += float(raw)
+			_:
+				push_warning("InventoryService: unknown stat_modifier key '%s'" % stat_key)
+
+
+func get_fils() -> int:
+	return inventory.fils
+
+
+func add_fils(amount: int) -> void:
+	if amount <= 0:
+		return
+	inventory.fils += amount
+	save()
+
+
+func spend_fils(amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if inventory.fils < amount:
+		return false
+	inventory.fils -= amount
+	save()
+	return true
+
+
+func get_set_catalog() -> Dictionary:
+	if _set_catalog.is_empty():
+		_load_set_catalog()
+	return _set_catalog
+
+
+func get_set_bonus(set_id: String) -> Dictionary:
+	var entry: Variant = get_set_catalog().get(set_id, {})
+	if entry is Dictionary:
+		var bonus: Variant = (entry as Dictionary).get("bonus", {})
+		if bonus is Dictionary:
+			return bonus
+	return {}
+
+
+func get_set_name(set_id: String) -> String:
+	var entry: Variant = get_set_catalog().get(set_id, {})
+	if entry is Dictionary:
+		return str((entry as Dictionary).get("name", set_id))
+	return set_id
+
+
+func get_equipped_set_progress(hero_id: String) -> Dictionary:
+	var counts: Dictionary = {}
+	if not inventory.equipment.has(hero_id):
+		return {"set_id": "", "name": "", "count": 0, "required": SET_PIECES_REQUIRED}
+	for slot: int in inventory.equipment[hero_id].keys():
+		var item: ItemResource = inventory.equipment[hero_id][slot] as ItemResource
+		if item == null or item.set_id == "":
+			continue
+		counts[item.set_id] = int(counts.get(item.set_id, 0)) + 1
+	var best_id: String = ""
+	var best_n: int = 0
+	for sid: String in counts.keys():
+		if int(counts[sid]) > best_n:
+			best_n = int(counts[sid])
+			best_id = sid
+	return {
+		"set_id": best_id,
+		"name": get_set_name(best_id) if best_id != "" else "",
+		"count": best_n,
+		"required": SET_PIECES_REQUIRED,
+	}
+
+
+func load_set_piece(set_id: String, slot: int) -> ItemResource:
+	var fname: String = str(SLOT_FILE_NAMES.get(slot, ""))
+	if set_id == "" or fname == "":
+		return null
+	var path: String = SET_DIR + set_id + "/" + fname + ".tres"
+	if ResourceLoader.exists(path):
+		return load(path) as ItemResource
+	return null
+
+
+func is_set_piece_equipped(hero_id: String, set_id: String, slot: int) -> bool:
+	var current: ItemResource = get_equipped(hero_id, slot)
+	return current != null and current.set_id == set_id
+
+
+func find_owned_set_piece(hero_id: String, set_id: String, slot: int) -> ItemResource:
+	if set_id == "":
+		return null
+	var equipped: ItemResource = get_equipped(hero_id, slot)
+	if equipped and equipped.set_id == set_id:
+		return equipped
+	for item: ItemResource in get_bag_items():
+		if item.item_type == ItemResource.ItemType.EQUIPMENT \
+				and item.set_id == set_id and int(item.equip_slot) == slot:
+			return item
+	return null
+
+
+func owned_set_piece_count(hero_id: String, set_id: String) -> int:
+	var n: int = 0
+	for slot: int in ALL_EQUIP_SLOTS:
+		if find_owned_set_piece(hero_id, set_id, slot) != null:
+			n += 1
+	return n
+
+
+func can_equip_set(hero_id: String, set_id: String) -> bool:
+	if set_id == "":
+		return false
+	for slot: int in ALL_EQUIP_SLOTS:
+		var piece: ItemResource = find_owned_set_piece(hero_id, set_id, slot)
+		if piece == null:
+			return false
+		if is_set_piece_equipped(hero_id, set_id, slot):
+			continue
+		if not can_equip(hero_id, piece):
+			return false
+	return true
+
+
+func equip_set(hero_id: String, set_id: String) -> bool:
+	if not can_equip_set(hero_id, set_id):
+		return false
+	for slot: int in ALL_EQUIP_SLOTS:
+		if is_set_piece_equipped(hero_id, set_id, slot):
+			continue
+		var piece: ItemResource = find_owned_set_piece(hero_id, set_id, slot)
+		if piece == null or not equip(hero_id, piece, false):
+			save()
+			return false
+	save()
+	return true
+
+
+func _load_set_catalog() -> void:
+	_set_catalog = {}
+	if not FileAccess.file_exists(SETS_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETS_PATH))
+	if parsed is Dictionary:
+		_set_catalog = parsed
 
 
 # ── Consumable bag helpers ───────────────────────────────────────────────────
@@ -287,7 +561,7 @@ func add_item(item: ItemResource, qty: int = 1) -> bool:
 ## Removes one use of [param item] from the party bag.
 ## Call this AFTER the item's effect has been successfully applied.
 ## Saves immediately.  Removes the key entirely when qty reaches 0.
-func consume(item: ItemResource) -> void:
+func consume(item: ItemResource, save_now: bool = true) -> void:
 	var path: String = item.resource_path
 	if not inventory.party_bag.has(path):
 		push_warning("InventoryService.consume: '%s' not in party bag" % item.item_name)
@@ -295,7 +569,8 @@ func consume(item: ItemResource) -> void:
 	inventory.party_bag[path] -= 1
 	if inventory.party_bag[path] <= 0:
 		inventory.party_bag.erase(path)
-	save()
+	if save_now:
+		save()
 
 
 # ── In-combat consumable use ─────────────────────────────────────────────────
@@ -355,8 +630,8 @@ func use_consumable(caster_pawn: TacticsPawn, target_pawn: TacticsPawn, item: It
 			if DebugLog.debug_enabled:
 				print("[Item] '%s' added %d shield to %s" % [item.item_name, item.shield_amount, target_pawn.stats.override_name])
 		ItemResource.EffectType.RESTORE:
-			target_pawn.res.mp_current = mini(target_pawn.res.mp_current + item.mp_amount, target_pawn.stats.mp_max)
-			target_pawn.res.ap_current = mini(target_pawn.res.ap_current + item.ap_amount, target_pawn.stats.ap_max)
+			target_pawn.res.mp_current = maxi(0, target_pawn.res.mp_current + item.mp_amount)
+			target_pawn.res.ap_current = maxi(0, target_pawn.res.ap_current + item.ap_amount)
 			if DebugLog.debug_enabled:
 				print("[Item] '%s' restored %d MP and %d AP to %s" % [
 					item.item_name, item.mp_amount, item.ap_amount, target_pawn.stats.override_name])

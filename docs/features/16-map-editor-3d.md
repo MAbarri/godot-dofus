@@ -51,6 +51,8 @@ Same underlying map JSON as the 2D editor and the game (schema documented in
   `light-presets.js` (map JSON `lights[]`, consumed by the day/night cycle —
   see `12-day-night-cycle.md`).
 - **Map rotation** — reuses `rotate-map.js` from the 2D editor.
+- **Enemy level range** — header **Lv min** / **Lv max** (same fields as the
+  2D editor) write `level_min` / `level_max` for combat scaling.
 
 ---
 

@@ -24,16 +24,36 @@ func load_or_default() -> HotbarLayoutResource:
 
 
 func save() -> void:
-	var data: Dictionary = {"heroes": {}}
-	for hero_id: String in layout.heroes.keys():
-		data["heroes"][hero_id] = _slots_to_json(layout.heroes[hero_id])
-	var path: String = _absolute(save_path)
-	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	var data: Dictionary = to_dict()
+	var write_path: String = _absolute(save_path)
+	var file: FileAccess = FileAccess.open(write_path, FileAccess.WRITE)
 	if file == null:
-		push_error("HotbarService: could not write hotbar to %s" % path)
+		push_error("HotbarService: could not write hotbar to %s" % save_path)
 		return
 	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
+
+
+func to_dict() -> Dictionary:
+	var data: Dictionary = {"heroes": {}}
+	for hero_id: String in layout.heroes.keys():
+		data["heroes"][hero_id] = _slots_to_json(layout.heroes[hero_id])
+	return data
+
+
+func apply_dict(data: Dictionary) -> void:
+	layout = HotbarLayoutResource.new()
+	if not (data.has("heroes") and data["heroes"] is Dictionary):
+		return
+	for hero_id: String in data["heroes"].keys():
+		var raw_slots: Variant = data["heroes"][hero_id]
+		if raw_slots is Array:
+			layout.heroes[hero_id] = _normalize_slots(raw_slots)
+
+
+func clear_all() -> void:
+	layout = HotbarLayoutResource.new()
+	save()
 
 
 func ensure_default(hero_id: String, spells: Array, consumables: Array[ItemResource]) -> void:
@@ -111,6 +131,34 @@ func remove_unavailable_spells(hero_id: String, available_paths: Array[String]) 
 		if str(entry.get("type", "")) == "spell" and not available_paths.has(str(entry.get("path", ""))):
 			slots[i] = {}
 			changed = true
+	if changed:
+		layout.heroes[hero_id] = slots
+		save()
+	return changed
+
+
+func fill_unlocked_spells(hero_id: String, spells: Array) -> bool:
+	var slots: Array = get_slots(hero_id)
+	var assigned: Dictionary = {}
+	for entry: Dictionary in slots:
+		if str(entry.get("type", "")) == "spell":
+			assigned[str(entry.get("path", ""))] = true
+	var changed: bool = false
+	for spell: SpellResource in spells:
+		if spell == null or spell.resource_path == "":
+			continue
+		if assigned.has(spell.resource_path):
+			continue
+		var placed: bool = false
+		for i: int in range(slots.size()):
+			if slots[i].is_empty():
+				slots[i] = {"type": "spell", "path": spell.resource_path}
+				assigned[spell.resource_path] = true
+				changed = true
+				placed = true
+				break
+		if not placed:
+			break
 	if changed:
 		layout.heroes[hero_id] = slots
 		save()

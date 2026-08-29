@@ -24,29 +24,29 @@ signal hotbar_changed(hero_id: String)
 signal equipment_changed(hero_id: String)
 
 ## Fallback hero roster if [code]player_roster.json[/code] can't be read.
-const FALLBACK_ROSTER: Array[String] = ["archer", "chemist", "cleric", "knight"]
+const FALLBACK_ROSTER: Array[String] = ["knight"]
 const ROSTER_PATH: String = "res://data/models/world/stats/player_roster.json"
 const HERO_STATS_DIR: String = "res://data/models/world/stats/hero/"
 
 const SLOT_SIZE: Vector2 = Vector2(52, 52)
-const CELL_SIZE: Vector2 = Vector2(44, 44)
+const CELL_SIZE: Vector2 = Vector2(52, 52)
 ## Bag grid column count — landscape gets a wide 6×5 grid, portrait a taller
 ## 5×6 grid (same 30-cell total), mirroring the spell hotbar's landscape/portrait
 ## column swap so the grid fills the available shape well in both orientations.
 const BAG_COLUMNS_LANDSCAPE: int = 6
 const BAG_COLUMNS_PORTRAIT: int  = 5
-const BAG_TOTAL_CELLS: int = 30
+const BAG_TOTAL_CELLS: int = 80
+var _bag_filter: int = -1
 
 ## Panel margin from the screen edges (left/top/right). Smaller in portrait so
 ## the panel content fills more of the narrower screen.
 const MARGIN_LANDSCAPE: float = 72.0
 const MARGIN_PORTRAIT: float  = 28.0
-const TOP_MARGIN_LANDSCAPE: float = 20.0
+const TOP_MARGIN_LANDSCAPE: float = 56.0
 const TOP_MARGIN_PORTRAIT: float = 280.0
 const GAP_ABOVE_HUD: float = 20.0
 const MAX_WIDTH: float = 720.0
 const MAX_HEIGHT_LANDSCAPE: float = 456.0
-const MAX_HEIGHT_PORTRAIT: float = 536.0
 const PORTRAIT_PANEL_SCALE: float = 1.1
 
 ## Anatomical layout of the 7 equip slots inside the silhouette [Control].
@@ -115,18 +115,17 @@ func _on_viewport_resized() -> void:
 ## margins in portrait so the content fills more of the narrower screen.
 func _reposition() -> void:
 	clip_contents = true
-	var view_size: Vector2 = get_viewport_rect().size
+	var view_size: Vector2 = Vector2(TacticsControls.layout_size())
 	_is_portrait = view_size.y > view_size.x
 	var bar_h: float = _hud_height(view_size)
 	var top_m: float = TOP_MARGIN_PORTRAIT if _is_portrait else TOP_MARGIN_LANDSCAPE
 	var margin: float = MARGIN_PORTRAIT if _is_portrait else MARGIN_LANDSCAPE
 	var avail_h: float = maxf(1.0, view_size.y - bar_h - GAP_ABOVE_HUD - top_m)
-	var max_h: float = MAX_HEIGHT_PORTRAIT if _is_portrait else MAX_HEIGHT_LANDSCAPE
 	var card_w: float = minf(MAX_WIDTH, view_size.x - margin * 2.0)
-	var card_h: float = minf(avail_h, max_h)
+	var card_h: float = avail_h if _is_portrait else minf(avail_h, MAX_HEIGHT_LANDSCAPE * TacticsControls.ui_scale())
 	if _is_portrait:
 		card_w = minf(card_w * PORTRAIT_PANEL_SCALE, view_size.x - margin * 2.0)
-		card_h = minf(card_h * PORTRAIT_PANEL_SCALE, avail_h)
+		card_h *= 0.95
 	anchor_left = 0.5
 	anchor_right = 0.5
 	anchor_top = 0.0
@@ -247,6 +246,13 @@ func _build_header(outer: VBoxContainer) -> void:
 	title.add_theme_font_size_override("font_size", TacticsControls.ui_font(18))
 	header.add_child(title)
 
+	if _inv_service:
+		var fils: Label = Label.new()
+		fils.text = "%d Fils" % _inv_service.get_fils()
+		fils.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
+		fils.add_theme_color_override("font_color", Color(0.95, 0.86, 0.4))
+		header.add_child(fils)
+
 	var close_btn: Button = Button.new()
 	close_btn.text = "✕"
 	close_btn.custom_minimum_size = TacticsControls.ui_size(Vector2(32, 32))
@@ -299,7 +305,7 @@ func _prepare_hotbar() -> void:
 	if ResourceLoader.exists(stats_path):
 		var stats_res: StatsResource = load(stats_path) as StatsResource
 		if stats_res:
-			spells = stats_res.spells.duplicate()
+			spells = ProgressService.unlocked_class_spells(stats_res.spells, _hero_level())
 	if _inv_service.inventory.equipment.has(_selected_hero_id):
 		var equipped: Dictionary = _inv_service.inventory.equipment[_selected_hero_id]
 		for item: ItemResource in equipped.values():
@@ -307,6 +313,12 @@ func _prepare_hotbar() -> void:
 				spells.append(item.granted_spell)
 	_hotbar_service.ensure_default(
 		_selected_hero_id, spells, _inv_service.get_available_consumables())
+	var paths: Array[String] = []
+	for spell: SpellResource in spells:
+		if spell and spell.resource_path != "":
+			paths.append(spell.resource_path)
+	_hotbar_service.remove_unavailable_spells(_selected_hero_id, paths)
+	_hotbar_service.fill_unlocked_spells(_selected_hero_id, spells)
 
 
 # ── Equipment pane (silhouette) ──────────────────────────────────────────────
@@ -314,8 +326,8 @@ func _prepare_hotbar() -> void:
 func _build_equipment_pane(main_row: BoxContainer) -> void:
 	var pane: VBoxContainer = VBoxContainer.new()
 	pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pane.size_flags_vertical   = Control.SIZE_EXPAND_FILL
-	pane.size_flags_stretch_ratio = 1.0
+	pane.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if _is_portrait else Control.SIZE_EXPAND_FILL
+	pane.size_flags_stretch_ratio = 0.0 if _is_portrait else 1.0
 	pane.add_theme_constant_override("separation", 4)
 	main_row.add_child(pane)
 
@@ -330,9 +342,18 @@ func _build_equipment_pane(main_row: BoxContainer) -> void:
 	section_lbl.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	section_lbl.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
 	pane.add_child(section_lbl)
+	if _inv_service:
+		var prog: Dictionary = _inv_service.get_equipped_set_progress(_selected_hero_id)
+		if str(prog.get("set_id", "")) != "":
+			var set_lbl: Label = Label.new()
+			set_lbl.text = "%s %d/%d" % [str(prog.get("name", "")), int(prog.get("count", 0)), int(prog.get("required", 7))]
+			set_lbl.add_theme_font_size_override("font_size", TacticsControls.ui_font(12))
+			set_lbl.add_theme_color_override("font_color", Color(0.75, 0.85, 0.95))
+			pane.add_child(set_lbl)
 
 	_silhouette = Control.new()
-	_silhouette.custom_minimum_size = TacticsControls.ui_size(Vector2(196, 242))
+	_silhouette.clip_contents = false
+	_silhouette.custom_minimum_size = TacticsControls.ui_size(Vector2(196, 242)).round()
 	if _is_portrait:
 		var body_wrap: CenterContainer = CenterContainer.new()
 		body_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -360,8 +381,8 @@ func _build_silhouette_slots() -> void:
 
 	for slot: int in SLOT_LAYOUT.keys():
 		var btn: Button = Button.new()
-		var slot_size: Vector2 = TacticsControls.ui_size(SLOT_SIZE)
-		btn.position = TacticsControls.ui_size(SLOT_LAYOUT[slot])
+		var slot_size: Vector2 = TacticsControls.ui_size(SLOT_SIZE).round()
+		btn.position = TacticsControls.ui_size(SLOT_LAYOUT[slot]).round()
 		btn.custom_minimum_size = slot_size
 		btn.size = slot_size
 		_style_icon_slot(btn)
@@ -390,54 +411,95 @@ func _on_slot_pressed(slot: int) -> void:
 
 func _build_bag_pane(main_row: BoxContainer) -> void:
 	var pane: VBoxContainer = VBoxContainer.new()
-	pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pane.size_flags_vertical   = Control.SIZE_EXPAND_FILL
 	pane.size_flags_stretch_ratio = 1.0
 	pane.add_theme_constant_override("separation", 4)
-	main_row.add_child(pane)
 
 	_bag_header = Label.new()
 	_bag_header.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
 	_bag_header.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
+	if _is_portrait:
+		_bag_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pane.add_child(_bag_header)
+
+	var filters: HBoxContainer = HBoxContainer.new()
+	filters.add_theme_constant_override("separation", 4)
+	if _is_portrait:
+		filters.alignment = BoxContainer.ALIGNMENT_CENTER
+	pane.add_child(filters)
+	for pair: Array in [[-1, "All"], [0, "Gear"], [1, "Use"], [2, "Mats"], [3, "Quest"]]:
+		var fb: Button = Button.new()
+		fb.text = str(pair[1])
+		fb.toggle_mode = true
+		fb.button_pressed = _bag_filter == int(pair[0])
+		fb.custom_minimum_size = TacticsControls.ui_size(Vector2(48, 26))
+		fb.add_theme_font_size_override("font_size", TacticsControls.ui_font(11))
+		fb.pressed.connect(_on_filter_pressed.bind(int(pair[0])))
+		filters.add_child(fb)
 
 	_bag_grid = GridContainer.new()
 	_bag_grid.columns = BAG_COLUMNS_PORTRAIT if _is_portrait else BAG_COLUMNS_LANDSCAPE
 	_bag_grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_bag_grid.add_theme_constant_override("h_separation", 4)
 	_bag_grid.add_theme_constant_override("v_separation", 4)
-	if _is_portrait:
-		_bag_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		var wrap: CenterContainer = CenterContainer.new()
-		wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		wrap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		pane.add_child(wrap)
-		wrap.add_child(_bag_grid)
-	else:
-		_bag_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pane.add_child(_bag_grid)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var cell_h: float = TacticsControls.ui_size(CELL_SIZE).y
+	scroll.custom_minimum_size = Vector2(0, cell_h * (4.0 if _is_portrait else 2.0) + 16.0)
+	_bag_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if _is_portrait else Control.SIZE_EXPAND_FILL
+	var grid_pad: MarginContainer = MarginContainer.new()
+	grid_pad.add_theme_constant_override("margin_left", 2)
+	grid_pad.add_theme_constant_override("margin_right", 2)
+	grid_pad.add_theme_constant_override("margin_top", 2)
+	grid_pad.add_theme_constant_override("margin_bottom", 2)
+	grid_pad.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if _is_portrait else Control.SIZE_EXPAND_FILL
+	pane.add_child(scroll)
+	scroll.add_child(grid_pad)
+	grid_pad.add_child(_bag_grid)
 
 	_build_bag_cells()
+	if _is_portrait:
+		var cols: int = BAG_COLUMNS_PORTRAIT
+		var cell: Vector2 = TacticsControls.ui_size(CELL_SIZE)
+		pane.custom_minimum_size.x = float(cols) * cell.x + float(cols - 1) * 4.0 + 8.0
+		pane.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var row: HBoxContainer = HBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var left_pad: Control = Control.new()
+		left_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var right_pad: Control = Control.new()
+		right_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(left_pad)
+		row.add_child(pane)
+		row.add_child(right_pad)
+		main_row.add_child(row)
+	else:
+		pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		main_row.add_child(pane)
 
 
 func _build_bag_cells() -> void:
 	for child: Node in _bag_grid.get_children():
 		child.queue_free()
 
-	var items: Array[ItemResource] = _inv_service.get_bag_items()
+	var items: Array[ItemResource] = []
+	for item: ItemResource in _inv_service.get_bag_items():
+		if _bag_filter < 0 or int(item.item_type) == _bag_filter:
+			items.append(item)
 	_bag_header.text = "── Party Bag (%d/%d) ──" % [items.size(), InventoryService.MAX_BAG_STACKS]
 
 	var total_cells: int = BAG_TOTAL_CELLS
-	var cell_size: Vector2 = TacticsControls.ui_size(CELL_SIZE)
+	var cell_size: Vector2 = TacticsControls.ui_size(CELL_SIZE).round()
 	for i: int in range(total_cells):
 		var cell: Control = Control.new()
 		cell.custom_minimum_size = cell_size
+		cell.clip_contents = false
 		var btn: Button = Button.new()
-		btn.set_anchors_preset(Control.PRESET_FULL_RECT)
-		btn.expand_icon = true
-		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_style_icon_slot(btn)
 		cell.add_child(btn)
 
 		if i < items.size():
@@ -461,6 +523,11 @@ func _build_bag_cells() -> void:
 			btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 		_bag_grid.add_child(cell)
+
+
+func _on_filter_pressed(kind: int) -> void:
+	_bag_filter = kind
+	_rebuild()
 
 
 func _on_bag_item_pressed(item: ItemResource) -> void:
@@ -494,6 +561,176 @@ func _confirm_equip(item: ItemResource) -> void:
 		equipment_changed.emit(_selected_hero_id)
 	_close_detail()
 	_rebuild()
+
+
+func _open_set_preview(item: ItemResource) -> void:
+	_close_detail()
+	if item == null or item.set_id == "" or _inv_service == null:
+		return
+	_detail_overlay = _build_set_overlay(item.set_id)
+	add_child(_detail_overlay)
+
+
+func _confirm_equip_set(set_id: String) -> void:
+	if _inv_service.equip_set(_selected_hero_id, set_id):
+		equipment_changed.emit(_selected_hero_id)
+	_close_detail()
+	_rebuild()
+
+
+func _build_set_overlay(set_id: String) -> Control:
+	var overlay: Control = Control.new()
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	var dim: ColorRect = ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.0, 0.0, 0.0, 0.6)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(dim)
+
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(center)
+
+	var card: PanelContainer = PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(card)
+
+	var margin: MarginContainer = MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 16)
+	card.add_child(margin)
+
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	margin.add_child(col)
+
+	var title: Label = Label.new()
+	title.text = _inv_service.get_set_name(set_id)
+	title.add_theme_font_size_override("font_size", TacticsControls.ui_font(20))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(title)
+
+	var equipped_n: int = 0
+	var owned_n: int = _inv_service.owned_set_piece_count(_selected_hero_id, set_id)
+	for slot: int in InventoryService.ALL_EQUIP_SLOTS:
+		if _inv_service.is_set_piece_equipped(_selected_hero_id, set_id, slot):
+			equipped_n += 1
+	var prog: Label = Label.new()
+	prog.text = "Equipped %d/%d · Owned %d/%d" % [
+		equipped_n, InventoryService.SET_PIECES_REQUIRED,
+		owned_n, InventoryService.SET_PIECES_REQUIRED,
+	]
+	prog.add_theme_font_size_override("font_size", TacticsControls.ui_font(13))
+	prog.add_theme_color_override("font_color", Color(0.75, 0.85, 0.95))
+	prog.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(prog)
+
+	var body: BoxContainer = VBoxContainer.new() if _is_portrait else HBoxContainer.new()
+	body.add_theme_constant_override("separation", 20)
+	col.add_child(body)
+
+	var silhouette: Control = Control.new()
+	silhouette.custom_minimum_size = TacticsControls.ui_size(Vector2(196, 242)).round()
+	silhouette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sil_wrap: CenterContainer = CenterContainer.new()
+	sil_wrap.add_child(silhouette)
+	body.add_child(sil_wrap)
+	_fill_set_silhouette(silhouette, set_id)
+
+	var bonus_pane: VBoxContainer = VBoxContainer.new()
+	bonus_pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bonus_pane.custom_minimum_size = TacticsControls.ui_size(Vector2(200, 0))
+	bonus_pane.add_theme_constant_override("separation", 6)
+	body.add_child(bonus_pane)
+
+	var bonus_hdr: Label = Label.new()
+	bonus_hdr.text = "Complete Set Bonus"
+	bonus_hdr.add_theme_font_size_override("font_size", TacticsControls.ui_font(15))
+	bonus_hdr.add_theme_color_override("font_color", Color(0.9, 0.85, 0.6))
+	bonus_pane.add_child(bonus_hdr)
+
+	var req: Label = Label.new()
+	req.text = "Requires all %d pieces equipped" % InventoryService.SET_PIECES_REQUIRED
+	req.add_theme_font_size_override("font_size", TacticsControls.ui_font(12))
+	req.add_theme_color_override("font_color", Color(0.7, 0.7, 0.75))
+	req.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bonus_pane.add_child(req)
+
+	var bonus: Dictionary = _inv_service.get_set_bonus(set_id)
+	if bonus.is_empty():
+		var empty: Label = Label.new()
+		empty.text = "No set bonus listed"
+		empty.add_theme_font_size_override("font_size", TacticsControls.ui_font(14))
+		bonus_pane.add_child(empty)
+	else:
+		for k: String in bonus.keys():
+			var line: Label = Label.new()
+			line.text = _bonus_line(k, bonus[k])
+			line.add_theme_font_size_override("font_size", TacticsControls.ui_font(15))
+			bonus_pane.add_child(line)
+
+	var btns: HBoxContainer = HBoxContainer.new()
+	btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	btns.add_theme_constant_override("separation", 12)
+	col.add_child(btns)
+
+	var equip_all: Button = Button.new()
+	equip_all.text = "Equip Set"
+	equip_all.custom_minimum_size = TacticsControls.ui_size(Vector2(180, 40))
+	equip_all.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
+	if owned_n < InventoryService.SET_PIECES_REQUIRED:
+		equip_all.disabled = true
+		equip_all.text = "Need all %d pieces" % InventoryService.SET_PIECES_REQUIRED
+	elif not _inv_service.can_equip_set(_selected_hero_id, set_id):
+		equip_all.disabled = true
+		equip_all.text = "Need higher level"
+	else:
+		equip_all.pressed.connect(_confirm_equip_set.bind(set_id))
+	btns.add_child(equip_all)
+
+	var dismiss: Button = Button.new()
+	dismiss.text = "Close"
+	dismiss.custom_minimum_size = TacticsControls.ui_size(Vector2(120, 40))
+	dismiss.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
+	dismiss.pressed.connect(_close_detail)
+	btns.add_child(dismiss)
+
+	return overlay
+
+
+func _fill_set_silhouette(silhouette: Control, set_id: String) -> void:
+	for slot: int in SLOT_LAYOUT.keys():
+		var btn: Button = Button.new()
+		var slot_size: Vector2 = TacticsControls.ui_size(SLOT_SIZE).round()
+		btn.position = TacticsControls.ui_size(SLOT_LAYOUT[slot]).round()
+		btn.custom_minimum_size = slot_size
+		btn.size = slot_size
+		btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_style_icon_slot(btn)
+		var piece: ItemResource = _inv_service.load_set_piece(set_id, slot)
+		if piece:
+			_apply_item_visual(btn, piece)
+			btn.tooltip_text = _describe_item(piece)
+		else:
+			btn.text = SLOT_LABELS[slot]
+			btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(10))
+		if _inv_service.is_set_piece_equipped(_selected_hero_id, set_id, slot):
+			btn.modulate = Color.WHITE
+		else:
+			btn.modulate = Color(0.42, 0.42, 0.48)
+		silhouette.add_child(btn)
+
+
+func _bonus_line(stat_key: String, raw: Variant) -> String:
+	var pretty: String = _pretty_stat_name(stat_key)
+	if raw is float and abs(float(raw) - float(int(raw))) > 0.01:
+		return "%+.1f %s" % [float(raw), pretty]
+	return "%+d %s" % [int(raw), pretty]
 
 
 func _build_detail_overlay(new_item: ItemResource, equipped: ItemResource) -> Control:
@@ -547,13 +784,23 @@ func _build_detail_overlay(new_item: ItemResource, equipped: ItemResource) -> Co
 		items_row.add_child(_build_item_card(equipped, "Currently equipped"))
 		items_row.add_child(_build_item_card(new_item, "New item"))
 	elif inspect_only:
-		items_row.add_child(_build_item_card(new_item, "Consumable"))
+		var cap: String = "Item"
+		if new_item.item_type == ItemResource.ItemType.CONSUMABLE:
+			cap = "Consumable"
+		elif new_item.item_type == ItemResource.ItemType.CRAFTING:
+			cap = "Material"
+		elif new_item.item_type == ItemResource.ItemType.QUEST:
+			cap = "Quest"
+		items_row.add_child(_build_item_card(new_item, cap))
 	else:
 		items_row.add_child(_build_item_card(new_item, slot_name))
 
-	var btns: HBoxContainer = HBoxContainer.new()
-	btns.alignment = BoxContainer.ALIGNMENT_CENTER
-	btns.add_theme_constant_override("separation", 12)
+	var btns: BoxContainer = VBoxContainer.new() if _is_portrait else HBoxContainer.new()
+	if btns is HBoxContainer:
+		(btns as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+	elif btns is VBoxContainer:
+		(btns as VBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+	btns.add_theme_constant_override("separation", 8)
 	col.add_child(btns)
 
 	if not inspect_only:
@@ -561,8 +808,19 @@ func _build_detail_overlay(new_item: ItemResource, equipped: ItemResource) -> Co
 		confirm.text = "Replace" if replacing else "Equip"
 		confirm.custom_minimum_size = TacticsControls.ui_size(Vector2(120, 40))
 		confirm.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
-		confirm.pressed.connect(_confirm_equip.bind(new_item))
+		if _inv_service and not _inv_service.can_equip(_selected_hero_id, new_item):
+			confirm.disabled = true
+			confirm.text = "Need lv %d" % new_item.min_level
+		else:
+			confirm.pressed.connect(_confirm_equip.bind(new_item))
 		btns.add_child(confirm)
+		if new_item.set_id != "":
+			var set_btn: Button = Button.new()
+			set_btn.text = "Show Set Bonus"
+			set_btn.custom_minimum_size = TacticsControls.ui_size(Vector2(140, 40))
+			set_btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(16))
+			set_btn.pressed.connect(_open_set_preview.bind(new_item))
+			btns.add_child(set_btn)
 
 	var dismiss: Button = Button.new()
 	dismiss.text = "Close" if inspect_only else "Cancel"
@@ -591,7 +849,7 @@ func _build_item_card(item: ItemResource, caption: String) -> Control:
 	pane.add_child(icon_wrap)
 	if item.icon != "" and ResourceLoader.exists(item.icon):
 		var icon: TextureRect = TextureRect.new()
-		icon.custom_minimum_size = TacticsControls.ui_size(Vector2(96, 96))
+		icon.custom_minimum_size = TacticsControls.ui_size(Vector2(128, 128))
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.texture = load(item.icon)
@@ -601,7 +859,7 @@ func _build_item_card(item: ItemResource, caption: String) -> Control:
 		fallback.text = item.item_name
 		fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		fallback.custom_minimum_size = TacticsControls.ui_size(Vector2(96, 96))
+		fallback.custom_minimum_size = TacticsControls.ui_size(Vector2(128, 128))
 		fallback.autowrap_mode = TextServer.AUTOWRAP_WORD
 		icon_wrap.add_child(fallback)
 
@@ -630,6 +888,10 @@ func _build_item_card(item: ItemResource, caption: String) -> Control:
 
 func _item_effects_text(item: ItemResource) -> String:
 	var lines: Array[String] = []
+	if item.min_level > 1:
+		lines.append("Requires lv %d" % item.min_level)
+	if item.set_id != "" and _inv_service:
+		lines.append("Set: %s" % _inv_service.get_set_name(item.set_id))
 	if item.item_type == ItemResource.ItemType.EQUIPMENT:
 		for k: String in item.stat_modifiers.keys():
 			var delta: int = int(item.stat_modifiers[k])
@@ -674,6 +936,24 @@ func _pretty_stat_name(stat_key: String) -> String:
 			return "MP"
 		"ap_max":
 			return "AP"
+		"power":
+			return "Power"
+		"cast_range", "range":
+			return "Range"
+		"resist_physical":
+			return "Physical Resist"
+		"resist_earth":
+			return "Earth Resist"
+		"resist_water":
+			return "Water Resist"
+		"resist_fire":
+			return "Fire Resist"
+		"resist_air":
+			return "Air Resist"
+		"crit_rate":
+			return "Crit Rate"
+		"crit_damage":
+			return "Crit Damage"
 		_:
 			return stat_key.replace("_", " ").capitalize()
 
@@ -705,21 +985,14 @@ func _make_portrait_texture(sprite_path: String) -> Texture2D:
 
 func _style_icon_slot(btn: Button) -> void:
 	btn.expand_icon = true
+	btn.clip_text = true
 	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.add_theme_constant_override("icon_max_width", 0)
 	btn.add_theme_constant_override("h_separation", 0)
-	for kind: String in ["normal", "hover", "pressed", "disabled"]:
-		var base: StyleBox = btn.get_theme_stylebox(kind)
-		if base == null:
-			continue
-		var sb: StyleBox = base.duplicate()
-		sb.content_margin_left = 3
-		sb.content_margin_right = 3
-		sb.content_margin_top = 3
-		sb.content_margin_bottom = 3
-		btn.add_theme_stylebox_override(kind, sb)
+	for kind: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		btn.add_theme_stylebox_override(kind, _item_slot_stylebox(kind))
 
 
 func _add_qty_badge(cell: Control, qty: int) -> void:
@@ -755,10 +1028,35 @@ func _add_qty_badge(cell: Control, qty: int) -> void:
 	badge.add_child(lbl)
 
 
+func _item_slot_stylebox(kind: String) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	match kind:
+		"hover":
+			sb.bg_color = Color(0.14, 0.13, 0.18, 0.96)
+		"pressed":
+			sb.bg_color = Color(0.18, 0.16, 0.12, 0.96)
+		"disabled":
+			sb.bg_color = Color(0.07, 0.07, 0.09, 0.75)
+		_:
+			sb.bg_color = Color(0.08, 0.08, 0.10, 0.95)
+	sb.border_color = Color(0.89, 0.81, 0.58, 0.9)
+	var bw: int = 3 if _is_portrait else 2
+	sb.set_border_width_all(bw)
+	sb.set_corner_radius_all(2)
+	sb.anti_aliasing = false
+	sb.content_margin_left = bw
+	sb.content_margin_top = bw
+	sb.content_margin_right = bw
+	sb.content_margin_bottom = bw
+	return sb
+
+
 func _apply_item_visual(btn: Button, item: ItemResource) -> void:
 	if item.icon != "" and ResourceLoader.exists(item.icon):
+		btn.text = ""
 		btn.icon = load(item.icon)
 	else:
+		btn.icon = null
 		btn.text = item.item_name
 		btn.add_theme_font_size_override("font_size", TacticsControls.ui_font(9))
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -781,3 +1079,10 @@ func _describe_item(item: ItemResource) -> String:
 	if item.description != "":
 		lines.append(item.description)
 	return "\n".join(lines)
+
+
+func _hero_level() -> int:
+	var main: Node = get_tree().get_root().get_child(0) if get_tree() else null
+	if main and main.get("progress_service") is ProgressService:
+		return (main.progress_service as ProgressService).get_level(_selected_hero_id)
+	return 0

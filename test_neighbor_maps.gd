@@ -33,6 +33,21 @@ func _initialize() -> void:
 		ok = false
 	else:
 		print("OK  missing map half_extent=0")
+	if not ExplorationMapLayouts.map_reachable(Vector2i(0, 0), false) or not ExplorationMapLayouts.map_reachable(Vector2i(2, 0), false):
+		printerr("FAIL act1 path should be reachable while locked")
+		ok = false
+	else:
+		print("OK  act1 path reachable while locked")
+	if ExplorationMapLayouts.map_reachable(Vector2i(0, 1), false) or ExplorationMapLayouts.map_reachable(Vector2i(-2, 0), false):
+		printerr("FAIL off-path maps should be blocked while locked")
+		ok = false
+	else:
+		print("OK  off-path maps blocked while locked")
+	if not ExplorationMapLayouts.map_reachable(Vector2i(-2, 0), true):
+		printerr("FAIL -2_0 should be reachable after unlock")
+		ok = false
+	else:
+		print("OK  -2_0 reachable after unlock")
 
 	var arena: ProceduralTacticsArena = load("res://assets/maps/exploration/arena/procedural_arena.tscn").instantiate()
 	var chunk: Node3D = arena.create_visual_chunk(Vector2i(1, 0))

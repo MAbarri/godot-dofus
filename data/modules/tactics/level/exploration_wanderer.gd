@@ -8,11 +8,14 @@ const LEASH_RANGE: float = 3.15
 const WAIT_MIN: float = 1.4
 const WAIT_MAX: float = 3.8
 const NEIGHBOR_HEIGHT: float = 0.51
+const NPC_LABEL_COLOR := Color(1.0, 0.88, 0.35, 1.0)
+const MOB_LABEL_COLOR := Color(0.95, 0.95, 0.95, 1.0)
 
 var kind: Kind = Kind.MOB
 var origin_tile: TacticsTile = null
 var current_tile: TacticsTile = null
 var roster: Array = []
+var mob_id: String = ""
 var npc_data: Dictionary = {}
 
 var _dest_tile: TacticsTile = null
@@ -20,13 +23,17 @@ var _moving: bool = false
 var _wait_left: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _sprite: Sprite3D = null
+var _label: Label3D = null
 
 
-func setup_mob(tile: TacticsTile, sprite_path: String, mob_roster: Array) -> void:
+func setup_mob(tile: TacticsTile, sprite_path: String, mob_roster: Array, id: String = "") -> void:
 	kind = Kind.MOB
 	roster = mob_roster
+	mob_id = id
 	npc_data = {}
 	_setup_common(tile, sprite_path)
+	_setup_label()
+	set_info_visible(false)
 
 
 func setup_npc(tile: TacticsTile, sprite_path: String, data: Dictionary) -> void:
@@ -34,10 +41,21 @@ func setup_npc(tile: TacticsTile, sprite_path: String, data: Dictionary) -> void
 	npc_data = data
 	roster = []
 	_setup_common(tile, sprite_path)
+	_setup_label()
+	set_info_visible(true)
 
 
 func is_on_tile(tile: TacticsTile) -> bool:
 	return tile != null and (current_tile == tile or _dest_tile == tile)
+
+
+func set_info_visible(visible_now: bool) -> void:
+	if _label == null:
+		return
+	if kind == Kind.NPC:
+		_label.visible = true
+		return
+	_label.visible = visible_now
 
 
 func _setup_common(tile: TacticsTile, sprite_path: String) -> void:
@@ -64,6 +82,53 @@ func _setup_common(tile: TacticsTile, sprite_path: String) -> void:
 	_sprite.frame = 0
 	_sprite.position = Vector3(0, 0.5, 0)
 	add_child(_sprite)
+
+
+func _setup_label() -> void:
+	_label = Label3D.new()
+	_label.name = "InfoLabel"
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.no_depth_test = true
+	_label.shaded = false
+	_label.double_sided = true
+	_label.fixed_size = false
+	_label.pixel_size = CombatFloatText._PIXEL_SIZE
+	_label.font_size = CombatFloatText._FONT_SIZE
+	_label.outline_size = CombatFloatText._OUTLINE_SIZE
+	_label.outline_modulate = Color(0.0, 0.0, 0.0, 0.85)
+	_label.render_priority = 16
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_label.position = Vector3(0, 1.45, 0)
+	if kind == Kind.NPC:
+		_label.modulate = NPC_LABEL_COLOR
+		var npc_name: String = str(npc_data.get("name", "")).strip_edges()
+		if npc_name == "":
+			npc_name = str(npc_data.get("id", "NPC"))
+		_label.text = npc_name
+		_label.visible = true
+	else:
+		_label.modulate = MOB_LABEL_COLOR
+		_label.text = _format_mob_roster()
+		_label.visible = false
+	add_child(_label)
+
+
+func _format_mob_roster() -> String:
+	var lines: PackedStringArray = PackedStringArray()
+	for entry: Variant in roster:
+		var enemy_id: String = MobEncounterService.roster_entry_id(entry)
+		if enemy_id == "":
+			continue
+		var level: int = MobEncounterService.roster_entry_level(entry, 1)
+		var display: String = enemy_id
+		var path: String = "res://data/models/world/stats/mob/%s.tres" % enemy_id
+		if ResourceLoader.exists(path):
+			var stats: StatsResource = load(path) as StatsResource
+			if stats:
+				display = stats.get_display_name()
+		lines.append("%s  Lv %d" % [display, level])
+	return "\n".join(lines)
 
 
 func _process(delta: float) -> void:

@@ -99,3 +99,7 @@ func get_best_spell_target(spell: SpellResource, caster: TacticsPawn, candidate_
 
 func get_best_spell_origin(spell: SpellResource, caster: TacticsPawn, candidates: Array) -> TacticsTile:
 	return serv.get_best_spell_origin(self, spell, caster, candidates)
+
+
+func refresh_occupancy_outlines(player_node: Node, opponent_node: Node) -> void:
+	serv.refresh_occupancy_outlines(self, player_node, opponent_node)

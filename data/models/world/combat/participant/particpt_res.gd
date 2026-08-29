@@ -50,6 +50,10 @@ var targets: Node = null
 var display_opponent_stats: bool = false
 ## Flag indicating if the turn has just started
 var turn_just_started: bool = true
+var block_convert_ai: bool = false
+var ai_pause: float = 0.0
+const AI_STAGE_PAUSE: float = 0.7
+const AI_ATTACK_PAUSE: float = 0.55
 
 
 func reset_combat_state() -> void:
@@ -61,6 +65,8 @@ func reset_combat_state() -> void:
 	selected_tile = null
 	targets = null
 	turn_just_started = true
+	block_convert_ai = false
+	ai_pause = 0.0
 
 
 ## Emits the skip_turn signal

@@ -1,23 +1,71 @@
 {
 	"equipment": {
-		"archer": {
-			"0": "res://data/models/world/items/iron_sword.tres",
-			"2": "res://data/models/world/items/leather_armor.tres"
-		},
-		"chemist": {
-			"2": "res://data/models/world/items/leather_armor.tres"
-		},
-		"cleric": {
-			"0": "res://data/models/world/items/iron_sword.tres",
-			"2": "res://data/models/world/items/leather_armor.tres"
-		},
 		"knight": {
-			"0": "res://data/models/world/items/iron_sword.tres",
-			"2": "res://data/models/world/items/leather_armor.tres"
+			"0": "res://data/models/world/items/equipment/tidewell/weapon.tres",
+			"1": "res://data/models/world/items/equipment/pebblehide/helmet.tres",
+			"2": "res://data/models/world/items/equipment/pebblehide/chestplate.tres",
+			"3": "res://data/models/world/items/equipment/tidewell/bracelet_left.tres",
+			"4": "res://data/models/world/items/equipment/bone_watch/bracelet_right.tres",
+			"5": "res://data/models/world/items/equipment/bone_watch/pants.tres",
+			"6": "res://data/models/world/items/equipment/pebblehide/boots.tres"
 		}
 	},
+	"fils": 8000,
 	"party_bag": {
+		"res://data/models/world/items/consumables/air_flask.tres": 5,
+		"res://data/models/world/items/consumables/earth_flask.tres": 5,
+		"res://data/models/world/items/consumables/fire_flask.tres": 5,
+		"res://data/models/world/items/consumables/greater_health_potion.tres": 5,
+		"res://data/models/world/items/consumables/rally_elixir.tres": 5,
+		"res://data/models/world/items/consumables/shield_tonic.tres": 5,
+		"res://data/models/world/items/consumables/stamina_draught.tres": 5,
+		"res://data/models/world/items/consumables/water_flask.tres": 5,
+		"res://data/models/world/items/equipment/bone_watch/boots.tres": 1,
+		"res://data/models/world/items/equipment/bone_watch/bracelet_left.tres": 1,
+		"res://data/models/world/items/equipment/bone_watch/chestplate.tres": 1,
+		"res://data/models/world/items/equipment/bone_watch/helmet.tres": 1,
+		"res://data/models/world/items/equipment/bone_watch/weapon.tres": 1,
+		"res://data/models/world/items/equipment/cutpurse/boots.tres": 1,
+		"res://data/models/world/items/equipment/cutpurse/helmet.tres": 1,
+		"res://data/models/world/items/equipment/cutpurse/weapon.tres": 1,
+		"res://data/models/world/items/equipment/farmyard/chestplate.tres": 1,
+		"res://data/models/world/items/equipment/farmyard/pants.tres": 1,
+		"res://data/models/world/items/equipment/farmyard/weapon.tres": 1,
+		"res://data/models/world/items/equipment/imperial_tithe/weapon.tres": 1,
+		"res://data/models/world/items/equipment/stampede/weapon.tres": 1,
+		"res://data/models/world/items/equipment/unfinished_crown/helmet.tres": 1,
 		"res://data/models/world/items/health_potion.tres": 5,
-		"res://data/models/world/items/npc_item.tres": 1
+		"res://data/models/world/items/iron_sword.tres": 1,
+		"res://data/models/world/items/leather_armor.tres": 1,
+		"res://data/models/world/items/materials/amber_sap.tres": 18,
+		"res://data/models/world/items/materials/bark_plate.tres": 18,
+		"res://data/models/world/items/materials/bent_nail.tres": 18,
+		"res://data/models/world/items/materials/bone_splinter.tres": 18,
+		"res://data/models/world/items/materials/brick_crumb.tres": 18,
+		"res://data/models/world/items/materials/coarse_hide.tres": 18,
+		"res://data/models/world/items/materials/cutpurse_thread.tres": 18,
+		"res://data/models/world/items/materials/dock_twine.tres": 18,
+		"res://data/models/world/items/materials/femur_shard.tres": 18,
+		"res://data/models/world/items/materials/fish_scale.tres": 18,
+		"res://data/models/world/items/materials/fishbone_needle.tres": 18,
+		"res://data/models/world/items/materials/goose_down.tres": 18,
+		"res://data/models/world/items/materials/granite_grit.tres": 18,
+		"res://data/models/world/items/materials/grave_dust.tres": 18,
+		"res://data/models/world/items/materials/heartwood_chip.tres": 18,
+		"res://data/models/world/items/materials/horn_chip.tres": 18,
+		"res://data/models/world/items/materials/kelp_fiber.tres": 18,
+		"res://data/models/world/items/materials/leaf_gold.tres": 18,
+		"res://data/models/world/items/materials/moss_stone.tres": 18,
+		"res://data/models/world/items/materials/quarry_dust.tres": 18,
+		"res://data/models/world/items/materials/rattle_bead.tres": 18,
+		"res://data/models/world/items/materials/river_pebble.tres": 18,
+		"res://data/models/world/items/materials/salt_pearl.tres": 18,
+		"res://data/models/world/items/materials/scrap_iron.tres": 18,
+		"res://data/models/world/items/materials/shadow_oil.tres": 18,
+		"res://data/models/world/items/materials/slag_chunk.tres": 18,
+		"res://data/models/world/items/materials/stolen_clasp.tres": 18,
+		"res://data/models/world/items/materials/tax_ledger_scrap.tres": 18,
+		"res://data/models/world/items/materials/union_token.tres": 18,
+		"res://data/models/world/items/materials/war_tusk.tres": 18
 	}
 }

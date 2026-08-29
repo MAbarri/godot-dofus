@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="StatsResource" load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://bstao6cuv2kdv" path="res://data/models/world/stats/stats_res.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://data/models/world/spells/boulder_dash_rollout.tres" id="spell_1"]
+[ext_resource type="Resource" path="res://data/models/world/spells/boulder_dash_crash_lane.tres" id="spell_2"]
+[ext_resource type="Resource" path="res://data/models/world/spells/rock_pebble_throw.tres" id="spell_3"]
+[ext_resource type="Resource" path="res://data/models/world/spells/rock_slam.tres" id="spell_4"]
+[ext_resource type="Resource" path="res://data/models/world/spells/rock_stone_skin.tres" id="spell_5"]
+
+[resource]
+script = ExtResource("1_stats")
+override_name = "Boulder Dash"
+expertise = ""
+strategy = 2
+level = 1
+sprite = "res://assets/textures/actor/mob/chr_pawn_boulder_dash.png"
+movement = 4
+max_health = 11
+vitality = 9
+strength = 14
+agility = 8
+intelligence = 2
+wisdom = 3
+resist_physical = 35.0
+resist_earth = 50.0
+resist_water = 0.0
+resist_fire = 0.0
+resist_air = 0.0
+crit_rate = 10.0
+crit_damage = 50.0
+mp_max = 4
+ap_max = 7
+spells = [ExtResource("spell_1"), ExtResource("spell_2"), ExtResource("spell_3"), ExtResource("spell_4"), ExtResource("spell_5")]
+xp_reward = 11
