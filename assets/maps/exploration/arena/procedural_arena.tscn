@@ -1,21 +1,40 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://be7qs31avqapb"]
 
-[ext_resource type="Script" path="res://data/modules/tactics/level/arena/procedural_arena.gd" id="1_proc0"]
+[ext_resource type="Script" uid="uid://c54yx0vjye3nl" path="res://data/modules/tactics/level/arena/procedural_arena.gd" id="1_proc0"]
 
-[node name="Arena" type="Node3D"]
+[node name="Arena" type="Node3D" unique_id=724330758]
 script = ExtResource("1_proc0")
+distant_landscape_surface_height = 0.1
+distant_landscape_hole_margin = -0.3
+distant_landscape_skirt_end = 7.5
+distant_landscape_hills_start = 1.0
+distant_landscape_hills_end = 28.0
+distant_landscape_peaks_start = 44.0
+distant_landscape_peaks_end = 134.5
+distant_landscape_skirt_height = 2.2
+distant_landscape_hills_height = 7.5
+distant_landscape_peaks_height = 36.0
+distant_landscape_grass_color = Color(0.2392, 0.4059, 0.5529, 1)
+distant_landscape_grass_tip_color = Color(0.0681, 0.4578, 0.4968, 1)
+distant_landscape_rock_color = Color(0.46, 0.4, 0.34, 1)
+distant_landscape_snow_color = Color(0.84, 0.87, 0.9, 1)
 
-[node name="s" type="DirectionalLight3D" parent="."]
+[node name="s" type="DirectionalLight3D" parent="." unique_id=725330982]
 transform = Transform3D(0.866025, 0.187303, -0.463592, 0, 0.927184, 0.374607, 0.5, -0.324419, 0.802965, 0, 4, 0)
-light_color = Color(0.984, 0.9528, 0.6408, 1)
-light_energy = 1.75
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 1.82
 light_indirect_energy = 0.0
-light_specular = 0.95
 light_volumetric_fog_energy = 0.0
+light_angular_distance = 0.75
+light_specular = 0.4
 shadow_enabled = true
+shadow_bias = 0.045
+shadow_normal_bias = 1.1
+shadow_opacity = 0.88
+shadow_blur = 1.05
 directional_shadow_mode = 0
-directional_shadow_max_distance = 24.0
-shadow_blur = 0.5
+directional_shadow_max_distance = 32.0
+directional_shadow_pancake_size = 8.0
 
-[node name="Tiles" type="Node3D" parent="."]
+[node name="Tiles" type="Node3D" parent="." unique_id=674241421]
 visible = false

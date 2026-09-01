@@ -13,31 +13,34 @@
 [ext_resource type="PackedScene" path="res://data/modules/ui/map_loading/map_loading_overlay.tscn" id="12_mapload"]
 [ext_resource type="Texture2D" path="res://assets/textures/ui/icons/hero.png" id="13_logo"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/main-menu-background.jpeg" id="14_menubg"]
+[ext_resource type="Script" path="res://data/modules/world/ao_contact.gd" id="15_ao"]
+[ext_resource type="Sky" path="res://data/models/world/sky/stylized_sky.tres" id="16_sky"]
 
 [sub_resource type="Environment" id="Environment_bg"]
-background_mode = 1
-background_color = Color(0.76, 0.80, 0.86, 1)
-ambient_light_source = 0
-ambient_light_color = Color(0.8853, 0.5222, 0.3152, 1)
-ambient_light_energy = 0.55
+background_mode = 2
+sky = ExtResource("16_sky")
+background_color = Color(0.60, 0.78, 0.92, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.52, 0.66, 0.86, 1)
+ambient_light_energy = 0.22
 tonemap_mode = 2
-tonemap_exposure = 0.9
+tonemap_exposure = 1.0
 fog_enabled = true
-fog_light_color = Color(0.6386, 0.6352, 0.6317, 1)
-fog_light_energy = 1.0
-fog_density = 0.006
-fog_height = -5.7
-fog_height_density = 0.3
+fog_light_color = Color(0.72, 0.80, 0.88, 1)
+fog_light_energy = 0.7
+fog_density = 0.003
+fog_height = 0.0
+fog_height_density = 0.0
 fog_sky_affect = 0.0
-glow_enabled = false
+glow_enabled = true
 glow_intensity = 1.2
 glow_bloom = 0.36
 glow_blend_mode = 0
 glow_hdr_threshold = 1.4
 adjustment_enabled = true
-adjustment_brightness = 0.93
-adjustment_contrast = 1.18
-adjustment_saturation = 1.09
+adjustment_brightness = 1.0
+adjustment_contrast = 1.10
+adjustment_saturation = 1.14
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_compass_bg"]
 texture = ExtResource("5_panel_tex")
@@ -347,6 +350,9 @@ script = ExtResource("9_expl_music")
 [node name="SfxPlayer" type="Node" parent="."]
 script = ExtResource("10_sfx")
 
+[node name="AOContact" type="MeshInstance3D" parent="."]
+script = ExtResource("15_ao")
+
 [node name="DayNightCycle" type="Node" parent="."]
 script = ExtResource("11_daynight")
 
@@ -364,7 +370,7 @@ offset_right = 190.0
 offset_bottom = -228.0
 grow_vertical = 0
 mouse_filter = 0
-text = "☀ Lighting"
+text = "☀ Light / Land"
 
 [node name="DebugMidgameBtn" type="Button" parent="UI"]
 z_index = 20

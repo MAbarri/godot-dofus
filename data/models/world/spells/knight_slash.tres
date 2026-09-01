@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="SpellResource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SpellResource" format=3 uid="uid://ejp1px4yyvg7"]
 
+[ext_resource type="Script" uid="uid://bp3sw41yqpi6t" path="res://data/models/world/spells/spell_effect.gd" id="1_6ghat"]
 [ext_resource type="Script" uid="uid://cp26xmvmk3vuh" path="res://data/models/world/spells/spell_res.gd" id="1_spell"]
 
 [resource]
@@ -7,14 +8,5 @@ script = ExtResource("1_spell")
 spell_name = "Slash"
 icon = "res://assets/textures/ui/icons/spells/knight_slash.png"
 ap_cost = 6
-min_range = 1
-max_range = 1
-requires_line_of_sight = false
-target_type = 0
-effect_type = 0
-damage_type = 0
 damage = 20
-life_steal_amount = 0
-heal_amount = 0
-shield_amount = 0
 max_casts_per_turn = 2

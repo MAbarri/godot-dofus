@@ -2826,15 +2826,20 @@ script = ExtResource("1_yiy0p")
 
 [node name="s" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, 0.187303, -0.463592, 0, 0.927184, 0.374607, 0.5, -0.324419, 0.802965, 0, 4, 0)
-light_color = Color(0.984, 0.9528, 0.6408, 1)
-light_energy = 1.75
+light_color = Color(1.0, 0.94, 0.82, 1)
+light_energy = 1.82
 light_indirect_energy = 0.0
-light_specular = 0.95
+light_specular = 0.4
+light_angular_distance = 0.75
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true
+shadow_bias = 0.045
+shadow_normal_bias = 1.1
+shadow_blur = 1.05
+shadow_opacity = 0.88
 directional_shadow_mode = 0
-directional_shadow_max_distance = 24.0
-shadow_blur = 0.5
+directional_shadow_max_distance = 32.0
+directional_shadow_pancake_size = 8.0
 
 [node name="Tiles" type="Node3D" parent="."]
 visible = false

@@ -3,6 +3,8 @@
     "x": 1,
     "y": -1
   },
+  "level_min": 30,
+  "level_max": 45,
   "rows": 30,
   "cols": 30,
   "terrain": [
@@ -989,27 +991,6 @@
         "timber_rage",
         "logan"
       ]
-    },
-    {
-      "row": 29,
-      "col": 21,
-      "id": "mob_29_21",
-      "roster": [
-        "branch_manager",
-        "the_lumber_grudge",
-        "timber_rage",
-        "branch_manager"
-      ]
-    },
-    {
-      "row": 17,
-      "col": 17,
-      "id": "mob_17_17",
-      "roster": [
-        "stump_fury",
-        "the_lumber_grudge",
-        "timber_rage"
-      ]
     }
   ],
   "npcs": [
@@ -1059,73 +1040,123 @@
       "dialogue": []
     }
   ],
+  "lights": [
+    {
+      "row": 22,
+      "col": 19,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.6
+    },
+    {
+      "row": 23,
+      "col": 27,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.6
+    },
+    {
+      "row": 26,
+      "col": 23,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.6
+    },
+    {
+      "row": 19,
+      "col": 18,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.6
+    },
+    {
+      "row": 22,
+      "col": 11,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.6
+    },
+    {
+      "row": 29,
+      "col": 10,
+      "color": "#ff9e4d",
+      "energy": 3.2,
+      "range": 7,
+      "elevation": -0.6
+    }
+  ],
   "combat_spawns": {
     "player": [
       {
-        "row": 17,
-        "col": 12
+        "row": 3,
+        "col": 26
       },
       {
-        "row": 17,
-        "col": 13
+        "row": 5,
+        "col": 26
       },
       {
-        "row": 17,
-        "col": 14
+        "row": 6,
+        "col": 26
       },
       {
-        "row": 17,
-        "col": 15
+        "row": 8,
+        "col": 26
       },
       {
-        "row": 18,
-        "col": 12
+        "row": 9,
+        "col": 26
       },
       {
-        "row": 18,
-        "col": 13
+        "row": 9,
+        "col": 27
       },
       {
-        "row": 18,
-        "col": 14
+        "row": 7,
+        "col": 27
       },
       {
-        "row": 18,
-        "col": 15
+        "row": 10,
+        "col": 26
       }
     ],
     "enemy": [
       {
-        "row": 12,
-        "col": 13
+        "row": 7,
+        "col": 5
       },
       {
-        "row": 12,
-        "col": 14
+        "row": 6,
+        "col": 4
       },
       {
-        "row": 12,
-        "col": 15
+        "row": 9,
+        "col": 5
       },
       {
-        "row": 12,
-        "col": 16
+        "row": 9,
+        "col": 3
       },
       {
-        "row": 13,
-        "col": 13
+        "row": 7,
+        "col": 4
       },
       {
-        "row": 13,
-        "col": 14
+        "row": 9,
+        "col": 7
       },
       {
-        "row": 13,
-        "col": 15
+        "row": 7,
+        "col": 8
       },
       {
-        "row": 13,
-        "col": 16
+        "row": 6,
+        "col": 6
       }
     ]
   },
@@ -9390,6 +9421,3234 @@
       "layer": "prop",
       "pack": "fantasy_rts",
       "scale": 1.25
+    },
+    {
+      "row": 22,
+      "col": 11,
+      "model": "lamp_post_wood",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 19,
+      "col": 18,
+      "model": "lamp_post_wood",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 23,
+      "col": 27,
+      "model": "lamp_post_wood",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 26,
+      "col": 23,
+      "model": "lamp_post_wood",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 29,
+      "col": 10,
+      "model": "lamp_post_wood",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 22,
+      "col": 19,
+      "model": "lamp_post_wood",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 22,
+      "col": 19,
+      "model": "lamp_post_wood",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 26,
+      "col": 5,
+      "model": "plant_flatShort",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.25,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 26,
+      "col": 6,
+      "model": "flower_yellowA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.05,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 26,
+      "col": 7,
+      "model": "plant_bushSmall",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.1,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 27,
+      "col": 5,
+      "model": "flower_redB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.25,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 27,
+      "col": 6,
+      "model": "plant_bushDetailed",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.1,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 27,
+      "col": 7,
+      "model": "grass",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.1,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 28,
+      "col": 5,
+      "model": "flower_purpleC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.1
+    },
+    {
+      "row": 28,
+      "col": 6,
+      "model": "flower_yellowB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.1,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 28,
+      "col": 7,
+      "model": "flower_purpleB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 26,
+      "col": 4,
+      "model": "grass",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.15,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 26,
+      "col": 5,
+      "model": "plant_bushDetailed",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.05,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 26,
+      "col": 6,
+      "model": "grass_large",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.4,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 27,
+      "col": 4,
+      "model": "flower_redB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": 0.3,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 27,
+      "col": 5,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.05,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 27,
+      "col": 6,
+      "model": "flower_purpleC",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 28,
+      "col": 4,
+      "model": "flower_yellowA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.2,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 28,
+      "col": 5,
+      "model": "flower_purpleB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.15,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 28,
+      "col": 6,
+      "model": "flower_yellowB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.2,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 26,
+      "col": 3,
+      "model": "flower_redB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.05,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 26,
+      "col": 4,
+      "model": "plant_bushSmall",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.25
+    },
+    {
+      "row": 26,
+      "col": 5,
+      "model": "flower_yellowB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.15,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 27,
+      "col": 3,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.05,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 27,
+      "col": 4,
+      "model": "flower_purpleC",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": -0.25,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 27,
+      "col": 5,
+      "model": "grass",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": -0.3,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 28,
+      "col": 3,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.15,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 28,
+      "col": 4,
+      "model": "plant_flatShort",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.25,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 28,
+      "col": 5,
+      "model": "flower_yellowA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": 0.4,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 26,
+      "col": 7,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 26,
+      "col": 8,
+      "model": "flower_redB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.2,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 26,
+      "col": 9,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": -0.3,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 27,
+      "col": 7,
+      "model": "flower_yellowB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.15,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 27,
+      "col": 8,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.35,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 27,
+      "col": 9,
+      "model": "flower_purpleB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.35,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 28,
+      "col": 7,
+      "model": "grass_large",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.4,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 28,
+      "col": 8,
+      "model": "grass",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.35,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 28,
+      "col": 9,
+      "model": "flower_yellowA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": 0.1,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 27,
+      "col": 10,
+      "model": "flower_redB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.25,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 27,
+      "col": 11,
+      "model": "plant_flatShort",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.3,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 27,
+      "col": 12,
+      "model": "grass",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": -0.2,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 28,
+      "col": 10,
+      "model": "flower_yellowB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.2,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 28,
+      "col": 11,
+      "model": "flower_yellowA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": -0.05,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 28,
+      "col": 12,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": 0.25,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 29,
+      "col": 10,
+      "model": "plant_bushDetailed",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.05
+    },
+    {
+      "row": 29,
+      "col": 11,
+      "model": "flower_purpleC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.15,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 29,
+      "col": 12,
+      "model": "flower_purpleB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.35,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 25,
+      "col": 8,
+      "model": "grass_large",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.35,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 25,
+      "col": 9,
+      "model": "grass",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": -0.1,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 25,
+      "col": 10,
+      "model": "plant_bushSmall",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.35,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 26,
+      "col": 8,
+      "model": "flower_purpleB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.3,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 26,
+      "col": 9,
+      "model": "flower_redB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.2,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 26,
+      "col": 10,
+      "model": "flower_yellowB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": -0.2,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 27,
+      "col": 8,
+      "model": "flower_purpleC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": -0.35,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 27,
+      "col": 9,
+      "model": "flower_yellowA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": -0.15,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 27,
+      "col": 10,
+      "model": "flower_redA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": -0.35,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 24,
+      "col": 8,
+      "model": "plant_bushDetailed",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.05,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 24,
+      "col": 9,
+      "model": "plant_flatShort",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.35,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 24,
+      "col": 10,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": 0.1,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 23,
+      "col": 8,
+      "model": "flower_yellowA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": 0.1,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 23,
+      "col": 9,
+      "model": "plant_bushSmall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.35
+    },
+    {
+      "row": 23,
+      "col": 10,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.35,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 22,
+      "col": 8,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 22,
+      "col": 9,
+      "model": "flower_yellowA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.3,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 22,
+      "col": 10,
+      "model": "flower_purpleC",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.25,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 21,
+      "col": 8,
+      "model": "flower_purpleC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.1,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 21,
+      "col": 9,
+      "model": "plant_bushSmall",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.3,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 21,
+      "col": 10,
+      "model": "grass_large",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.05,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 20,
+      "col": 10,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.1,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 20,
+      "col": 11,
+      "model": "plant_bushDetailed",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 20,
+      "col": 12,
+      "model": "flower_redB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.2,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 21,
+      "col": 11,
+      "model": "plant_bushSmall",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.35,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 21,
+      "col": 12,
+      "model": "plant_flatShort",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit"
+    },
+    {
+      "row": 22,
+      "col": 11,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.25,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 22,
+      "col": 12,
+      "model": "flower_redA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.2,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 19,
+      "col": 11,
+      "model": "grass_large",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": 0.1,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 19,
+      "col": 12,
+      "model": "grass",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.05,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 19,
+      "col": 13,
+      "model": "flower_yellowB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.05,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 20,
+      "col": 13,
+      "model": "flower_yellowA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.05,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 21,
+      "col": 13,
+      "model": "grass_large",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.35,
+      "nudge_n": 0.4
+    },
+    {
+      "row": 18,
+      "col": 12,
+      "model": "plant_bushSmall",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": 0.35,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 18,
+      "col": 13,
+      "model": "flower_purpleC",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.3,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 18,
+      "col": 14,
+      "model": "grass",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.05,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 19,
+      "col": 14,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": 0.25,
+      "nudge_n": 0.4
+    },
+    {
+      "row": 20,
+      "col": 14,
+      "model": "flower_redB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.25
+    },
+    {
+      "row": 18,
+      "col": 15,
+      "model": "flower_purpleC",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.35,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 18,
+      "col": 16,
+      "model": "plant_bush",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": 0.15,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 19,
+      "col": 15,
+      "model": "flower_redA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.1,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 19,
+      "col": 16,
+      "model": "plant_flatShort",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.35,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 20,
+      "col": 15,
+      "model": "plant_bushSmall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.2,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 20,
+      "col": 16,
+      "model": "flower_yellowA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 18,
+      "col": 17,
+      "model": "flower_yellowB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_n": -0.15
+    },
+    {
+      "row": 18,
+      "col": 18,
+      "model": "flower_purpleB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": -0.25,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 18,
+      "col": 19,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.15,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 19,
+      "col": 17,
+      "model": "grass_large",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.05,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 19,
+      "col": 18,
+      "model": "plant_bushSmall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.2,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 19,
+      "col": 19,
+      "model": "flower_purpleB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.35,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 20,
+      "col": 17,
+      "model": "flower_yellowA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.3,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 20,
+      "col": 18,
+      "model": "flower_yellowB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": 0.15,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 20,
+      "col": 19,
+      "model": "flower_purpleC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.4,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 19,
+      "col": 20,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.3,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 19,
+      "col": 21,
+      "model": "flower_redB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": 0.3,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 20,
+      "col": 20,
+      "model": "plant_flatShort",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.15,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 20,
+      "col": 21,
+      "model": "flower_redA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 21,
+      "col": 19,
+      "model": "flower_redA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.25,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 21,
+      "col": 20,
+      "model": "flower_purpleC",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": 0.4,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 21,
+      "col": 21,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.1,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 22,
+      "col": 21,
+      "model": "plant_bush",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.35,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 22,
+      "col": 22,
+      "model": "plant_flatShort",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.35,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 22,
+      "col": 23,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": 0.2,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 23,
+      "col": 21,
+      "model": "flower_purpleC",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.4,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 23,
+      "col": 22,
+      "model": "plant_bushSmall",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.25,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 23,
+      "col": 23,
+      "model": "flower_yellowA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": 0.1,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 24,
+      "col": 21,
+      "model": "grass_large",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.1,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 24,
+      "col": 22,
+      "model": "flower_redB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.05,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 24,
+      "col": 23,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 25,
+      "col": 21,
+      "model": "plant_bushDetailed",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": -0.25,
+      "nudge_n": 0.4
+    },
+    {
+      "row": 25,
+      "col": 22,
+      "model": "grass",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.25
+    },
+    {
+      "row": 25,
+      "col": 23,
+      "model": "flower_yellowA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": -0.05
+    },
+    {
+      "row": 26,
+      "col": 21,
+      "model": "grass_large",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": -0.1,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 26,
+      "col": 22,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.05,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 26,
+      "col": 23,
+      "model": "plant_bushSmall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.4,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 27,
+      "col": 21,
+      "model": "grass",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.35
+    },
+    {
+      "row": 27,
+      "col": 22,
+      "model": "flower_purpleC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": -0.35,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 27,
+      "col": 23,
+      "model": "plant_flatShort",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.35,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 21,
+      "col": 21,
+      "model": "flower_redB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.15,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 21,
+      "col": 22,
+      "model": "flower_yellowB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 21,
+      "col": 23,
+      "model": "grass_large",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.3,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 20,
+      "col": 20,
+      "model": "plant_bush",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.15,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 20,
+      "col": 21,
+      "model": "plant_bushDetailed",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": 0.1,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 20,
+      "col": 22,
+      "model": "flower_purpleC",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": -0.2,
+      "nudge_n": 0.4
+    },
+    {
+      "row": 21,
+      "col": 20,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": 0.25,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 22,
+      "col": 20,
+      "model": "grass",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.25,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 19,
+      "col": 20,
+      "model": "plant_bushDetailed",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": 0.3,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 19,
+      "col": 21,
+      "model": "plant_bushSmall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.3,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 19,
+      "col": 22,
+      "model": "plant_flatShort",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.15,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 18,
+      "col": 20,
+      "model": "plant_flatShort",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.25,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 18,
+      "col": 21,
+      "model": "flower_redA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": 0.3,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 18,
+      "col": 22,
+      "model": "plant_bushDetailed",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.4,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 20,
+      "col": 23,
+      "model": "grass_large",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.15,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 20,
+      "col": 24,
+      "model": "plant_bush",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.35,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 20,
+      "col": 25,
+      "model": "flower_redB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.1,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 21,
+      "col": 23,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 21,
+      "col": 24,
+      "model": "plant_flatShort",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.35,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 21,
+      "col": 25,
+      "model": "plant_bushSmall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.3,
+      "nudge_n": 0.4
+    },
+    {
+      "row": 22,
+      "col": 23,
+      "model": "flower_purpleB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": -0.05,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 22,
+      "col": 24,
+      "model": "grass",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.15,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 22,
+      "col": 25,
+      "model": "flower_yellowB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.1,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 20,
+      "col": 26,
+      "model": "flower_redA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.35,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 21,
+      "col": 26,
+      "model": "flower_redB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.4,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 22,
+      "col": 26,
+      "model": "flower_yellowB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.2,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 20,
+      "col": 27,
+      "model": "flower_yellowA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.15,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 21,
+      "col": 27,
+      "model": "plant_bushSmall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.35,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 22,
+      "col": 27,
+      "model": "flower_yellowA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.3,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 23,
+      "col": 25,
+      "model": "flower_redA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.15,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 23,
+      "col": 26,
+      "model": "flower_purpleC",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": -0.2
+    },
+    {
+      "row": 23,
+      "col": 27,
+      "model": "plant_bush",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.2,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 24,
+      "col": 25,
+      "model": "flower_yellowA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.2,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 24,
+      "col": 26,
+      "model": "plant_bushSmall",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.05,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 24,
+      "col": 27,
+      "model": "flower_redB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.2,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 25,
+      "col": 25,
+      "model": "flower_purpleB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.3,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 25,
+      "col": 26,
+      "model": "flower_yellowB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.05,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 25,
+      "col": 27,
+      "model": "grass_large",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": 0.2,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 26,
+      "col": 25,
+      "model": "flower_purpleB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.3
+    },
+    {
+      "row": 26,
+      "col": 26,
+      "model": "flower_yellowA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": 0.2,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 26,
+      "col": 27,
+      "model": "flower_redA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.05,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 27,
+      "col": 25,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.3,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 27,
+      "col": 26,
+      "model": "flower_redB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.4,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 27,
+      "col": 27,
+      "model": "flower_yellowB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.25,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 22,
+      "col": 7,
+      "model": "flower_redB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.15,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 22,
+      "col": 8,
+      "model": "flower_purpleB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.1,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 22,
+      "col": 9,
+      "model": "flower_yellowA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.05,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 23,
+      "col": 7,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.15,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 23,
+      "col": 8,
+      "model": "plant_bush",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.05,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 23,
+      "col": 9,
+      "model": "flower_redA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.1,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 24,
+      "col": 7,
+      "model": "plant_bushSmall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.2,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 24,
+      "col": 8,
+      "model": "plant_flatShort",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": -0.05,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 24,
+      "col": 9,
+      "model": "grass_large",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.05,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 25,
+      "col": 12,
+      "model": "plant_bush",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.15,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 25,
+      "col": 13,
+      "model": "flower_purpleB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.05,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 25,
+      "col": 14,
+      "model": "grass",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.1,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 26,
+      "col": 12,
+      "model": "flower_redA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": -0.2,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 26,
+      "col": 13,
+      "model": "flower_yellowA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": 0.2,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 26,
+      "col": 14,
+      "model": "grass_large",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.05,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 27,
+      "col": 12,
+      "model": "plant_bushSmall",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.4,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 27,
+      "col": 13,
+      "model": "plant_flatShort",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.35,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 27,
+      "col": 14,
+      "model": "flower_redB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.1,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 24,
+      "col": 12,
+      "model": "flower_yellowB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.35,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 24,
+      "col": 13,
+      "model": "plant_bushDetailed",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 24,
+      "col": 14,
+      "model": "flower_purpleC",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.05
+    },
+    {
+      "row": 24,
+      "col": 15,
+      "model": "flower_redB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.15,
+      "nudge_n": 0.4
+    },
+    {
+      "row": 25,
+      "col": 15,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.35,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 26,
+      "col": 15,
+      "model": "flower_yellowA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.1
+    },
+    {
+      "row": 24,
+      "col": 16,
+      "model": "flower_redA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.05,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 25,
+      "col": 16,
+      "model": "plant_bushSmall",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": -0.35,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 26,
+      "col": 16,
+      "model": "flower_purpleC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.05,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 23,
+      "col": 15,
+      "model": "flower_redB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_n": -0.2
+    },
+    {
+      "row": 23,
+      "col": 16,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.1,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 23,
+      "col": 17,
+      "model": "flower_yellowB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.35,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 24,
+      "col": 17,
+      "model": "grass",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.25,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 25,
+      "col": 17,
+      "model": "flower_yellowA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": -0.3,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 24,
+      "col": 18,
+      "model": "grass_large",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": -0.3,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 24,
+      "col": 19,
+      "model": "plant_flatShort",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.35,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 25,
+      "col": 18,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.3,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 25,
+      "col": 19,
+      "model": "flower_yellowB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.35,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 26,
+      "col": 17,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.15,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 26,
+      "col": 18,
+      "model": "plant_bushSmall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.35,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 26,
+      "col": 19,
+      "model": "grass",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.25,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 27,
+      "col": 17,
+      "model": "flower_redB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 27,
+      "col": 18,
+      "model": "grass",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.15,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 27,
+      "col": 19,
+      "model": "plant_bushDetailed",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.3,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 28,
+      "col": 17,
+      "model": "plant_bushSmall",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": -0.35
+    },
+    {
+      "row": 28,
+      "col": 18,
+      "model": "flower_purpleB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.2,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 28,
+      "col": 19,
+      "model": "plant_bush",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.3,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 23,
+      "col": 18,
+      "model": "flower_yellowB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.2,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 23,
+      "col": 19,
+      "model": "plant_bushSmall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.25,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 23,
+      "col": 20,
+      "model": "flower_redB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.2,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 24,
+      "col": 18,
+      "model": "plant_bush",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.35,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 24,
+      "col": 19,
+      "model": "flower_purpleB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.3,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 24,
+      "col": 20,
+      "model": "flower_yellowA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.15,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 25,
+      "col": 18,
+      "model": "flower_redA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": 0.1,
+      "nudge_n": 0.4
+    },
+    {
+      "row": 25,
+      "col": 19,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.15,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 25,
+      "col": 20,
+      "model": "grass",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.15,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 23,
+      "col": 17,
+      "model": "plant_flatShort",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.2,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 24,
+      "col": 17,
+      "model": "grass",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": 0.05,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 25,
+      "col": 17,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.05,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 22,
+      "col": 15,
+      "model": "flower_yellowA",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.2,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 22,
+      "col": 16,
+      "model": "flower_yellowB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.05,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 22,
+      "col": 17,
+      "model": "flower_redB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.1,
+      "nudge_n": -0.4
+    },
+    {
+      "row": 23,
+      "col": 15,
+      "model": "grass_large",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.05,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 23,
+      "col": 16,
+      "model": "flower_purpleB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.2,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 24,
+      "col": 15,
+      "model": "flower_redB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.35,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 24,
+      "col": 16,
+      "model": "plant_flatShort",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": -0.2,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 21,
+      "col": 13,
+      "model": "flower_purpleC",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": 0.1
+    },
+    {
+      "row": 21,
+      "col": 14,
+      "model": "flower_yellowB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 21,
+      "col": 15,
+      "model": "grass",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.3,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 22,
+      "col": 13,
+      "model": "flower_yellowA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.2,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 22,
+      "col": 14,
+      "model": "plant_bushDetailed",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.05,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 23,
+      "col": 13,
+      "model": "plant_bushSmall",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.3,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 23,
+      "col": 14,
+      "model": "flower_redA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": -0.2,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 24,
+      "col": 13,
+      "model": "grass",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.35,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 24,
+      "col": 14,
+      "model": "grass_large",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.05,
+      "nudge_n": 0.4
+    },
+    {
+      "row": 21,
+      "col": 12,
+      "model": "plant_bushDetailed",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": 0.05,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 22,
+      "col": 12,
+      "model": "flower_redB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": -0.25,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 23,
+      "col": 12,
+      "model": "plant_flatShort",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.1,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 22,
+      "col": 23,
+      "model": "plant_bushSmall",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": 0.1,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 22,
+      "col": 24,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.25,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 22,
+      "col": 25,
+      "model": "grass_large",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.1,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 23,
+      "col": 23,
+      "model": "flower_purpleC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": 0.35,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 23,
+      "col": 24,
+      "model": "flower_redB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.05,
+      "nudge_n": -0.35
+    },
+    {
+      "row": 23,
+      "col": 25,
+      "model": "grass",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": 0.4,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 24,
+      "col": 23,
+      "model": "plant_flatShort",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.2,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 24,
+      "col": 24,
+      "model": "flower_yellowB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.25,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 24,
+      "col": 25,
+      "model": "plant_bush",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": -0.05,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 20,
+      "col": 6,
+      "model": "plant_bushDetailed",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": 0.05,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 20,
+      "col": 7,
+      "model": "grass",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.35,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 20,
+      "col": 8,
+      "model": "flower_purpleB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": -0.4,
+      "nudge_n": 0.4
+    },
+    {
+      "row": 21,
+      "col": 6,
+      "model": "plant_bushSmall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.35,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 21,
+      "col": 7,
+      "model": "flower_redB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": -0.35,
+      "nudge_n": 0.3
+    },
+    {
+      "row": 21,
+      "col": 8,
+      "model": "flower_purpleC",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": 0.15,
+      "nudge_n": -0.2
+    },
+    {
+      "row": 22,
+      "col": 6,
+      "model": "flower_yellowB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.1
+    },
+    {
+      "row": 22,
+      "col": 7,
+      "model": "plant_bush",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.3,
+      "nudge_n": 0.4
+    },
+    {
+      "row": 22,
+      "col": 8,
+      "model": "grass_large",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.15,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 19,
+      "col": 6,
+      "model": "flower_yellowA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": -0.25,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 19,
+      "col": 7,
+      "model": "plant_flatShort",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.2,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 19,
+      "col": 8,
+      "model": "flower_redA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 18,
+      "col": 6,
+      "model": "plant_bush",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": 0.1,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 18,
+      "col": 7,
+      "model": "flower_redB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 18,
+      "col": 8,
+      "model": "grass_large",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.1,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 17,
+      "col": 7,
+      "model": "flower_yellowB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 17,
+      "col": 8,
+      "model": "plant_flatShort",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.25,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 17,
+      "col": 9,
+      "model": "flower_purpleC",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": -0.15,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 18,
+      "col": 9,
+      "model": "plant_bushSmall",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.25,
+      "nudge_e": -0.05,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 19,
+      "col": 9,
+      "model": "plant_bushDetailed",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.2,
+      "nudge_e": 0.3,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 17,
+      "col": 10,
+      "model": "flower_purpleB",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": 0.05,
+      "nudge_n": -0.3
+    },
+    {
+      "row": 18,
+      "col": 10,
+      "model": "flower_yellowA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": 0.1,
+      "nudge_n": -0.25
+    },
+    {
+      "row": 19,
+      "col": 10,
+      "model": "flower_redB",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.15,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 18,
+      "col": 11,
+      "model": "flower_purpleC",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": 0.2,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 18,
+      "col": 12,
+      "model": "plant_bushDetailed",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": -0.3,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 19,
+      "col": 11,
+      "model": "plant_flatShort",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": 0.05,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 19,
+      "col": 12,
+      "model": "flower_purpleB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": -0.05
+    },
+    {
+      "row": 20,
+      "col": 10,
+      "model": "grass",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.15,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 20,
+      "col": 11,
+      "model": "grass_large",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": -0.05,
+      "nudge_n": -0.05
+    },
+    {
+      "row": 20,
+      "col": 12,
+      "model": "flower_redA",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.9,
+      "nudge_e": 0.4,
+      "nudge_n": 0.25
+    },
+    {
+      "row": 18,
+      "col": 13,
+      "model": "plant_bushSmall",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.75,
+      "nudge_e": 0.25,
+      "nudge_n": -0.1
+    },
+    {
+      "row": 18,
+      "col": 14,
+      "model": "flower_yellowA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.15,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 19,
+      "col": 13,
+      "model": "flower_redB",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": 0.05,
+      "nudge_n": 0.35
+    },
+    {
+      "row": 19,
+      "col": 14,
+      "model": "flower_purpleC",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "nudge_e": 0.25,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 20,
+      "col": 13,
+      "model": "flower_purpleC",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.1,
+      "nudge_e": -0.3,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 20,
+      "col": 14,
+      "model": "flower_yellowA",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.4,
+      "nudge_n": -0.15
+    },
+    {
+      "row": 18,
+      "col": 15,
+      "model": "plant_bushDetailed",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.8,
+      "nudge_e": -0.35,
+      "nudge_n": 0.1
+    },
+    {
+      "row": 19,
+      "col": 15,
+      "model": "flower_purpleB",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": 0.15,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 20,
+      "col": 15,
+      "model": "grass",
+      "rotation": 90,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.05,
+      "nudge_e": -0.05,
+      "nudge_n": 0.2
+    },
+    {
+      "row": 18,
+      "col": 16,
+      "model": "plant_bush",
+      "rotation": 180,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.85,
+      "nudge_e": -0.15,
+      "nudge_n": 0.05
+    },
+    {
+      "row": 19,
+      "col": 16,
+      "model": "grass",
+      "rotation": 270,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 0.95,
+      "nudge_e": 0.05,
+      "nudge_n": 0.15
+    },
+    {
+      "row": 20,
+      "col": 16,
+      "model": "flower_yellowA",
+      "rotation": 0,
+      "layer": "prop",
+      "pack": "nature_kit",
+      "scale": 1.15,
+      "nudge_e": -0.1,
+      "nudge_n": -0.05
     }
   ],
   "ramps": [],
@@ -9748,6 +13007,5 @@
       "col": 26
     }
   ],
-  "level_min": 30,
-  "level_max": 45
+  "blocked_edges": []
 }

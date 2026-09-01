@@ -9,6 +9,20 @@ const TILE_SIZE = 1.0;
 const HEIGHT_STEP = 0.5;
 const GAP_VALUE = -1;
 const FLOOR_BASELINE = -0.1;
+const NUDGE_MAX = 0.45;
+
+function clampNudge(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return 0;
+  return Math.max(-NUDGE_MAX, Math.min(NUDGE_MAX, v));
+}
+
+function decorationXZ(row, col, entry) {
+  return {
+    x: col + clampNudge(entry?.nudge_e),
+    z: row - clampNudge(entry?.nudge_n),
+  };
+}
 
 const BASE_HEIGHT_COLORS = [
   new THREE.Color(0.30, 0.52, 0.46),
@@ -281,21 +295,7 @@ export function setToolPreview(preview) {
   _clearHover();
   if (!key) return;
 
-  if (preview.kind === "decoration" && preview.decoration) {
-    if (isWaterDecoration(preview.decoration)) {
-      preview.cells.forEach((cell) => {
-        const mesh = makeWaterMesh();
-        mesh.position.set(cell.col, _previewY(cell, preview.decoration, WATER_Y_OFFSET), cell.row);
-        applyRampSurfacePose(
-          mesh,
-          rampSurfacePose(_cellRamp(cell.row, cell.col, preview.decoration), preview.decoration.rotation || 0, 1),
-          true
-        );
-        mesh.renderOrder = 3;
-        _hoverGroup.add(mesh);
-      });
-      return;
-    }
+  if (preview.kind === "decoration") {
     _setDecorationPreview(preview, token);
     return;
   }
@@ -376,55 +376,89 @@ function _ghostMat(level, erase) {
   return mat;
 }
 
+function _previewDecoration(preview, cell) {
+  return cell.decoration || preview.decoration || null;
+}
+
 function _setDecorationPreview(preview, token) {
-  const { model, pack, rotation } = preview.decoration;
-  const packDir = DECORATION_PACK_DIRS[pack] || DECORATION_PACK_DIRS.mini_arena;
-  const cacheKey = `${pack}/${model}`;
-  const ready = _glbScenes.get(cacheKey);
-  if (ready) {
-    _placeDecorationGhosts(ready, preview);
-    return;
-  }
-  preview.cells.forEach((cell) => {
+  const items = preview.cells
+    .map((cell) => ({ cell, deco: _previewDecoration(preview, cell) }))
+    .filter((item) => item.deco);
+  if (!items.length) return;
+
+  items.forEach(({ cell, deco }) => {
     const placeholder = new THREE.Mesh(
       new THREE.BoxGeometry(0.7, 0.7, 0.7),
       _ghostMat(2, false)
     );
     placeholder.userData.ghostGeo = true;
-    placeholder.position.set(cell.col, _previewY(cell, preview.decoration, 0.4), cell.row);
+    const xz = decorationXZ(cell.row, cell.col, deco);
+    placeholder.position.set(xz.x, _previewY(cell, deco, 0.4), xz.z);
     _hoverGroup.add(placeholder);
   });
-  _loadGlb(packDir, model, cacheKey).then((template) => {
-    if (!template || token !== _previewToken) return;
+
+  const unique = [];
+  const seen = new Set();
+  items.forEach(({ deco }) => {
+    const cacheKey = `${deco.pack}/${deco.model}`;
+    if (seen.has(cacheKey)) return;
+    seen.add(cacheKey);
+    unique.push({ deco, cacheKey });
+  });
+
+  Promise.all(unique.map(({ deco, cacheKey }) => {
+    if (isWaterDecoration(deco)) return Promise.resolve({ cacheKey, template: null, water: true });
+    const ready = _glbScenes.get(cacheKey);
+    if (ready) return Promise.resolve({ cacheKey, template: ready });
+    const packDir = DECORATION_PACK_DIRS[deco.pack] || DECORATION_PACK_DIRS.mini_arena;
+    return _loadGlb(packDir, deco.model, cacheKey).then((template) => ({ cacheKey, template }));
+  })).then((loaded) => {
+    if (token !== _previewToken) return;
+    const templates = new Map(loaded.filter((entry) => entry.template).map((entry) => [entry.cacheKey, entry.template]));
     _clearHover();
-    _placeDecorationGhosts(template, preview);
+    items.forEach(({ cell, deco }) => {
+      if (isWaterDecoration(deco)) {
+        const mesh = makeWaterMesh();
+        const xz = decorationXZ(cell.row, cell.col, deco);
+        mesh.position.set(xz.x, _previewY(cell, deco, WATER_Y_OFFSET), xz.z);
+        applyRampSurfacePose(
+          mesh,
+          rampSurfacePose(_cellRamp(cell.row, cell.col, deco), deco.rotation || 0, 1),
+          true
+        );
+        mesh.renderOrder = 3;
+        _hoverGroup.add(mesh);
+        return;
+      }
+      const template = templates.get(`${deco.pack}/${deco.model}`);
+      if (template) _placeDecorationGhost(template, cell, deco);
+    });
   }).catch(() => {});
 }
 
-function _placeDecorationGhosts(template, preview) {
-  const rotation = preview.decoration?.rotation || 0;
-  const scale = Number(preview.decoration?.scale) || 1;
-  preview.cells.forEach((cell) => {
-    const clone = template.clone(true);
-    clone.position.set(cell.col, _previewY(cell, preview.decoration), cell.row);
-    applyRampSurfacePose(
-      clone,
-      rampSurfacePose(_cellRamp(cell.row, cell.col, preview.decoration), rotation, scale)
-    );
-    clone.traverse((child) => {
-      if (!child.isMesh) return;
-      const src = child.material;
-      if (Array.isArray(src)) {
-        child.material = src.map((m) => _ghostCloneMaterial(m));
-      } else {
-        child.material = _ghostCloneMaterial(src);
-      }
-      child.castShadow = false;
-      child.receiveShadow = false;
-      child.renderOrder = 3;
-    });
-    _hoverGroup.add(clone);
+function _placeDecorationGhost(template, cell, deco) {
+  const rotation = deco?.rotation || 0;
+  const scale = Number(deco?.scale) || 1;
+  const clone = template.clone(true);
+  const xz = decorationXZ(cell.row, cell.col, deco);
+  clone.position.set(xz.x, _previewY(cell, deco), xz.z);
+  applyRampSurfacePose(
+    clone,
+    rampSurfacePose(_cellRamp(cell.row, cell.col, deco), rotation, scale)
+  );
+  clone.traverse((child) => {
+    if (!child.isMesh) return;
+    const src = child.material;
+    if (Array.isArray(src)) {
+      child.material = src.map((m) => _ghostCloneMaterial(m));
+    } else {
+      child.material = _ghostCloneMaterial(src);
+    }
+    child.castShadow = false;
+    child.receiveShadow = false;
+    child.renderOrder = 3;
   });
+  _hoverGroup.add(clone);
 }
 
 function _ghostCloneMaterial(src) {
@@ -667,7 +701,8 @@ function _renderDecorations(mapState) {
     mesh.userData.water = true;
     const lift = _decorationLift(entry);
     mesh.userData.yOffset = WATER_Y_OFFSET + lift;
-    mesh.position.set(entry.col, _cellDecorationBase(mapState, entry.row, entry.col) + WATER_Y_OFFSET + lift, entry.row);
+    const xz = decorationXZ(entry.row, entry.col, entry);
+    mesh.position.set(xz.x, _cellDecorationBase(mapState, entry.row, entry.col) + WATER_Y_OFFSET + lift, xz.z);
     _applyDecorationPose(mesh, entry, mapState);
     _decoGroup.add(mesh);
   });
@@ -695,7 +730,8 @@ function _renderDecorations(mapState) {
       clone.userData.col = entry.col;
       clone.userData.entry = entry;
       clone.userData.yOffset = _decorationLift(entry) + _floorBias(entry);
-      clone.position.set(entry.col, _cellDecorationBase(mapState, entry.row, entry.col) + clone.userData.yOffset, entry.row);
+      const xz = decorationXZ(entry.row, entry.col, entry);
+      clone.position.set(xz.x, _cellDecorationBase(mapState, entry.row, entry.col) + clone.userData.yOffset, xz.z);
       _applyDecorationPose(clone, entry, mapState);
       clone.traverse((child) => {
         if (child.isMesh) {
@@ -715,9 +751,13 @@ function _renderDecorations(mapState) {
 
 function _updateDecorationHeights(mapState) {
   _decoGroup.children.forEach((clone) => {
+    const entry = clone.userData.entry;
+    const xz = decorationXZ(clone.userData.row, clone.userData.col, entry);
+    clone.position.x = xz.x;
+    clone.position.z = xz.z;
     clone.position.y = _cellDecorationBase(mapState, clone.userData.row, clone.userData.col) + (clone.userData.yOffset || 0);
-    if (clone.userData.entry) {
-      _applyDecorationPose(clone, clone.userData.entry, mapState);
+    if (entry) {
+      _applyDecorationPose(clone, entry, mapState);
     }
   });
 }

@@ -50,6 +50,24 @@ var _water_deep: ColorPickerButton
 var _water_speed: HSlider
 var _water_scale: HSlider
 var _haze_color: ColorPickerButton
+var _haze_opacity: HSlider
+var _land_enabled: CheckButton
+var _land_neighbors: CheckButton
+var _land_extent: HSlider
+var _land_surface: HSlider
+var _land_hole: HSlider
+var _land_skirt_end: HSlider
+var _land_hills_start: HSlider
+var _land_hills_end: HSlider
+var _land_peaks_start: HSlider
+var _land_peaks_end: HSlider
+var _land_skirt_h: HSlider
+var _land_hills_h: HSlider
+var _land_peaks_h: HSlider
+var _land_grass: ColorPickerButton
+var _land_grass_tip: ColorPickerButton
+var _land_rock: ColorPickerButton
+var _land_snow: ColorPickerButton
 var _cam_fov: HSlider
 var _cam_combat: HSlider
 var _cam_explore: HSlider
@@ -58,11 +76,11 @@ var _status: Label
 
 const _OUTLINE_DEFAULT_WIDTH: float = 0.01;
 const _OUTLINE_DEFAULT_COLOR: Color = Color(0.0, 0.0, 0.0, 1.0)
-const _WATER_DEFAULT_SHALLOW: Color = Color(0.2285, 0.763, 0.8473, 0.8196)
-const _WATER_DEFAULT_DEEP: Color = Color(0.1383, 0.553, 0.7101, 0.8784)
+const _WATER_DEFAULT_SHALLOW: Color = Color(0.2285, 0.763, 0.8473, 1.0)
+const _WATER_DEFAULT_DEEP: Color = Color(0.1383, 0.553, 0.7101, 1.0)
 const _WATER_DEFAULT_SPEED: float = 0.72
 const _WATER_DEFAULT_SCALE: float = 0.10
-const _HAZE_DEFAULT_COLOR: Color = Color(0.46, 0.54, 0.72, 0.4)
+const _HAZE_DEFAULT_COLOR: Color = Color(0.0843, 0.286, 0.4102, 0.0)
 const _CAM_DEFAULT_COMBAT: float = 1.2
 const _CAM_DEFAULT_EXPLORE: float = 1.7
 const _CAM_DEFAULT_LANDSCAPE: float = 0.5
@@ -102,6 +120,7 @@ func toggle() -> void:
 	if visible:
 		_resolve_targets()
 		_sync_camera_controls()
+		_sync_landscape_controls()
 
 
 func _main() -> Node:
@@ -198,11 +217,12 @@ func _build() -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 4)
 	scroll.add_child(col)
+	_build_landscape(col)
+	_build_haze(col)
 	_build_sun(col)
 	_build_camera(col)
 	_build_outline(col)
 	_build_water(col)
-	_build_haze(col)
 	_build_ambient(col)
 	_build_fog(col)
 	_build_glow(col)
@@ -219,7 +239,7 @@ func _build_header(outer: VBoxContainer) -> void:
 	var header: HBoxContainer = HBoxContainer.new()
 	outer.add_child(header)
 	var title: Label = Label.new()
-	title.text = "Lighting (temp)"
+	title.text = "Lighting / Landscape"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 16)
 	header.add_child(title)
@@ -375,9 +395,131 @@ func _build_water(col: VBoxContainer) -> void:
 
 
 func _build_haze(col: VBoxContainer) -> void:
-	_section(col, "Neighbor haze")
+	_section(col, "Beyond-map fog")
 	var mat: StandardMaterial3D = ProceduralTacticsArena.get_shared_neighbor_haze_material()
-	_haze_color = _color(col, "Tint", mat.albedo_color, func(_c: Color) -> void: _apply_haze_settings(), true)
+	var tint: Color = mat.albedo_color
+	_haze_color = _color(col, "Color", Color(tint.r, tint.g, tint.b, 1.0), func(_c: Color) -> void: _apply_haze_settings())
+	_haze_opacity = _slider(col, "Opacity", 0.0, 1.0, 0.01, tint.a, func(_v: float) -> void: _apply_haze_settings())
+	var hint: Label = Label.new()
+	hint.text = "Frosts neighboring maps and the distant landscape. Copy dumps HAZE tint."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 11)
+	hint.add_theme_color_override("font_color", Color(0.75, 0.78, 0.82))
+	col.add_child(hint)
+
+
+func _find_arena() -> ProceduralTacticsArena:
+	var main: Node = _main()
+	if main == null:
+		return null
+	var world: Node = main.get_node_or_null("World")
+	if world:
+		var arenas: Array[Node] = world.find_children("*", "ProceduralTacticsArena", true, false)
+		if not arenas.is_empty():
+			return arenas[0] as ProceduralTacticsArena
+	return get_tree().root.find_child("TacticsArena", true, false) as ProceduralTacticsArena
+
+
+func _build_landscape(col: VBoxContainer) -> void:
+	_section(col, "Distant landscape (live)")
+	var arena: ProceduralTacticsArena = _find_arena()
+	var enabled: bool = true if arena == null else arena.distant_landscape_enabled
+	var neighbors: bool = true if arena == null else arena.distant_landscape_include_neighbors
+	var extent: float = 150.0 if arena == null else arena.distant_landscape_extent
+	var surface: float = 0.1 if arena == null else arena.distant_landscape_surface_height
+	var hole: float = -0.3 if arena == null else arena.distant_landscape_hole_margin
+	var skirt_end: float = 7.5 if arena == null else arena.distant_landscape_skirt_end
+	var hills_start: float = 1.0 if arena == null else arena.distant_landscape_hills_start
+	var hills_end: float = 28.0 if arena == null else arena.distant_landscape_hills_end
+	var peaks_start: float = 44.0 if arena == null else arena.distant_landscape_peaks_start
+	var peaks_end: float = 134.5 if arena == null else arena.distant_landscape_peaks_end
+	var skirt_h: float = 2.2 if arena == null else arena.distant_landscape_skirt_height
+	var hills_h: float = 7.5 if arena == null else arena.distant_landscape_hills_height
+	var peaks_h: float = 36.0 if arena == null else arena.distant_landscape_peaks_height
+	_land_enabled = _toggle(col, "Enabled", enabled, func(_v: bool) -> void: _apply_landscape_settings())
+	_land_neighbors = _toggle(col, "Include neighbors", neighbors, func(_v: bool) -> void: _apply_landscape_settings())
+	_land_extent = _slider(col, "Size m (half-extent)", 0.0, 400.0, 1.0, extent, func(_v: float) -> void: _apply_landscape_settings())
+	_land_surface = _slider(col, "Surface height m", 0.0, 8.0, 0.1, surface, func(_v: float) -> void: _apply_landscape_settings())
+	_land_hole = _slider(col, "Hole margin", -2.0, 24.0, 0.1, hole, func(_v: float) -> void: _apply_landscape_settings())
+	_land_skirt_end = _slider(col, "Skirt end m", 1.0, 40.0, 0.5, skirt_end, func(_v: float) -> void: _apply_landscape_settings())
+	_land_hills_start = _slider(col, "Hills start m", 0.0, 60.0, 0.5, hills_start, func(_v: float) -> void: _apply_landscape_settings())
+	_land_hills_end = _slider(col, "Hills end m", 5.0, 100.0, 0.5, hills_end, func(_v: float) -> void: _apply_landscape_settings())
+	_land_peaks_start = _slider(col, "Peaks start m", 5.0, 120.0, 0.5, peaks_start, func(_v: float) -> void: _apply_landscape_settings())
+	_land_peaks_end = _slider(col, "Peaks end m", 10.0, 160.0, 0.5, peaks_end, func(_v: float) -> void: _apply_landscape_settings())
+	_land_skirt_h = _slider(col, "Skirt height", 0.0, 6.0, 0.05, skirt_h, func(_v: float) -> void: _apply_landscape_settings())
+	_land_hills_h = _slider(col, "Hills height", 0.0, 24.0, 0.1, hills_h, func(_v: float) -> void: _apply_landscape_settings())
+	_land_peaks_h = _slider(col, "Peaks height", 0.0, 80.0, 0.1, peaks_h, func(_v: float) -> void: _apply_landscape_settings())
+	var grass: Color = Color(0.2392, 0.4059, 0.5529) if arena == null else arena.distant_landscape_grass_color
+	var grass_tip: Color = Color(0.0681, 0.4578, 0.4968) if arena == null else arena.distant_landscape_grass_tip_color
+	var rock: Color = Color(0.46, 0.40, 0.34) if arena == null else arena.distant_landscape_rock_color
+	var snow: Color = Color(0.84, 0.87, 0.90) if arena == null else arena.distant_landscape_snow_color
+	_section(col, "Landscape colors")
+	_land_grass = _color(col, "Grass", grass, func(_c: Color) -> void: _apply_landscape_settings())
+	_land_grass_tip = _color(col, "Grass tip", grass_tip, func(_c: Color) -> void: _apply_landscape_settings())
+	_land_rock = _color(col, "Rock", rock, func(_c: Color) -> void: _apply_landscape_settings())
+	_land_snow = _color(col, "Snow", snow, func(_c: Color) -> void: _apply_landscape_settings())
+	var hint: Label = Label.new()
+	hint.text = "Grass = low apron. Rock = slopes. Snow = high peaks. Tip tints the low grass."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 11)
+	hint.add_theme_color_override("font_color", Color(0.75, 0.78, 0.82))
+	col.add_child(hint)
+
+
+func _apply_landscape_settings() -> void:
+	if _syncing or _land_enabled == null or _land_snow == null:
+		return
+	var arena: ProceduralTacticsArena = _find_arena()
+	if arena == null:
+		_status.text = "No arena loaded — enter a map first"
+		return
+	arena.apply_distant_landscape_settings({
+		"enabled": _land_enabled.button_pressed,
+		"include_neighbors": _land_neighbors.button_pressed,
+		"extent": _land_extent.value,
+		"surface_height": _land_surface.value,
+		"hole_margin": _land_hole.value,
+		"skirt_end": _land_skirt_end.value,
+		"hills_start": _land_hills_start.value,
+		"hills_end": _land_hills_end.value,
+		"peaks_start": _land_peaks_start.value,
+		"peaks_end": _land_peaks_end.value,
+		"skirt_height": _land_skirt_h.value,
+		"hills_height": _land_hills_h.value,
+		"peaks_height": _land_peaks_h.value,
+		"grass_color": _land_grass.color,
+		"grass_tip_color": _land_grass_tip.color,
+		"rock_color": _land_rock.color,
+		"snow_color": _land_snow.color,
+	})
+	_status.text = "Landscape rebuilt"
+
+
+func _sync_landscape_controls() -> void:
+	if _land_enabled == null or _land_snow == null:
+		return
+	var arena: ProceduralTacticsArena = _find_arena()
+	if arena == null:
+		return
+	_syncing = true
+	_land_enabled.button_pressed = arena.distant_landscape_enabled
+	_land_neighbors.button_pressed = arena.distant_landscape_include_neighbors
+	_land_extent.value = arena.distant_landscape_extent
+	_land_surface.value = arena.distant_landscape_surface_height
+	_land_hole.value = arena.distant_landscape_hole_margin
+	_land_skirt_end.value = arena.distant_landscape_skirt_end
+	_land_hills_start.value = arena.distant_landscape_hills_start
+	_land_hills_end.value = arena.distant_landscape_hills_end
+	_land_peaks_start.value = arena.distant_landscape_peaks_start
+	_land_peaks_end.value = arena.distant_landscape_peaks_end
+	_land_skirt_h.value = arena.distant_landscape_skirt_height
+	_land_hills_h.value = arena.distant_landscape_hills_height
+	_land_peaks_h.value = arena.distant_landscape_peaks_height
+	_land_grass.color = arena.distant_landscape_grass_color
+	_land_grass_tip.color = arena.distant_landscape_grass_tip_color
+	_land_rock.color = arena.distant_landscape_rock_color
+	_land_snow.color = arena.distant_landscape_snow_color
+	_syncing = false
 
 
 func _apply_outline_settings() -> void:
@@ -400,9 +542,12 @@ func _apply_water_settings() -> void:
 
 
 func _apply_haze_settings() -> void:
-	if _syncing or _haze_color == null:
+	if _syncing or _haze_color == null or _haze_opacity == null:
 		return
-	ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color = _haze_color.color
+	var c: Color = _haze_color.color
+	var haze: Color = Color(c.r, c.g, c.b, _haze_opacity.value)
+	ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color = haze
+	ProceduralTacticsArena.get_shared_water_material().set_shader_parameter("haze_color", haze)
 
 
 func _t_cam() -> TacticsCamera:
@@ -657,8 +802,35 @@ func _reset() -> void:
 		light.position = _light_defaults["position"]
 	_reset_style_materials()
 	_reset_camera()
+	_reset_landscape()
 	_sync_controls_from_scene()
+	_sync_landscape_controls()
 	_status.text = "Reset to scene defaults"
+
+
+func _reset_landscape() -> void:
+	var arena: ProceduralTacticsArena = _find_arena()
+	if arena == null:
+		return
+	arena.apply_distant_landscape_settings({
+		"enabled": true,
+		"include_neighbors": true,
+		"extent": 150.0,
+		"surface_height": 0.1,
+		"hole_margin": -0.3,
+		"skirt_end": 7.5,
+		"hills_start": 1.0,
+		"hills_end": 28.0,
+		"peaks_start": 44.0,
+		"peaks_end": 134.5,
+		"skirt_height": 2.2,
+		"hills_height": 7.5,
+		"peaks_height": 36.0,
+		"grass_color": Color(0.2392, 0.4059, 0.5529),
+		"grass_tip_color": Color(0.0681, 0.4578, 0.4968),
+		"rock_color": Color(0.46, 0.40, 0.34),
+		"snow_color": Color(0.84, 0.87, 0.90),
+	})
 
 
 func _sync_controls_from_scene() -> void:
@@ -708,7 +880,10 @@ func _sync_style_controls() -> void:
 	_water_deep.color = water.get_shader_parameter("deep_color") as Color
 	_water_speed.value = float(water.get_shader_parameter("wave_speed"))
 	_water_scale.value = float(water.get_shader_parameter("wave_scale"))
-	_haze_color.color = ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color
+	var haze: Color = ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color
+	_haze_color.color = Color(haze.r, haze.g, haze.b, 1.0)
+	if _haze_opacity:
+		_haze_opacity.value = haze.a
 
 
 func _reset_style_materials() -> void:
@@ -722,6 +897,7 @@ func _reset_style_materials() -> void:
 	water.set_shader_parameter("wave_speed", _WATER_DEFAULT_SPEED)
 	water.set_shader_parameter("wave_scale", _WATER_DEFAULT_SCALE)
 	ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color = _HAZE_DEFAULT_COLOR
+	ProceduralTacticsArena.get_shared_water_material().set_shader_parameter("haze_color", _HAZE_DEFAULT_COLOR)
 
 
 func _reset_camera() -> void:
@@ -762,7 +938,14 @@ func _dump() -> void:
 	lines.append("OUTLINE  on=%s  width=%.3f  color=%s" % [float(outline.get_shader_parameter("outline_enabled")) >= 0.5, float(outline.get_shader_parameter("outline_width")), outline.get_shader_parameter("outline_color")])
 	var water: ShaderMaterial = ProceduralTacticsArena.get_shared_water_material()
 	lines.append("WATER  shallow=%s  deep=%s  speed=%.2f  scale=%.2f" % [water.get_shader_parameter("shallow_color"), water.get_shader_parameter("deep_color"), float(water.get_shader_parameter("wave_speed")), float(water.get_shader_parameter("wave_scale"))])
-	lines.append("HAZE  tint=%s" % ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color)
+	var haze: Color = ProceduralTacticsArena.get_shared_neighbor_haze_material().albedo_color
+	lines.append("HAZE  color=(%.4f, %.4f, %.4f)  opacity=%.2f  tint=%s" % [haze.r, haze.g, haze.b, haze.a, haze])
+	var arena: ProceduralTacticsArena = _find_arena()
+	if arena:
+		lines.append("LAND  on=%s  neighbors=%s  extent=%.0f  surface=%.2f  hole=%.1f" % [arena.distant_landscape_enabled, arena.distant_landscape_include_neighbors, arena.distant_landscape_extent, arena.distant_landscape_surface_height, arena.distant_landscape_hole_margin])
+		lines.append("LAND  skirt_end=%.1f  hills=%.1f-%.1f  peaks=%.1f-%.1f" % [arena.distant_landscape_skirt_end, arena.distant_landscape_hills_start, arena.distant_landscape_hills_end, arena.distant_landscape_peaks_start, arena.distant_landscape_peaks_end])
+		lines.append("LAND  skirt_h=%.2f  hills_h=%.2f  peaks_h=%.2f" % [arena.distant_landscape_skirt_height, arena.distant_landscape_hills_height, arena.distant_landscape_peaks_height])
+		lines.append("LAND  grass=%s  tip=%s  rock=%s  snow=%s" % [arena.distant_landscape_grass_color, arena.distant_landscape_grass_tip_color, arena.distant_landscape_rock_color, arena.distant_landscape_snow_color])
 	var cam: TacticsCamera = _t_cam()
 	if cam and cam.res:
 		lines.append("CAMERA  fov=%.1f  base=%.1f  combat=%.2f  explore=%.2f  landscape=%.2f" % [cam.res.current_fov, cam.res.base_fov, cam.res.combat_zoom_factor, cam.res.exploration_zoom_factor, cam.res.landscape_zoom_factor])

@@ -118,7 +118,13 @@ const state = {
 };
 
 let mode = "exploration"; // or "combat"
-let currentTool = { type: "height", level: 0 }; // exploration: height|gap|raise|lower|ramp|mob|decoration|decoration-erase; combat: player-spawn|enemy-spawn
+let currentTool = { type: "height", level: 0 };
+let terrainLayer = { type: "height", level: 0 };
+let decorationLayer = null;
+let terrainSticky = false;
+const EXCLUSIVE_TOOL_TYPES = new Set(["walkway", "blocked-edge", "ramp", "mob", "npc", "light", "player-spawn", "enemy-spawn"]);
+const SETUPS_KEY = "me3d_setups";
+const UI_KEY = "me3d_ui";
 let rampToolDir = "auto"; // "auto" | "north" | "south" | "east" | "west"
 let isPainting = false;
 let paintButtonHeld = -1; // which mouse button started the current paint stroke
@@ -130,12 +136,20 @@ let decorationModels = []; // loaded from decoration_models.json: [{id, label, c
 let decorationToolRotation = 0;
 let decorationToolElevation = 0;
 let decorationToolScale = 1;
+let decorationToolNudgeE = 0;
+let decorationToolNudgeN = 0;
+const NUDGE_MAX = 0.45;
 let lightToolPreset = "torch";
 let lightToolElevation = 0;
 let walkwayToolHeight = 0;
 let currentDecorationPack = "mini_arena"; // which pack's swatches are currently shown in the sidebar
 let paintedDecorationCellsThisStroke = new Set();
 let paintedEdgesThisStroke = new Set(); // "row,col" keys already painted this drag stroke (avoids stacking duplicate props)
+let decorationMix = [];
+let decorationMixBag = [];
+let decorationMixScaleMin = 0.75;
+let decorationMixScaleMax = 1.25;
+const MIX_ROTATIONS = [0, 90, 180, 270];
 let brushSize = 1;
 let hoverCell = null;
 
@@ -215,17 +229,29 @@ const el = {
   lightElevationLabel: document.getElementById("light-elevation-label"),
   floorSwatches: document.getElementById("floor-swatches"),
   propSwatches: document.getElementById("prop-swatches"),
+  decorationMixBtn: document.getElementById("decoration-mix-btn"),
+  decorationMixClearBtn: document.getElementById("decoration-mix-clear-btn"),
+  decorationMixCount: document.getElementById("decoration-mix-count"),
+  decorationMixScaleMin: document.getElementById("decoration-mix-scale-min"),
+  decorationMixScaleMax: document.getElementById("decoration-mix-scale-max"),
   decorationEraserBtn: document.getElementById("decoration-eraser-btn"),
   decorationRotationButtons: document.getElementById("decoration-rotation-buttons"),
   decorationElevationButtons: document.getElementById("decoration-elevation-buttons"),
   decorationElevationLabel: document.getElementById("decoration-elevation-label"),
   decorationScaleButtons: document.getElementById("decoration-scale-buttons"),
   decorationScaleLabel: document.getElementById("decoration-scale-label"),
+  decorationNudgeEButtons: document.getElementById("decoration-nudge-e-buttons"),
+  decorationNudgeELabel: document.getElementById("decoration-nudge-e-label"),
+  decorationNudgeNButtons: document.getElementById("decoration-nudge-n-buttons"),
+  decorationNudgeNLabel: document.getElementById("decoration-nudge-n-label"),
   packToggle: document.getElementById("decoration-pack-toggle"),
   rampToolBtn: document.getElementById("ramp-tool-btn"),
   rampDirButtons: document.getElementById("ramp-dir-buttons"),
   raiseToolBtn: document.getElementById("raise-tool-btn"),
   lowerToolBtn: document.getElementById("lower-tool-btn"),
+  setupNameInput: document.getElementById("setup-name-input"),
+  setupSaveBtn: document.getElementById("setup-save-btn"),
+  setupList: document.getElementById("setup-list"),
 };
 
 const npcLookPicker = attachNpcLookPicker({
@@ -247,7 +273,10 @@ function setMode(newMode) {
   el.combatTools.hidden = mode !== "combat";
 
   if (mode === "exploration") {
+    decorationLayer = null;
+    terrainLayer = null;
     setTool({ type: "height", level: 0 });
+    terrainSticky = false;
   } else {
     setTool({ type: "player-spawn" });
   }
@@ -299,9 +328,7 @@ function buildToolbar() {
       rampToolDir = btn.dataset.dir;
       el.rampDirButtons.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      if (currentTool.type === "ramp") {
-        el.currentToolLabel.textContent = rampToolLabel();
-      }
+      if (currentTool.type === "ramp") updateToolLabel();
     });
   });
 
@@ -333,6 +360,17 @@ function buildToolbar() {
   el.npcRemoveBtn.addEventListener("click", removeActiveNpc);
   el.npcDoneBtn.addEventListener("click", closeNpcPanel);
 
+  el.decorationMixBtn.addEventListener("click", () => setTool({ type: "decoration-mix" }));
+  el.decorationMixClearBtn.addEventListener("click", clearDecorationMix);
+  el.setupSaveBtn.addEventListener("click", saveCurrentSetup);
+  el.setupNameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      saveCurrentSetup();
+    }
+  });
+  el.decorationMixScaleMin.addEventListener("change", () => setDecorationMixScaleRange(el.decorationMixScaleMin.value, decorationMixScaleMax));
+  el.decorationMixScaleMax.addEventListener("change", () => setDecorationMixScaleRange(decorationMixScaleMin, el.decorationMixScaleMax.value));
   el.decorationEraserBtn.addEventListener("click", () => setTool({ type: "decoration-erase" }));
   setupRotationButtons(el.decorationRotationButtons, (deg) => {
     decorationToolRotation = deg;
@@ -340,6 +378,12 @@ function buildToolbar() {
   });
   setupElevationButtons(el.decorationElevationButtons, setDecorationElevation);
   setupScaleButtons(el.decorationScaleButtons, setDecorationScale);
+  setupNudgeButtons(el.decorationNudgeEButtons, (v, step) => {
+    setDecorationNudgeE(step ? decorationToolNudgeE + v : v);
+  });
+  setupNudgeButtons(el.decorationNudgeNButtons, (v, step) => {
+    setDecorationNudgeN(step ? decorationToolNudgeN + v : v);
+  });
 
   buildDecorationPackToggle();
 
@@ -376,6 +420,19 @@ function setupScaleButtons(container, onChange) {
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
       onChange(parseFloat(btn.dataset.scale));
+    });
+  });
+}
+
+function setupNudgeButtons(container, onChange) {
+  const buttons = [...container.querySelectorAll("button")];
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.nudgeStep !== undefined) {
+        onChange(parseFloat(btn.dataset.nudgeStep), true);
+        return;
+      }
+      onChange(parseFloat(btn.dataset.nudge), false);
     });
   });
 }
@@ -474,6 +531,7 @@ function refreshDecorationSwatches() {
   const inCurrentPack = decorationModels.filter((m) => m.pack === currentDecorationPack);
   buildDecorationSwatches(el.floorSwatches, inCurrentPack.filter((m) => m.category === "floor"));
   buildDecorationSwatches(el.propSwatches, inCurrentPack.filter((m) => m.category === "prop"));
+  refreshMixSwatchMarks();
 }
 
 function setDecorationPack(pack) {
@@ -509,7 +567,13 @@ function buildDecorationSwatches(container, models) {
     btn.dataset.pack = model.pack;
     btn.title = model.label;
     btn.innerHTML = `<img src="/map-editor/${model.icon}" alt="${model.label}">`;
-    btn.addEventListener("click", () => setTool({ type: "decoration", model: model.id, category: model.category, pack: model.pack }));
+    btn.addEventListener("click", () => {
+      if (decorationLayer?.type === "decoration-mix") {
+        toggleDecorationMix(model);
+        return;
+      }
+      setTool({ type: "decoration", model: model.id, category: model.category, pack: model.pack });
+    });
     container.appendChild(btn);
   });
 }
@@ -538,41 +602,125 @@ function buildLegend() {
   el.legendList.appendChild(npcLi);
 }
 
-function setTool(tool) {
-  currentTool = tool;
-  refreshToolButtons();
-  if (tool.type === "gap") {
-    el.currentToolLabel.textContent = "gap / no tile";
-  } else if (tool.type === "walkway") {
-    el.currentToolLabel.textContent = walkwayToolLabel();
-  } else if (tool.type === "blocked-edge") {
-    el.currentToolLabel.textContent = "block edge";
-  } else if (tool.type === "raise") {
-    el.currentToolLabel.textContent = "raise +1";
-  } else if (tool.type === "lower") {
-    el.currentToolLabel.textContent = "lower −1";
-  } else if (tool.type === "height") {
-    el.currentToolLabel.textContent = `level ${tool.level}`;
-  } else if (tool.type === "ramp") {
-    el.currentToolLabel.textContent = rampToolLabel();
-  } else if (tool.type === "player-spawn") {
-    el.currentToolLabel.textContent = "player spawn";
-  } else if (tool.type === "enemy-spawn") {
-    el.currentToolLabel.textContent = "enemy spawn";
-  } else if (tool.type === "mob") {
-    el.currentToolLabel.textContent = "place / edit mob";
-  } else if (tool.type === "npc") {
-    el.currentToolLabel.textContent = "place / edit npc";
-  } else if (tool.type === "light") {
-    el.currentToolLabel.textContent = `light: ${LIGHT_PRESETS[lightToolPreset]?.label || lightToolPreset} · ${lightLiftLabel()}`;
-  } else if (tool.type === "decoration") {
+function isTerrainTool(tool) {
+  return !!tool && (tool.type === "height" || tool.type === "gap" || tool.type === "raise" || tool.type === "lower");
+}
+
+function isDecorationTool(tool) {
+  return !!tool && (tool.type === "decoration" || tool.type === "decoration-mix" || tool.type === "decoration-erase");
+}
+
+function isExclusiveTool(tool) {
+  return !!tool && EXCLUSIVE_TOOL_TYPES.has(tool.type);
+}
+
+function sameTool(a, b) {
+  if (!a || !b || a.type !== b.type) return false;
+  if (a.type === "height") return a.level === b.level;
+  if (a.type === "decoration") return a.model === b.model && a.pack === b.pack;
+  return true;
+}
+
+function cloneTool(tool) {
+  return tool ? { ...tool } : null;
+}
+
+function describeTerrain(tool) {
+  if (!tool) return "";
+  if (tool.type === "gap") return "gap";
+  if (tool.type === "raise") return "raise +1";
+  if (tool.type === "lower") return "lower −1";
+  if (tool.type === "height") return `level ${tool.level}`;
+  return tool.type;
+}
+
+function describeDecoration(tool) {
+  if (!tool) return "";
+  if (tool.type === "decoration-mix") return decorationMixLabel();
+  if (tool.type === "decoration-erase") return "decoration eraser";
+  if (tool.type === "decoration") {
     const model = findDecorationModel(tool.model, tool.pack);
-    el.currentToolLabel.textContent = `decoration: ${model ? model.label : tool.model} · ${decorationLiftLabel()} · ${decorationScaleLabel()}`;
-  } else if (tool.type === "decoration-erase") {
-    el.currentToolLabel.textContent = "decoration eraser";
+    return decorationSingleLabel(model ? model.label : tool.model);
   }
-  if (tool.type !== "mob") closeMobPanel();
-  if (tool.type !== "npc") closeNpcPanel();
+  return tool.type;
+}
+
+function updateToolLabel() {
+  const t = currentTool?.type;
+  if (t === "walkway") {
+    el.currentToolLabel.textContent = walkwayToolLabel();
+    return;
+  }
+  if (t === "blocked-edge") {
+    el.currentToolLabel.textContent = "block edge";
+    return;
+  }
+  if (t === "ramp") {
+    el.currentToolLabel.textContent = rampToolLabel();
+    return;
+  }
+  if (t === "player-spawn") {
+    el.currentToolLabel.textContent = "player spawn";
+    return;
+  }
+  if (t === "enemy-spawn") {
+    el.currentToolLabel.textContent = "enemy spawn";
+    return;
+  }
+  if (t === "mob") {
+    el.currentToolLabel.textContent = "place / edit mob";
+    return;
+  }
+  if (t === "npc") {
+    el.currentToolLabel.textContent = "place / edit npc";
+    return;
+  }
+  if (t === "light") {
+    el.currentToolLabel.textContent = `light: ${LIGHT_PRESETS[lightToolPreset]?.label || lightToolPreset} · ${lightLiftLabel()}`;
+    return;
+  }
+  const parts = [];
+  if (terrainLayer) parts.push(describeTerrain(terrainLayer));
+  if (decorationLayer) parts.push(describeDecoration(decorationLayer));
+  el.currentToolLabel.textContent = parts.join(" + ") || describeTerrain({ type: "height", level: 0 });
+}
+
+function setTool(tool) {
+  if (mode === "combat" || isExclusiveTool(tool)) {
+    currentTool = tool;
+    refreshAfterToolChange();
+    return;
+  }
+  if (isTerrainTool(tool)) {
+    terrainSticky = true;
+    if (sameTool(terrainLayer, tool) && decorationLayer) {
+      terrainLayer = null;
+      terrainSticky = false;
+      currentTool = decorationLayer;
+    } else {
+      terrainLayer = cloneTool(tool);
+      currentTool = tool;
+    }
+  } else if (isDecorationTool(tool)) {
+    if (!terrainSticky) terrainLayer = null;
+    if (sameTool(decorationLayer, tool) && terrainLayer) {
+      decorationLayer = null;
+      currentTool = terrainLayer;
+    } else {
+      decorationLayer = cloneTool(tool);
+      currentTool = tool;
+    }
+  } else {
+    currentTool = tool;
+  }
+  refreshAfterToolChange();
+}
+
+function refreshAfterToolChange() {
+  refreshToolButtons();
+  updateToolLabel();
+  if (currentTool.type !== "mob") closeMobPanel();
+  if (currentTool.type !== "npc") closeNpcPanel();
   refreshBrushPreview();
 }
 
@@ -587,14 +735,10 @@ function setBrushSize(n) {
 }
 
 function usesAreaBrush() {
-  return currentTool.type === "height"
-    || currentTool.type === "gap"
-    || currentTool.type === "raise"
-    || currentTool.type === "lower"
-    || currentTool.type === "walkway"
-    || currentTool.type === "decoration"
-    || currentTool.type === "decoration-erase"
-    || currentTool.type === "light";
+  const t = currentTool.type;
+  if (t === "ramp" || t === "mob" || t === "npc" || t === "blocked-edge" || t === "player-spawn" || t === "enemy-spawn") return false;
+  if (t === "walkway" || t === "light") return true;
+  return true;
 }
 
 function forEachBrushCell(row, col, fn) {
@@ -620,54 +764,106 @@ function refreshBrushPreview() {
     Scene3D.setToolPreview(null);
     return;
   }
-  const cells = [];
-  const kind = currentTool.type;
-  if (kind === "height" || kind === "gap" || kind === "raise" || kind === "lower" || kind === "walkway" || kind === "decoration" || kind === "decoration-erase") {
-    forEachBrushCell(hoverCell.row, hoverCell.col, (r, c) => {
-      const cell = { row: r, col: c, y: (kind === "decoration" || kind === "decoration-erase") ? cellDecorationBaseY(r, c) : cellTopY(r, c) };
-      if (kind === "raise") {
-        const v = state.terrain[r][c];
-        cell.level = v === GAP_VALUE ? 0 : v + 1;
-      } else if (kind === "lower") {
-        const v = state.terrain[r][c];
-        if (v === GAP_VALUE || v <= 0) cell.gap = true;
-        else cell.level = v - 1;
-      } else if (kind === "height") {
-        cell.level = currentTool.level;
-      }
-      cells.push(cell);
-    });
-  } else {
-    cells.push({ row: hoverCell.row, col: hoverCell.col, y: cellTopY(hoverCell.row, hoverCell.col) });
+  if (isExclusiveTool(currentTool)) {
+    refreshExclusivePreview();
+    return;
   }
+  const deco = decorationLayer;
+  const terrain = terrainLayer;
+  const kind = deco?.type || terrain?.type || currentTool.type;
+  const cells = [];
+  forEachBrushCell(hoverCell.row, hoverCell.col, (r, c) => {
+    const cell = { row: r, col: c, y: predictedPaintY(r, c, terrain, deco) };
+    if (terrain?.type === "raise") {
+      const v = state.terrain[r][c];
+      cell.level = v === GAP_VALUE ? 0 : v + 1;
+    } else if (terrain?.type === "lower") {
+      const v = state.terrain[r][c];
+      if (v === GAP_VALUE || v <= 0) cell.gap = true;
+      else cell.level = v - 1;
+    } else if (terrain?.type === "height") {
+      cell.level = terrain.level;
+    } else if (terrain?.type === "gap") {
+      cell.gap = true;
+    }
+    cells.push(cell);
+  });
 
-  if (kind === "decoration") {
+  if (deco?.type === "decoration") {
     Scene3D.setToolPreview({
       kind: "decoration",
       cells,
       decoration: {
-        model: currentTool.model,
-        pack: currentTool.pack,
+        model: deco.model,
+        pack: deco.pack,
         rotation: decorationToolRotation,
         elevation: decorationToolElevation,
         scale: decorationToolScale,
-        layer: currentTool.category === "floor" ? "floor" : "prop",
+        nudge_e: decorationToolNudgeE,
+        nudge_n: decorationToolNudgeN,
+        layer: deco.category === "floor" ? "floor" : "prop",
       },
     });
     return;
   }
-  if (kind === "decoration-erase") {
+  if (deco?.type === "decoration-mix") {
+    if (!decorationMix.length) {
+      Scene3D.setToolPreview({ kind: terrain?.type === "gap" ? "gap" : "hover", cells });
+      return;
+    }
+    cells.forEach((cell) => {
+      cell.decoration = mixPreviewDecoration(cell.row, cell.col);
+    });
+    Scene3D.setToolPreview({
+      kind: "decoration",
+      cells,
+      decoration: cells[0]?.decoration || null,
+    });
+    return;
+  }
+  if (deco?.type === "decoration-erase") {
     Scene3D.setToolPreview({ kind: "erase", cells });
     return;
   }
-  if (kind === "gap") {
+  if (terrain?.type === "gap") {
     Scene3D.setToolPreview({ kind: "gap", cells });
     return;
   }
+  if (terrain?.type === "height" || terrain?.type === "raise" || terrain?.type === "lower") {
+    Scene3D.setToolPreview({ kind: "height", level: terrain.level, cells });
+    return;
+  }
+  Scene3D.setToolPreview({ kind: "hover", cells });
+}
+
+function predictedPaintY(row, col, terrain, deco) {
+  if (deco) {
+    if (terrain?.type === "height") return terrain.level * 0.5;
+    if (terrain?.type === "raise") {
+      const v = state.terrain[row][col];
+      return (v === GAP_VALUE ? 0 : v + 1) * 0.5;
+    }
+    if (terrain?.type === "lower") {
+      const v = state.terrain[row][col];
+      if (v === GAP_VALUE || v <= 0) return 0;
+      return (v - 1) * 0.5;
+    }
+    return cellDecorationBaseY(row, col);
+  }
+  return cellTopY(row, col);
+}
+
+function refreshExclusivePreview() {
+  const cells = [];
+  const kind = currentTool.type;
   if (kind === "walkway") {
+    forEachBrushCell(hoverCell.row, hoverCell.col, (r, c) => {
+      cells.push({ row: r, col: c, y: cellTopY(r, c) });
+    });
     Scene3D.setToolPreview({ kind: "walkway", height: walkwayToolHeight, cells });
     return;
   }
+  cells.push({ row: hoverCell.row, col: hoverCell.col, y: cellTopY(hoverCell.row, hoverCell.col) });
   if (kind === "blocked-edge") {
     const dir = hoverEdgeDir(hoverCell);
     if (!dir) {
@@ -678,10 +874,6 @@ function refreshBrushPreview() {
       kind: "blocked-edge",
       cells: [{ row: hoverCell.row, col: hoverCell.col, dir, y: cellTopY(hoverCell.row, hoverCell.col) }],
     });
-    return;
-  }
-  if (kind === "height" || kind === "raise" || kind === "lower") {
-    Scene3D.setToolPreview({ kind: "height", level: currentTool.level, cells });
     return;
   }
   Scene3D.setToolPreview({ kind: "hover", cells });
@@ -702,10 +894,7 @@ function setDecorationElevation(n) {
     btn.classList.toggle("active", parseInt(btn.dataset.elevation, 10) === decorationToolElevation);
   });
   el.decorationElevationLabel.textContent = decorationLiftLabel();
-  if (currentTool.type === "decoration") {
-    const model = findDecorationModel(currentTool.model, currentTool.pack);
-    el.currentToolLabel.textContent = `decoration: ${model ? model.label : currentTool.model} · ${decorationLiftLabel()} · ${decorationScaleLabel()}`;
-  }
+  refreshDecorationToolLabel();
   refreshBrushPreview();
 }
 
@@ -724,11 +913,71 @@ function setDecorationScale(n) {
     btn.classList.toggle("active", parseFloat(btn.dataset.scale) === decorationToolScale);
   });
   el.decorationScaleLabel.textContent = decorationScaleLabel();
-  if (currentTool.type === "decoration") {
-    const model = findDecorationModel(currentTool.model, currentTool.pack);
-    el.currentToolLabel.textContent = `decoration: ${model ? model.label : currentTool.model} · ${decorationLiftLabel()} · ${decorationScaleLabel()}`;
-  }
+  refreshDecorationToolLabel();
   refreshBrushPreview();
+}
+
+function snapNudge(n) {
+  return Math.max(-NUDGE_MAX, Math.min(NUDGE_MAX, Math.round((Number(n) || 0) * 20) / 20));
+}
+
+function formatNudge(m) {
+  return `${m > 0 ? "+" : ""}${m.toFixed(2)}`;
+}
+
+function decorationNudgeLabel() {
+  return `E ${formatNudge(decorationToolNudgeE)} N ${formatNudge(decorationToolNudgeN)}`;
+}
+
+function decorationMixNudgeLabel() {
+  return `E ±${Math.abs(decorationToolNudgeE).toFixed(2)} N ±${Math.abs(decorationToolNudgeN).toFixed(2)}`;
+}
+
+function decorationSingleLabel(name) {
+  return `decoration: ${name} · ${decorationLiftLabel()} · ${decorationScaleLabel()} · ${decorationNudgeLabel()}`;
+}
+
+function refreshDecorationToolLabel() {
+  updateToolLabel();
+}
+
+function refreshNudgeButtons(container, value) {
+  container.querySelectorAll("button").forEach((btn) => {
+    if (btn.dataset.nudge === undefined) {
+      btn.classList.remove("active");
+      return;
+    }
+    btn.classList.toggle("active", snapNudge(btn.dataset.nudge) === value);
+  });
+}
+
+function setDecorationNudgeE(n) {
+  decorationToolNudgeE = snapNudge(n);
+  el.decorationNudgeELabel.textContent = formatNudge(decorationToolNudgeE);
+  refreshNudgeButtons(el.decorationNudgeEButtons, decorationToolNudgeE);
+  refreshDecorationToolLabel();
+  refreshBrushPreview();
+}
+
+function setDecorationNudgeN(n) {
+  decorationToolNudgeN = snapNudge(n);
+  el.decorationNudgeNLabel.textContent = formatNudge(decorationToolNudgeN);
+  refreshNudgeButtons(el.decorationNudgeNButtons, decorationToolNudgeN);
+  refreshDecorationToolLabel();
+  refreshBrushPreview();
+}
+
+function randomMixNudge(base) {
+  const span = Math.abs(base);
+  if (!span) return 0;
+  return snapNudge((Math.random() * 2 - 1) * span);
+}
+
+function mixNudgeForCell(row, col, base, salt) {
+  const span = Math.abs(base);
+  if (!span) return 0;
+  const t = (((row * 29 + col * 37 + salt) >>> 0) % 1000) / 999;
+  return snapNudge((t * 2 - 1) * span);
 }
 
 function walkwayToolLabel() {
@@ -745,24 +994,134 @@ function setWalkwayHeight(n, opts = {}) {
   if (!opts.keepInput) {
     el.walkwayHeightInput.value = formatWalkwayMeters(walkwayToolHeight * 0.5);
   }
-  if (currentTool.type === "walkway") {
-    el.currentToolLabel.textContent = walkwayToolLabel();
-  }
+  if (currentTool.type === "walkway") updateToolLabel();
   refreshBrushPreview();
 }
 
-function makePaintedDecoration(row, col, layer) {
+function makePaintedDecoration(row, col, layer, overrides = {}) {
+  const src = decorationLayer?.type === "decoration" ? decorationLayer : currentTool;
   const entry = {
     row,
     col,
-    model: currentTool.model,
-    rotation: decorationToolRotation,
+    model: overrides.model ?? src.model,
+    rotation: overrides.rotation ?? decorationToolRotation,
     layer,
-    pack: currentTool.pack,
+    pack: overrides.pack ?? src.pack,
   };
   if (decorationToolElevation) entry.elevation = decorationToolElevation;
-  if (decorationToolScale !== 1) entry.scale = decorationToolScale;
+  const scale = overrides.scale ?? decorationToolScale;
+  if (scale !== 1) entry.scale = scale;
+  const nudgeE = overrides.nudge_e ?? decorationToolNudgeE;
+  const nudgeN = overrides.nudge_n ?? decorationToolNudgeN;
+  if (nudgeE) entry.nudge_e = nudgeE;
+  if (nudgeN) entry.nudge_n = nudgeN;
   return entry;
+}
+
+function decorationMixKey(entry) {
+  return `${entry.pack || "mini_arena"}/${entry.model}`;
+}
+
+function decorationMixLabel() {
+  const n = decorationMix.length;
+  return `mix brush: ${n} ${n === 1 ? "item" : "items"} · random rot · ${decorationLiftLabel()} · ${decorationMixScaleLabel()} · ${decorationMixNudgeLabel()}`;
+}
+
+function snapMixScale(n) {
+  return Math.max(0.25, Math.min(4, Math.round((Number(n) || 1) * 20) / 20));
+}
+
+function decorationMixScaleLabel() {
+  const lo = Math.min(decorationMixScaleMin, decorationMixScaleMax);
+  const hi = Math.max(decorationMixScaleMin, decorationMixScaleMax);
+  if (lo === hi) return `×${lo.toFixed(2)}`;
+  return `×${lo.toFixed(2)}–${hi.toFixed(2)}`;
+}
+
+function setDecorationMixScaleRange(min, max) {
+  decorationMixScaleMin = snapMixScale(min);
+  decorationMixScaleMax = snapMixScale(max);
+  el.decorationMixScaleMin.value = String(decorationMixScaleMin);
+  el.decorationMixScaleMax.value = String(decorationMixScaleMax);
+  if (decorationLayer?.type === "decoration-mix" || currentTool.type === "decoration-mix") {
+    updateToolLabel();
+    refreshBrushPreview();
+  }
+}
+
+function randomMixScale() {
+  const lo = Math.min(decorationMixScaleMin, decorationMixScaleMax);
+  const hi = Math.max(decorationMixScaleMin, decorationMixScaleMax);
+  if (hi <= lo) return lo;
+  return snapMixScale(lo + Math.random() * (hi - lo));
+}
+
+function mixScaleForCell(row, col) {
+  const lo = Math.min(decorationMixScaleMin, decorationMixScaleMax);
+  const hi = Math.max(decorationMixScaleMin, decorationMixScaleMax);
+  if (hi <= lo) return lo;
+  const t = (((row * 19 + col * 23) >>> 0) % 1000) / 999;
+  return snapMixScale(lo + (hi - lo) * t);
+}
+
+function refreshMixSwatchMarks() {
+  const keys = new Set(decorationMix.map(decorationMixKey));
+  [...el.floorSwatches.querySelectorAll(".decoration-swatch-btn"), ...el.propSwatches.querySelectorAll(".decoration-swatch-btn")].forEach((btn) => {
+    btn.classList.toggle("in-mix", keys.has(`${btn.dataset.pack}/${btn.dataset.model}`));
+  });
+  el.decorationMixCount.textContent = decorationMix.length ? `${decorationMix.length} selected` : "none selected";
+}
+
+function toggleDecorationMix(model) {
+  const entry = { model: model.id, pack: model.pack, category: model.category };
+  const key = decorationMixKey(entry);
+  const idx = decorationMix.findIndex((item) => decorationMixKey(item) === key);
+  if (idx === -1) decorationMix.push(entry);
+  else decorationMix.splice(idx, 1);
+  decorationMixBag = [];
+  refreshMixSwatchMarks();
+  setTool({ type: "decoration-mix" });
+}
+
+function clearDecorationMix() {
+  decorationMix = [];
+  decorationMixBag = [];
+  refreshMixSwatchMarks();
+  if (decorationLayer?.type === "decoration-mix" || currentTool.type === "decoration-mix") {
+    updateToolLabel();
+    refreshBrushPreview();
+  }
+}
+
+function shuffleInPlace(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = items[i];
+    items[i] = items[j];
+    items[j] = tmp;
+  }
+  return items;
+}
+
+function takeMixDecoration() {
+  if (!decorationMix.length) return null;
+  if (!decorationMixBag.length) decorationMixBag = shuffleInPlace(decorationMix.slice());
+  return decorationMixBag.pop();
+}
+
+function mixPreviewDecoration(row, col) {
+  if (!decorationMix.length) return null;
+  const pick = decorationMix[((row * 31 + col * 17) >>> 0) % decorationMix.length];
+  return {
+    model: pick.model,
+    pack: pick.pack,
+    rotation: MIX_ROTATIONS[((row * 13 + col * 7) >>> 0) % MIX_ROTATIONS.length],
+    elevation: decorationToolElevation,
+    scale: mixScaleForCell(row, col),
+    nudge_e: mixNudgeForCell(row, col, decorationToolNudgeE, 3),
+    nudge_n: mixNudgeForCell(row, col, decorationToolNudgeN, 11),
+    layer: pick.category === "floor" ? "floor" : "prop",
+  };
 }
 
 function cellTopY(row, col) {
@@ -800,46 +1159,49 @@ function refreshToolButtons() {
     el.lightToolBtn,
     ...el.floorSwatches.querySelectorAll(".decoration-swatch-btn"),
     ...el.propSwatches.querySelectorAll(".decoration-swatch-btn"),
+    el.decorationMixBtn,
     el.decorationEraserBtn,
   ];
   const combatBtns = [el.playerSpawnToolBtn, el.enemySpawnToolBtn];
   [...explorationBtns, ...combatBtns].forEach((btn) => btn.classList.remove("active"));
 
-  if (currentTool.type === "gap") {
+  if (isExclusiveTool(currentTool)) {
+    if (currentTool.type === "walkway") el.walkwayToolBtn.classList.add("active");
+    else if (currentTool.type === "blocked-edge") el.blockedEdgeToolBtn.classList.add("active");
+    else if (currentTool.type === "ramp") el.rampToolBtn.classList.add("active");
+    else if (currentTool.type === "player-spawn") el.playerSpawnToolBtn.classList.add("active");
+    else if (currentTool.type === "enemy-spawn") el.enemySpawnToolBtn.classList.add("active");
+    else if (currentTool.type === "mob") el.mobToolBtn.classList.add("active");
+    else if (currentTool.type === "npc") el.npcToolBtn.classList.add("active");
+    else if (currentTool.type === "light") el.lightToolBtn.classList.add("active");
+    refreshMixSwatchMarks();
+    return;
+  }
+
+  if (terrainLayer?.type === "gap") {
     el.gapToolBtn.classList.add("active");
-  } else if (currentTool.type === "walkway") {
-    el.walkwayToolBtn.classList.add("active");
-  } else if (currentTool.type === "blocked-edge") {
-    el.blockedEdgeToolBtn.classList.add("active");
-  } else if (currentTool.type === "raise") {
+  } else if (terrainLayer?.type === "raise") {
     el.raiseToolBtn.classList.add("active");
-  } else if (currentTool.type === "lower") {
+  } else if (terrainLayer?.type === "lower") {
     el.lowerToolBtn.classList.add("active");
-  } else if (currentTool.type === "ramp") {
-    el.rampToolBtn.classList.add("active");
-  } else if (currentTool.type === "height") {
+  } else if (terrainLayer?.type === "height") {
     const match = [...el.heightSwatches.querySelectorAll(".tool-btn")].find(
-      (btn) => parseInt(btn.dataset.level, 10) === currentTool.level
+      (btn) => parseInt(btn.dataset.level, 10) === terrainLayer.level
     );
     if (match) match.classList.add("active");
-  } else if (currentTool.type === "player-spawn") {
-    el.playerSpawnToolBtn.classList.add("active");
-  } else if (currentTool.type === "enemy-spawn") {
-    el.enemySpawnToolBtn.classList.add("active");
-  } else if (currentTool.type === "mob") {
-    el.mobToolBtn.classList.add("active");
-  } else if (currentTool.type === "npc") {
-    el.npcToolBtn.classList.add("active");
-  } else if (currentTool.type === "light") {
-    el.lightToolBtn.classList.add("active");
-  } else if (currentTool.type === "decoration") {
+  }
+
+  if (decorationLayer?.type === "decoration") {
     const match = [...el.floorSwatches.querySelectorAll(".decoration-swatch-btn"), ...el.propSwatches.querySelectorAll(".decoration-swatch-btn")].find(
-      (btn) => btn.dataset.model === currentTool.model
+      (btn) => btn.dataset.model === decorationLayer.model && btn.dataset.pack === decorationLayer.pack
     );
     if (match) match.classList.add("active");
-  } else if (currentTool.type === "decoration-erase") {
+  } else if (decorationLayer?.type === "decoration-mix") {
+    el.decorationMixBtn.classList.add("active");
+  } else if (decorationLayer?.type === "decoration-erase") {
     el.decorationEraserBtn.classList.add("active");
   }
+  refreshMixSwatchMarks();
 }
 
 // ---------------------------------------------------------------------------
@@ -1172,19 +1534,40 @@ function findPropDecorations(row, col) {
 }
 
 function paintDecoration(row, col, button) {
-  if (button === 2 || currentTool.type === "decoration-erase") {
+  const tool = decorationLayer || currentTool;
+  if (button === 2 || tool.type === "decoration-erase") {
     const before = state.decorations.length;
     state.decorations = state.decorations.filter((d) => !(d.row === row && d.col === col));
     if (state.decorations.length !== before) updateCellVisual(row, col);
     return;
   }
 
-  if (currentTool.type !== "decoration") return;
+  if (tool.type === "decoration-mix") {
+    const picked = takeMixDecoration();
+    if (!picked) return;
+    const key = `${row},${col}`;
+    if (paintedDecorationCellsThisStroke.has(key)) return;
+    paintedDecorationCellsThisStroke.add(key);
+    const layer = picked.category === "floor" ? "floor" : "prop";
+    const rotation = MIX_ROTATIONS[Math.floor(Math.random() * MIX_ROTATIONS.length)];
+    state.decorations.push(makePaintedDecoration(row, col, layer, {
+      model: picked.model,
+      pack: picked.pack,
+      rotation,
+      scale: randomMixScale(),
+      nudge_e: randomMixNudge(decorationToolNudgeE),
+      nudge_n: randomMixNudge(decorationToolNudgeN),
+    }));
+    updateCellVisual(row, col);
+    return;
+  }
+
+  if (tool.type !== "decoration") return;
 
   const key = `${row},${col}`;
   if (paintedDecorationCellsThisStroke.has(key)) return;
   paintedDecorationCellsThisStroke.add(key);
-  const layer = currentTool.category === "floor" ? "floor" : "prop";
+  const layer = tool.category === "floor" ? "floor" : "prop";
   state.decorations.push(makePaintedDecoration(row, col, layer));
   updateCellVisual(row, col);
 }
@@ -1271,9 +1654,7 @@ function setLightPreset(id) {
   el.lightPresetButtons.querySelectorAll("button").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.preset === lightToolPreset);
   });
-  if (currentTool.type === "light") {
-    el.currentToolLabel.textContent = `light: ${LIGHT_PRESETS[lightToolPreset].label} · ${lightLiftLabel()}`;
-  }
+  updateToolLabel();
 }
 
 function setLightElevation(meters) {
@@ -1282,9 +1663,7 @@ function setLightElevation(meters) {
     btn.classList.toggle("active", clampLightLift(btn.dataset.elevation) === lightToolElevation);
   });
   el.lightElevationLabel.textContent = lightLiftLabel();
-  if (currentTool.type === "light") {
-    el.currentToolLabel.textContent = `light: ${LIGHT_PRESETS[lightToolPreset].label} · ${lightLiftLabel()}`;
-  }
+  updateToolLabel();
 }
 
 function paintLight(row, col, button) {
@@ -1486,38 +1865,43 @@ function handleCellAction(row, col, button) {
 }
 
 function paintAtCell(row, col, button) {
+  if (isExclusiveTool(currentTool)) {
+    forEachBrushCell(row, col, (r, c) => {
+      if (currentTool.type === "ramp") paintRamp(r, c, button);
+      else if (currentTool.type === "walkway") paintWalkway(r, c, button);
+      else if (currentTool.type === "blocked-edge") paintBlockedEdge(r, c, hoverEdgeDir(hoverCell), button);
+      else if (currentTool.type === "light") paintLight(r, c, button);
+    });
+    renderScene();
+    return;
+  }
+  const deco = decorationLayer;
+  const terrain = terrainLayer;
   forEachBrushCell(row, col, (r, c) => {
-    if (currentTool.type === "decoration" || currentTool.type === "decoration-erase") {
-      paintDecoration(r, c, button);
-    } else if (currentTool.type === "ramp") {
-      paintRamp(r, c, button);
-    } else if (currentTool.type === "walkway") {
-      paintWalkway(r, c, button);
-    } else if (currentTool.type === "blocked-edge") {
-      paintBlockedEdge(r, c, hoverEdgeDir(hoverCell), button);
-    } else if (currentTool.type === "light") {
-      paintLight(r, c, button);
-    } else {
-      paintCell(r, c, button);
+    if (button === 2 && deco) {
+      paintDecoration(r, c, 2);
+      return;
     }
+    if (terrain) paintCell(r, c, button, terrain);
+    if (deco && button !== 2) paintDecoration(r, c, button);
   });
   renderScene();
 }
 
-function paintCell(row, col, button) {
+function paintCell(row, col, button, tool = terrainLayer || currentTool) {
   removeRamp(row, col);
-  if (button === 2 || currentTool.type === "gap") {
+  if (button === 2 || tool.type === "gap") {
     addGap(row, col);
     return;
   }
-  if (currentTool.type === "raise") {
+  if (tool.type === "raise") {
     const v = state.terrain[row][col];
     state.terrain[row][col] = v === GAP_VALUE ? 0 : v + 1;
     removeWalkway(row, col);
     removeGap(row, col);
     return;
   }
-  if (currentTool.type === "lower") {
+  if (tool.type === "lower") {
     const v = state.terrain[row][col];
     if (v === GAP_VALUE) return;
     if (v <= 0) {
@@ -1531,7 +1915,7 @@ function paintCell(row, col, button) {
   }
   removeWalkway(row, col);
   removeGap(row, col);
-  state.terrain[row][col] = currentTool.level;
+  state.terrain[row][col] = tool.level ?? 0;
 }
 
 function updateCellVisual(_row, _col) {}
@@ -1768,15 +2152,210 @@ function setStatus(text) {
   el.statusText.textContent = text;
 }
 
+function clearCookie(name) {
+  document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
+}
+
+function readCookie(name) {
+  const parts = `; ${document.cookie}`.split(`; ${name}=`);
+  if (parts.length < 2) return null;
+  return decodeURIComponent(parts.pop().split(";").shift());
+}
+
+function readJsonStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw);
+  } catch (_err) {}
+  try {
+    const cookieRaw = readCookie(key);
+    if (!cookieRaw) return fallback;
+    const parsed = JSON.parse(cookieRaw);
+    try { localStorage.setItem(key, JSON.stringify(parsed)); } catch (_err) {}
+    clearCookie(key);
+    return parsed;
+  } catch (_err) {
+    return fallback;
+  }
+}
+
+function writeJsonStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (_err) {
+    return false;
+  }
+}
+
+function captureSections() {
+  const sections = {};
+  document.querySelectorAll(".tool-section[data-section]").forEach((node) => {
+    sections[node.dataset.section] = node.open;
+  });
+  return sections;
+}
+
+function restoreSections(sections) {
+  if (!sections) return;
+  document.querySelectorAll(".tool-section[data-section]").forEach((node) => {
+    if (sections[node.dataset.section] !== undefined) node.open = !!sections[node.dataset.section];
+  });
+}
+
+function saveUiState() {
+  writeJsonStore(UI_KEY, { sections: captureSections() });
+}
+
+function restoreUiState() {
+  const saved = readJsonStore(UI_KEY, null);
+  if (saved?.sections) restoreSections(saved.sections);
+}
+
+function loadSetups() {
+  const data = readJsonStore(SETUPS_KEY, { setups: [] });
+  return Array.isArray(data.setups) ? data.setups : [];
+}
+
+function persistSetups(setups) {
+  return writeJsonStore(SETUPS_KEY, { setups });
+}
+
+function captureSetup() {
+  return {
+    terrainLayer: cloneTool(terrainLayer),
+    decorationLayer: cloneTool(decorationLayer),
+    currentTool: cloneTool(currentTool),
+    terrainSticky,
+    brushSize,
+    decorationToolRotation,
+    decorationToolElevation,
+    decorationToolScale,
+    decorationToolNudgeE,
+    decorationToolNudgeN,
+    decorationMix: decorationMix.map((item) => ({ ...item })),
+    decorationMixScaleMin,
+    decorationMixScaleMax,
+    currentDecorationPack,
+    walkwayToolHeight,
+    lightToolPreset,
+    lightToolElevation,
+    rampToolDir,
+    sections: captureSections(),
+  };
+}
+
+function setupDisplayName(setup) {
+  if (setup.name) return setup.name;
+  const parts = [];
+  if (setup.terrainLayer) parts.push(describeTerrain(setup.terrainLayer));
+  if (setup.decorationLayer) {
+    if (setup.decorationLayer.type === "decoration") parts.push(setup.decorationLayer.model);
+    else parts.push(setup.decorationLayer.type.replace("decoration-", ""));
+  }
+  return parts.join(" + ") || "Setup";
+}
+
+function saveCurrentSetup() {
+  const name = (el.setupNameInput.value || "").trim() || setupDisplayName(captureSetup());
+  const setups = loadSetups();
+  const entry = { id: `${Date.now()}`, name, ...captureSetup() };
+  const existing = setups.findIndex((s) => s.name === name);
+  if (existing !== -1) setups[existing] = entry;
+  else setups.push(entry);
+  if (!persistSetups(setups)) {
+    setStatus("Could not save setup — browser storage is full.");
+    return;
+  }
+  el.setupNameInput.value = "";
+  renderSetupList();
+  setStatus(`Saved setup “${name}”.`);
+}
+
+function applySetup(setup) {
+  if (setup.currentDecorationPack) setDecorationPack(setup.currentDecorationPack);
+  decorationMix = Array.isArray(setup.decorationMix) ? setup.decorationMix.map((item) => ({ ...item })) : [];
+  decorationMixBag = [];
+  setBrushSize(setup.brushSize ?? 1);
+  setDecorationRotation(setup.decorationToolRotation ?? 0);
+  setDecorationElevation(setup.decorationToolElevation ?? 0);
+  setDecorationScale(setup.decorationToolScale ?? 1);
+  setDecorationNudgeE(setup.decorationToolNudgeE ?? 0);
+  setDecorationNudgeN(setup.decorationToolNudgeN ?? 0);
+  setDecorationMixScaleRange(setup.decorationMixScaleMin ?? 0.75, setup.decorationMixScaleMax ?? 1.25);
+  setWalkwayHeight(setup.walkwayToolHeight ?? 0);
+  setLightPreset(setup.lightToolPreset || "torch");
+  setLightElevation(setup.lightToolElevation ?? 0);
+  rampToolDir = setup.rampToolDir || "auto";
+  el.rampDirButtons.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.dir === rampToolDir);
+  });
+  restoreSections(setup.sections);
+  terrainLayer = cloneTool(setup.terrainLayer);
+  decorationLayer = cloneTool(setup.decorationLayer);
+  terrainSticky = !!setup.terrainSticky;
+  currentTool = cloneTool(setup.currentTool) || cloneTool(terrainLayer) || cloneTool(decorationLayer) || { type: "height", level: 0 };
+  refreshMixSwatchMarks();
+  refreshAfterToolChange();
+  setStatus(`Loaded setup “${setupDisplayName(setup)}”.`);
+}
+
+function deleteSetup(id) {
+  persistSetups(loadSetups().filter((s) => s.id !== id));
+  renderSetupList();
+}
+
+function renderSetupList() {
+  if (!el.setupList) return;
+  el.setupList.innerHTML = "";
+  loadSetups().forEach((setup) => {
+    const row = document.createElement("div");
+    row.className = "setup-chip";
+    const name = setupDisplayName(setup);
+    const loadBtn = document.createElement("button");
+    loadBtn.type = "button";
+    loadBtn.className = "setup-load-btn";
+    loadBtn.title = name;
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "setup-load-name";
+    nameSpan.textContent = name;
+    loadBtn.appendChild(nameSpan);
+    loadBtn.addEventListener("click", () => applySetup(setup));
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "setup-delete-btn";
+    delBtn.textContent = "×";
+    delBtn.title = `Delete “${name}”`;
+    delBtn.setAttribute("aria-label", `Delete ${name}`);
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteSetup(setup.id);
+    });
+    row.appendChild(loadBtn);
+    row.appendChild(delBtn);
+    el.setupList.appendChild(row);
+  });
+}
+
+function initCollapsibleSections() {
+  document.querySelectorAll(".tool-section[data-section]").forEach((node) => {
+    node.addEventListener("toggle", saveUiState);
+  });
+  restoreUiState();
+}
+
 // ---------------------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------------------
 
 buildToolbar();
 setTool({ type: "height", level: 0 });
+terrainSticky = false;
 setBrushSize(1);
 updateSpawnCountLabels();
 updateRotateButtons();
+initCollapsibleSections();
+renderSetupList();
 loadEnemyTypes().then(() => loadNpcSprites());
 loadDecorationModels();
 
@@ -1820,6 +2399,7 @@ el.canvas.addEventListener("pointerdown", (e) => {
   paintButtonHeld = e.button;
   paintedDecorationCellsThisStroke.clear();
   paintedEdgesThisStroke.clear();
+  decorationMixBag = [];
   lastPaintedKey = currentTool.type === "blocked-edge"
     ? `${cell.row},${cell.col},${hoverEdgeDir(cell)}`
     : `${cell.row},${cell.col}`;
@@ -1944,5 +2524,6 @@ window.addEventListener("keydown", (e) => {
   else if (key === "m") setTool({ type: "mob" });
   else if (key === "n") setTool({ type: "npc" });
   else if (key === "l") setTool({ type: "light" });
+  else if (key === "c") setTool({ type: "decoration-mix" });
   else if (key === "d") setTool({ type: "decoration-erase" });
 });

@@ -38,6 +38,124 @@ kbd {
   vertical-align: middle;
 }
 
-#preview-load-btn {
+#toolbar {
+  width: 300px;
+}
+
+#tool-status {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--panel-bg);
+  padding: 4px 0 10px;
+  margin: -4px 0 4px;
+  border-bottom: 1px solid var(--panel-border);
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
+
+#tool-status strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tool-status-sep {
+  margin: 0 4px;
+}
+
+.tool-section {
+  border-bottom: 1px solid var(--panel-border);
+  padding: 2px 0 8px;
+  margin: 0;
+}
+
+.tool-section > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+  padding: 8px 0;
+}
+
+.tool-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tool-section > summary::before {
+  content: "▸";
+  font-size: 10px;
+  width: 12px;
+  color: var(--accent);
+}
+
+.tool-section[open] > summary::before {
+  content: "▾";
+}
+
+.setup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.setup-chip {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+
+.setup-load-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  padding: 7px 10px;
+  font-weight: 500;
+}
+
+.setup-load-btn:hover {
+  filter: none;
+  border-color: var(--accent);
+  background: rgba(90, 169, 230, 0.12);
+}
+
+.setup-load-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.setup-delete-btn {
+  flex: 0 0 28px;
+  width: 28px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.setup-delete-btn:hover {
+  filter: none;
+  border-color: var(--enemy-spawn-color);
+  color: var(--enemy-spawn-color);
+  background: rgba(240, 85, 95, 0.12);
+}
+
+.tool-section > summary:hover {
+  color: var(--text);
 }

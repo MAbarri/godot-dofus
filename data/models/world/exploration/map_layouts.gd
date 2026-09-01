@@ -19,7 +19,8 @@ extends RefCounted
 ##   "terrain": [[0, 0, ...], ...],
 ##   "mobs": [],
 ##   "combat_spawns": { "player": [], "enemy": [] },
-##   "decorations": [],
+##   "decorations": [ { "row", "col", "model", "rotation", "layer", "pack",
+##                      "elevation", "scale", "nudge_e", "nudge_n" } ],
 ##   "ramps": [ { "row": 5, "col": 3, "dir": "east", "from": 0, "to": 2 } ]
 ## }
 ## [/codeblock]
@@ -162,6 +163,63 @@ static func neighbor_origin_offset(from_coords: Vector2i, to_coords: Vector2i) -
 	if delta.y != 0:
 		oz = float(delta.y) * (from_half.y + TILE_SIZE + to_half.y)
 	return Vector3(ox, 0.0, oz)
+
+
+static var _map_coords_cache: Array[Vector2i] = []
+static var _origin_maps: Dictionary = {}
+
+
+static func list_map_coords() -> Array[Vector2i]:
+	if not _map_coords_cache.is_empty():
+		return _map_coords_cache
+	var out: Array[Vector2i] = []
+	var dir: DirAccess = DirAccess.open(MAPS_DIR)
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var file_name: String = dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.ends_with(".json"):
+			var stem: String = file_name.get_basename()
+			var parts: PackedStringArray = stem.split("_")
+			if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
+				out.append(Vector2i(parts[0].to_int(), parts[1].to_int()))
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	out.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.y < b.y or (a.y == b.y and a.x < b.x)
+	)
+	_map_coords_cache = out
+	return out
+
+
+static func world_origin_offset(from_coords: Vector2i, to_coords: Vector2i) -> Vector3:
+	if from_coords == to_coords:
+		return Vector3.ZERO
+	if not _origin_maps.has(from_coords):
+		_origin_maps[from_coords] = _build_origin_map(from_coords)
+	var origins: Dictionary = _origin_maps[from_coords]
+	if origins.has(to_coords):
+		return origins[to_coords] as Vector3
+	return neighbor_origin_offset(from_coords, to_coords)
+
+
+static func _build_origin_map(from_coords: Vector2i) -> Dictionary:
+	var origins: Dictionary = {from_coords: Vector3.ZERO}
+	var queue: Array[Vector2i] = [from_coords]
+	var dirs: Array[Vector2i] = [
+		Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+	]
+	while not queue.is_empty():
+		var curr: Vector2i = queue.pop_front()
+		var curr_origin: Vector3 = origins[curr]
+		for dir: Vector2i in dirs:
+			var next: Vector2i = curr + dir
+			if origins.has(next) or get_map_data(next) == null:
+				continue
+			origins[next] = curr_origin + neighbor_origin_offset(curr, next)
+			queue.append(next)
+	return origins
 
 
 static func get_level_range(map_coords: Vector2i) -> Vector2i:

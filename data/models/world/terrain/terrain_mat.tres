@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://data/shaders/terrain.gdshader" id="1_terrain"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_terrain")
+shader_parameter/noise_scale = 0.12
+shader_parameter/variation_strength = 1.0
+shader_parameter/grass_light = Color(1.28, 1.22, 0.92, 1)
+shader_parameter/grass_dark = Color(0.58, 0.82, 0.52, 1)
+shader_parameter/path_color = Color(1.18, 0.86, 0.58, 1)
+shader_parameter/path_blend_softness = 0.5
+shader_parameter/edge_dirt_strength = 0.32

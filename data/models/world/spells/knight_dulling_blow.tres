@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="SpellResource" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SpellResource" format=3 uid="uid://dv6tdbs8l7l3i"]
 
 [ext_resource type="Script" uid="uid://cp26xmvmk3vuh" path="res://data/models/world/spells/spell_res.gd" id="1_spell"]
 [ext_resource type="Script" uid="uid://bp3sw41yqpi6t" path="res://data/models/world/spells/spell_effect.gd" id="2_effect"]
 
 [sub_resource type="Resource" id="Resource_effect_1"]
 script = ExtResource("2_effect")
-kind = 0
 amount = 12
 
 [sub_resource type="Resource" id="Resource_effect_2"]
@@ -19,7 +18,4 @@ script = ExtResource("1_spell")
 spell_name = "Dulling Blow"
 icon = "res://assets/textures/ui/icons/spells/knight_dulling_blow.png"
 ap_cost = 8
-min_range = 1
-max_range = 1
-target_type = 0
-effects = Array[SpellEffect]([SubResource("Resource_effect_1"), SubResource("Resource_effect_2")])
+effects = Array[ExtResource("2_effect")]([SubResource("Resource_effect_1"), SubResource("Resource_effect_2")])

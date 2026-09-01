@@ -56,8 +56,27 @@
 
 <main id="app-main">
   <aside id="toolbar">
+    <div id="tool-status">
+      <strong id="current-tool-label">level 0</strong>
+      <span class="tool-status-sep">·</span>
+      brush <strong id="brush-size-label">1×1</strong>
+    </div>
     <div id="exploration-tools">
-      <h2>Terrain Brush</h2>
+      <details class="tool-section" data-section="setups" open>
+        <summary>Setups</summary>
+        <p class="hint">Save the current tools, brush, decoration options, and open sections. Click a setup to restore it. Stored in this browser.</p>
+        <div class="brush-custom">
+          <label>Name
+            <input type="text" id="setup-name-input" maxlength="24" placeholder="Water + gap">
+          </label>
+          <button id="setup-save-btn" type="button">Save</button>
+        </div>
+        <div id="setup-list" class="setup-list"></div>
+        <p class="hint">Pick Gap or a height, then a decoration, to paint both at once. Click the terrain tool again to drop it.</p>
+      </details>
+
+      <details class="tool-section" data-section="terrain" open>
+        <summary>Terrain Brush</summary>
       <div id="height-swatches"></div>
 
       <div class="brush-custom">
@@ -106,9 +125,10 @@
       </button>
       <p class="hint">Click a tile in the 3D view to step its height. A gap becomes level 0 when raised.</p>
 
-      <hr>
+      </details>
 
-      <h2>Ramps</h2>
+      <details class="tool-section" data-section="ramps">
+        <summary>Ramps</summary>
       <p class="hint">
         A ramp is a whole 1×1 cell sitting between two flats (N/S or E/W). Paint the
         two heights first, then click the cell between them. Adjacent different
@@ -125,9 +145,10 @@
         <button data-dir="west">W</button>
       </div>
 
-      <hr>
+      </details>
 
-      <h2>Mobs</h2>
+      <details class="tool-section" data-section="mobs">
+        <summary>Mobs</summary>
       <button id="mob-tool-btn" class="tool-btn mob-tool-btn" data-tool="mob">
         <span class="swatch mob-swatch"></span> Place / Edit Mob <kbd>M</kbd>
       </button>
@@ -152,9 +173,10 @@
         <button id="mob-done-btn">Done</button>
       </div>
 
-      <hr>
+      </details>
 
-      <h2>NPCs</h2>
+      <details class="tool-section" data-section="npcs">
+        <summary>NPCs</summary>
       <button id="npc-tool-btn" class="tool-btn npc-tool-btn" data-tool="npc">
         <span class="swatch npc-swatch"></span> Place / Edit NPC <kbd>N</kbd>
       </button>
@@ -188,9 +210,10 @@
         <button id="npc-done-btn">Done</button>
       </div>
 
-      <hr>
+      </details>
 
-      <h2>Lights</h2>
+      <details class="tool-section" data-section="lights">
+        <summary>Lights</summary>
       <button id="light-tool-btn" class="tool-btn light-tool-btn" data-tool="light">
         <span class="swatch light-swatch"></span> Place Light <kbd>L</kbd>
       </button>
@@ -218,15 +241,17 @@
         <button data-elevation="2">+2</button>
       </div>
 
-      <hr>
+      </details>
 
-      <h2>Decorations</h2>
+      <details class="tool-section" data-section="decorations" open>
+        <summary>Decorations</summary>
       <p class="hint">
         Click a decoration below, then paint tiles just like the terrain brush
         (click-and-drag). Floors and props both stack (any number per tile). Use lift
         (<kbd>↑</kbd>/<kbd>↓</kbd>) to place a floor higher or lower; painting again on the same
         tile adds another layer. Right-click, or the Eraser tool, removes all decorations
         on a tile. Rotation applies to whatever you paint next.
+        Custom mix brush: pick several decorations, set brush size, then paint a shuffled mix with random rotation.
       </p>
 
       <div class="header-group mode-toggle decoration-pack-toggle" id="decoration-pack-toggle"></div>
@@ -236,6 +261,24 @@
 
       <div class="decoration-category-label">Props</div>
       <div id="prop-swatches" class="decoration-swatch-grid"></div>
+
+      <button id="decoration-mix-btn" class="tool-btn" data-tool="decoration-mix">
+        <span class="swatch mix-swatch"></span> Custom mix brush <kbd>C</kbd>
+      </button>
+      <button id="decoration-mix-clear-btn" class="tool-btn" type="button">Clear mix</button>
+      <p class="hint">
+        Mix: <strong id="decoration-mix-count">none selected</strong>.
+        With Mix active, click swatches to add or remove them. Paint uses the brush size,
+        shuffles the set across cells, and gives each a random 90° rotation and a random scale between min and max.
+      </p>
+      <div class="brush-custom">
+        <label>Scale min
+          <input type="number" id="decoration-mix-scale-min" min="0.25" max="4" step="0.05" value="0.75">
+        </label>
+        <label>Scale max
+          <input type="number" id="decoration-mix-scale-max" min="0.25" max="4" step="0.05" value="1.25">
+        </label>
+      </div>
 
       <button id="decoration-eraser-btn" class="tool-btn" data-tool="decoration-erase">
         <span class="swatch gap-pattern"></span> Eraser (remove decorations) <kbd>D</kbd>
@@ -273,6 +316,35 @@
         <button data-scale="2">×2</button>
         <button data-scale="3">×3</button>
       </div>
+      <p class="hint">Nudge east <strong id="decoration-nudge-e-label">+0.00</strong> (− west / + east, stays on the tile)</p>
+      <div class="rotation-buttons elevation-buttons" id="decoration-nudge-e-buttons">
+        <button data-nudge-step="-0.05">−</button>
+        <button data-nudge="-0.4">−0.4</button>
+        <button data-nudge="-0.3">−0.3</button>
+        <button data-nudge="-0.2">−0.2</button>
+        <button data-nudge="-0.1">−0.1</button>
+        <button data-nudge="0" class="active">0</button>
+        <button data-nudge="0.1">+0.1</button>
+        <button data-nudge="0.2">+0.2</button>
+        <button data-nudge="0.3">+0.3</button>
+        <button data-nudge="0.4">+0.4</button>
+        <button data-nudge-step="0.05">+</button>
+      </div>
+      <p class="hint">Nudge north <strong id="decoration-nudge-n-label">+0.00</strong> (− south / + north, stays on the tile)</p>
+      <div class="rotation-buttons elevation-buttons" id="decoration-nudge-n-buttons">
+        <button data-nudge-step="-0.05">−</button>
+        <button data-nudge="-0.4">−0.4</button>
+        <button data-nudge="-0.3">−0.3</button>
+        <button data-nudge="-0.2">−0.2</button>
+        <button data-nudge="-0.1">−0.1</button>
+        <button data-nudge="0" class="active">0</button>
+        <button data-nudge="0.1">+0.1</button>
+        <button data-nudge="0.2">+0.2</button>
+        <button data-nudge="0.3">+0.3</button>
+        <button data-nudge="0.4">+0.4</button>
+        <button data-nudge-step="0.05">+</button>
+      </div>
+      <p class="hint">Mix brush randomizes each stamp between − and + the nudge amounts (both sides of the tile).</p>
 
       <p class="hint">Hover shows a ghost of the selected model. <kbd>←</kbd>/<kbd>→</kbd> rotate 90° · <kbd>↑</kbd>/<kbd>↓</kbd> lift 0.5m · <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> scale; click to place.</p>
       <p class="hint">
@@ -283,47 +355,49 @@
         to keep it walkable while water still shows underneath. Decorations never block by themselves.
       </p>
 
-      <hr>
+      </details>
 
-      <h2>Legend</h2>
+      <details class="tool-section" data-section="legend">
+        <summary>Legend</summary>
       <ul id="legend-list"></ul>
 
-      <hr>
+      </details>
 
-      <p class="hint">
-        Left-click paints. <kbd>A</kbd>/<kbd>E</kbd> orbit 90°. Alt/middle-drag orbits freely. Right-drag pans.
-        Selected tool: <strong id="current-tool-label">level 0</strong>
-        · brush <strong id="brush-size-label">1×1</strong>
-      </p>
-      <p class="hint">
-        Tools: <kbd>0</kbd>–<kbd>4</kbd> height · <kbd>G</kbd> gap · <kbd>B</kbd> walkable · <kbd>X</kbd> block edge ·
-        <kbd>+</kbd>/<kbd>-</kbd> raise/lower ·
-        <kbd>R</kbd> ramp · <kbd>M</kbd> mob · <kbd>D</kbd> deco eraser · <kbd>[</kbd>/<kbd>]</kbd> brush size ·
-        <kbd>←</kbd>/<kbd>→</kbd> rotate · <kbd>↑</kbd>/<kbd>↓</kbd> lift deco / walkable
-      </p>
+      <details class="tool-section" data-section="help">
+        <summary>Controls</summary>
+        <p class="hint">
+          Left-click paints. <kbd>A</kbd>/<kbd>E</kbd> orbit 90°. Alt/middle-drag orbits freely. Right-drag pans.
+        </p>
+        <p class="hint">
+          Tools: <kbd>0</kbd>–<kbd>4</kbd> height · <kbd>G</kbd> gap · <kbd>B</kbd> walkable · <kbd>X</kbd> block edge ·
+          <kbd>+</kbd>/<kbd>-</kbd> raise/lower ·
+          <kbd>R</kbd> ramp · <kbd>M</kbd> mob · <kbd>C</kbd> mix brush · <kbd>D</kbd> deco eraser · <kbd>[</kbd>/<kbd>]</kbd> brush size ·
+          <kbd>←</kbd>/<kbd>→</kbd> rotate · <kbd>↑</kbd>/<kbd>↓</kbd> lift deco / walkable
+        </p>
+      </details>
     </div>
 
     <div id="combat-tools" hidden>
-      <h2>Spawn Tiles</h2>
-      <p class="hint">
-        This 8-a-side spawn layout is bound to the map and reused for every fight on it.
-        Click a tile to assign the next numbered slot; click an assigned tile again to remove it.
-      </p>
+      <details class="tool-section" data-section="combat" open>
+        <summary>Spawn Tiles</summary>
+        <p class="hint">
+          This 8-a-side spawn layout is bound to the map and reused for every fight on it.
+          Click a tile to assign the next numbered slot; click an assigned tile again to remove it.
+        </p>
 
-      <button id="player-spawn-tool-btn" class="tool-btn spawn-tool-btn" data-tool="player-spawn">
-        <span class="swatch player-spawn-swatch"></span> Player Spawn (<span id="player-spawn-count">0</span>/8) <kbd>P</kbd>
-      </button>
-      <button id="enemy-spawn-tool-btn" class="tool-btn spawn-tool-btn" data-tool="enemy-spawn">
-        <span class="swatch enemy-spawn-swatch"></span> Enemy Spawn (<span id="enemy-spawn-count">0</span>/8) <kbd>N</kbd>
-      </button>
-      <button id="clear-all-spawns-btn" class="danger">Clear All Spawns</button>
+        <button id="player-spawn-tool-btn" class="tool-btn spawn-tool-btn" data-tool="player-spawn">
+          <span class="swatch player-spawn-swatch"></span> Player Spawn (<span id="player-spawn-count">0</span>/8) <kbd>P</kbd>
+        </button>
+        <button id="enemy-spawn-tool-btn" class="tool-btn spawn-tool-btn" data-tool="enemy-spawn">
+          <span class="swatch enemy-spawn-swatch"></span> Enemy Spawn (<span id="enemy-spawn-count">0</span>/8) <kbd>N</kbd>
+        </button>
+        <button id="clear-all-spawns-btn" class="danger">Clear All Spawns</button>
 
-      <hr>
-
-      <p class="hint">
-        Terrain is shown dimmed here for reference only -- it's not editable in Combat
-        mode. Switch to Exploration Mode to paint terrain.
-      </p>
+        <p class="hint">
+          Terrain is shown dimmed here for reference only -- it's not editable in Combat
+          mode. Switch to Exploration Mode to paint terrain.
+        </p>
+      </details>
     </div>
   </aside>
 

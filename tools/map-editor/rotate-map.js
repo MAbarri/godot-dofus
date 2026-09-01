@@ -37,6 +37,21 @@ function remapDecorationYaw(entry, map, clockwise) {
   entry.rotation = ((entry.rotation + delta) % 360 + 360) % 360;
 }
 
+function remapDecorationNudge(entry, clockwise) {
+  const east = Number(entry.nudge_e) || 0;
+  const north = Number(entry.nudge_n) || 0;
+  if (!east && !north) return;
+  if (clockwise) {
+    entry.nudge_e = north;
+    entry.nudge_n = -east;
+  } else {
+    entry.nudge_e = -north;
+    entry.nudge_n = east;
+  }
+  if (!entry.nudge_e) delete entry.nudge_e;
+  if (!entry.nudge_n) delete entry.nudge_n;
+}
+
 export function rotateMap(map, clockwise = true) {
   if (!isSquareMap(map) || !Array.isArray(map.terrain)) return false;
   const n = map.rows;
@@ -69,6 +84,7 @@ export function rotateMap(map, clockwise = true) {
     for (const entry of map.decorations) {
       remapCell(entry, n, clockwise);
       remapDecorationYaw(entry, map, clockwise);
+      remapDecorationNudge(entry, clockwise);
     }
   }
   if (map.combat_spawns) {

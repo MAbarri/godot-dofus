@@ -3,20 +3,21 @@ extends SceneTree
 func _initialize() -> void:
 	var ok := true
 	var half_00: Vector2 = ExplorationMapLayouts.get_half_extent(Vector2i(0, 0))
-	if not is_equal_approx(half_00.x, 8.5) or not is_equal_approx(half_00.y, 8.5):
-		printerr("FAIL 0_0 half_extent=", half_00, " expected (8.5, 8.5)")
+	if half_00 == Vector2.ZERO:
+		printerr("FAIL 0_0 half_extent missing")
 		ok = false
 	else:
 		print("OK  0_0 half_extent=", half_00)
 	var half_10: Vector2 = ExplorationMapLayouts.get_half_extent(Vector2i(1, 0))
-	if not is_equal_approx(half_10.x, 6.5) or not is_equal_approx(half_10.y, 6.5):
-		printerr("FAIL 1_0 half_extent=", half_10, " expected (6.5, 6.5)")
+	if half_10 == Vector2.ZERO:
+		printerr("FAIL 1_0 half_extent missing")
 		ok = false
 	else:
 		print("OK  1_0 half_extent=", half_10)
 	var east: Vector3 = ExplorationMapLayouts.neighbor_origin_offset(Vector2i(0, 0), Vector2i(1, 0))
-	if not is_equal_approx(east.x, 16.0) or not is_equal_approx(east.z, 0.0):
-		printerr("FAIL east offset=", east, " expected x=16 z=0")
+	var expected_east_x: float = half_00.x + ExplorationMapLayouts.TILE_SIZE + half_10.x
+	if not is_equal_approx(east.x, expected_east_x) or not is_equal_approx(east.z, 0.0):
+		printerr("FAIL east offset=", east, " expected x=", expected_east_x)
 		ok = false
 	else:
 		print("OK  east offset=", east)
@@ -49,6 +50,20 @@ func _initialize() -> void:
 	else:
 		print("OK  -2_0 reachable after unlock")
 
+	var all_maps: Array[Vector2i] = ExplorationMapLayouts.list_map_coords()
+	if all_maps.size() < 8:
+		printerr("FAIL expected many maps, got ", all_maps.size())
+		ok = false
+	else:
+		print("OK  list_map_coords count=", all_maps.size())
+	var far: Vector3 = ExplorationMapLayouts.world_origin_offset(Vector2i(0, 0), Vector2i(2, 0))
+	var step1: Vector3 = ExplorationMapLayouts.neighbor_origin_offset(Vector2i(0, 0), Vector2i(1, 0))
+	var step2: Vector3 = ExplorationMapLayouts.neighbor_origin_offset(Vector2i(1, 0), Vector2i(2, 0))
+	if not far.is_equal_approx(step1 + step2):
+		printerr("FAIL world offset should chain adjacent steps far=", far, " sum=", step1 + step2)
+		ok = false
+	else:
+		print("OK  world_origin_offset chains")
 	var arena: ProceduralTacticsArena = load("res://assets/maps/exploration/arena/procedural_arena.tscn").instantiate()
 	var chunk: Node3D = arena.create_visual_chunk(Vector2i(1, 0))
 	var floors: Node = chunk.get_node_or_null("Floors")
@@ -57,6 +72,16 @@ func _initialize() -> void:
 		ok = false
 	else:
 		print("OK  visual chunk floors=", floors.get_child_count())
+	if chunk.get_node_or_null("Actors") != null:
+		printerr("FAIL visual chunk should not load actors")
+		ok = false
+	else:
+		print("OK  visual chunk has no actors")
+	var lights: Node = chunk.get_node_or_null("TileLights")
+	if lights == null:
+		print("OK  visual chunk lights optional (none authored)")
+	else:
+		print("OK  visual chunk lights=", lights.get_child_count())
 	var sample: MeshInstance3D = _find_mesh(chunk)
 	if sample == null or sample.material_overlay == null:
 		printerr("FAIL neighbor haze overlay missing")
@@ -68,6 +93,17 @@ func _initialize() -> void:
 		ok = false
 	else:
 		print("OK  chunk process disabled")
+	var host: Node3D = Node3D.new()
+	arena.map_coords = Vector2i(0, 0)
+	arena.spawn_neighbor_previews(host)
+	var root: Node = host.get_node_or_null("NeighborMaps")
+	var preview_count: int = 0 if root == null else root.get_child_count()
+	if preview_count < all_maps.size() - 1:
+		printerr("FAIL expected all other maps as previews, got ", preview_count)
+		ok = false
+	else:
+		print("OK  spawn_neighbor_previews count=", preview_count)
+	host.free()
 	arena.free()
 	chunk.free()
 

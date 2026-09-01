@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SpellResource" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SpellResource" format=3 uid="uid://cs2heynwin75v"]
 
 [ext_resource type="Script" uid="uid://cp26xmvmk3vuh" path="res://data/models/world/spells/spell_res.gd" id="1_spell"]
 [ext_resource type="Script" uid="uid://bp3sw41yqpi6t" path="res://data/models/world/spells/spell_effect.gd" id="2_effect"]
@@ -25,4 +25,4 @@ target_type = 2
 uses_caster_range = true
 shape = 4
 shape_size = 1
-effects = Array[SpellEffect]([SubResource("Resource_effect_1"), SubResource("Resource_effect_2")])
+effects = Array[ExtResource("2_effect")]([SubResource("Resource_effect_1"), SubResource("Resource_effect_2")])

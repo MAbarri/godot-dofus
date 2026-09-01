@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SpellResource" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="SpellResource" format=3 uid="uid://bo33g5ohl2nbu"]
 
 [ext_resource type="Script" uid="uid://cp26xmvmk3vuh" path="res://data/models/world/spells/spell_res.gd" id="1_spell"]
 [ext_resource type="Script" uid="uid://bp3sw41yqpi6t" path="res://data/models/world/spells/spell_effect.gd" id="2_effect"]
@@ -15,6 +15,5 @@ spell_name = "Executioner's Focus"
 icon = "res://assets/textures/ui/icons/spells/knight_executioners_focus.png"
 ap_cost = 9
 min_range = 0
-max_range = 1
 target_type = 1
-effects = Array[SpellEffect]([SubResource("Resource_effect_1")])
+effects = Array[ExtResource("2_effect")]([SubResource("Resource_effect_1")])

@@ -731,6 +731,20 @@ button.danger {
   background: rgba(224, 169, 78, 0.2);
 }
 
+.decoration-swatch-btn.in-mix {
+  border-color: #6ecf8e;
+  background: rgba(110, 207, 142, 0.18);
+  box-shadow: inset 0 0 0 2px #6ecf8e;
+}
+
+.swatch.mix-swatch {
+  background: repeating-linear-gradient(
+    135deg,
+    #6ecf8e 0 4px,
+    #3a6b4a 4px 8px
+  );
+}
+
 .rotation-buttons {
   display: flex;
   flex-wrap: wrap;

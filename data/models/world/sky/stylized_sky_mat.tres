@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://f0gwavca23oq"]
+
+[ext_resource type="Shader" uid="uid://cas2draireten" path="res://data/shaders/stylized_sky.gdshader" id="1_sky"]
+
+[resource]
+shader = ExtResource("1_sky")
+shader_parameter/sky_top = Color(0.28, 0.52, 0.86, 1)
+shader_parameter/sky_horizon = Color(0.72, 0.86, 0.96, 1)
+shader_parameter/sky_ground = Color(0.62, 0.76, 0.88, 1)
+shader_parameter/sun_dir = Vector3(0.28, 0.82, 0.4)
+shader_parameter/sun_color = Color(1, 0.94, 0.78, 1)
+shader_parameter/sun_energy = 1.0
+shader_parameter/moon_dir = Vector3(-0.22, 0.72, -0.42)
+shader_parameter/moon_energy = 0.0
+shader_parameter/cloud_time = 0.0
+shader_parameter/cloud_amount = 0.0
+shader_parameter/cloud_opacity = 0.12
+shader_parameter/cloud_scale = 0.34

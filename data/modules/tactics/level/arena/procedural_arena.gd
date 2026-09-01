@@ -23,9 +23,81 @@ extends TacticsArena
 ## not the other mobs still roaming the same map's terrain.
 @export var show_mob_markers: bool = true
 @export var show_combat_grid: bool = false
+@export_group("Distant Landscape")
+@export var distant_landscape_enabled: bool = true:
+	set(value):
+		distant_landscape_enabled = value
+		_rebuild_distant_landscape()
+@export var distant_landscape_include_neighbors: bool = true:
+	set(value):
+		distant_landscape_include_neighbors = value
+		_rebuild_distant_landscape()
+@export_range(0.0, 400.0, 1.0) var distant_landscape_extent: float = 150.0:
+	set(value):
+		distant_landscape_extent = value
+		_rebuild_distant_landscape()
+@export_range(0.0, 8.0, 0.1) var distant_landscape_surface_height: float = 0.1:
+	set(value):
+		distant_landscape_surface_height = value
+		_rebuild_distant_landscape()
+@export_range(-2.0, 24.0, 0.1) var distant_landscape_hole_margin: float = -0.3:
+	set(value):
+		distant_landscape_hole_margin = value
+		_rebuild_distant_landscape()
+@export_range(1.0, 40.0, 0.5) var distant_landscape_skirt_end: float = 7.5:
+	set(value):
+		distant_landscape_skirt_end = value
+		_rebuild_distant_landscape()
+@export_range(0.0, 60.0, 0.5) var distant_landscape_hills_start: float = 1.0:
+	set(value):
+		distant_landscape_hills_start = value
+		_rebuild_distant_landscape()
+@export_range(5.0, 100.0, 0.5) var distant_landscape_hills_end: float = 28.0:
+	set(value):
+		distant_landscape_hills_end = value
+		_rebuild_distant_landscape()
+@export_range(5.0, 120.0, 0.5) var distant_landscape_peaks_start: float = 44.0:
+	set(value):
+		distant_landscape_peaks_start = value
+		_rebuild_distant_landscape()
+@export_range(10.0, 160.0, 0.5) var distant_landscape_peaks_end: float = 134.5:
+	set(value):
+		distant_landscape_peaks_end = value
+		_rebuild_distant_landscape()
+@export_range(0.0, 6.0, 0.05) var distant_landscape_skirt_height: float = 2.2:
+	set(value):
+		distant_landscape_skirt_height = value
+		_rebuild_distant_landscape()
+@export_range(0.0, 24.0, 0.1) var distant_landscape_hills_height: float = 7.5:
+	set(value):
+		distant_landscape_hills_height = value
+		_rebuild_distant_landscape()
+@export_range(0.0, 80.0, 0.1) var distant_landscape_peaks_height: float = 36.0:
+	set(value):
+		distant_landscape_peaks_height = value
+		_rebuild_distant_landscape()
+@export var distant_landscape_grass_color: Color = Color(0.2392, 0.4059, 0.5529):
+	set(value):
+		distant_landscape_grass_color = value
+		_rebuild_distant_landscape()
+@export var distant_landscape_grass_tip_color: Color = Color(0.0681, 0.4578, 0.4968):
+	set(value):
+		distant_landscape_grass_tip_color = value
+		_rebuild_distant_landscape()
+@export var distant_landscape_rock_color: Color = Color(0.46, 0.40, 0.34):
+	set(value):
+		distant_landscape_rock_color = value
+		_rebuild_distant_landscape()
+@export var distant_landscape_snow_color: Color = Color(0.84, 0.87, 0.90):
+	set(value):
+		distant_landscape_snow_color = value
+		_rebuild_distant_landscape()
 var wanderers: Array[ExplorationWanderer] = []
 var mob_encounter_service: MobEncounterService = null
 var encounter_world_time: float = 0.0
+var _walkway_lookup: Dictionary = {}
+var _distant_landscape_ready: bool = false
+var _suppress_landscape_rebuild: bool = false
 
 ## Folders containing the grid-aligned decoration models a map's [code]decorations[/code]
 ## data can reference by name (e.g. [code]{"model": "wall", "pack": "mini_arena"}[/code] ->
@@ -65,12 +137,18 @@ const FLOOR_COLORS: Array[Color] = [
 	Color(0.65, 0.80, 0.75),
 ]
 
+const TERRAIN_MATERIAL_PATH: String = "res://data/models/world/terrain/terrain_mat.tres"
+const TERRAIN_TILE_EXTENT: Vector2 = Vector2(0.505, 0.505)
+const TERRAIN_WALKWAY_EXTENT: Vector2 = Vector2(0.46, 0.46)
+const PATH_COLOR: Color = Color(0.64, 0.49, 0.31, 1.0)
+
 static var _outline_material: ShaderMaterial = null
 static var _neighbor_haze_material: StandardMaterial3D = null
 static var _neighbor_sprite_frost_shader: Shader = null
 static var _water_material: ShaderMaterial = null
+static var _cloud_layer_material: ShaderMaterial = null
+static var _terrain_material: ShaderMaterial = null
 static var _floor_materials: Dictionary = {}
-static var _walkway_material: StandardMaterial3D = null
 static var _combat_grid_material: ShaderMaterial = null
 
 
@@ -90,6 +168,9 @@ func configure_tiles() -> void:
 	_attach_mob_markers()
 	_attach_npc_markers()
 	_add_arena_ground_plane()
+	_distant_landscape_ready = true
+	_add_distant_landscape()
+	_add_cloud_layer()
 
 
 ## Builds one flat [MeshInstance3D] per grid cell into $Tiles, using the height-grid
@@ -125,6 +206,7 @@ func _generate_tiles() -> void:
 	var decoration_data_by_cell: Dictionary = _build_decoration_data_by_cell(map_data.get("decorations"))
 	var ramp_data_by_cell: Dictionary = _build_ramp_data_by_cell(map_data.get("ramps"))
 	var walkway_data_by_cell: Dictionary = _build_walkway_data_by_cell(map_data.get("walkways"))
+	_walkway_lookup = walkway_data_by_cell
 	var gap_cells: Dictionary = _build_gap_cells(map_data.get("gaps"))
 	var blocked_by_cell: Dictionary = _build_blocked_edges_by_cell(map_data.get("blocked_edges"))
 	
@@ -150,7 +232,7 @@ func _generate_tiles() -> void:
 			var is_gap: bool = level == ExplorationMapLayouts.EMPTY or gap_cells.has(cell)
 			if is_gap and not (ramp is Dictionary) and not (walkway is Dictionary):
 				if decoration_data_by_cell.has(cell):
-					_place_cell_decorations(decorations_node, decoration_data_by_cell[cell], world_x, _cell_surface_y(level, null), world_z)
+					_place_cell_decorations(decorations_node, decoration_data_by_cell[cell], world_x, _cell_surface_y(level, null), world_z, null, false, cell)
 				continue
 			var surface_y: float = _cell_surface_y(level, ramp, walkway)
 			
@@ -200,7 +282,7 @@ func _generate_tiles() -> void:
 						if entry.get("layer", "prop") == "floor" and not _is_water_decoration(entry):
 							mesh_instance.set_meta("has_custom_floor", true)
 							break
-				_place_cell_decorations(decorations_node, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp)
+				_place_cell_decorations(decorations_node, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp, false, cell)
 			
 			tiles_node.add_child(mesh_instance)
 	_place_tile_lights(self, map_data, half_width, half_depth, ramp_data_by_cell, walkway_data_by_cell, grid)
@@ -323,20 +405,6 @@ func _make_tile_light(entry: Dictionary, pos: Vector3) -> OmniLight3D:
 	light.position = pos
 	light.visible = false
 	light.add_to_group(DayNightCycle.TILE_LIGHT_GROUP, true)
-	var ball: MeshInstance3D = MeshInstance3D.new()
-	var sphere: SphereMesh = SphereMesh.new()
-	sphere.radius = 0.08
-	sphere.height = 0.16
-	ball.mesh = sphere
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = color
-	mat.emission_enabled = true
-	mat.emission = color
-	mat.emission_energy_multiplier = 2.4
-	ball.material_override = mat
-	ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	light.add_child(ball)
 	return light
 
 
@@ -510,7 +578,7 @@ func _make_ramp_plane_mesh(ramp: Dictionary) -> ArrayMesh:
 	return st.commit()
 
 
-func _make_ramp_floor_mesh(from_h: int, to_h: int, dir: String, mid_y: float) -> MeshInstance3D:
+func _make_ramp_floor_mesh(from_h: int, to_h: int, dir: String, mid_y: float, path_edges: Vector4 = Vector4.ZERO) -> MeshInstance3D:
 	var hw: float = ExplorationMapLayouts.TILE_SIZE * 0.505
 	var bot_y: float = FLOOR_BASELINE - mid_y
 	var top: PackedVector3Array = _ramp_top_corners(from_h, to_h, dir, mid_y)
@@ -532,10 +600,13 @@ func _make_ramp_floor_mesh(from_h: int, to_h: int, dir: String, mid_y: float) ->
 	var floor_instance: MeshInstance3D = MeshInstance3D.new()
 	floor_instance.name = "Floor"
 	floor_instance.mesh = st.commit()
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = FLOOR_COLORS[clampi(from_h, 0, FLOOR_COLORS.size() - 1)]
-	material.roughness = 0.9
-	floor_instance.material_override = material
+	_bind_terrain(
+		floor_instance,
+		FLOOR_COLORS[clampi(from_h, 0, FLOOR_COLORS.size() - 1)],
+		0.0,
+		path_edges,
+		TERRAIN_TILE_EXTENT
+	)
 	return floor_instance
 
 
@@ -544,9 +615,17 @@ func _make_ramp_floor_mesh(from_h: int, to_h: int, dir: String, mid_y: float) ->
 ## Skips any tile tagged [code]has_custom_floor[/code] -- [method _generate_tiles] already
 ## placed a decoration-model floor replacement for it (see [member DECORATION_PACK_DIRS]).
 func _attach_floor_meshes() -> void:
+	var walkways: Dictionary = {}
+	for tile: TacticsTile in $Tiles.get_children():
+		if tile.get_meta("is_walkway", false):
+			var walk_cell: Variant = tile.get_meta("map_cell", null)
+			if walk_cell is Vector2i:
+				walkways[walk_cell] = true
 	for tile: TacticsTile in $Tiles.get_children():
 		if tile.get_meta("has_custom_floor", false):
 			continue
+		var cell: Variant = tile.get_meta("map_cell", Vector2i(-1, -1))
+		var edges: Vector4 = _path_edges_for_cell(cell, walkways)
 		if tile.get_meta("is_walkway", false):
 			tile.add_child(_make_walkway_mesh())
 			continue
@@ -555,11 +634,12 @@ func _attach_floor_meshes() -> void:
 				int(tile.get_meta("ramp_from", 0)),
 				int(tile.get_meta("ramp_to", 0)),
 				str(tile.get_meta("ramp_dir", "east")),
-				tile.position.y
+				tile.position.y,
+				edges
 			))
 			continue
 		var level: int = roundi(tile.position.y / ExplorationMapLayouts.HEIGHT_STEP)
-		tile.add_child(_make_floor_mesh(level))
+		tile.add_child(_make_floor_mesh(level, edges))
 
 
 func _attach_combat_grid() -> void:
@@ -599,14 +679,9 @@ func _shared_combat_grid_material() -> ShaderMaterial:
 ## [param level] The grid height level of the tile this floor belongs to
 ## [returns] A MeshInstance3D named "Floor" (deliberately NOT "Tile", so [TacticsTile]
 ## never manages its visibility)
-func _make_floor_mesh(level: int) -> MeshInstance3D:
+func _make_floor_mesh(level: int, path_edges: Vector4 = Vector4.ZERO) -> MeshInstance3D:
 	var floor_instance: MeshInstance3D = MeshInstance3D.new()
 	floor_instance.name = "Floor"
-	
-	# Column height = distance from this tile's surface down to the shared baseline.
-	# For level 0: 0.0 - FLOOR_BASELINE = 0.15m  (a thin cap)
-	# For level 1: 0.5 - FLOOR_BASELINE = 0.65m  (fills the full gap below)
-	# For level N: N*0.5 - FLOOR_BASELINE
 	var tile_surface_y: float = level * ExplorationMapLayouts.HEIGHT_STEP
 	var col_height: float = tile_surface_y - FLOOR_BASELINE
 	var box: BoxMesh = BoxMesh.new()
@@ -617,20 +692,67 @@ func _make_floor_mesh(level: int) -> MeshInstance3D:
 	)
 	floor_instance.mesh = box
 	floor_instance.position = Vector3(0, -col_height / 2.0, 0)
-	floor_instance.material_override = _shared_floor_material(level)
+	_bind_terrain(
+		floor_instance,
+		FLOOR_COLORS[clampi(level, 0, FLOOR_COLORS.size() - 1)],
+		0.0,
+		path_edges,
+		TERRAIN_TILE_EXTENT
+	)
 	return floor_instance
 
 
-func _shared_floor_material(level: int) -> StandardMaterial3D:
-	var key: int = clampi(level, 0, FLOOR_COLORS.size() - 1)
+func _shared_terrain_material() -> ShaderMaterial:
+	if _terrain_material:
+		return _terrain_material
+	_terrain_material = load(TERRAIN_MATERIAL_PATH) as ShaderMaterial
+	if _terrain_material == null:
+		_terrain_material = ShaderMaterial.new()
+		_terrain_material.shader = load("res://data/shaders/terrain.gdshader")
+	return _terrain_material
+
+
+func _shared_floor_color_material(grass: Color) -> StandardMaterial3D:
+	var key: String = str(grass)
 	var material: StandardMaterial3D = _floor_materials.get(key) as StandardMaterial3D
 	if material:
 		return material
 	material = StandardMaterial3D.new()
-	material.albedo_color = FLOOR_COLORS[key]
+	material.albedo_color = grass
 	material.roughness = 0.9
 	_floor_materials[key] = material
 	return material
+
+
+func _bind_terrain(mesh_instance: MeshInstance3D, grass: Color, path_amount: float, path_edges: Vector4, extent: Vector2) -> void:
+	mesh_instance.material_override = _shared_floor_color_material(grass)
+	_bind_terrain_overlay(mesh_instance, path_amount, path_edges, extent)
+
+
+func _bind_terrain_overlay(mesh_instance: MeshInstance3D, path_amount: float, path_edges: Vector4, extent: Vector2) -> void:
+	mesh_instance.material_overlay = _shared_terrain_material()
+	mesh_instance.set_instance_shader_parameter("path_amount", path_amount)
+	mesh_instance.set_instance_shader_parameter("path_edges", path_edges)
+	mesh_instance.set_instance_shader_parameter("tile_extent", extent)
+
+
+func _apply_terrain_overlay_tree(node: Node, path_amount: float, path_edges: Vector4, extent: Vector2) -> void:
+	if node is MeshInstance3D:
+		_bind_terrain_overlay(node as MeshInstance3D, path_amount, path_edges, extent)
+	for child: Node in node.get_children():
+		_apply_terrain_overlay_tree(child, path_amount, path_edges, extent)
+
+
+func _path_edges_for_cell(cell: Variant, walkways: Dictionary) -> Vector4:
+	if not (cell is Vector2i):
+		return Vector4.ZERO
+	var c: Vector2i = cell
+	return Vector4(
+		1.0 if walkways.has(Vector2i(c.x, c.y + 1)) else 0.0,
+		1.0 if walkways.has(Vector2i(c.x, c.y - 1)) else 0.0,
+		1.0 if walkways.has(Vector2i(c.x + 1, c.y)) else 0.0,
+		1.0 if walkways.has(Vector2i(c.x - 1, c.y)) else 0.0
+	)
 
 
 func _make_walkway_mesh() -> MeshInstance3D:
@@ -639,12 +761,7 @@ func _make_walkway_mesh() -> MeshInstance3D:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2.ONE * ExplorationMapLayouts.TILE_SIZE * 0.92
 	mesh_instance.mesh = plane
-	if _walkway_material == null:
-		_walkway_material = StandardMaterial3D.new()
-		_walkway_material.albedo_color = Color(0.72, 0.55, 0.32, 0.55)
-		_walkway_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_walkway_material.roughness = 0.9
-	mesh_instance.material_override = _walkway_material
+	_bind_terrain(mesh_instance, PATH_COLOR, 1.0, Vector4.ZERO, TERRAIN_WALKWAY_EXTENT)
 	mesh_instance.position = Vector3(0.0, 0.002, 0.0)
 	return mesh_instance
 
@@ -715,9 +832,9 @@ static func get_shared_outline_material() -> ShaderMaterial:
 		return _outline_material
 	_outline_material = ShaderMaterial.new()
 	_outline_material.shader = load("res://data/shaders/outline.gdshader")
-	_outline_material.set_shader_parameter("outline_width", 0.01)
+	_outline_material.set_shader_parameter("outline_width", 0.0)
 	_outline_material.set_shader_parameter("outline_color", Color(0.0, 0.0, 0.0, 1.0))
-	_outline_material.set_shader_parameter("outline_enabled", 1.0)
+	_outline_material.set_shader_parameter("outline_enabled", 0.0)
 	return _outline_material
 
 
@@ -729,22 +846,8 @@ func _get_outline_material() -> ShaderMaterial:
 ## on every [MeshInstance3D] surface found. Safe to call on any GLB instance root —
 ## handles both surface-override materials and mesh-baked materials.
 ## Skips surfaces that already have a next_pass set.
-func _apply_outline(node: Node) -> void:
-	if node is MeshInstance3D:
-		var mesh_inst: MeshInstance3D = node as MeshInstance3D
-		# Check surface override materials first
-		for i: int in range(mesh_inst.get_surface_override_material_count()):
-			var mat: Material = mesh_inst.get_active_material(i)
-			if mat and not mat.next_pass:
-				mat.next_pass = _get_outline_material()
-		# Also check mesh-baked materials (common in Kenney GLBs)
-		if mesh_inst.mesh:
-			for i: int in range(mesh_inst.mesh.get_surface_count()):
-				var mat: Material = mesh_inst.mesh.surface_get_material(i)
-				if mat and not mat.next_pass:
-					mat.next_pass = _get_outline_material()
-	for child: Node in node.get_children():
-		_apply_outline(child)
+func _apply_outline(_node: Node) -> void:
+	return
 
 
 ## Instantiates one grid-snapped decoration model per entry in [param entries], parented
@@ -756,7 +859,7 @@ func _apply_outline(node: Node) -> void:
 ## [param parent_node] The "Decorations" [Node3D] to add the instantiated model(s) under
 ## [param entries] One or more decoration entries (each: model/rotation/layer/pack) sharing [param world_position]
 ## [param world_position] The exact world position to place each entry's model at
-func _place_decorations_for_cell(parent_node: Node3D, entries: Array, world_position: Vector3, ramp: Variant = null, apply_outline: bool = true) -> void:
+func _place_decorations_for_cell(parent_node: Node3D, entries: Array, world_position: Vector3, ramp: Variant = null, apply_outline: bool = true, cell: Vector2i = Vector2i(-1, -1)) -> void:
 	for entry: Dictionary in entries:
 		var instance: Node3D
 		if _is_water_decoration(entry):
@@ -782,19 +885,29 @@ func _place_decorations_for_cell(parent_node: Node3D, entries: Array, world_posi
 			instance.scale = Vector3.ONE * user_scale
 
 		parent_node.add_child(instance)
-		if apply_outline and not _is_water_decoration(entry):
-			_apply_outline(instance)
+		if _decoration_uses_terrain_overlay(entry):
+			_apply_terrain_overlay_tree(instance, 0.0, _path_edges_for_cell(cell, _walkway_lookup), TERRAIN_TILE_EXTENT)
 
 
 func _is_water_decoration(entry: Dictionary) -> bool:
 	return str(entry.get("model", "")) == "water"
 
 
-func _place_cell_decorations(parent_node: Node3D, entries: Array, world_x: float, surface_y: float, world_z: float, ramp: Variant = null, apply_outline: bool = true) -> void:
+func _decoration_uses_terrain_overlay(entry: Dictionary) -> bool:
+	if _is_water_decoration(entry):
+		return false
+	if entry.get("layer", "prop") == "floor":
+		return true
+	return entry.get("pack", DEFAULT_DECORATION_PACK) == "nature_kit"
+
+
+func _place_cell_decorations(parent_node: Node3D, entries: Array, world_x: float, surface_y: float, world_z: float, ramp: Variant = null, apply_outline: bool = true, cell: Vector2i = Vector2i(-1, -1)) -> void:
 	for i: int in range(entries.size()):
 		var entry: Dictionary = entries[i]
 		var y: float = _decoration_y(entry, surface_y, ramp) + _floor_stack_lift(entry, entries, i)
-		_place_decorations_for_cell(parent_node, [entry], Vector3(world_x, y, world_z), ramp, apply_outline)
+		var nudge_e: float = clampf(float(entry.get("nudge_e", 0.0)), -0.45, 0.45)
+		var nudge_n: float = clampf(float(entry.get("nudge_n", 0.0)), -0.45, 0.45)
+		_place_decorations_for_cell(parent_node, [entry], Vector3(world_x + nudge_e, y, world_z - nudge_n), ramp, apply_outline, cell)
 
 
 func _floor_stack_lift(entry: Dictionary, cell_entries: Array, index: int) -> float:
@@ -884,10 +997,11 @@ static func get_shared_water_material() -> ShaderMaterial:
 	_water_material = ShaderMaterial.new()
 	_water_material.shader = load("res://data/shaders/water.gdshader")
 	_water_material.render_priority = -8
-	_water_material.set_shader_parameter("shallow_color", Color(0.2285, 0.763, 0.8473, 0.8196))
-	_water_material.set_shader_parameter("deep_color", Color(0.1383, 0.553, 0.7101, 0.8784))
+	_water_material.set_shader_parameter("shallow_color", Color(0.2285, 0.763, 0.8473, 1.0))
+	_water_material.set_shader_parameter("deep_color", Color(0.1383, 0.553, 0.7101, 1.0))
 	_water_material.set_shader_parameter("wave_speed", 0.72)
 	_water_material.set_shader_parameter("wave_scale", 0.10)
+	_water_material.set_shader_parameter("haze_color", Color(0.0843, 0.286, 0.4102, 0.0))
 	return _water_material
 
 
@@ -931,11 +1045,115 @@ func _make_ground_plane(rows: int, cols: int) -> MeshInstance3D:
 	box.size = Vector3(plane_w, 0.5, plane_d)
 	mesh_instance.mesh = box
 	mesh_instance.position = Vector3(0, FLOOR_BASELINE - 0.45, 0)
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = FLOOR_COLORS[0]
-	material.roughness = 0.9
-	mesh_instance.material_override = material
+	_bind_terrain(
+		mesh_instance,
+		FLOOR_COLORS[0],
+		0.0,
+		Vector4.ZERO,
+		Vector2(plane_w * 0.5, plane_d * 0.5)
+	)
 	return mesh_instance
+
+
+func _rebuild_distant_landscape() -> void:
+	if _suppress_landscape_rebuild or not _distant_landscape_ready or not is_inside_tree():
+		return
+	_add_distant_landscape()
+
+
+func apply_distant_landscape_settings(settings: Dictionary) -> void:
+	_suppress_landscape_rebuild = true
+	if settings.has("enabled"):
+		distant_landscape_enabled = bool(settings.enabled)
+	if settings.has("include_neighbors"):
+		distant_landscape_include_neighbors = bool(settings.include_neighbors)
+	if settings.has("extent"):
+		distant_landscape_extent = float(settings.extent)
+	if settings.has("surface_height"):
+		distant_landscape_surface_height = float(settings.surface_height)
+	if settings.has("hole_margin"):
+		distant_landscape_hole_margin = float(settings.hole_margin)
+	if settings.has("skirt_end"):
+		distant_landscape_skirt_end = float(settings.skirt_end)
+	if settings.has("hills_start"):
+		distant_landscape_hills_start = float(settings.hills_start)
+	if settings.has("hills_end"):
+		distant_landscape_hills_end = float(settings.hills_end)
+	if settings.has("peaks_start"):
+		distant_landscape_peaks_start = float(settings.peaks_start)
+	if settings.has("peaks_end"):
+		distant_landscape_peaks_end = float(settings.peaks_end)
+	if settings.has("skirt_height"):
+		distant_landscape_skirt_height = float(settings.skirt_height)
+	if settings.has("hills_height"):
+		distant_landscape_hills_height = float(settings.hills_height)
+	if settings.has("peaks_height"):
+		distant_landscape_peaks_height = float(settings.peaks_height)
+	if settings.has("grass_color"):
+		distant_landscape_grass_color = settings.grass_color as Color
+	if settings.has("grass_tip_color"):
+		distant_landscape_grass_tip_color = settings.grass_tip_color as Color
+	if settings.has("rock_color"):
+		distant_landscape_rock_color = settings.rock_color as Color
+	if settings.has("snow_color"):
+		distant_landscape_snow_color = settings.snow_color as Color
+	_suppress_landscape_rebuild = false
+	if _distant_landscape_ready and is_inside_tree():
+		_add_distant_landscape()
+
+
+func _add_distant_landscape() -> void:
+	var existing: Node = get_node_or_null("DistantLandscape")
+	if existing:
+		existing.free()
+	if not distant_landscape_enabled:
+		return
+	var land: MeshInstance3D = DistantLandscape.make_instance(map_coords, {
+		"include_neighbors": distant_landscape_include_neighbors,
+		"extent": distant_landscape_extent,
+		"surface_height": distant_landscape_surface_height,
+		"hole_margin": distant_landscape_hole_margin,
+		"skirt_end": distant_landscape_skirt_end,
+		"hills_start": distant_landscape_hills_start,
+		"hills_end": distant_landscape_hills_end,
+		"peaks_start": distant_landscape_peaks_start,
+		"peaks_end": distant_landscape_peaks_end,
+		"skirt_height": distant_landscape_skirt_height,
+		"hills_height": distant_landscape_hills_height,
+		"peaks_height": distant_landscape_peaks_height,
+		"grass_color": distant_landscape_grass_color,
+		"grass_tip_color": distant_landscape_grass_tip_color,
+		"rock_color": distant_landscape_rock_color,
+		"snow_color": distant_landscape_snow_color,
+	})
+	land.material_overlay = get_shared_neighbor_haze_material()
+	add_child(land)
+
+
+func _add_cloud_layer() -> void:
+	if get_node_or_null("CloudLayer"):
+		return
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = "CloudLayer"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(160.0, 160.0)
+	mesh_instance.mesh = plane
+	mesh_instance.position = Vector3(0.0, 42.0, 0.0)
+	mesh_instance.material_override = get_shared_cloud_layer_material()
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(mesh_instance)
+
+
+static func get_shared_cloud_layer_material() -> ShaderMaterial:
+	if _cloud_layer_material:
+		return _cloud_layer_material
+	_cloud_layer_material = ShaderMaterial.new()
+	_cloud_layer_material.shader = load("res://data/shaders/cloud_layer.gdshader")
+	_cloud_layer_material.render_priority = 8
+	_cloud_layer_material.set_shader_parameter("cloud_amount", 0.0)
+	_cloud_layer_material.set_shader_parameter("cloud_opacity", 0.42)
+	return _cloud_layer_material
 
 
 func create_visual_chunk(coords: Vector2i) -> Node3D:
@@ -950,11 +1168,11 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 		return chunk
 	var saved_coords: Vector2i = map_coords
 	map_coords = coords
-	var mob_data_by_cell: Dictionary = _build_mob_data_by_cell(map_data.get("mobs"))
-	var npc_data_by_cell: Dictionary = _build_npc_data_by_cell(map_data.get("npcs"))
+	var saved_walkways: Dictionary = _walkway_lookup
 	var decoration_data_by_cell: Dictionary = _build_decoration_data_by_cell(map_data.get("decorations"))
 	var ramp_data_by_cell: Dictionary = _build_ramp_data_by_cell(map_data.get("ramps"))
 	var walkway_data_by_cell: Dictionary = _build_walkway_data_by_cell(map_data.get("walkways"))
+	_walkway_lookup = walkway_data_by_cell
 	var gap_cells: Dictionary = _build_gap_cells(map_data.get("gaps"))
 	var decorations_node: Node3D = Node3D.new()
 	decorations_node.name = "Decorations"
@@ -962,9 +1180,6 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 	var floors_node: Node3D = Node3D.new()
 	floors_node.name = "Floors"
 	chunk.add_child(floors_node)
-	var actors_node: Node3D = Node3D.new()
-	actors_node.name = "Actors"
-	chunk.add_child(actors_node)
 	var rows: int = grid.size()
 	var cols: int = grid[0].size()
 	var half_width: float = (cols - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
@@ -980,7 +1195,7 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 			var is_gap: bool = level == ExplorationMapLayouts.EMPTY or gap_cells.has(cell)
 			if is_gap and not (ramp is Dictionary) and not (walkway is Dictionary):
 				if decoration_data_by_cell.has(cell):
-					_place_cell_decorations(decorations_node, decoration_data_by_cell[cell], world_x, _cell_surface_y(level, null), world_z, null, false)
+					_place_cell_decorations(decorations_node, decoration_data_by_cell[cell], world_x, _cell_surface_y(level, null), world_z, null, false, cell)
 				continue
 			var tile_y: float = _cell_surface_y(level, ramp, walkway)
 			var cell_root: Node3D = Node3D.new()
@@ -992,6 +1207,7 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 				if entry.get("layer", "prop") == "floor" and not _is_water_decoration(entry):
 					has_floor_override = true
 					break
+			var edges: Vector4 = _path_edges_for_cell(cell, walkway_data_by_cell)
 			if walkway is Dictionary:
 				cell_root.add_child(_make_walkway_mesh())
 			elif ramp is Dictionary:
@@ -999,27 +1215,18 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 					int(ramp.get("from", 0)),
 					int(ramp.get("to", 0)),
 					str(ramp.get("dir", "east")),
-					tile_y
+					tile_y,
+					edges
 				))
 			elif not has_floor_override:
-				cell_root.add_child(_make_floor_mesh(level))
+				cell_root.add_child(_make_floor_mesh(level, edges))
 			if not entries.is_empty():
-				_place_cell_decorations(decorations_node, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp, false)
-			if mob_data_by_cell.has(cell):
-				var roster: Array = mob_data_by_cell[cell].get("roster", [])
-				if not roster.is_empty():
-					var stats_path: String = "res://data/models/world/stats/mob/%s.tres" % roster[0]
-					if ResourceLoader.exists(stats_path):
-						var stats: StatsResource = load(stats_path)
-						_add_static_actor_sprite(actors_node, Vector3(world_x, tile_y, world_z), stats.sprite)
-			if npc_data_by_cell.has(cell):
-				var npc: Dictionary = npc_data_by_cell[cell]
-				var sprite_path: String = str(npc.get("sprite", ""))
-				if sprite_path != "" and ResourceLoader.exists(sprite_path):
-					_add_static_actor_sprite(actors_node, Vector3(world_x, tile_y, world_z), sprite_path)
+				_place_cell_decorations(decorations_node, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp, false, cell)
 	chunk.add_child(_make_ground_plane(rows, cols))
+	_place_tile_lights(chunk, map_data, half_width, half_depth, ramp_data_by_cell, walkway_data_by_cell, grid)
 	_apply_neighbor_haze(chunk)
 	map_coords = saved_coords
+	_walkway_lookup = saved_walkways
 	return chunk
 
 
@@ -1034,15 +1241,11 @@ func spawn_neighbor_previews(host: Node3D) -> void:
 	var root: Node3D = Node3D.new()
 	root.name = "NeighborMaps"
 	host.add_child(root)
-	for dir: Vector2i in [
-		Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
-		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1),
-	]:
-		var coords: Vector2i = origin + dir
-		if ExplorationMapLayouts.get_map_data(coords) == null:
+	for coords: Vector2i in ExplorationMapLayouts.list_map_coords():
+		if coords == origin:
 			continue
 		var chunk: Node3D = create_visual_chunk(coords)
-		chunk.position = ExplorationMapLayouts.neighbor_origin_offset(origin, coords)
+		chunk.position = ExplorationMapLayouts.world_origin_offset(origin, coords)
 		root.add_child(chunk)
 
 
@@ -1073,7 +1276,7 @@ static func get_shared_neighbor_haze_material() -> StandardMaterial3D:
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.46, 0.54, 0.72, 0.4)
+	mat.albedo_color = Color(0.0843, 0.286, 0.4102, 0.0)
 	mat.disable_receive_shadows = true
 	_neighbor_haze_material = mat
 	return mat
@@ -1084,14 +1287,33 @@ func _get_neighbor_haze_material() -> StandardMaterial3D:
 
 
 func _apply_neighbor_haze(node: Node) -> void:
+	if node.name == "TileLights":
+		return
 	if node is Sprite3D:
 		_frost_neighbor_sprite(node as Sprite3D)
 	elif node is GeometryInstance3D:
 		var geom: GeometryInstance3D = node as GeometryInstance3D
-		geom.material_overlay = _get_neighbor_haze_material()
 		geom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if _is_water_mesh(geom):
+			_frost_neighbor_water(geom)
+		else:
+			geom.material_overlay = _get_neighbor_haze_material()
 	for child: Node in node.get_children():
 		_apply_neighbor_haze(child)
+
+
+func _is_water_mesh(geom: GeometryInstance3D) -> bool:
+	if geom.name == "Water":
+		return true
+	var mat: Material = geom.material_override
+	return mat is ShaderMaterial and (mat as ShaderMaterial).shader == get_shared_water_material().shader
+
+
+func _frost_neighbor_water(geom: GeometryInstance3D) -> void:
+	var haze: Color = get_shared_neighbor_haze_material().albedo_color
+	get_shared_water_material().set_shader_parameter("haze_color", haze)
+	geom.set_instance_shader_parameter("haze_amount", 1.0)
+	geom.material_overlay = null
 
 
 func _frost_neighbor_sprite(sprite: Sprite3D) -> void:
@@ -1104,5 +1326,5 @@ func _frost_neighbor_sprite(sprite: Sprite3D) -> void:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = _neighbor_sprite_frost_shader
 	mat.set_shader_parameter("sprite_tex", sprite.texture)
-	mat.set_shader_parameter("frost_color", Color(0.46, 0.54, 0.72, 0.4))
+	mat.set_shader_parameter("frost_color", get_shared_neighbor_haze_material().albedo_color)
 	sprite.material_override = mat

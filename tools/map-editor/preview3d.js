@@ -223,7 +223,7 @@ export function render(mapState) {
       }
       if (isWaterDecoration(entry)) {
         const mesh = makeWaterMesh();
-        mesh.position.set(entry.col, tileTop + WATER_Y_OFFSET + lift, entry.row);
+        mesh.position.set(entry.col + (Number(entry.nudge_e) || 0), tileTop + WATER_Y_OFFSET + lift, entry.row - (Number(entry.nudge_n) || 0));
         applyRampSurfacePose(
           mesh,
           rampSurfacePose(decorationFollowsRamp(entry, ramp) ? ramp : null, entry.rotation || 0, 1),
@@ -252,7 +252,7 @@ export function render(mapState) {
         _loadGlb(packDir, entry.model, cacheKey).then((template) => {
           if (template) {
             const clone = _deepClone(template);
-            clone.position.set(entry.col, tileTop, entry.row);
+            clone.position.set(entry.col + (Number(entry.nudge_e) || 0), tileTop, entry.row - (Number(entry.nudge_n) || 0));
             applyRampSurfacePose(
               clone,
               rampSurfacePose(decorationFollowsRamp(entry, ramp) ? ramp : null, entry.rotation || 0, Number(entry.scale) || 1)

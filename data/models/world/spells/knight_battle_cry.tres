@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SpellResource" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="SpellResource" format=3 uid="uid://cydqegjuhmnvu"]
 
 [ext_resource type="Script" uid="uid://cp26xmvmk3vuh" path="res://data/models/world/spells/spell_res.gd" id="1_spell"]
 [ext_resource type="Script" uid="uid://bp3sw41yqpi6t" path="res://data/models/world/spells/spell_effect.gd" id="2_effect"]
@@ -15,8 +15,7 @@ spell_name = "Battle Cry"
 icon = "res://assets/textures/ui/icons/spells/knight_battle_cry.png"
 ap_cost = 10
 min_range = 0
-max_range = 1
 target_type = 2
 shape = 4
 shape_size = 2
-effects = Array[SpellEffect]([SubResource("Resource_power")])
+effects = Array[ExtResource("2_effect")]([SubResource("Resource_power")])
