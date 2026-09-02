@@ -48,9 +48,11 @@ func _initialize() -> void:
 		ok = false
 	else:
 		var found_ramp_floor := false
-		for cell_root: Node in floors.get_children():
-			for child: Node in cell_root.get_children():
-				if child is MeshInstance3D and (child as MeshInstance3D).mesh is ArrayMesh:
+		for child: Node in floors.get_children():
+			if child is MeshInstance3D and (child as MeshInstance3D).mesh is ArrayMesh:
+				found_ramp_floor = true
+			for nested: Node in child.get_children():
+				if nested is MeshInstance3D and (nested as MeshInstance3D).mesh is ArrayMesh:
 					found_ramp_floor = true
 		if not found_ramp_floor:
 			printerr("FAIL visual chunk has no ramp ArrayMesh")

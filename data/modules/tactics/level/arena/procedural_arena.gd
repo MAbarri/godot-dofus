@@ -92,6 +92,10 @@ extends TacticsArena
 	set(value):
 		distant_landscape_snow_color = value
 		_rebuild_distant_landscape()
+@export var map_placeholder_color: Color = Color(0.0965, 0.2109, 0.0531):
+	set(value):
+		map_placeholder_color = value
+		_apply_map_placeholder_color()
 var wanderers: Array[ExplorationWanderer] = []
 var mob_encounter_service: MobEncounterService = null
 var encounter_world_time: float = 0.0
@@ -142,6 +146,10 @@ const TERRAIN_TILE_EXTENT: Vector2 = Vector2(0.505, 0.505)
 const TERRAIN_WALKWAY_EXTENT: Vector2 = Vector2(0.46, 0.46)
 const PATH_COLOR: Color = Color(0.64, 0.49, 0.31, 1.0)
 
+const NEIGHBOR_FAR_DISTANCE: int = 2
+const NEIGHBOR_FAR_VISIBILITY_END: float = 72.0
+const NEIGHBOR_FAR_VISIBILITY_FADE: float = 16.0
+
 static var _outline_material: ShaderMaterial = null
 static var _neighbor_haze_material: StandardMaterial3D = null
 static var _neighbor_sprite_frost_shader: Shader = null
@@ -150,6 +158,10 @@ static var _cloud_layer_material: ShaderMaterial = null
 static var _terrain_material: ShaderMaterial = null
 static var _floor_materials: Dictionary = {}
 static var _combat_grid_material: ShaderMaterial = null
+static var _chunk_floor_meshes: Dictionary = {}
+static var _chunk_water_mesh: PlaneMesh = null
+static var _chunk_walkway_mesh: PlaneMesh = null
+static var _map_placeholder_material: StandardMaterial3D = null
 
 
 func _ready() -> void:
@@ -724,12 +736,12 @@ func _shared_floor_color_material(grass: Color) -> StandardMaterial3D:
 	return material
 
 
-func _bind_terrain(mesh_instance: MeshInstance3D, grass: Color, path_amount: float, path_edges: Vector4, extent: Vector2) -> void:
+func _bind_terrain(mesh_instance: GeometryInstance3D, grass: Color, path_amount: float, path_edges: Vector4, extent: Vector2) -> void:
 	mesh_instance.material_override = _shared_floor_color_material(grass)
 	_bind_terrain_overlay(mesh_instance, path_amount, path_edges, extent)
 
 
-func _bind_terrain_overlay(mesh_instance: MeshInstance3D, path_amount: float, path_edges: Vector4, extent: Vector2) -> void:
+func _bind_terrain_overlay(mesh_instance: GeometryInstance3D, path_amount: float, path_edges: Vector4, extent: Vector2) -> void:
 	mesh_instance.material_overlay = _shared_terrain_material()
 	mesh_instance.set_instance_shader_parameter("path_amount", path_amount)
 	mesh_instance.set_instance_shader_parameter("path_edges", path_edges)
@@ -1055,6 +1067,39 @@ func _make_ground_plane(rows: int, cols: int) -> MeshInstance3D:
 	return mesh_instance
 
 
+func _make_map_placeholder(rows: int, cols: int) -> MeshInstance3D:
+	var plane_w: float = cols * ExplorationMapLayouts.TILE_SIZE
+	var plane_d: float = rows * ExplorationMapLayouts.TILE_SIZE
+	var inset: float = maxf(0.0, -distant_landscape_hole_margin)
+	var mesh_instance: MeshInstance3D = MeshInstance3D.new()
+	mesh_instance.name = "MapPlaceholder"
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(maxf(ExplorationMapLayouts.TILE_SIZE, plane_w - inset * 2.0), maxf(ExplorationMapLayouts.TILE_SIZE, plane_d - inset * 2.0))
+	mesh_instance.mesh = plane
+	mesh_instance.position = Vector3(0.0, FLOOR_BASELINE, 0.0)
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh_instance.visibility_range_begin = NEIGHBOR_FAR_VISIBILITY_END
+	mesh_instance.visibility_range_begin_margin = NEIGHBOR_FAR_VISIBILITY_FADE
+	mesh_instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	mesh_instance.material_override = _get_map_placeholder_material()
+	return mesh_instance
+
+
+func _get_map_placeholder_material() -> StandardMaterial3D:
+	if _map_placeholder_material == null:
+		_map_placeholder_material = StandardMaterial3D.new()
+	_map_placeholder_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_map_placeholder_material.disable_receive_shadows = true
+	_map_placeholder_material.render_priority = -16
+	_map_placeholder_material.albedo_color = map_placeholder_color
+	return _map_placeholder_material
+
+
+func _apply_map_placeholder_color() -> void:
+	if _map_placeholder_material:
+		_map_placeholder_material.albedo_color = map_placeholder_color
+
+
 func _rebuild_distant_landscape() -> void:
 	if _suppress_landscape_rebuild or not _distant_landscape_ready or not is_inside_tree():
 		return
@@ -1156,7 +1201,7 @@ static func get_shared_cloud_layer_material() -> ShaderMaterial:
 	return _cloud_layer_material
 
 
-func create_visual_chunk(coords: Vector2i) -> Node3D:
+func create_visual_chunk(coords: Vector2i, far_lod: bool = false) -> Node3D:
 	var chunk: Node3D = Node3D.new()
 	chunk.name = "Neighbor_%d_%d" % [coords.x, coords.y]
 	chunk.process_mode = Node.PROCESS_MODE_DISABLED
@@ -1164,8 +1209,9 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 	if map_data == null:
 		return chunk
 	var grid: Variant = map_data.get("terrain")
-	if grid == null or not (grid is Array) or grid.is_empty():
+	if grid == null or not (grid is Array) or (grid as Array).is_empty():
 		return chunk
+	var terrain: Array = grid as Array
 	var saved_coords: Vector2i = map_coords
 	map_coords = coords
 	var saved_walkways: Dictionary = _walkway_lookup
@@ -1180,28 +1226,29 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 	var floors_node: Node3D = Node3D.new()
 	floors_node.name = "Floors"
 	chunk.add_child(floors_node)
-	var rows: int = grid.size()
-	var cols: int = grid[0].size()
+	var rows: int = terrain.size()
+	var cols: int = (terrain[0] as Array).size()
 	var half_width: float = (cols - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
 	var half_depth: float = (rows - 1) * ExplorationMapLayouts.TILE_SIZE / 2.0
+	var deco_batches: Dictionary = {}
+	var water_xforms: Array[Transform3D] = []
+	var floor_batches: Dictionary = {}
+	var walkway_xforms: Array[Transform3D] = []
 	for row: int in range(rows):
+		var row_cells: Array = terrain[row] as Array
 		for col: int in range(cols):
-			var level: int = int(grid[row][col])
+			var level: int = int(row_cells[col])
 			var cell: Vector2i = Vector2i(row, col)
 			var world_x: float = col * ExplorationMapLayouts.TILE_SIZE - half_width
 			var world_z: float = row * ExplorationMapLayouts.TILE_SIZE - half_depth
 			var ramp: Variant = ramp_data_by_cell.get(cell)
 			var walkway: Variant = walkway_data_by_cell.get(cell)
 			var is_gap: bool = level == ExplorationMapLayouts.EMPTY or gap_cells.has(cell)
+			var entries: Array = decoration_data_by_cell.get(cell, [])
 			if is_gap and not (ramp is Dictionary) and not (walkway is Dictionary):
-				if decoration_data_by_cell.has(cell):
-					_place_cell_decorations(decorations_node, decoration_data_by_cell[cell], world_x, _cell_surface_y(level, null), world_z, null, false, cell)
+				_queue_chunk_decorations(deco_batches, water_xforms, entries, world_x, _cell_surface_y(level, null), world_z, null, cell, far_lod)
 				continue
 			var tile_y: float = _cell_surface_y(level, ramp, walkway)
-			var cell_root: Node3D = Node3D.new()
-			cell_root.position = Vector3(world_x, tile_y, world_z)
-			floors_node.add_child(cell_root)
-			var entries: Array = decoration_data_by_cell.get(cell, [])
 			var has_floor_override: bool = false
 			for entry: Dictionary in entries:
 				if entry.get("layer", "prop") == "floor" and not _is_water_decoration(entry):
@@ -1209,22 +1256,38 @@ func create_visual_chunk(coords: Vector2i) -> Node3D:
 					break
 			var edges: Vector4 = _path_edges_for_cell(cell, walkway_data_by_cell)
 			if walkway is Dictionary:
-				cell_root.add_child(_make_walkway_mesh())
+				walkway_xforms.append(Transform3D(Basis.IDENTITY, Vector3(world_x, tile_y + 0.002, world_z)))
 			elif ramp is Dictionary:
-				cell_root.add_child(_make_ramp_floor_mesh(
+				var ramp_mesh: MeshInstance3D = _make_ramp_floor_mesh(
 					int(ramp.get("from", 0)),
 					int(ramp.get("to", 0)),
 					str(ramp.get("dir", "east")),
 					tile_y,
 					edges
-				))
+				)
+				ramp_mesh.position = Vector3(world_x, tile_y, world_z)
+				floors_node.add_child(ramp_mesh)
 			elif not has_floor_override:
-				cell_root.add_child(_make_floor_mesh(level, edges))
-			if not entries.is_empty():
-				_place_cell_decorations(decorations_node, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp, false, cell)
+				_queue_chunk_floor(floor_batches, level, edges, world_x, tile_y, world_z)
+			_queue_chunk_decorations(deco_batches, water_xforms, entries, world_x, _cell_surface_y(level, ramp), world_z, ramp, cell, far_lod)
+	_emit_chunk_floor_batches(floors_node, floor_batches)
+	if not walkway_xforms.is_empty():
+		var walkway_node: MultiMeshInstance3D = _make_chunk_multimesh(_get_chunk_walkway_mesh(), walkway_xforms, null)
+		walkway_node.name = "Walkways"
+		_bind_terrain(walkway_node, PATH_COLOR, 1.0, Vector4.ZERO, TERRAIN_WALKWAY_EXTENT)
+		floors_node.add_child(walkway_node)
+	_emit_chunk_deco_batches(decorations_node, deco_batches)
+	if not water_xforms.is_empty():
+		var water_node: MultiMeshInstance3D = _make_chunk_multimesh(_get_chunk_water_mesh(), water_xforms, _get_water_material())
+		water_node.name = "Water"
+		decorations_node.add_child(water_node)
 	chunk.add_child(_make_ground_plane(rows, cols))
-	_place_tile_lights(chunk, map_data, half_width, half_depth, ramp_data_by_cell, walkway_data_by_cell, grid)
+	_place_tile_lights(chunk, map_data, half_width, half_depth, ramp_data_by_cell, walkway_data_by_cell, terrain)
+	if far_lod:
+		chunk.add_child(_make_map_placeholder(rows, cols))
 	_apply_neighbor_haze(chunk)
+	if far_lod:
+		_apply_far_visibility(chunk)
 	map_coords = saved_coords
 	_walkway_lookup = saved_walkways
 	return chunk
@@ -1244,9 +1307,201 @@ func spawn_neighbor_previews(host: Node3D) -> void:
 	for coords: Vector2i in ExplorationMapLayouts.list_map_coords():
 		if coords == origin:
 			continue
-		var chunk: Node3D = create_visual_chunk(coords)
+		var far_lod: bool = maxi(absi(coords.x - origin.x), absi(coords.y - origin.y)) >= NEIGHBOR_FAR_DISTANCE
+		var chunk: Node3D = create_visual_chunk(coords, far_lod)
 		chunk.position = ExplorationMapLayouts.world_origin_offset(origin, coords)
 		root.add_child(chunk)
+
+
+func _queue_chunk_floor(batches: Dictionary, level: int, edges: Vector4, world_x: float, tile_y: float, world_z: float) -> void:
+	var edge_key: int = int(edges.x) | (int(edges.y) << 1) | (int(edges.z) << 2) | (int(edges.w) << 3)
+	var key: String = "%d_%d" % [level, edge_key]
+	var batch: Dictionary
+	if batches.has(key):
+		batch = batches[key]
+	else:
+		var col_height: float = float(level) * ExplorationMapLayouts.HEIGHT_STEP - FLOOR_BASELINE
+		batch = {
+			"mesh": _get_chunk_floor_mesh(level),
+			"level": level,
+			"edges": edges,
+			"col_height": col_height,
+			"xforms": [],
+		}
+		batches[key] = batch
+	var xforms: Array = batch["xforms"]
+	var col_height: float = float(batch["col_height"])
+	xforms.append(Transform3D(Basis.IDENTITY, Vector3(world_x, tile_y - col_height * 0.5, world_z)))
+
+
+func _emit_chunk_floor_batches(floors_node: Node3D, batches: Dictionary) -> void:
+	for key: Variant in batches.keys():
+		var batch: Dictionary = batches[key]
+		var xforms: Array = batch["xforms"]
+		if xforms.is_empty():
+			continue
+		var typed: Array[Transform3D] = _to_transform_array(xforms)
+		var node: MultiMeshInstance3D = _make_chunk_multimesh(batch["mesh"] as Mesh, typed, null)
+		node.name = "Floors_%s" % str(key)
+		_bind_terrain(
+			node,
+			FLOOR_COLORS[clampi(int(batch["level"]), 0, FLOOR_COLORS.size() - 1)],
+			0.0,
+			batch["edges"] as Vector4,
+			TERRAIN_TILE_EXTENT
+		)
+		floors_node.add_child(node)
+
+
+func _queue_chunk_decorations(
+	batches: Dictionary,
+	water_xforms: Array[Transform3D],
+	entries: Array,
+	world_x: float,
+	surface_y: float,
+	world_z: float,
+	ramp: Variant,
+	_cell: Vector2i,
+	far_lod: bool
+) -> void:
+	for i: int in range(entries.size()):
+		var entry: Dictionary = entries[i]
+		var y: float = _decoration_y(entry, surface_y, ramp) + _floor_stack_lift(entry, entries, i)
+		var nudge_e: float = clampf(float(entry.get("nudge_e", 0.0)), -0.45, 0.45)
+		var nudge_n: float = clampf(float(entry.get("nudge_n", 0.0)), -0.45, 0.45)
+		var world_pos: Vector3 = Vector3(world_x + nudge_e, y, world_z - nudge_n)
+		if _is_water_decoration(entry):
+			water_xforms.append(_decoration_world_transform(entry, world_pos, ramp))
+			continue
+		var model_path: String = _resolve_decoration_model_path(entry)
+		if not ResourceLoader.exists(model_path):
+			continue
+		var flatten_y: float = NATURE_KIT_PIVOT_Y if entry.get("pack", DEFAULT_DECORATION_PACK) == "nature_kit" else 0.0
+		var surfaces: Array = (
+			DecorationMeshCache.get_primary_surfaces(model_path, flatten_y)
+			if far_lod
+			else DecorationMeshCache.get_surfaces(model_path, flatten_y)
+		)
+		var root_xform: Transform3D = _decoration_world_transform(entry, world_pos, ramp)
+		for s: int in range(surfaces.size()):
+			var surf: Dictionary = surfaces[s]
+			var mesh: Mesh = surf.get("mesh") as Mesh
+			if mesh == null:
+				continue
+			var batch_key: String = "%s|%d" % [model_path, s]
+			var batch: Dictionary
+			if batches.has(batch_key):
+				batch = batches[batch_key]
+			else:
+				batch = {"mesh": mesh, "material": surf.get("material"), "xforms": []}
+				batches[batch_key] = batch
+			var xforms: Array = batch["xforms"]
+			var local_xform: Transform3D = surf.get("xform", Transform3D.IDENTITY)
+			xforms.append(root_xform * local_xform)
+
+
+func _emit_chunk_deco_batches(parent: Node3D, batches: Dictionary) -> void:
+	for key: Variant in batches.keys():
+		var batch: Dictionary = batches[key]
+		var xforms: Array = batch["xforms"]
+		if xforms.is_empty():
+			continue
+		var node: MultiMeshInstance3D = _make_chunk_multimesh(
+			batch["mesh"] as Mesh,
+			_to_transform_array(xforms),
+			batch.get("material") as Material
+		)
+		parent.add_child(node)
+
+
+func _decoration_world_transform(entry: Dictionary, world_pos: Vector3, ramp: Variant) -> Transform3D:
+	var dummy: Node3D = Node3D.new()
+	dummy.position = world_pos
+	var yaw: float = deg_to_rad(float(entry.get("rotation", 0)))
+	var user_scale: float = float(entry.get("scale", 0.0))
+	if user_scale <= 0.0:
+		user_scale = 1.0
+	if _decoration_follows_ramp(entry, ramp):
+		_align_decoration_to_ramp(dummy, ramp as Dictionary, yaw, user_scale)
+	else:
+		dummy.rotation.y = yaw
+		dummy.scale = Vector3.ONE * user_scale
+	var xform: Transform3D = dummy.transform
+	dummy.free()
+	return xform
+
+
+func _make_chunk_multimesh(mesh: Mesh, xforms: Array[Transform3D], material: Material) -> MultiMeshInstance3D:
+	var mm: MultiMesh = MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i: int in range(xforms.size()):
+		mm.set_instance_transform(i, xforms[i])
+	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	node.multimesh = mm
+	if material != null:
+		var mesh_mat: Material = mesh.surface_get_material(0) if mesh.get_surface_count() > 0 else null
+		if mesh_mat != material:
+			node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
+func _to_transform_array(values: Array) -> Array[Transform3D]:
+	var typed: Array[Transform3D] = []
+	typed.resize(values.size())
+	for i: int in range(values.size()):
+		typed[i] = values[i] as Transform3D
+	return typed
+
+
+func _get_chunk_floor_mesh(level: int) -> BoxMesh:
+	if _chunk_floor_meshes.has(level):
+		return _chunk_floor_meshes[level] as BoxMesh
+	var tile_surface_y: float = float(maxi(level, 0)) * ExplorationMapLayouts.HEIGHT_STEP
+	var col_height: float = tile_surface_y - FLOOR_BASELINE
+	var box: BoxMesh = BoxMesh.new()
+	box.size = Vector3(
+		ExplorationMapLayouts.TILE_SIZE * 1.01,
+		col_height,
+		ExplorationMapLayouts.TILE_SIZE * 1.01
+	)
+	_chunk_floor_meshes[level] = box
+	return box
+
+
+func _get_chunk_water_mesh() -> PlaneMesh:
+	if _chunk_water_mesh:
+		return _chunk_water_mesh
+	_chunk_water_mesh = PlaneMesh.new()
+	_chunk_water_mesh.size = Vector2.ONE * ExplorationMapLayouts.TILE_SIZE
+	return _chunk_water_mesh
+
+
+func _get_chunk_walkway_mesh() -> PlaneMesh:
+	if _chunk_walkway_mesh:
+		return _chunk_walkway_mesh
+	_chunk_walkway_mesh = PlaneMesh.new()
+	_chunk_walkway_mesh.size = Vector2.ONE * ExplorationMapLayouts.TILE_SIZE * 0.92
+	return _chunk_walkway_mesh
+
+
+func _apply_far_visibility(node: Node) -> void:
+	if node.name == "MapPlaceholder" or node.name == "ArenaGroundPlane":
+		return
+	if node is GeometryInstance3D:
+		var geom: GeometryInstance3D = node as GeometryInstance3D
+		geom.visibility_range_end = NEIGHBOR_FAR_VISIBILITY_END
+		geom.visibility_range_end_margin = NEIGHBOR_FAR_VISIBILITY_FADE
+		geom.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	elif node is Light3D:
+		var light: Light3D = node as Light3D
+		light.distance_fade_enabled = true
+		light.distance_fade_begin = NEIGHBOR_FAR_VISIBILITY_END - NEIGHBOR_FAR_VISIBILITY_FADE
+		light.distance_fade_length = NEIGHBOR_FAR_VISIBILITY_FADE
+	for child: Node in node.get_children():
+		_apply_far_visibility(child)
 
 
 func _add_static_actor_sprite(parent: Node3D, tile_pos: Vector3, sprite_path: String) -> void:
@@ -1287,7 +1542,7 @@ func _get_neighbor_haze_material() -> StandardMaterial3D:
 
 
 func _apply_neighbor_haze(node: Node) -> void:
-	if node.name == "TileLights":
+	if node.name == "TileLights" or node.name == "MapPlaceholder":
 		return
 	if node is Sprite3D:
 		_frost_neighbor_sprite(node as Sprite3D)
@@ -1296,7 +1551,7 @@ func _apply_neighbor_haze(node: Node) -> void:
 		geom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if _is_water_mesh(geom):
 			_frost_neighbor_water(geom)
-		else:
+		elif geom.material_overlay != _shared_terrain_material():
 			geom.material_overlay = _get_neighbor_haze_material()
 	for child: Node in node.get_children():
 		_apply_neighbor_haze(child)

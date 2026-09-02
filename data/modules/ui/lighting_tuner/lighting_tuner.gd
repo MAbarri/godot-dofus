@@ -68,6 +68,7 @@ var _land_grass: ColorPickerButton
 var _land_grass_tip: ColorPickerButton
 var _land_rock: ColorPickerButton
 var _land_snow: ColorPickerButton
+var _land_placeholder: ColorPickerButton
 var _cam_fov: HSlider
 var _cam_combat: HSlider
 var _cam_explore: HSlider
@@ -458,8 +459,10 @@ func _build_landscape(col: VBoxContainer) -> void:
 	_land_grass_tip = _color(col, "Grass tip", grass_tip, func(_c: Color) -> void: _apply_landscape_settings())
 	_land_rock = _color(col, "Rock", rock, func(_c: Color) -> void: _apply_landscape_settings())
 	_land_snow = _color(col, "Snow", snow, func(_c: Color) -> void: _apply_landscape_settings())
+	var placeholder: Color = Color(0.0965, 0.2109, 0.0531) if arena == null else arena.map_placeholder_color
+	_land_placeholder = _color(col, "Far map fill", placeholder, func(_c: Color) -> void: _apply_placeholder_color())
 	var hint: Label = Label.new()
-	hint.text = "Grass = low apron. Rock = slopes. Snow = high peaks. Tip tints the low grass."
+	hint.text = "Grass = low apron. Rock = slopes. Snow = high peaks. Tip tints the low grass. Far map fill is the green plane shown when a distant map is culled."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 11)
 	hint.add_theme_color_override("font_color", Color(0.75, 0.78, 0.82))
@@ -496,7 +499,7 @@ func _apply_landscape_settings() -> void:
 
 
 func _sync_landscape_controls() -> void:
-	if _land_enabled == null or _land_snow == null:
+	if _land_enabled == null or _land_placeholder == null:
 		return
 	var arena: ProceduralTacticsArena = _find_arena()
 	if arena == null:
@@ -519,7 +522,17 @@ func _sync_landscape_controls() -> void:
 	_land_grass_tip.color = arena.distant_landscape_grass_tip_color
 	_land_rock.color = arena.distant_landscape_rock_color
 	_land_snow.color = arena.distant_landscape_snow_color
+	_land_placeholder.color = arena.map_placeholder_color
 	_syncing = false
+
+
+func _apply_placeholder_color() -> void:
+	if _syncing or _land_placeholder == null:
+		return
+	var arena: ProceduralTacticsArena = _find_arena()
+	if arena == null:
+		return
+	arena.map_placeholder_color = _land_placeholder.color
 
 
 func _apply_outline_settings() -> void:
@@ -831,6 +844,7 @@ func _reset_landscape() -> void:
 		"rock_color": Color(0.46, 0.40, 0.34),
 		"snow_color": Color(0.84, 0.87, 0.90),
 	})
+	arena.map_placeholder_color = Color(0.0965, 0.2109, 0.0531)
 
 
 func _sync_controls_from_scene() -> void:
@@ -945,7 +959,7 @@ func _dump() -> void:
 		lines.append("LAND  on=%s  neighbors=%s  extent=%.0f  surface=%.2f  hole=%.1f" % [arena.distant_landscape_enabled, arena.distant_landscape_include_neighbors, arena.distant_landscape_extent, arena.distant_landscape_surface_height, arena.distant_landscape_hole_margin])
 		lines.append("LAND  skirt_end=%.1f  hills=%.1f-%.1f  peaks=%.1f-%.1f" % [arena.distant_landscape_skirt_end, arena.distant_landscape_hills_start, arena.distant_landscape_hills_end, arena.distant_landscape_peaks_start, arena.distant_landscape_peaks_end])
 		lines.append("LAND  skirt_h=%.2f  hills_h=%.2f  peaks_h=%.2f" % [arena.distant_landscape_skirt_height, arena.distant_landscape_hills_height, arena.distant_landscape_peaks_height])
-		lines.append("LAND  grass=%s  tip=%s  rock=%s  snow=%s" % [arena.distant_landscape_grass_color, arena.distant_landscape_grass_tip_color, arena.distant_landscape_rock_color, arena.distant_landscape_snow_color])
+		lines.append("LAND  grass=%s  tip=%s  rock=%s  snow=%s  fill=%s" % [arena.distant_landscape_grass_color, arena.distant_landscape_grass_tip_color, arena.distant_landscape_rock_color, arena.distant_landscape_snow_color, arena.map_placeholder_color])
 	var cam: TacticsCamera = _t_cam()
 	if cam and cam.res:
 		lines.append("CAMERA  fov=%.1f  base=%.1f  combat=%.2f  explore=%.2f  landscape=%.2f" % [cam.res.current_fov, cam.res.base_fov, cam.res.combat_zoom_factor, cam.res.exploration_zoom_factor, cam.res.landscape_zoom_factor])
